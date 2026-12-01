@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Manasa &amp; Sridhar · 20–21 February 2027</title>
+  <meta name="description" content="With the blessings of our elders, Manasa and Sridhar invite you to their wedding in Hyderabad, 20–21 February 2027.">
+  <meta name="theme-color" content="#4a0d12">
+  <meta property="og:title" content="Manasa &amp; Sridhar · Wedding invitation">
+  <meta property="og:description" content="20–21 February 2027 · Hyderabad. Your presence is our blessing.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/cormorant-garamond-latin-500-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="is-closed">
+
+  <!-- the sealed invitation: two temple doors that swing open -->
+  <div class="gate" aria-live="polite">
+    <div class="door door--l"><div class="door__panel"></div></div>
+    <div class="door door--r"><div class="door__panel"></div></div>
+    <div class="gate__seal">
+      <svg class="mandala" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+      <span class="seal__mono"><i>M</i><b>&amp;</b><i>S</i></span>
+    </div>
+    <p class="gate__for" data-gate-for></p>
+    <button class="gate__open" type="button"><span data-t="tap"></span></button>
+  </div>
+
+  <canvas class="rice" aria-hidden="true"></canvas>
+
+  <main class="card" id="top">
+    <div class="toranam" aria-hidden="true"></div>
+    <span class="dab dab--tl" aria-hidden="true"></span><span class="dab dab--tr" aria-hidden="true"></span>
+    <span class="dab dab--bl" aria-hidden="true"></span><span class="dab dab--br" aria-hidden="true"></span>
+
+    <header class="hero">
+      <p class="blessing" data-t="blessing"></p>
+      <button class="sri" type="button" aria-label="Shower blessings">
+        <svg class="mandala mandala--sm" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+        <span class="sri__glyph" lang="te">శ్రీ</span>
+      </button>
+      <p class="dear" data-dear></p>
+      <p class="invite" data-t="invite"></p>
+      <h1 class="names">
+        <span class="name" data-t="bride"></span>
+        <span class="amp" aria-hidden="true">
+          <svg viewBox="0 0 120 40"><path d="M2 20 H44 M76 20 H118" /><circle cx="60" cy="20" r="9" /><circle cx="60" cy="20" r="3.5" /><path d="M48 20 l6 -6 l6 6 l-6 6 Z M72 20 l-6 -6 l-6 6 l6 6 Z" /></svg>
+        </span>
+        <span class="name" data-t="groom"></span>
+      </h1>
+      <p class="when" data-t="when"></p>
+      <div class="count" aria-live="polite">
+        <strong data-days>—</strong>
+        <span data-count-label></span>
+      </div>
+    </header>
+
+    <section class="events" aria-labelledby="ev-h">
+      <h2 class="h2" id="ev-h"><span class="h2__line"></span><span data-t="joinUs"></span><span class="h2__line"></span></h2>
+      <ol class="evlist" data-events></ol>
+    </section>
+
+    <section class="rsvp" id="rsvp" aria-labelledby="rsvp-h" hidden>
+      <h2 class="h2" id="rsvp-h"><span class="h2__line"></span><span data-t="rsvpTitle"></span><span class="h2__line"></span></h2>
+      <p class="rsvp__sub" data-t="rsvpSub"></p>
+      <form class="rsvp__form" novalidate>
+        <div class="rsvp__events" data-rsvp-events></div>
+        <div class="field field--count">
+          <label for="rs-count" data-t="howMany"></label>
+          <div class="stepper">
+            <button type="button" class="stepper__b" data-step="-1" aria-label="Fewer">−</button>
+            <input id="rs-count" name="count" type="number" inputmode="numeric" min="1" value="1">
+            <button type="button" class="stepper__b" data-step="1" aria-label="More">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="rs-note" data-t="note"></label>
+          <textarea id="rs-note" name="note" rows="3" maxlength="600"></textarea>
+        </div>
+        <button class="btn" type="submit"><span data-t="send"></span></button>
+        <p class="rsvp__err" role="alert" hidden data-t="failed"></p>
+      </form>
+      <div class="rsvp__done" hidden>
+        <p class="rsvp__thanks" data-thanks></p>
+        <button class="link" type="button" data-change><span data-t="change"></span></button>
+      </div>
+    </section>
+
+    <footer class="close">
+      <p class="presence" data-t="presence"></p>
+      <div class="kolam" aria-hidden="true"></div>
+      <p class="love" data-t="withLove"></p>
+      <p class="sign" data-sign></p>
+    </footer>
+  </main>
+
+  <div class="langs" role="group" aria-label="Language">
+    <button type="button" class="langs__toggle" aria-label="Change language"><span lang="te">అ</span><span lang="hi">अ</span>A</button>
+    <button type="button" data-lang="te-en">తె · En</button>
+    <button type="button" data-lang="te">తె</button>
+    <button type="button" data-lang="hi-en">हि · En</button>
+    <button type="button" data-lang="en">En</button>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/vendor/lenis.min.js" defer></script>
+  <script src="js/invite.js" defer></script>
+</body>
+</html>

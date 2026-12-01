@@ -1,0 +1,35 @@
+/* Wedding site configuration: one place to change dates, times, venues and the backend URL. */
+window.WED = {
+  /* Google Apps Script web-app URLs. Empty = demo mode (sample guests, RSVPs kept in this browser). */
+  api: {
+    staging: '',
+    live: ''
+  },
+  /* which backend to use, decided by the address the site is opened on */
+  env: /github\.io$/.test(location.hostname) || /^(localhost|127\.)/.test(location.hostname) ? 'staging' : 'live',
+
+  muhurtham: '2027-02-21T00:00:00+05:30', /* countdown target; set the exact time once fixed */
+
+  venues: {
+    tivoli: { en: 'Tivoli Gardens, Secunderabad', te: 'టివోలి గార్డెన్స్, సికింద్రాబాద్', hi: 'टिवोली गार्डन्स, सिकंदराबाद',
+              map: 'https://www.google.com/maps/search/?api=1&query=Tivoli+Gardens+Secunderabad' },
+    bride:  { en: "Manasa's family home", te: 'మానస గారి ఇంటి వద్ద', hi: 'मानसा के घर पर', map: '' },
+    groom:  { en: "Sridhar's family home", te: 'శ్రీధర్ గారి ఇంటి వద్ద', hi: 'श्रीधर के घर पर', map: '' }
+  },
+
+  /* order here is the order on the invite. time: 'HH:MM' (24h) or null while not fixed */
+  events: [
+    { id: 'haldi',   date: '2027-02-20', time: null, end: null, venue: 'home',   icon: 'haldi' },
+    { id: 'puja',    date: '2027-02-20', time: null, end: null, venue: 'tivoli', icon: 'puja' },
+    { id: 'sangeet', date: '2027-02-20', time: null, end: null, venue: 'tivoli', icon: 'sangeet' },
+    { id: 'wedding', date: '2027-02-21', time: null, end: null, venue: 'tivoli', icon: 'wedding' }
+  ],
+
+  /* demo guests, used only when no backend URL is set */
+  demo: {
+    demo:  { name: 'Ravi garu & family', native: 'రవి', lang: 'te-en', side: 'groom', events: ['haldi', 'puja', 'sangeet', 'wedding'], max: 4 },
+    telugu: { name: 'Lakshmi aunty', native: 'లక్ష్మి', lang: 'te', side: 'bride', events: ['wedding'], max: 2 },
+    hindi: { name: 'Arjun & Priya', native: 'अर्जुन और प्रिया', lang: 'hi-en', side: 'groom', events: ['sangeet', 'wedding'], max: 2 },
+    english: { name: 'Sam', native: '', lang: 'en', side: 'bride', events: ['puja', 'sangeet', 'wedding'], max: 1 }
+  }
+};
