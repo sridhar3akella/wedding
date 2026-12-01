@@ -5,107 +5,125 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Manasa &amp; Sridhar · 20–21 February 2027</title>
   <meta name="description" content="With the blessings of our elders, Manasa and Sridhar invite you to their wedding in Hyderabad, 20–21 February 2027.">
-  <meta name="theme-color" content="#4a0d12">
+  <meta name="theme-color" content="#12142a">
   <meta property="og:title" content="Manasa &amp; Sridhar · Wedding invitation">
   <meta property="og:description" content="20–21 February 2027 · Hyderabad. Your presence is our blessing.">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/cormorant-garamond-latin-500-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/bodoni-moda-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="is-closed">
 
-  <!-- the sealed invitation: two temple doors that swing open -->
+  <!-- ================= the sealed envelope, on a night sky ================= -->
   <div class="gate" aria-live="polite">
-    <div class="door door--l"><div class="door__panel"></div></div>
-    <div class="door door--r"><div class="door__panel"></div></div>
-    <div class="gate__seal">
-      <svg class="mandala" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
-      <span class="seal__mono"><i>M</i><b>&amp;</b><i>S</i></span>
-    </div>
+    <div class="gate__sky" aria-hidden="true"><span class="moon"></span><i class="flies"></i></div>
     <p class="gate__for" data-gate-for></p>
-    <button class="gate__open" type="button"><span data-t="tap"></span></button>
+    <div class="env" aria-hidden="true">
+      <div class="env__back"></div>
+      <div class="env__letter"><span class="env__lines">Manasa &amp; Sridhar</span></div>
+      <div class="env__pocket"></div>
+      <div class="env__flap"></div>
+      <div class="env__cord"></div>
+      <svg class="knot knot--env" viewBox="-130 -110 260 250"></svg>
+    </div>
+    <button class="seal" type="button" aria-label="Open the invitation">
+      <span class="seal__wax"><span class="seal__mono"><i>M</i><b>&amp;</b><i>S</i></span></span>
+    </button>
+    <p class="gate__tap" data-t="tap"></p>
   </div>
 
-  <canvas class="rice" aria-hidden="true"></canvas>
+  <canvas class="fall" aria-hidden="true"></canvas>
 
-  <main class="card" id="top">
-    <div class="toranam" aria-hidden="true"></div>
-    <span class="dab dab--tl" aria-hidden="true"></span><span class="dab dab--tr" aria-hidden="true"></span>
-    <span class="dab dab--bl" aria-hidden="true"></span><span class="dab dab--br" aria-hidden="true"></span>
+  <main class="page" id="top">
 
-    <header class="hero">
-      <p class="blessing" data-t="blessing"></p>
-      <button class="sri" type="button" aria-label="Shower blessings">
-        <svg class="mandala mandala--sm" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
-        <span class="sri__glyph" lang="te">శ్రీ</span>
-      </button>
-      <p class="dear" data-dear></p>
-      <p class="invite" data-t="invite"></p>
-      <h1 class="names">
-        <span class="name" data-t="bride"></span>
-        <span class="amp" aria-hidden="true">
-          <svg viewBox="0 0 120 40"><path d="M2 20 H44 M76 20 H118" /><circle cx="60" cy="20" r="9" /><circle cx="60" cy="20" r="3.5" /><path d="M48 20 l6 -6 l6 6 l-6 6 Z M72 20 l-6 -6 l-6 6 l6 6 Z" /></svg>
-        </span>
-        <span class="name" data-t="groom"></span>
-      </h1>
-      <p class="when" data-t="when"></p>
-      <div class="count" aria-live="polite">
-        <strong data-days>—</strong>
-        <span data-count-label></span>
+    <!-- ================= dusk: names under the toranam ================= -->
+    <section class="hero">
+      <div class="hero__sky" aria-hidden="true"></div>
+      <div class="garland" aria-hidden="true"></div>
+      <div class="lanterns" aria-hidden="true"></div>
+      <div class="hero__inner">
+        <p class="blessing" data-blessing></p>
+        <p class="eyebrow" data-t="families"></p>
+        <h1 class="names" data-names></h1>
+        <svg class="knot knot--hero" viewBox="-130 -110 260 250" aria-hidden="true"></svg>
+        <p class="date" data-t="when"></p>
       </div>
-    </header>
-
-    <section class="events" aria-labelledby="ev-h">
-      <h2 class="h2" id="ev-h"><span class="h2__line"></span><span data-t="joinUs"></span><span class="h2__line"></span></h2>
-      <ol class="evlist" data-events></ol>
+      <div class="horizon" aria-hidden="true"><span class="sun"></span><span class="waves"></span></div>
     </section>
 
-    <section class="rsvp" id="rsvp" aria-labelledby="rsvp-h" hidden>
-      <h2 class="h2" id="rsvp-h"><span class="h2__line"></span><span data-t="rsvpTitle"></span><span class="h2__line"></span></h2>
-      <p class="rsvp__sub" data-t="rsvpSub"></p>
-      <form class="rsvp__form" novalidate>
-        <div class="rsvp__events" data-rsvp-events></div>
-        <div class="field field--count">
-          <label for="rs-count" data-t="howMany"></label>
-          <div class="stepper">
-            <button type="button" class="stepper__b" data-step="-1" aria-label="Fewer">−</button>
-            <input id="rs-count" name="count" type="number" inputmode="numeric" min="1" value="1">
-            <button type="button" class="stepper__b" data-step="1" aria-label="More">+</button>
+    <!-- ================= the letter ================= -->
+    <section class="letter">
+      <div class="frame">
+        <span class="frame__corner frame__corner--tl"></span><span class="frame__corner frame__corner--tr"></span>
+        <span class="frame__corner frame__corner--bl"></span><span class="frame__corner frame__corner--br"></span>
+        <p class="eyebrow" data-t="letterH"></p>
+        <p class="dear" data-dear></p>
+        <p class="invite" data-t="invite"></p>
+        <p class="names-sm" data-names-sm></p>
+        <div class="hanko" aria-live="polite">
+          <span class="hanko__stamp"><strong data-days>—</strong></span>
+          <span class="hanko__label" data-count-label></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= the celebrations ================= -->
+    <section class="days" aria-labelledby="ev-h">
+      <h2 class="h2" id="ev-h" data-t="joinUs"></h2>
+      <div data-days-list></div>
+    </section>
+
+    <!-- ================= kindly reply ================= -->
+    <section class="reply" id="rsvp" aria-labelledby="rsvp-h" hidden>
+      <div class="reply__card">
+        <p class="eyebrow" data-t="replyH"></p>
+        <h2 class="h2" id="rsvp-h" data-t="rsvpTitle"></h2>
+        <p class="reply__sub" data-t="rsvpSub"></p>
+        <form class="reply__form" novalidate>
+          <div class="reply__events" data-rsvp-events></div>
+          <div class="field field--count">
+            <label for="rs-count" data-t="howMany"></label>
+            <div class="stepper">
+              <button type="button" class="stepper__b" data-step="-1" aria-label="Fewer">−</button>
+              <input id="rs-count" name="count" type="number" inputmode="numeric" min="1" value="1">
+              <button type="button" class="stepper__b" data-step="1" aria-label="More">+</button>
+            </div>
           </div>
+          <div class="field">
+            <label for="rs-note" data-t="note"></label>
+            <textarea id="rs-note" name="note" rows="3" maxlength="600"></textarea>
+          </div>
+          <button class="btn" type="submit"><span data-t="send"></span></button>
+          <p class="reply__err" role="alert" hidden data-t="failed"></p>
+        </form>
+        <div class="reply__done" hidden>
+          <span class="stamp" aria-hidden="true"><span class="seal__wax"><span class="seal__mono"><i>M</i><b>&amp;</b><i>S</i></span></span></span>
+          <p class="reply__thanks" data-thanks></p>
+          <button class="link" type="button" data-change><span data-t="change"></span></button>
         </div>
-        <div class="field">
-          <label for="rs-note" data-t="note"></label>
-          <textarea id="rs-note" name="note" rows="3" maxlength="600"></textarea>
-        </div>
-        <button class="btn" type="submit"><span data-t="send"></span></button>
-        <p class="rsvp__err" role="alert" hidden data-t="failed"></p>
-      </form>
-      <div class="rsvp__done" hidden>
-        <p class="rsvp__thanks" data-thanks></p>
-        <button class="link" type="button" data-change><span data-t="change"></span></button>
       </div>
     </section>
 
-    <footer class="close">
+    <!-- ================= fin ================= -->
+    <footer class="fin">
+      <svg class="knot knot--fin" viewBox="-130 -110 260 250" aria-hidden="true"></svg>
       <p class="presence" data-t="presence"></p>
-      <div class="kolam" aria-hidden="true"></div>
       <p class="love" data-t="withLove"></p>
       <p class="sign" data-sign></p>
     </footer>
   </main>
 
-  <div class="langs" role="group" aria-label="Language">
-    <button type="button" class="langs__toggle" aria-label="Change language"><span lang="te">అ</span><span lang="hi">अ</span>A</button>
-    <button type="button" data-lang="te-en">తె · En</button>
-    <button type="button" data-lang="te">తె</button>
-    <button type="button" data-lang="hi-en">हि · En</button>
-    <button type="button" data-lang="en">En</button>
-  </div>
+  <!-- flip the coin to change script -->
+  <button class="coin" type="button" aria-label="Change language">
+    <span class="coin__in"><span class="coin__face coin__face--front" data-coin-front></span><span class="coin__face coin__face--back" data-coin-back></span></span>
+  </button>
 
   <script src="js/config.js"></script>
   <script src="js/i18n.js"></script>
+  <script src="js/vendor/gsap.min.js" defer></script>
+  <script src="js/vendor/ScrollTrigger.min.js" defer></script>
   <script src="js/vendor/lenis.min.js" defer></script>
   <script src="js/invite.js" defer></script>
 </body>
