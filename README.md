@@ -6,6 +6,8 @@ Static site on GitHub Pages; guests and RSVPs live in a Google Sheet.
 - `index.html`, `css/style.css`, `js/invite.js`: the invitation guests see (`?g=<guest id>`)
 - `js/config.js`: dates, times, venues, backend URLs (staging and live)
 - `js/i18n.js`: every line of text in English, Telugu and Hindi
+- `create/`, `js/create.js`, `css/create.css`: the invite creator for Manasa and Sridhar (passphrase-locked)
+- `backend/Code.gs`: the Google Apps Script behind the Sheet; `backend/SETUP.md` explains the one-time setup
 - `fonts/`: Cormorant Garamond, Tiro Telugu, Tiro Devanagari Hindi (SIL Open Font License)
 
 Demo invites (no backend set): `?g=demo`, `?g=telugu`, `?g=hindi`, `?g=english`.

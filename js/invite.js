@@ -187,7 +187,9 @@
   function load() {
     if (!gid) return Promise.resolve(null);
     if (!API) {
-      var g = W.demo[gid]; if (!g) return Promise.resolve(null);
+      var g = W.demo[gid];
+      if (!g) { try { var made = JSON.parse(localStorage.getItem('demoGuests') || '{}')[gid]; if (made) g = { name: made.name, native: made.native, lang: made.lang, side: made.side, events: String(made.events).split(','), max: +made.max || 1 }; } catch (e) {} }
+      if (!g) return Promise.resolve(null);
       g = JSON.parse(JSON.stringify(g));
       try { var saved = localStorage.getItem('rsvp:' + gid); if (saved) g.rsvp = JSON.parse(saved); } catch (e) {}
       return Promise.resolve(g);
@@ -318,6 +320,7 @@
   var opened = false;
   function open() {
     if (opened) return; opened = true;
+    if (API && gid) fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'opened', id: gid }) }).catch(function () {});
     document.body.classList.add('is-opening');
     if (!reduce) { spawn(90, true); setTimeout(function () { spawn(130, false); }, 350); }
     setTimeout(function () {
