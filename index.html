@@ -5,66 +5,72 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Manasa &amp; Sridhar · 20–21 February 2027</title>
   <meta name="description" content="With the blessings of our elders, Manasa and Sridhar invite you to their wedding in Hyderabad, 20–21 February 2027.">
-  <meta name="theme-color" content="#12142a">
+  <meta name="theme-color" content="#fbf6ee">
   <meta property="og:title" content="Manasa &amp; Sridhar · Wedding invitation">
   <meta property="og:description" content="20–21 February 2027 · Hyderabad. Your presence is our blessing.">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/bodoni-moda-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/jost-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/art/groom.webp" as="image">
+  <link rel="preload" href="assets/art/bride.webp" as="image">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="is-closed">
 
-  <!-- ================= the sealed envelope, on a night sky ================= -->
-  <div class="gate" aria-live="polite">
-    <div class="gate__sky" aria-hidden="true"><span class="moon"></span><i class="flies"></i></div>
-    <p class="gate__for" data-gate-for></p>
-    <div class="env" aria-hidden="true">
-      <div class="env__back"></div>
-      <div class="env__letter"><span class="env__lines">Manasa &amp; Sridhar</span></div>
-      <div class="env__pocket"></div>
-      <div class="env__flap"></div>
-      <div class="env__cord"></div>
-      <svg class="knot knot--env" viewBox="-130 -110 260 250"></svg>
+  <!-- ================= the cover: a monogram card that parts like doors ================= -->
+  <div class="cover" aria-live="polite">
+    <div class="cover__half cover__half--l"></div>
+    <div class="cover__half cover__half--r"></div>
+    <div class="cover__in">
+      <p class="cover__bless" data-blessing-short></p>
+      <div class="mono" aria-hidden="true"><span class="mono__ring"></span><span class="mono__m">M</span><span class="mono__amp">&amp;</span><span class="mono__s">S</span></div>
+      <p class="cover__for" data-gate-for></p>
+      <button class="cover__open" type="button"><span data-t="tap"></span></button>
     </div>
-    <button class="seal" type="button" aria-label="Open the invitation">
-      <span class="seal__wax"><span class="seal__mono"><i>M</i><b>&amp;</b><i>S</i></span></span>
-    </button>
-    <p class="gate__tap" data-t="tap"></p>
   </div>
 
   <canvas class="fall" aria-hidden="true"></canvas>
 
   <main class="page" id="top">
 
-    <!-- ================= dusk: names under the toranam ================= -->
+    <!-- ================= hero: the two of you, and your names ================= -->
     <section class="hero">
-      <div class="hero__sky" aria-hidden="true"></div>
-      <div class="garland" aria-hidden="true"></div>
-      <div class="lanterns" aria-hidden="true"></div>
-      <div class="hero__inner">
+      <div class="hero__wash" aria-hidden="true"></div>
+      <figure class="fig fig--groom" aria-hidden="true"><img src="assets/art/groom.webp" alt="" width="418" height="1513" fetchpriority="high"></figure>
+      <figure class="fig fig--bride" aria-hidden="true"><img src="assets/art/bride.webp" alt="" width="608" height="1502" fetchpriority="high"></figure>
+      <div class="hero__text">
         <p class="blessing" data-blessing></p>
         <p class="eyebrow" data-t="families"></p>
         <h1 class="names" data-names></h1>
-        <svg class="knot knot--hero" viewBox="-130 -110 260 250" aria-hidden="true"></svg>
         <p class="date" data-t="when"></p>
       </div>
-      <div class="horizon" aria-hidden="true"><span class="sun"></span><span class="waves"></span></div>
+      <span class="cue" aria-hidden="true"></span>
     </section>
 
-    <!-- ================= the letter ================= -->
-    <section class="letter">
-      <div class="frame">
-        <span class="frame__corner frame__corner--tl"></span><span class="frame__corner frame__corner--tr"></span>
-        <span class="frame__corner frame__corner--bl"></span><span class="frame__corner frame__corner--br"></span>
+    <!-- ================= the invitation, with the painting (and the real thing) ================= -->
+    <section class="invite-sec">
+      <div class="together">
+        <div class="together__frame">
+          <img class="together__art" src="assets/art/together.webp" srcset="assets/art/together-sm.webp 760w, assets/art/together.webp 1388w" sizes="(max-width: 760px) 100vw, 720px" alt="An illustration of Manasa and Sridhar lighting a lamp together" width="1388" height="1004" loading="lazy">
+          <video class="together__vid" muted loop playsinline preload="none" poster="assets/art/us-poster.jpg" aria-label="Manasa and Sridhar, smiling">
+            <source src="assets/art/us.mp4" type="video/mp4">
+          </video>
+        </div>
+        <button class="flip" type="button" role="switch" aria-checked="false">
+          <span class="flip__lab flip__lab--a" data-t="painted"></span>
+          <span class="flip__track"><span class="flip__knob"></span></span>
+          <span class="flip__lab flip__lab--b" data-t="real"></span>
+        </button>
+      </div>
+
+      <div class="letter">
         <p class="eyebrow" data-t="letterH"></p>
         <p class="dear" data-dear></p>
         <p class="invite" data-t="invite"></p>
         <p class="names-sm" data-names-sm></p>
-        <div class="hanko" aria-live="polite">
-          <span class="hanko__stamp"><strong data-days>—</strong></span>
-          <span class="hanko__label" data-count-label></span>
+        <div class="count" aria-live="polite">
+          <span class="count__n" data-days>—</span>
+          <span class="count__l" data-count-label></span>
         </div>
       </div>
     </section>
@@ -99,7 +105,7 @@
           <p class="reply__err" role="alert" hidden data-t="failed"></p>
         </form>
         <div class="reply__done" hidden>
-          <span class="stamp" aria-hidden="true"><span class="seal__wax"><span class="seal__mono"><i>M</i><b>&amp;</b><i>S</i></span></span></span>
+          <span class="seal" aria-hidden="true"><span class="seal__mono"><i>M</i><b>&amp;</b><i>S</i></span></span>
           <p class="reply__thanks" data-thanks></p>
           <button class="link" type="button" data-change><span data-t="change"></span></button>
         </div>
@@ -108,7 +114,10 @@
 
     <!-- ================= fin ================= -->
     <footer class="fin">
-      <svg class="knot knot--fin" viewBox="-130 -110 260 250" aria-hidden="true"></svg>
+      <div class="fin__pair" aria-hidden="true">
+        <img src="assets/art/groom.webp" alt="" class="fin__groom" loading="lazy" width="418" height="1513">
+        <img src="assets/art/bride.webp" alt="" class="fin__bride" loading="lazy" width="608" height="1502">
+      </div>
       <p class="presence" data-t="presence"></p>
       <p class="love" data-t="withLove"></p>
       <p class="sign" data-sign></p>
