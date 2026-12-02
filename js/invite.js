@@ -45,8 +45,9 @@
     $$('[data-t]').forEach(function (el) { el.innerHTML = tx(el.dataset.t); });
     /* the blessing is the same words in every language: shown once, with its transliteration */
     $('[data-blessing]').innerHTML = '<span class="tx">' + span(P, T.blessing[P], 0) + '</span>';
-    $('[data-gate-for]').innerHTML = guest ? tx('forName', nameVars()) : tx('forAll');
-    $('[data-dear]').innerHTML = guest ? tx('dear', nameVars()) : tx('dearAll');
+    var fam = guest && (guest.family === true || guest.family === 'yes');
+    $('[data-gate-for]').innerHTML = guest ? tx(fam ? 'forFamily' : 'forName', nameVars()) : tx('forAll');
+    $('[data-dear]').innerHTML = guest ? tx(fam ? 'dearFam' : 'dear', nameVars()) : tx('dearAll');
     var names = $('[data-names]');
     names.classList.toggle('names--native', P !== 'en' && !two);
     names.innerHTML = (P === 'en' || two)
@@ -230,7 +231,7 @@
     if (!gid) return Promise.resolve(null);
     if (!API) {
       var g = W.demo[gid];
-      if (!g) { try { var m = JSON.parse(localStorage.getItem('demoGuests') || '{}')[gid]; if (m) g = { name: m.name, native: m.native, lang: m.lang, side: m.side, events: String(m.events).split(','), max: +m.max || 1 }; } catch (e) {} }
+      if (!g) { try { var m = JSON.parse(localStorage.getItem('demoGuests') || '{}')[gid]; if (m) g = { name: m.name, native: m.native, family: !!m.family, lang: m.lang, side: m.side, events: String(m.events).split(','), max: +m.max || 1 }; } catch (e) {} }
       if (!g) return Promise.resolve(null);
       g = JSON.parse(JSON.stringify(g));
       try { var saved = localStorage.getItem('rsvp:' + gid); if (saved) g.rsvp = JSON.parse(saved); } catch (e) {}

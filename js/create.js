@@ -38,7 +38,7 @@
     if (action === 'admin.add') {
       var out = (d.guests || []).filter(function (g) { return g.name; }).map(function (g) {
         var id = Math.random().toString(36).slice(2, 9);
-        var x = { id: id, name: g.name, native: g.native || '', lang: g.lang, side: g.side, events: g.events.join(','), max: g.max, phone: g.phone || '', group: g.group || '', created: new Date().toISOString(), createdBy: who };
+        var x = { id: id, name: g.name, native: g.native || '', lang: g.lang, side: g.side, events: g.events.join(','), max: g.max, phone: g.phone || '', group: g.group || '', family: g.family ? 'yes' : '', created: new Date().toISOString(), createdBy: who };
         st[id] = x; return x;
       });
       demoStore(st); return { ok: true, guests: out };
@@ -48,6 +48,7 @@
       var f = d.fields || {};
       ['name', 'native', 'lang', 'side', 'max', 'phone', 'group'].forEach(function (k) { if (k in f) g[k] = f[k]; });
       if ('events' in f) g.events = f.events.join(',');
+      if ('family' in f) g.family = f.family ? 'yes' : '';
       if ('sent' in f) g.sent_at = f.sent ? new Date().toISOString() : '';
       demoStore(st); return { ok: true };
     }
@@ -95,11 +96,12 @@
     return {
       name: (f.name ? f.name.value : '').trim(), native: (f.native ? f.native.value : '').trim(), group: (f.group ? f.group.value : '').trim(),
       lang: f.lang.value, side: f.side.value, max: +f.max.value || 1, phone: f.phone ? f.phone.value.replace(/[^\d+]/g, '') : '',
-      events: $$('input[name="events"]:checked', f).map(function (c) { return c.value; })
+      events: $$('input[name="events"]:checked', f).map(function (c) { return c.value; }),
+      family: !!(f.family && f.family.checked)
     };
   }
   function fillForm(g) {
-    one.name.value = g.name || ''; one.native.value = g.native || ''; one.group.value = g.group || ''; one.phone.value = g.phone || ''; one.max.value = g.max || 1;
+    one.name.value = g.name || ''; one.native.value = g.native || ''; one.group.value = g.group || ''; one.phone.value = g.phone || ''; one.max.value = g.max || 1; one.family.checked = g.family === true || g.family === 'yes';
     $$('input[name="lang"]', one).forEach(function (r) { r.checked = r.value === g.lang; });
     $$('input[name="side"]', one).forEach(function (r) { r.checked = r.value === g.side; });
     $$('input[name="events"]', one).forEach(function (c) { c.checked = g.events.indexOf(c.value) > -1; });
@@ -170,16 +172,16 @@
 
   /* the WhatsApp message, in the guest's languages */
   function message(g) {
-    var link = linkFor(g), nat = g.native || g.name;
-    var te = 'నమస్కారం ' + nat + ' 🙏\nమా వివాహ మహోత్సవానికి మిమ్మల్ని సకుటుంబ సమేతంగా ఆహ్వానిస్తున్నాం. మీ ఆహ్వాన పత్రిక ఇక్కడ:\n' + link;
-    var hi = 'नमस्ते ' + nat + ' 🙏\nहमारे विवाह समारोह में आप सपरिवार सादर आमंत्रित हैं। आपका निमंत्रण यहाँ है:\n' + link;
-    var en = 'Dear ' + g.name + ',\nWith the blessings of our elders, we would love for you to join us at our wedding in Hyderabad, 20–21 February 2027. Your invitation is here:\n' + link;
-    var enShort = 'Dear ' + g.name + ', we would be so happy to have you with us. Your invitation is at the link above.';
+    var link = linkFor(g), nat = g.native || g.name, fam = g.family === true || g.family === 'yes', en = g.name + (fam ? ' & family' : '');
+    var te = 'నమస్కారం ' + nat + ' గారు 🙏\nమా వివాహ మహోత్సవానికి మిమ్మల్ని ' + (fam ? 'సకుటుంబ సమేతంగా ' : '') + 'ఆహ్వానిస్తున్నాం. మీ ఆహ్వాన పత్రిక ఇక్కడ:\n' + link;
+    var hi = 'नमस्ते ' + nat + ' जी 🙏\nहमारे विवाह समारोह में आप' + (fam ? ' सपरिवार' : '') + ' सादर आमंत्रित हैं। आपका निमंत्रण यहाँ है:\n' + link;
+    var enLong = 'Dear ' + en + ',\nWith the blessings of our elders, we would love for you to join us at our wedding in Hyderabad, 20–21 February 2027. Your invitation is here:\n' + link;
+    var enShort = 'Dear ' + en + ', we would be so happy to have you with us. Your invitation is at the link above.';
     var sign = '\n\nWith love,\nManasa & Sridhar';
     if (g.lang === 'te') return te + '\n\nప్రేమతో,\nమానస & శ్రీధర్';
     if (g.lang === 'te-en') return te + '\n\n' + enShort + sign;
     if (g.lang === 'hi-en') return hi + '\n\n' + enShort + sign;
-    return en + sign;
+    return enLong + sign;
   }
   function shareImage(g, text) {
     return cardBlob(g).then(function (blob) {
@@ -225,8 +227,9 @@
     ctx.save(); ctx.strokeStyle = 'rgba(176,133,58,.55)'; ctx.lineWidth = 2; ctx.strokeRect(34, 34, w - 68, h - 68);
     ctx.strokeStyle = 'rgba(176,133,58,.28)'; ctx.lineWidth = 1.5; ctx.strokeRect(46, 46, w - 92, h - 92); ctx.restore();
     text(ctx, T.blessing[P], 122, P === 'en' ? 22 : 30, function (px) { return P === 'en' ? '500 ' + px + 'px Jost' : fontFor(P, px); }, C.goldD, a(.1), 0, P === 'en' ? 6 : 0);
-    text(ctx, T.forName[P].replace('{name}', nm(P)), 196, P === 'en' ? 50 : 46, function (px) { return fontFor(P, px, P === 'en' ? 'italic 400' : ''); }, C.plum, a(.3), 14 * (1 - a(.3)));
-    if (two) text(ctx, T.forName.en.replace('{name}', g.name).toUpperCase(), 244, 20, function (px) { return '500 ' + px + 'px Jost'; }, C.goldD, a(.5), 0, 5);
+    var fam = g.family === true || g.family === 'yes', FN = fam ? T.forFamily : T.forName;
+    text(ctx, FN[P].replace('{name}', nm(P)), 196, P === 'en' ? 50 : 46, function (px) { return fontFor(P, px, P === 'en' ? 'italic 400' : ''); }, C.plum, a(.3), 14 * (1 - a(.3)));
+    if (two) text(ctx, FN.en.replace('{name}', g.name).toUpperCase(), 244, 20, function (px) { return '500 ' + px + 'px Jost'; }, C.goldD, a(.5), 0, 5);
     var art = IMG.together;
     if (art) {
       var aw = 880, ah = aw * art.height / art.width, s = .94 + .06 * a(.6, 1.6);
@@ -398,7 +401,7 @@
       var notes = (g.maybe_reason ? '<p class="g__note"><b>Maybe because</b>' + esc(g.maybe_reason) + '</p>' : '') +
         (g.message ? '<p class="g__note"><b>To ' + (g.message_to === 'families' ? 'the families' : 'you two') + '</b>' + esc(g.message) + '</p>' : '');
       return '<li class="g"><input class="g__sent" type="checkbox" title="Sent" aria-label="Sent to ' + esc(g.name) + '" data-sent="' + g.id + '"' + (g.sent_at ? ' checked' : '') + '>' +
-        '<div><div class="g__name">' + esc(g.name) + (g.native ? '<span class="g__native">' + esc(g.native) + '</span>' : '') + '</div><div class="g__meta">' + esc(meta) + '</div><div class="g__evs">' + evs + '</div></div>' +
+        '<div><div class="g__name">' + esc(g.name) + (g.family === true || g.family === 'yes' ? ' <small>&amp; family</small>' : '') + (g.native ? '<span class="g__native">' + esc(g.native) + '</span>' : '') + '</div><div class="g__meta">' + esc(meta) + '</div><div class="g__evs">' + evs + '</div></div>' +
         '<div class="g__side">' + st + (g.helper === 'yes' ? '<span class="st st--crew">Helping hand</span>' : '') +
         '<div class="g__acts"><button class="pill" data-act="share" data-id="' + g.id + '">Share</button><button class="pill" data-act="copy" data-id="' + g.id + '">Link</button><button class="pill" data-act="edit" data-id="' + g.id + '">Edit</button><button class="pill" data-act="del" data-id="' + g.id + '">Delete</button></div></div>' +
         (notes ? '<div class="g__notes">' + notes + '</div>' : '') + '</li>';

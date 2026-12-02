@@ -7,7 +7,7 @@
  */
 
 var GUEST_COLS = ['id', 'name', 'native', 'lang', 'side', 'events', 'max', 'phone', 'group', 'created', 'createdBy', 'sent_at', 'opened_at',
-                  'rsvp_status', 'rsvp_count', 'haldi', 'puja', 'sangeet', 'wedding', 'maybe_reason', 'message_to', 'message', 'helper', 'rsvp_at'];
+                  'rsvp_status', 'rsvp_count', 'haldi', 'puja', 'sangeet', 'wedding', 'maybe_reason', 'message_to', 'message', 'helper', 'rsvp_at', 'family'];
 var RSVP_COLS  = ['at', 'id', 'name', 'haldi', 'puja', 'sangeet', 'wedding', 'count', 'maybe_reason', 'message_to', 'message', 'helper', 'lang'];
 var ANSWERS = ['yes', 'maybe', 'no'];
 var EVENTS = ['haldi', 'puja', 'sangeet', 'wedding'];
@@ -97,7 +97,7 @@ function publicGuest(g) {
   var answers = {}, any = false;
   EVENTS.forEach(function (ev) { if (g[ev]) { answers[ev] = g[ev]; any = true; } });
   return {
-    name: g.name, native: g.native, lang: g.lang, side: g.side,
+    name: g.name, native: g.native, lang: g.lang, side: g.side, family: g.family === 'yes',
     events: String(g.events).split(',').map(function (s) { return s.trim(); }).filter(Boolean),
     max: Number(g.max) || 1,
     rsvp: any ? { answers: answers, count: Number(g.rsvp_count) || 1, maybeReason: g.maybe_reason, messageTo: g.message_to, message: g.message, helper: g.helper === 'yes' } : null
@@ -146,7 +146,7 @@ function addGuests(list, by) {
       var g = {
         id: id, name: clean(x.name), native: clean(x.native), lang: LANGS.indexOf(x.lang) > -1 ? x.lang : 'te-en',
         side: x.side === 'bride' ? 'bride' : 'groom', events: events.join(','), max: Math.max(1, Math.min(30, Number(x.max) || 1)),
-        phone: clean(x.phone, 20), group: clean(x.group, 40), created: new Date(), createdBy: clean(by, 20)
+        phone: clean(x.phone, 20), group: clean(x.group, 40), created: new Date(), createdBy: clean(by, 20), family: x.family ? 'yes' : ''
       };
       if (!g.name) return;
       values.push(GUEST_COLS.map(function (h) { return g[h] != null ? g[h] : ''; }));
@@ -167,6 +167,7 @@ function updateGuest(id, fields) {
   if ('side' in fields) allowed.side = fields.side === 'bride' ? 'bride' : 'groom';
   if ('max' in fields) allowed.max = Math.max(1, Math.min(30, Number(fields.max) || 1));
   if ('events' in fields) allowed.events = (fields.events || []).filter(function (e) { return EVENTS.indexOf(e) > -1; }).join(',');
+  if ('family' in fields) allowed.family = fields.family ? 'yes' : '';
   if ('sent' in fields) allowed.sent_at = fields.sent ? new Date() : '';
   setCells(g._row, allowed);
   return { ok: true };

@@ -136,3 +136,7 @@ textarea.inp { resize: vertical; }
   opacity: 0; pointer-events: none; transition: opacity .3s, translate .4s var(--ease);
 }
 .toast.show { opacity: 1; translate: -50% 0; }
+.check { display: flex; align-items: flex-start; gap: 10px; margin: 4px 0 2px; font-size: 15px; line-height: 1.4; cursor: pointer; }
+.check input { width: 18px; height: 18px; margin-top: 2px; accent-color: #8c2f5b; flex: none; }
+.check em { color: #8a7682; font-size: 13px; }
+.g__name small { font-weight: 400; font-size: .8em; color: #8a7682; }
