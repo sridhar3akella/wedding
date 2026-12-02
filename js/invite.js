@@ -251,11 +251,11 @@
   var cv = $('.fall'), ctx = cv.getContext('2d'), parts = [], raf = 0, dpr = Math.min(devicePixelRatio || 1, 2);
   function size() { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; }
   size(); addEventListener('resize', size);
-  var COLORS = ['#fffaf0', '#fffaf0', '#e9b9c4', '#e2c486', '#e8c9a0'];
+  var COLORS = ['#fffaf0', '#fffaf0', '#f8a3ba', '#f9b08c', '#f5cf6e', '#d98aae'];
   function make(x, y, vx, vy) {
-    var r = Math.random(), k = r < .4 ? 0 : r < .7 ? 1 : r < .88 ? 2 : 3; /* jasmine, rose petal, gold leaf, plum petal */
+    var r = Math.random(), k = r < .4 ? 0 : r < .7 ? 1 : r < .88 ? 2 : 3; /* jasmine, rose petal, coral petal, sun or bougainvillea */
     return { x: x, y: y, vx: vx, vy: vy, k: k, r: Math.random() * 6.3, vr: (Math.random() - .5) * .1, s: .8 + Math.random() * .7, w: Math.random() * 6.3,
-      c: k === 0 ? '#fffaf0' : k === 1 ? COLORS[2] : k === 2 ? COLORS[3] : COLORS[4] };
+      c: k === 3 ? COLORS[Math.random() < .5 ? 4 : 5] : COLORS[k + 1] };
   }
   function burst(x, y, n) {
     if (reduce) return;
@@ -350,7 +350,7 @@
     G.from('.wreath', { opacity: 0, scale: .92, duration: 1.3, ease: 'power3.out', scrollTrigger: { trigger: '.countdown', start: 'top 85%' } });
     G.from('.cd > div', { opacity: 0, y: 16, duration: .9, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: '.cd', start: 'top 90%' } });
     G.from('.night__frame', { opacity: 0, y: 40, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: '.night', start: 'top 75%' } });
-    G.from('.night__art', { yPercent: -12, ease: 'none', scrollTrigger: { trigger: '.night', start: 'top bottom', end: 'bottom top', scrub: .6 } });
+    G.fromTo('.night__art', { scale: 1.08 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.night', start: 'top bottom', end: 'center center', scrub: .6 } });
     G.from('.reply__card', { opacity: 0, y: 40, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '.reply', start: 'top 88%' } });
     ['.days > .h2', '.presence', '.love', '.sign'].forEach(function (s) { G.from(s, { opacity: 0, y: 20, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: s, start: 'top 92%' } }); });
   }

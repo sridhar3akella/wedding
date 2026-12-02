@@ -203,7 +203,7 @@
     ]).catch(function () {});
     return fontsReady;
   }
-  var C = { plum: '#5c4339', gold: '#b0853a', goldD: '#87632a', goldL: '#e2c486', ink: '#2b1a27', muted: '#6f5b68' };
+  var C = { plum: '#5c4339', gold: '#b0853a', goldD: '#9b5877', berry: '#8c2f5b', rose: '#f08aa6', goldL: '#e2c486', ink: '#2b1a27', muted: '#6f5b68' };
   function langsOf(g) { return ({ 'te-en': ['te', 'en'], te: ['te'], 'hi-en': ['hi', 'en'], en: ['en'] })[g.lang] || ['te', 'en']; }
   function fontFor(l, px, style) { return (style || '') + ' ' + px + 'px ' + (l === 'te' ? '"Telugu Display"' : l === 'hi' ? '"Hindi Display"' : 'Bodoni'); }
   function ease(x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); }
@@ -237,7 +237,8 @@
     ctx.font = 'italic 400 92px Bodoni'; var w1 = ctx.measureText('Manasa').width, w2 = ctx.measureText('Sridhar').width;
     ctx.font = '400 84px Pinyon'; var wa = ctx.measureText('&').width, gap = 22, total = w1 + w2 + wa + gap * 2, x = 540 - total / 2;
     ctx.fillStyle = C.plum; ctx.textAlign = 'left'; ctx.font = 'italic 400 92px Bodoni'; ctx.fillText('Manasa', x, y);
-    ctx.fillStyle = C.gold; ctx.font = '400 84px Pinyon'; ctx.fillText('&', x + w1 + gap, y + 6);
+    var ag = ctx.createLinearGradient(x + w1 + gap, 0, x + w1 + gap + wa, 0); ag.addColorStop(0, '#ff6f96'); ag.addColorStop(.52, '#ff9466'); ag.addColorStop(1, '#f2c14e');
+    ctx.fillStyle = ag; ctx.font = '400 84px Pinyon'; ctx.fillText('&', x + w1 + gap, y + 6);
     ctx.fillStyle = C.plum; ctx.font = 'italic 400 92px Bodoni'; ctx.fillText('Sridhar', x + w1 + wa + gap * 2, y); ctx.restore();
     if (P !== 'en') text(ctx, T.bride[P] + '  &  ' + T.groom[P], 1098, 32, function (px) { return fontFor(P, px); }, C.goldD, a(1.9));
     text(ctx, T.when.en.toUpperCase(), P !== 'en' ? 1168 : 1130, 22, function (px) { return '500 ' + px + 'px Jost'; }, C.ink, a(2.2), 0, 6);
@@ -249,7 +250,7 @@
     var out = [];
     for (var i = 0; i < n; i++) { var r = Math.random(), k = r < .4 ? 0 : r < .7 ? 1 : r < .88 ? 2 : 3;
       out.push({ x: Math.random() * 1080, y: -40 - Math.random() * 900, vx: (Math.random() - .5) * 1.6, vy: 2 + Math.random() * 3, r: Math.random() * 6, vr: (Math.random() - .5) * .12, s: 1.8 + Math.random() * 1.4, w: Math.random() * 6, k: k,
-        c: k === 0 ? '#fffaf0' : k === 1 ? '#e9b9c4' : k === 2 ? '#e2c486' : '#e8c9a0' }); }
+        c: k === 0 ? '#fffaf0' : k === 1 ? '#f8a3ba' : k === 2 ? '#f9b08c' : '#f5cf6e' }); }
     return out;
   }
   function stepPetals(ps) { ps.forEach(function (p) { p.vy = Math.min(p.vy + .12, 6); p.w += .06; p.x += p.vx + Math.sin(p.w) * 1.2; p.y += p.vy; p.r += p.vr; }); }
