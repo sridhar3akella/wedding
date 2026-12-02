@@ -8,7 +8,11 @@
   var gid = (params.get('g') || '').trim();
   var API = W.api[W.env];
   var guest = null, mode = 'te-en', homeMode = 'te-en', opened = false, revealed = false;
-  if (G && ST) G.registerPlugin(ST); else document.documentElement.classList.add('no-gsap');
+  if (G && ST) {
+    G.registerPlugin(ST);
+    G.config({ force3D: true }); /* animate on the GPU layer, never through layout */
+    ST.config({ ignoreMobileResize: true }); /* phones: the address bar hiding/showing must not recalculate every trigger mid-scroll */
+  } else document.documentElement.classList.add('no-gsap');
   function $(s) { return document.querySelector(s); }
   function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
 
@@ -329,13 +333,13 @@
       .to('.tie', { opacity: 0, filter: 'blur(10px)', scale: 1.04, duration: 1, ease: 'power2.inOut' }, .15)
       /* the courtyard appears, drifting gently closer */
       .fromTo('.house', { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1.02, duration: 1.6, ease: 'power2.out' }, .7)
-      .to('.house', { scale: 1, duration: 2.5, ease: 'none' }, 2.3)
+      .to('.house', { scale: 1, duration: 2, ease: 'none' }, 2.3)
       .add(function () { shower(46); }, 1.1)
       /* and dissolves into the page */
-      .add(function () { document.body.classList.remove('is-closed'); }, 2.9)
-      .to('.cover', { opacity: 0, duration: 1.6, ease: 'power2.inOut' }, 3.2) /* the painting itself melts into the page beneath */
-      .add(intro, 3.5)
-      .add(function () { document.body.classList.add('is-open'); openTl = null; }, 4.7);
+      .add(function () { document.body.classList.remove('is-closed'); }, 2.4)
+      .to('.cover', { opacity: 0, duration: 1.5, ease: 'power2.inOut' }, 2.7) /* the painting itself melts into the page beneath */
+      .add(intro, 2.95)
+      .add(function () { document.body.classList.add('is-open'); openTl = null; }, 4.2);
   }
   $('.cover__open').addEventListener('click', open);
 
@@ -364,8 +368,8 @@
     var items = $$('[data-rv]:not(.rv-bound)');
     items.forEach(function (n) { n.classList.add('rv-bound'); });
     if (!revealed) {
-      G.set(items, { opacity: 0, y: 36 });
-      ST.batch(items, { start: 'top 90%', once: true, onEnter: function (b) { G.to(b, { opacity: 1, y: 0, duration: 1, stagger: .1, ease: 'power3.out' }); } });
+      G.set(items, { opacity: 0, y: 24 });
+      ST.batch(items, { start: 'top 92%', once: true, onEnter: function (b) { G.to(b, { opacity: 1, y: 0, duration: 1.1, stagger: .08, ease: 'expo.out', overwrite: true }); } });
     }
     if (revealsBound) return; revealsBound = true;
     G.from('.together__frame', { opacity: 0, y: 40, scale: .96, duration: 1.4, ease: 'power3.out', scrollTrigger: { trigger: '.together', start: 'top 85%' } });
@@ -416,10 +420,10 @@
       /* the words on screen dissolve and re-ink in the other script */
       var sel = '.page .tx, .page [data-names], .page .tl__time, .page .tl__desc, .page .pill, .nudge > span';
       var out = $$(sel).filter(inView);
-      G.to(out, { opacity: 0, y: -6, filter: 'blur(3px)', duration: .22, stagger: .01, ease: 'power2.in', onComplete: function () {
-        G.set(out, { clearProps: 'opacity,transform,filter' });
+      G.to(out, { opacity: 0, y: -4, duration: .2, ease: 'power2.in', onComplete: function () {
+        G.set(out, { clearProps: 'opacity,transform' });
         swap();
-        G.fromTo($$(sel).filter(inView), { opacity: 0, y: 8, filter: 'blur(3px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: .55, stagger: .02, ease: 'power3.out', clearProps: 'filter,transform' });
+        G.fromTo($$(sel).filter(inView), { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: .6, stagger: .015, ease: 'expo.out', clearProps: 'transform' });
       } });
     });
   });

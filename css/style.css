@@ -42,7 +42,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; background: var(--ivory); }
+html { -webkit-text-size-adjust: 100%; background: var(--ivory); -webkit-tap-highlight-color: transparent; }
+img { -webkit-user-drag: none; }
 html.lenis, html.lenis body { height: auto; }
 body {
   margin: 0; font: 400 18px/1.65 var(--text); color: var(--ink); overflow-x: clip;
@@ -72,13 +73,9 @@ button { font: inherit; color: inherit; }
 
 /* ============================================================ the entrance: the painting is the envelope */
 .cover { position: fixed; inset: 0; z-index: 50; overflow: hidden; }
-.cover { background: radial-gradient(ellipse 90% 70% at 50% 45%, #fbf5ec, #f2e6d8); }
-.house { position: absolute; inset: 0; z-index: 1; opacity: 0; will-change: opacity, transform;
+.cover { background: var(--ivory); } /* exactly the page colour, so it runs seamlessly under the phone's status bar and toolbar */
+.house { position: absolute; inset: 0; z-index: 1; opacity: 0;
   background: #f2e6d8 url("../assets/art/backdrop.webp") 60% 62% / cover no-repeat; }
-.cover::after { /* paper grain and a soft vignette */
-  content: ""; position: absolute; inset: 0; z-index: 6; pointer-events: none; mix-blend-mode: multiply;
-  background: radial-gradient(ellipse 80% 70% at 50% 50%, transparent 60%, rgba(80, 30, 45, .12)),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .4 0 0 0 0 .35 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
 /* the ribbon: sheer chiffon across the envelope, the painted bow where the flaps meet */
 .tie { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
@@ -93,7 +90,7 @@ button { font: inherit; color: inherit; }
 /* a little name tag hung from the knot */
 .tag { position: absolute; left: 50%; top: 30%; z-index: 0; display: block; padding-top: min(44vw, 210px); transform-origin: 50% 0; translate: -50% 0; animation: swing 4s ease-in-out infinite; }
 .tag::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 30px; width: 1px; background: linear-gradient(#d9a868, #b88a4d); }
-.tag__in { position: relative; display: block; min-width: 150px; max-width: 64vw; padding: 16px 20px 12px; border-radius: 3px; text-align: center; rotate: 3deg; white-space: normal;
+.tag__in { position: relative; display: block; width: max-content; min-width: 150px; max-width: 72vw; padding: 16px 20px 12px; border-radius: 3px; text-align: center; rotate: 3deg; white-space: normal;
   background: linear-gradient(180deg, #fffdf8, #f6ecdf); box-shadow: 0 10px 22px -10px rgba(43, 16, 30, .6), inset 0 0 0 1px rgba(194, 154, 82, .35);
   font: italic 400 clamp(19px, 5.4vw, 24px)/1.25 var(--display); color: var(--plum); }
 .tag__in::before { content: ""; position: absolute; left: 50%; top: 6px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #e9dccb; box-shadow: inset 0 1px 1px rgba(0, 0, 0, .25); }
@@ -105,6 +102,7 @@ button { font: inherit; color: inherit; }
 @keyframes breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 .cover.is-going .tie__bow, .cover.is-going .tag, .cover.is-going .cover__tap { animation: none; }
 .cover.is-going { pointer-events: none; }
+.cover.is-going .house { will-change: opacity, transform; }
 body.is-open .cover { display: none; }
 
 /* ============================================================ petals */
@@ -129,7 +127,7 @@ body.is-open .cover { display: none; }
 .names .ch { display: inline-block; }
 .names .nat { display: block; margin-top: 6px; font: 400 clamp(18px, 4.6vw, 24px)/1.2 var(--display); letter-spacing: .02em; color: var(--gold-d); }
 .names .amp { touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: default; display: block; width: clamp(58px, 16vw, 96px); margin: -.02em auto .02em; }
-.names .amp .rings { display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 4px rgba(120, 80, 30, .22)); }
+.names .amp .rings { display: block; width: 100%; height: auto; }
 .rings { display: inline-block; width: auto; max-width: none; height: .62em; vertical-align: -.02em; margin: 0 .12em; }
 .names--native .n { font-style: normal; font-size: clamp(52px, min(14vw, 10svh), 110px); line-height: 1.2; }
 .date { margin: 18px 0 0; font: 500 12.5px/1.5 var(--label); letter-spacing: .3em; text-transform: uppercase; color: var(--ink); }
@@ -256,7 +254,7 @@ body.is-open .cover { display: none; }
 .tl__item { position: relative; display: grid; grid-template-columns: 1fr 34px 1fr; align-items: center; margin: 0 0 clamp(30px, 6vw, 50px); }
 .tl__dot { grid-column: 2; justify-self: center; width: 9px; height: 9px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 0 5px var(--ivory), 0 0 0 6px rgba(240, 138, 166, .35); }
 .tl__vis { grid-row: 1; display: grid; place-items: center; }
-.tl__vis img { width: min(40vw, 240px); height: auto; filter: drop-shadow(0 10px 14px rgba(43, 26, 39, .15)); }
+.tl__vis img { width: min(40vw, 240px); height: auto; }
 .tl__glyph { font: 400 clamp(30px, 9vw, 46px)/1.2 "Telugu Display", "Hindi Display", var(--display); color: var(--gold); opacity: .85; text-align: center; }
 .tl__txt { grid-row: 1; }
 .tl__item:nth-of-type(odd) .tl__vis { grid-column: 1; } .tl__item:nth-of-type(odd) .tl__txt { grid-column: 3; text-align: left; }
@@ -423,7 +421,7 @@ body.is-open .cover { display: none; }
 
 /* ============================================================ language: a quiet glyph that opens into three languages; tucks away while you scroll */
 .lang { position: fixed; z-index: 40; top: calc(12px + env(safe-area-inset-top)); right: 12px; display: flex; flex-direction: row-reverse; align-items: center;
-  border-radius: 999px; background: rgba(255, 251, 247, .62); -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+  border-radius: 999px; background: rgba(255, 251, 247, .94);
   box-shadow: inset 0 0 0 1px rgba(196, 106, 147, .22), 0 6px 18px -12px rgba(106, 33, 69, .5);
   opacity: 0; translate: 0 -12px; pointer-events: none; transition: opacity .5s, translate .6s var(--ease), background .3s; }
 body.is-open .lang { opacity: .92; translate: 0 0; pointer-events: auto; }
@@ -443,7 +441,7 @@ body.is-open .lang.is-tucked:not(.is-open) { opacity: 0; translate: 0 -60px; poi
 /* ============================================================ the reply nudge: a slim pill that keeps the RSVP within reach */
 .nudge { position: fixed; z-index: 39; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 28px);
   padding: 7px 7px 7px 18px; border-radius: 999px; text-decoration: none; white-space: nowrap;
-  background: rgba(255, 251, 247, .82); -webkit-backdrop-filter: blur(12px) saturate(1.2); backdrop-filter: blur(12px) saturate(1.2);
+  background: rgba(255, 251, 247, .96);
   box-shadow: 0 12px 30px -14px rgba(106, 33, 69, .55), inset 0 0 0 1px rgba(196, 106, 147, .25);
   translate: -50% 140%; opacity: 0; pointer-events: none; transition: translate .7s var(--ease), opacity .5s; }
 .nudge.is-on { translate: -50% 0; opacity: 1; pointer-events: auto; }
