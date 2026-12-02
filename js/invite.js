@@ -35,7 +35,12 @@
     }).join('') + '</span>';
   }
   function each(fn) { return '<span class="tx">' + L().slice(0, 1).map(function (l, i) { return span(l, fn(l), i); }).join('') + '</span>'; }
-  function nameIn(l) { return guest ? esc(l !== 'en' && guest.native ? guest.native : guest.name) : ''; }
+  var SCRIPT = { te: /[\u0C00-\u0C7F]/, hi: /[\u0900-\u097F]/ };
+  function nameIn(l) { /* use the native spelling only when it is written in this language's script */
+    if (!guest) return '';
+    var n = guest.native && SCRIPT[l] && SCRIPT[l].test(guest.native) ? guest.native : guest.name;
+    return esc(n);
+  }
   function nameVars() { return { en: { name: nameIn('en') }, te: { name: nameIn('te') }, hi: { name: nameIn('hi') } }; }
   function chars(s) { return s.split('').map(function (c) { return '<span class="ch">' + esc(c) + '</span>'; }).join(''); }
 
@@ -59,7 +64,17 @@
     var sign = $('[data-sign]'), latin = P === 'en' || two;
     sign.lang = latin ? 'en' : P;
     sign.innerHTML = latin ? 'Manasa &amp; Sridhar' : T.bride[P] + ' &amp; ' + T.groom[P];
-    var tv = W.venues.tivoli;
+    var tv = W.venues.tivoli, here = myEvents().filter(function (e) { return e.venue === 'tivoli'; });
+    $('.night').hidden = !here.length;
+    if (here.length) {
+      var NM = { en: { puja: 'the Puja', sangeet: 'the Sangeet', wedding: 'the Wedding' }, te: { puja: 'పూజ', sangeet: 'సంగీత్', wedding: 'పెళ్లి' }, hi: { puja: 'पूजा', sangeet: 'संगीत', wedding: 'शादी' } };
+      $('[data-venue-note]').innerHTML = each(function (l) {
+        var n = here.map(function (e) { return NM[l][e.id]; }), last = n.pop();
+        var list = n.length ? n.join(', ') + (l === 'en' ? ' and ' : l === 'hi' ? ' और ' : ', ') + last : last;
+        if (l === 'en') list = list.charAt(0).toUpperCase() + list.slice(1);
+        return T[here.length > 1 ? 'venueNote' : 'venueNote1'][l].replace('{list}', list);
+      });
+    }
     var vm = $('[data-venue-map]'); vm.href = tv.map; vm.lang = P; vm.innerHTML = PIN + T.directions[P];
     tickCount(); renderDays(); renderRsvp(); renderLang();
   }
@@ -99,6 +114,15 @@
         '<p class="tl__date">' + each(function (l) { return fmtDate(date, l); }) + '</p></div>' +
         byDate[date].map(function (ev) {
           var v = venueOf(ev);
+          if (ev.id === 'wedding') return '<div class="tl__item tl__item--star" data-rv><span class="tl__dot" aria-hidden="true"></span><div class="tl__star">' +
+            '<p class="tl__badge" lang="' + P + '">' + T.star[P] + '</p>' +
+            '<div class="tl__vis"><img src="assets/art/v-wedding.webp" alt="" loading="lazy"></div>' +
+            '<h3 class="tl__name">' + tx(ev.id) + '</h3>' +
+            '<p class="tl__time" lang="' + P + '">' + fmtTime(ev, P) + '</p>' +
+            '<p class="tl__where">' + each(function (l) { return v[l] || v.en; }) + '</p>' +
+            '<p class="tl__desc" lang="' + P + '">' + (T.weddingD[P] || T.weddingD.en) + '</p>' +
+            '<div class="tl__acts">' + (v.map ? '<a class="pill" lang="' + P + '" href="' + v.map + '" target="_blank" rel="noopener">' + PIN + T.directions[P] + '</a>' : '') +
+            '<button class="pill" lang="' + P + '" type="button" data-ics="wedding">' + CAL + T.calendar[P] + '</button></div></div></div>';
           return '<div class="tl__item" data-rv>' +
             '<div class="tl__vis"><img src="assets/art/v-' + ev.id + '.webp" alt="" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;tl__glyph&quot; lang=&quot;' + script + '&quot;>' + T[ev.id][script] + '</span>\'"></div>' +
             '<span class="tl__dot" aria-hidden="true"></span>' +
@@ -185,6 +209,7 @@
     }
   });
   function showDone(on, animate) {
+    if (window.T) setTimeout(renderNudge, 0);
     form.hidden = on; done.hidden = !on;
     if (!on) return;
     var a = rg().rsvp.answers;
@@ -285,7 +310,18 @@
     if (!raf) ctx.clearRect(0, 0, innerWidth, innerHeight);
   }
 
-  /* ================================================================ opening: the ribbon melts away, the four flaps fold back onto the page */
+  /* ================================================================ opening: untie the ribbon at the door, walk in, open the envelope */
+  var ART = { w: 941, h: 1672, px: .60, py: .62 }; /* the courtyard painting, and how it is cropped (object-position) */
+  function onArt(fx, fy) { /* a point on the painting -> a point on this screen */
+    var k = Math.max(innerWidth / ART.w, innerHeight / ART.h);
+    return { x: (innerWidth - ART.w * k) * ART.px + ART.w * k * fx, y: (innerHeight - ART.h * k) * ART.py + ART.h * k * fy };
+  }
+  function placeTie() { /* tie the ribbon across the painted doorway, between its garlanded posts */
+    var l = onArt(.355, .545), r = onArt(.885, .545), k = onArt(.615, .545), c = $('.cover');
+    c.style.setProperty('--bx', l.x + 'px'); c.style.setProperty('--bw', (r.x - l.x) + 'px');
+    c.style.setProperty('--by', l.y + 'px'); c.style.setProperty('--kx', k.x + 'px');
+  }
+  placeTie(); addEventListener('resize', function () { if (!opened) placeTie(); });
   var openTl = null;
   function open() {
     if (opened) { if (openTl) openTl.timeScale(3); return; } /* a second tap hurries it along */
@@ -296,25 +332,33 @@
     G.set('.fig--groom', { xPercent: -24, opacity: 0 }); G.set('.fig--bride', { xPercent: 24, opacity: 0 });
     G.set('.names .ch, .names--native .n', { yPercent: 110, opacity: 0 });
     G.set('.hero__text > *:not(.names)', { opacity: 0, y: 14 });
-    var soft = 'power2.inOut', tl = openTl = G.timeline();
+    var door = onArt(.615, .57), scene = $('.scene'), soft = 'power2.inOut';
+    scene.style.setProperty('--door', door.x + 'px ' + door.y + 'px');
+    var tl = openTl = G.timeline();
     tl.to('.cover__tap', { opacity: 0, duration: .4 }, 0)
-      /* the ribbon doesn't fight: it simply dissolves, like chiffon slipping off */
-      .to('.tie__bow', { scale: 1.06, y: -8, duration: .5, ease: 'sine.out' }, 0)
-      .to('.tie', { opacity: 0, filter: 'blur(10px)', scale: 1.04, duration: 1.05, ease: soft }, .15)
-      .to('.folds', { opacity: 0, duration: .6 }, .5)
-      /* the flaps, top first as on a real envelope, then the bottom, then the sides */
-      .add(function () { document.body.classList.remove('is-closed'); }, .9)
-      .to('.flap--t', { rotateX: 180, duration: 1.3, ease: soft }, .95)
-      .to('.flap--t .flap__face i', { opacity: .45, duration: .65, ease: 'power1.in' }, .95)
-      .to('.flap--b', { rotateX: -180, duration: 1.3, ease: soft }, 1.2)
-      .to('.flap--b .flap__face i', { opacity: .4, duration: .65, ease: 'power1.in' }, 1.2)
-      .to('.flap--l', { rotateY: -180, duration: 1.3, ease: soft }, 1.42)
-      .to('.flap--r', { rotateY: 180, duration: 1.3, ease: soft }, 1.42)
-      .to('.flap--l .flap__face i, .flap--r .flap__face i', { opacity: .35, duration: .65, ease: 'power1.in' }, 1.42)
-      .add(function () { shower(46); }, 1.3)
-      .add(intro, 1.55)
-      .to('.cover', { opacity: 0, duration: .5, ease: 'power1.out' }, 2.45)
-      .add(function () { document.body.classList.add('is-open'); openTl = null; });
+      /* the ribbon across the door melts away */
+      .to('.tie__bow', { scale: 1.06, y: -6, duration: .45, ease: 'sine.out' }, 0)
+      .to('.tie', { opacity: 0, filter: 'blur(8px)', duration: .9, ease: soft }, .12)
+      /* and we walk in through the doors, towards the light */
+      .to(scene, { scale: 3.4, transformOrigin: door.x + 'px ' + door.y + 'px', duration: 2.5, ease: 'power2.inOut' }, .6)
+      .to('.scene__soft', { opacity: 1, duration: 1.1, ease: 'power1.in' }, 1.7)
+      .to('.scene__glow', { opacity: .75, duration: 1.2, ease: 'power1.in' }, 1.9)
+      /* an envelope is waiting inside */
+      .fromTo('.env', { opacity: 0, y: 50, scale: .9, rotate: -2 }, { opacity: 1, y: 0, scale: 1, rotate: 0, duration: 1.1, ease: 'power3.out' }, 2.75)
+      .to('.env__seal', { scale: 1.25, opacity: 0, duration: .45, ease: 'power2.in' }, 4.0)
+      .to('.env__flap', { rotateX: 180, duration: 1, ease: soft }, 4.15)
+      .set('.env__card', { visibility: 'visible' }, 4.3)
+      .set('.env__flap', { zIndex: 0 }, 4.7)
+      .to('.env__card', { yPercent: -58, duration: .95, ease: 'power3.out' }, 4.85)
+      .add(function () { shower(50); }, 5.0)
+      /* the card comes forward and becomes the page */
+      .set('.env__card', { zIndex: 6 }, 5.75)
+      .to('.env__back, .env__pocket, .env__flap', { opacity: 0, y: 40, duration: .7, ease: 'power2.in' }, 5.75)
+      .to('.env__card', { yPercent: -20, scale: 3.2, opacity: 0, duration: 1.05, ease: 'power2.in' }, 5.8)
+      .add(function () { document.body.classList.remove('is-closed'); }, 5.9)
+      .to('.cover', { opacity: 0, duration: .8, ease: 'power1.inOut' }, 6.05)
+      .add(intro, 6.15)
+      .add(function () { document.body.classList.add('is-open'); openTl = null; }, 6.85);
   }
   $('.cover__open').addEventListener('click', open);
 
@@ -363,51 +407,73 @@
     ['.days > .h2', '.presence', '.love', '.sign'].forEach(function (s) { G.from(s, { opacity: 0, y: 20, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: s, start: 'top 92%' } }); });
   }
 
-  /* ================================================================ the language switch */
-  var NAMES = { te: 'తెలుగు', hi: 'हिन्दी', en: 'English' };
-  function otherMode() { return homeMode === 'en' ? 'te-en' : 'en'; }
-  function glyph(m) { var p = MODES[m][0]; return p === 'te' ? 'అ' : p === 'hi' ? 'अ' : 'A'; }
-  var langBtn = $('.lang'), optA = $('[data-lang-a]'), optB = $('[data-lang-b]'), blob = $('.lang__blob');
+  /* ================================================================ language: a quiet glyph that opens into three languages */
+  var langBox = $('.lang'), langCur = $('.lang__cur');
+  function modeFor(l) { return MODES[homeMode][0] === l ? homeMode : l === 'en' ? 'en' : l + '-en'; }
   function renderLang() {
-    var a = homeMode, b = otherMode(), onB = mode !== homeMode;
-    optA.textContent = glyph(a); optA.lang = MODES[a][0];
-    optB.textContent = glyph(b); optB.lang = MODES[b][0];
-    optA.classList.toggle('is-on', !onB); optB.classList.toggle('is-on', onB);
-    if (!langBtn.dataset.busy) blob.style.transform = 'translateX(' + (onB ? 38 : 0) + 'px)';
-    var to = MODES[onB ? a : b][0];
-    $('[data-lang-hint]').innerHTML = '<span lang="' + to + '">' + NAMES[to] + '</span>';
+    var P = L()[0];
+    $('[data-lang-cur]').innerHTML = '<span lang="' + P + '">' + (P === 'te' ? 'అ' : P === 'hi' ? 'अ' : 'A') + '</span>';
+    $$('.lang__menu button').forEach(function (b) { b.classList.toggle('is-on', b.dataset.l === P); });
+    renderNudge();
   }
-  function afterOpen() { /* introduce the switch once: it opens out to say what it does, then tucks away */
-    setTimeout(function () { langBtn.classList.add('is-hint'); }, 1600);
-    setTimeout(function () { langBtn.classList.remove('is-hint'); }, 5200);
-  }
+  function afterOpen() { watchScroll(); }
   function inView(n) { var r = n.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; }
-  langBtn.addEventListener('click', function () {
-    var next = mode === homeMode ? otherMode() : homeMode, onB = next !== homeMode;
-    try { localStorage.setItem('lang:' + (gid || '_'), next); } catch (e) {}
-    langBtn.classList.remove('is-hint');
-    var swap = function () {
-      mode = next; revealed = true; render();
-      $$('[data-rv]').forEach(function (n) { n.style.opacity = 1; n.style.transform = 'none'; });
-      $$('.names .ch, .names--native .n').forEach(function (n) { n.style.opacity = 1; n.style.transform = 'none'; });
-      if (ST) ST.refresh();
-    };
-    if (!G || reduce) { swap(); return; }
-    /* the bubble stretches across like a drop of ink, and a few petals pop out of it */
-    langBtn.dataset.busy = 1;
-    G.timeline({ onComplete: function () { delete langBtn.dataset.busy; } })
-      .to(blob, { x: onB ? 38 : 0, duration: .7, ease: 'elastic.out(1, .55)' })
-      .fromTo(blob, { scaleX: 1.45, scaleY: .82 }, { scaleX: 1, scaleY: 1, duration: .6, ease: 'elastic.out(1.2, .4)' }, 0);
-    optA.classList.toggle('is-on', !onB); optB.classList.toggle('is-on', onB);
-    var r = blob.getBoundingClientRect(); setTimeout(function () { burst(r.left + (onB ? 38 : 0) + 19, r.bottom, 14); }, 150);
-    /* the words on screen dissolve and re-ink in the other script */
-    var out = $$('.page .tx, .page [data-names], .page .tl__time, .page .tl__desc, .page .pill').filter(inView);
-    G.to(out, { opacity: 0, y: -6, filter: 'blur(3px)', duration: .22, stagger: .012, ease: 'power2.in', onComplete: function () {
-      G.set(out, { clearProps: 'opacity,transform,filter' });
-      swap();
-      var inn = $$('.page .tx, .page [data-names], .page .tl__time, .page .tl__desc, .page .pill').filter(inView);
-      G.fromTo(inn, { opacity: 0, y: 8, filter: 'blur(3px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: .55, stagger: .02, ease: 'power3.out', clearProps: 'filter,transform' });
-    } });
+  var langTimer;
+  function closeLang() { langBox.classList.remove('is-open'); langCur.setAttribute('aria-expanded', 'false'); }
+  langCur.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var on = !langBox.classList.contains('is-open');
+    langBox.classList.toggle('is-open', on); langCur.setAttribute('aria-expanded', String(on));
+    clearTimeout(langTimer); if (on) langTimer = setTimeout(closeLang, 6000);
+  });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.lang')) closeLang(); });
+  $$('.lang__menu button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var next = modeFor(b.dataset.l);
+      clearTimeout(langTimer); setTimeout(closeLang, 450);
+      if (next === mode) return;
+      try { localStorage.setItem('lang:' + (gid || '_'), next); } catch (e) {}
+      $$('.lang__menu button').forEach(function (x) { x.classList.toggle('is-on', x === b); });
+      var swap = function () {
+        mode = next; revealed = true; render();
+        $$('[data-rv]').forEach(function (n) { n.style.opacity = 1; n.style.transform = 'none'; });
+        $$('.names .ch, .names--native .n').forEach(function (n) { n.style.opacity = 1; n.style.transform = 'none'; });
+        if (ST) ST.refresh();
+      };
+      if (!G || reduce) { swap(); return; }
+      /* the words on screen dissolve and re-ink in the other script */
+      var sel = '.page .tx, .page [data-names], .page .tl__time, .page .tl__desc, .page .pill, .nudge > span';
+      var out = $$(sel).filter(inView);
+      G.to(out, { opacity: 0, y: -6, filter: 'blur(3px)', duration: .22, stagger: .01, ease: 'power2.in', onComplete: function () {
+        G.set(out, { clearProps: 'opacity,transform,filter' });
+        swap();
+        G.fromTo($$(sel).filter(inView), { opacity: 0, y: 8, filter: 'blur(3px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: .55, stagger: .02, ease: 'power3.out', clearProps: 'filter,transform' });
+      } });
+    });
+  });
+
+  /* ================================================================ the reply nudge, and tucking the language glyph away while scrolling */
+  var nudge = $('.nudge'), replySec = document.getElementById('rsvp');
+  function replied() { var g = guest || openGuest; return !!(g && g.rsvp); }
+  function renderNudge() {
+    var P = L()[0], done = replied();
+    $('[data-nudge-q]').innerHTML = '<span lang="' + P + '">' + T[done ? 'nudgeDone' : 'nudgeQ'][P] + '</span>';
+    $('[data-nudge-go]').textContent = T[done ? 'nudgeEdit' : 'nudgeGo'][P]; $('[data-nudge-go]').lang = P;
+    $('[data-nudge-q]').lang = P;
+    nudge.classList.toggle('is-done', done);
+  }
+  var lastY = 0, ticking = false;
+  function onScroll() {
+    var y = scrollY, r = replySec.getBoundingClientRect(), nearReply = r.top < innerHeight * .9 && r.bottom > 0;
+    var past = y > innerHeight * .85, atEnd = innerHeight + y > document.documentElement.scrollHeight - 40;
+    nudge.classList.toggle('is-on', past && !nearReply && !atEnd && !(replied() && y > lastY + 2));
+    if (Math.abs(y - lastY) > 6) langBox.classList.toggle('is-tucked', y > lastY && y > 120);
+    lastY = y; ticking = false;
+  }
+  function watchScroll() { addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true }); onScroll(); }
+  nudge.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (lenis) lenis.scrollTo(replySec, { offset: -10, duration: 1.6 }); else replySec.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
   /* ================================================================ go */

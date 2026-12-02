@@ -220,7 +220,7 @@
   /* t = seconds into the animation; 99 draws the finished still */
   function drawCard(ctx, g, t, petals) {
     var w = 1080, h = 1350, L = langsOf(g), P = L[0], two = L.length > 1, a = function (t0, d) { return ease((t - t0) / (d || .9)); };
-    var nm = function (l) { return l !== 'en' && g.native ? g.native : g.name; };
+    var nm = function (l) { var re = l === 'te' ? /[\u0C00-\u0C7F]/ : l === 'hi' ? /[\u0900-\u097F]/ : null; return re && g.native && re.test(g.native) ? g.native : g.name; };
     ctx.clearRect(0, 0, w, h);
     var bg = ctx.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#fdf9f2'); bg.addColorStop(1, '#f5ecdc'); ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
     bloom(ctx, 540, 560, 520, 'rgba(242,221,211,.9)'); bloom(ctx, 760, 700, 360, 'rgba(226,196,134,.35)'); bloom(ctx, 300, 520, 320, 'rgba(110,46,96,.07)');
