@@ -16,14 +16,11 @@
   $$('img[data-fallback]').forEach(function (im) { im.addEventListener('error', function () { if (im.dataset.fallback) { var f = im.dataset.fallback; im.dataset.fallback = ''; im.src = f; } }, { once: false }); if (im.complete && !im.naturalWidth && im.dataset.fallback) { var f = im.dataset.fallback; im.dataset.fallback = ''; im.src = f; } });
   $$('img[data-optional]').forEach(function (im) {
     var host = im.closest('.wreath, .night, .ribbon');
-    var ok = function () { if (host) host.classList.add('has-art'); }, bad = function () { im.remove(); if (host && host.classList.contains('ribbon')) knot(host); };
+    var ok = function () { if (host) host.classList.add('has-art'); }, bad = function () { im.remove(); };
     if (im.complete) { if (im.naturalWidth) ok(); else bad(); } else { im.addEventListener('load', ok); im.addEventListener('error', bad); }
   });
   var flapImg = $('img[data-flap]'); /* until the painted backdrop arrives, the flap is plum damask */
   if (flapImg) { var noFlap = function () { $('.env__flap').classList.add('no-art'); }; if (flapImg.complete && !flapImg.naturalWidth) noFlap(); else flapImg.addEventListener('error', noFlap); }
-  function knot(host) { /* a satin knot for the ribbon until the painted bow arrives */
-    var k = document.createElement('span'); k.className = 'ribbon__knot'; k.innerHTML = '<i></i><i></i><b></b>'; host.appendChild(k);
-  }
 
   /* ================================================================ text */
   var MODES = { 'te-en': ['te', 'en'], te: ['te'], 'hi-en': ['hi', 'en'], en: ['en'] };
@@ -67,7 +64,7 @@
     var tv = W.venues.tivoli;
     $('[data-venue-name]').innerHTML = each(function (l) { return tv[l] || tv.en; });
     var vm = $('[data-venue-map]'); vm.href = tv.map; vm.lang = P; vm.innerHTML = PIN + T.directions[P];
-    tickCount(); renderDays(); renderRsvp(); renderCoin();
+    tickCount(); renderDays(); renderRsvp(); renderLang();
   }
 
   /* ================================================================ dates */
@@ -93,7 +90,7 @@
   /* ================================================================ the celebrations */
   var PIN = '<svg viewBox="0 0 16 16"><path d="M8 15 s5 -5.2 5 -8.6 A5 5 0 0 0 3 6.4 C3 9.8 8 15 8 15 Z"/><circle cx="8" cy="6.4" r="1.8"/></svg>';
   var CAL = '<svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 7 h12 M5.5 1.5 v3 M10.5 1.5 v3"/></svg>';
-  function myEvents() { var ids = guest ? guest.events : ['wedding']; return W.events.filter(function (e) { return ids.indexOf(e.id) > -1; }); }
+  function myEvents() { var ids = guest ? guest.events : W.events.map(function (e) { return e.id; }); return W.events.filter(function (e) { return ids.indexOf(e.id) > -1; }); }
   function venueOf(ev) { return W.venues[ev.venue === 'home' ? (guest && guest.side === 'bride' ? 'bride' : 'groom') : ev.venue]; }
 
   function renderDays() {
@@ -283,31 +280,60 @@
     if (!raf) ctx.clearRect(0, 0, innerWidth, innerHeight);
   }
 
-  /* ================================================================ opening */
+  /* ================================================================ opening: untie, open, step into the courtyard */
+  function doorPoint() { /* where the courtyard's doors are on this screen (object-fit: cover, positioned 60% 62%) */
+    var iw = 941, ih = 1672, vw = innerWidth, vh = innerHeight, k = Math.max(vw / iw, vh / ih);
+    return { x: (vw - iw * k) * .60 + iw * k * .615, y: (vh - ih * k) * .62 + ih * k * .58 };
+  }
+  var openTl = null;
   function open() {
-    if (opened) return; opened = true;
+    if (opened) { if (openTl) openTl.timeScale(3.2); return; } /* a second tap hurries it along */
+    opened = true;
     if (API && gid) post({ action: 'opened', id: gid }).catch(function () {});
-    if (!G || reduce) { document.body.classList.remove('is-closed'); document.body.classList.add('is-open'); return; }
+    if (!G || reduce) { document.body.classList.remove('is-closed'); document.body.classList.add('is-open'); afterOpen(); return; }
+    $('.cover').classList.add('is-going');
     G.set('.fig--groom', { xPercent: -30, opacity: 0 }); G.set('.fig--bride', { xPercent: 30, opacity: 0 });
     G.set('.names .ch, .names--native .n', { yPercent: 110, opacity: 0 });
-    var tl = G.timeline({ defaults: { ease: 'power3.inOut' } });
-    tl.to('.env__pocket > *', { opacity: 0, y: 10, duration: .4, stagger: .04, ease: 'power2.in' })
-      .to('.ribbon__bow, .ribbon__knot', { y: -46, scale: 1.12, rotate: -14, opacity: 0, duration: .7, ease: 'back.in(1.4)' }, '<.1')
-      .to('.ribbon__band--l', { scaleX: 0, duration: .8 }, '<.25')
-      .to('.ribbon__band--r', { scaleX: 0, duration: .8 }, '<')
-      .to('.env__flap', { rotateX: 180, duration: 1.1, ease: 'power2.inOut' }, '-=.35')
-      .set('.env__flap', { zIndex: 1 }, '-=.55')
-      .to('.env__letter', { yPercent: -30, duration: 1, ease: 'power3.out' }, '-=.2')
-      .add(function () { shower(80); }, '<.2')
-      .to('.env__pocket', { yPercent: 105, duration: 1.1, ease: 'power3.in' }, '+=.1')
-      .to('.env__flap, .env__inside', { opacity: 0, duration: .8 }, '<.2')
-      .to('.env__letter', { yPercent: -10, scaleX: 1.2, scaleY: 1.4, opacity: 0, duration: 1.1, ease: 'power2.in' }, '<.2')
-      .to('.cover', { opacity: 0, duration: .9, ease: 'power1.inOut', onStart: function () { document.body.classList.remove('is-closed'); } }, '-=.7')
-      .add(function () { document.body.classList.add('is-open'); }, '-=.1')
-      .add(intro, '-=1');
+    var d = doorPoint(), scene = $('.scene');
+    scene.style.setProperty('--door', d.x + 'px ' + d.y + 'px');
+    var tl = openTl = G.timeline({ defaults: { ease: 'power3.inOut' } });
+    tl.to('.env__pocket > *', { opacity: 0, y: 10, duration: .35, stagger: .04, ease: 'power2.in' })
+      /* a little tug on the bow ... */
+      .to('.ribbon__bow', { scale: .9, rotate: -4, duration: .16, ease: 'power2.in' }, 0)
+      .to('.ribbon__bow', { scale: 1.08, rotate: 3, y: -12, duration: .22, ease: 'power2.out' })
+      .to('.band--l', { rotate: -5, duration: .22, ease: 'power2.out' }, '<')
+      .to('.band--r', { rotate: 5, duration: .22, ease: 'power2.out' }, '<')
+      .to('.env', { y: 5, duration: .1, yoyo: true, repeat: 1, ease: 'power1.inOut' }, '<')
+      /* ... it comes loose and drops away, and the band slides off round the sides */
+      .to('.ribbon', { y: innerHeight * .75, rotate: 28, duration: 1, ease: 'power2.in' }, '>-.02')
+      .to('.ribbon__bow', { scaleX: .7, scaleY: 1.15, opacity: 0, duration: 1, ease: 'power1.in' }, '<')
+      .to('.band--l', { xPercent: -104, rotate: -1, duration: .85, ease: 'power3.in' }, '<.08')
+      .to('.band--r', { xPercent: 104, rotate: 1, duration: .85, ease: 'power3.in' }, '<')
+      .add(function () { var r = $('.env').getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height * .58, 22); }, '<.1')
+      /* the flap lifts, the letter rises */
+      .to('.env__flap', { rotateX: 180, duration: 1, ease: 'power2.inOut' }, '-=.35')
+      .set('.env__flap', { zIndex: 1 }, '-=.5')
+      .to('.env__letter', { yPercent: -34, duration: .95, ease: 'power3.out' }, '-=.25')
+      .add(function () { shower(70); }, '<.2')
+      /* the envelope slips away; the courtyard comes into focus behind the letter */
+      .to('.env__pocket', { yPercent: 110, duration: 1, ease: 'power3.in' }, '+=.25')
+      .to('.env__flap, .env__inside', { opacity: 0, duration: .7 }, '<.15')
+      .to('.scene__soft', { opacity: 0, duration: 1.3, ease: 'power2.inOut' }, '<')
+      .add(function () { scene.classList.add('is-clear'); }, '<')
+      .to('.env__letter', { y: -40, scale: 1.12, opacity: 0, duration: 1, ease: 'power2.in' }, '<.25')
+      /* welcome ... */
+      .fromTo('.scene__words', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .9, ease: 'power3.out' }, '-=.35')
+      /* ... and in through the doors */
+      .to('.scene', { scale: 3, transformOrigin: d.x + 'px ' + d.y + 'px', duration: 1.9, ease: 'power3.in' }, '+=.55')
+      .to('.scene__words', { opacity: 0, y: -24, scale: 1.1, duration: .6, ease: 'power2.in' }, '<')
+      .to('.scene__glow', { opacity: 1, duration: 1.2, ease: 'power2.in' }, '<.6')
+      .to('.cover', { opacity: 0, duration: .7, ease: 'power1.inOut', onStart: function () { document.body.classList.remove('is-closed'); } }, '-=.35')
+      .add(function () { document.body.classList.add('is-open'); openTl = null; }, '-=.05')
+      .add(intro, '-=.75');
   }
   $('.cover__open').addEventListener('click', open);
   $('.ribbon').addEventListener('click', open);
+  $('.cover').addEventListener('click', function (e) { if (opened && !e.target.closest('button')) open(); });
 
   function intro() {
     var tl = G.timeline({ defaults: { ease: 'power3.out' } });
@@ -317,8 +343,8 @@
       .from('.names .nat', { opacity: 0, y: 10, duration: .9, stagger: .12 }, .8)
       .from('.names .amp', { scale: .4, opacity: 0, duration: 1, ease: 'back.out(1.8)' }, .7)
       .from('.date', { opacity: 0, y: 10, duration: .9 }, 1)
-      .from('.coin', { rotateY: 360, duration: 1.2 }, 1.1);
-    bindReveals(); scrollFx();
+      ;
+    bindReveals(); scrollFx(); afterOpen();
   }
 
   /* ================================================================ scroll */
@@ -330,9 +356,8 @@
       G.ticker.add(function (t) { lenis.raf(t * 1000); }); G.ticker.lagSmoothing(0);
     }
     var hero = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: .6 };
-    G.to('.fig--groom', { y: 60, ease: 'none', scrollTrigger: hero });
-    G.to('.fig--bride', { y: 90, ease: 'none', scrollTrigger: hero });
-    G.to('.hero__text', { y: -40, ease: 'none', scrollTrigger: hero });
+    /* the figures never move down (that clipped their feet); the names lift away a touch faster */
+    G.to('.hero__text', { y: -50, opacity: .2, ease: 'none', scrollTrigger: hero });
   }
   var revealsBound = false;
   function bindReveals() {
@@ -355,18 +380,29 @@
     ['.days > .h2', '.presence', '.love', '.sign'].forEach(function (s) { G.from(s, { opacity: 0, y: 20, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: s, start: 'top 92%' } }); });
   }
 
-  /* ================================================================ the coin */
+  /* ================================================================ the language switch */
+  var NAMES = { te: 'తెలుగు', hi: 'हिन्दी', en: 'English' };
   function otherMode() { return homeMode === 'en' ? 'te-en' : 'en'; }
   function glyph(m) { var p = MODES[m][0]; return p === 'te' ? 'అ' : p === 'hi' ? 'अ' : 'A'; }
-  function renderCoin() {
-    var f = $('[data-coin-front]'), b = $('[data-coin-back]');
-    f.textContent = glyph(homeMode); f.lang = MODES[homeMode][0];
-    b.textContent = glyph(otherMode()); b.lang = MODES[otherMode()][0];
+  var langBtn = $('.lang'), optA = $('[data-lang-a]'), optB = $('[data-lang-b]'), blob = $('.lang__blob');
+  function renderLang() {
+    var a = homeMode, b = otherMode(), onB = mode !== homeMode;
+    optA.textContent = glyph(a); optA.lang = MODES[a][0];
+    optB.textContent = glyph(b); optB.lang = MODES[b][0];
+    optA.classList.toggle('is-on', !onB); optB.classList.toggle('is-on', onB);
+    if (!langBtn.dataset.busy) blob.style.transform = 'translateX(' + (onB ? 38 : 0) + 'px)';
+    var to = MODES[onB ? a : b][0];
+    $('[data-lang-hint]').innerHTML = '<span lang="' + to + '">' + NAMES[to] + '</span>';
   }
-  $('.coin').addEventListener('click', function () {
-    var c = this, next = mode === homeMode ? otherMode() : homeMode;
-    c.classList.toggle('is-flipped', next !== homeMode);
+  function afterOpen() { /* introduce the switch once: it opens out to say what it does, then tucks away */
+    setTimeout(function () { langBtn.classList.add('is-hint'); }, 1600);
+    setTimeout(function () { langBtn.classList.remove('is-hint'); }, 5200);
+  }
+  function inView(n) { var r = n.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; }
+  langBtn.addEventListener('click', function () {
+    var next = mode === homeMode ? otherMode() : homeMode, onB = next !== homeMode;
     try { localStorage.setItem('lang:' + (gid || '_'), next); } catch (e) {}
+    langBtn.classList.remove('is-hint');
     var swap = function () {
       mode = next; revealed = true; render();
       $$('[data-rv]').forEach(function (n) { n.style.opacity = 1; n.style.transform = 'none'; });
@@ -374,7 +410,21 @@
       if (ST) ST.refresh();
     };
     if (!G || reduce) { swap(); return; }
-    G.to('.page', { opacity: 0, duration: .25, ease: 'power2.in', onComplete: function () { swap(); G.to('.page', { opacity: 1, duration: .45, ease: 'power2.out' }); } });
+    /* the bubble stretches across like a drop of ink, and a few petals pop out of it */
+    langBtn.dataset.busy = 1;
+    G.timeline({ onComplete: function () { delete langBtn.dataset.busy; } })
+      .to(blob, { x: onB ? 38 : 0, duration: .7, ease: 'elastic.out(1, .55)' })
+      .fromTo(blob, { scaleX: 1.45, scaleY: .82 }, { scaleX: 1, scaleY: 1, duration: .6, ease: 'elastic.out(1.2, .4)' }, 0);
+    optA.classList.toggle('is-on', !onB); optB.classList.toggle('is-on', onB);
+    var r = blob.getBoundingClientRect(); setTimeout(function () { burst(r.left + (onB ? 38 : 0) + 19, r.bottom, 14); }, 150);
+    /* the words on screen dissolve and re-ink in the other script */
+    var out = $$('.page .tx, .page [data-names], .page .tl__time, .page .tl__desc, .page .pill').filter(inView);
+    G.to(out, { opacity: 0, y: -6, filter: 'blur(3px)', duration: .22, stagger: .012, ease: 'power2.in', onComplete: function () {
+      G.set(out, { clearProps: 'opacity,transform,filter' });
+      swap();
+      var inn = $$('.page .tx, .page [data-names], .page .tl__time, .page .tl__desc, .page .pill').filter(inView);
+      G.fromTo(inn, { opacity: 0, y: 8, filter: 'blur(3px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: .55, stagger: .02, ease: 'power3.out', clearProps: 'filter,transform' });
+    } });
   });
 
   /* ================================================================ go */
@@ -383,8 +433,7 @@
     homeMode = g && MODES[g.lang] ? g.lang : 'te-en';
     var saved = null; try { saved = localStorage.getItem('lang:' + (gid || '_')); } catch (e) {}
     mode = MODES[params.get('lang')] ? params.get('lang') : (saved && MODES[saved] ? saved : homeMode);
-    if (mode !== homeMode) $('.coin').classList.add('is-flipped');
-    render();
+        render();
     if (params.has('open')) open();
   });
   render();

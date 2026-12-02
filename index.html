@@ -11,19 +11,28 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/bodoni-moda-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/art/backdrop.webp" as="image">
+  <link rel="preload" href="assets/art/ribbon.webp" as="image">
   <link rel="preload" href="assets/art/groom.webp" as="image">
   <link rel="preload" href="assets/art/bride.webp" as="image">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="is-closed">
 
-  <!-- ================= the entrance: a painted envelope tied with a ribbon ================= -->
+  <!-- ================= the entrance: a painted envelope, tied with a satin ribbon; untie it and walk into the courtyard ================= -->
   <div class="cover" aria-live="polite">
-    <img class="cover__bg" src="assets/art/backdrop.webp" alt="" onerror="this.remove()">
+    <div class="scene" aria-hidden="true">
+      <img class="scene__art" src="assets/art/backdrop.webp" alt="" onerror="this.parentNode.classList.add('no-art')">
+      <img class="scene__soft" src="assets/art/backdrop.webp" alt="" onerror="this.remove()">
+      <span class="scene__glow"></span>
+    </div>
+    <div class="scene__words" aria-hidden="true"><p class="scene__welcome" data-t="welcome"></p><p class="scene__in" data-t="stepIn"></p></div>
     <div class="env">
       <div class="env__inside"></div>
       <div class="env__letter">
+        <p class="env__letter-top" data-t="shubh"></p>
         <div class="mono" aria-hidden="true"><span class="mono__ring"></span><span class="mono__m">M</span><span class="mono__amp">&amp;</span><span class="mono__s">S</span></div>
+        <p class="env__letter-date">20 · 21 · II · MMXXVII</p>
       </div>
       <div class="env__pocket">
         <p class="cover__bless" data-blessing-short></p>
@@ -34,10 +43,12 @@
         <div class="env__flap-out"><img src="assets/art/backdrop.webp" alt="" data-flap></div>
         <div class="env__flap-in"></div>
       </div>
-      <div class="ribbon" aria-hidden="true">
-        <span class="ribbon__band ribbon__band--l"></span><span class="ribbon__band ribbon__band--r"></span>
-        <img class="ribbon__bow" src="assets/art/ribbon.webp" alt="" data-optional>
+      <div class="wrap" aria-hidden="true">
+        <span class="band band--l"><i></i></span><span class="band band--r"><i></i></span>
       </div>
+      <button class="ribbon" type="button" aria-label="Untie the ribbon">
+        <img class="ribbon__bow" src="assets/art/ribbon.webp" alt="" data-optional>
+      </button>
     </div>
   </div>
 
@@ -48,13 +59,15 @@
     <!-- ================= hero: the two of you, and your names ================= -->
     <section class="hero">
       <div class="hero__wash" aria-hidden="true"></div>
-      <figure class="fig fig--groom" aria-hidden="true"><img src="assets/art/groom.webp" alt="" width="418" height="1513" fetchpriority="high"></figure>
-      <figure class="fig fig--bride" aria-hidden="true"><img src="assets/art/bride.webp" alt="" width="608" height="1502" fetchpriority="high"></figure>
       <div class="hero__text">
         <p class="blessing" data-blessing></p>
         <p class="eyebrow" data-t="families"></p>
         <h1 class="names" data-names></h1>
         <p class="date" data-t="when"></p>
+      </div>
+      <div class="stage" aria-hidden="true">
+        <figure class="fig fig--groom"><img src="assets/art/groom.webp" alt="" width="418" height="1513" fetchpriority="high"></figure>
+        <figure class="fig fig--bride"><img src="assets/art/bride.webp" alt="" width="608" height="1502" fetchpriority="high"></figure>
       </div>
       <span class="cue" aria-hidden="true"></span>
     </section>
@@ -176,8 +189,12 @@
   </main>
 
   <!-- flip the coin to change script -->
-  <button class="coin" type="button" aria-label="Change language">
-    <span class="coin__in"><span class="coin__face coin__face--front" data-coin-front></span><span class="coin__face coin__face--back" data-coin-back></span></span>
+  <button class="lang" type="button" aria-label="Change language / భాష మార్చండి">
+    <span class="lang__hint" data-lang-hint></span>
+    <span class="lang__track">
+      <span class="lang__blob" aria-hidden="true"></span>
+      <span class="lang__opt" data-lang-a></span><span class="lang__opt" data-lang-b></span>
+    </span>
   </button>
 
   <script src="js/config.js"></script>
