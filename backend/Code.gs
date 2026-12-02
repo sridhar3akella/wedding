@@ -6,9 +6,10 @@
  * which lives in Script Properties (ADMIN_KEY) and never in the public website code.
  */
 
-var GUEST_COLS = ['id', 'name', 'native', 'lang', 'side', 'events', 'max', 'phone', 'group', 'created', 'createdBy',
-                  'rsvp_status', 'rsvp_count', 'haldi', 'puja', 'sangeet', 'wedding', 'rsvp_note', 'rsvp_at', 'opened_at'];
-var RSVP_COLS  = ['at', 'id', 'name', 'haldi', 'puja', 'sangeet', 'wedding', 'count', 'note', 'lang'];
+var GUEST_COLS = ['id', 'name', 'native', 'lang', 'side', 'events', 'max', 'phone', 'group', 'created', 'createdBy', 'sent_at', 'opened_at',
+                  'rsvp_status', 'rsvp_count', 'haldi', 'puja', 'sangeet', 'wedding', 'maybe_reason', 'message_to', 'message', 'helper', 'rsvp_at'];
+var RSVP_COLS  = ['at', 'id', 'name', 'haldi', 'puja', 'sangeet', 'wedding', 'count', 'maybe_reason', 'message_to', 'message', 'helper', 'lang'];
+var ANSWERS = ['yes', 'maybe', 'no'];
 var EVENTS = ['haldi', 'puja', 'sangeet', 'wedding'];
 var LANGS = ['te-en', 'te', 'hi-en', 'en'];
 
@@ -99,7 +100,7 @@ function publicGuest(g) {
     name: g.name, native: g.native, lang: g.lang, side: g.side,
     events: String(g.events).split(',').map(function (s) { return s.trim(); }).filter(Boolean),
     max: Number(g.max) || 1,
-    rsvp: any ? { answers: answers, count: Number(g.rsvp_count) || 1, note: g.rsvp_note } : null
+    rsvp: any ? { answers: answers, count: Number(g.rsvp_count) || 1, maybeReason: g.maybe_reason, messageTo: g.message_to, message: g.message, helper: g.helper === 'yes' } : null
   };
 }
 function getGuest(id) {
@@ -115,17 +116,18 @@ function saveRsvp(b) {
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
     var g = findGuest(b.id); if (!g) return { ok: false, error: 'not found' };
-    var invited = String(g.events).split(','), answers = {}, yes = false;
+    var invited = String(g.events).split(','), answers = {}, yes = false, maybe = false;
     invited.forEach(function (ev) {
       ev = ev.trim(); var a = b.answers && b.answers[ev];
-      if (a === 'yes' || a === 'no') { answers[ev] = a; if (a === 'yes') yes = true; }
+      if (ANSWERS.indexOf(a) > -1) { answers[ev] = a; if (a === 'yes') yes = true; if (a === 'maybe') maybe = true; }
     });
     var count = Math.max(1, Math.min(Number(g.max) || 1, Math.round(Number(b.count) || 1)));
-    var note = clean(b.note, 600), now = new Date();
-    var f = { rsvp_status: yes ? 'Coming' : 'Not coming', rsvp_count: yes ? count : 0, rsvp_note: note, rsvp_at: now };
+    var reason = maybe ? clean(b.maybeReason, 400) : '', msg = clean(b.message, 800), to = b.messageTo === 'families' ? 'families' : 'couple';
+    var helper = b.helper ? 'yes' : '', now = new Date(), status = yes ? 'Coming' : maybe ? 'Maybe' : 'Not coming';
+    var f = { rsvp_status: status, rsvp_count: yes || maybe ? count : 0, maybe_reason: reason, message_to: msg ? to : '', message: msg, helper: helper, rsvp_at: now };
     EVENTS.forEach(function (ev) { f[ev] = answers[ev] || ''; });
     setCells(g._row, f);
-    sheet('RSVPs').appendRow([now, g.id, g.name, answers.haldi || '', answers.puja || '', answers.sangeet || '', answers.wedding || '', yes ? count : 0, note, clean(b.lang, 8)]);
+    sheet('RSVPs').appendRow([now, g.id, g.name, answers.haldi || '', answers.puja || '', answers.sangeet || '', answers.wedding || '', f.rsvp_count, reason, f.message_to, msg, helper, clean(b.lang, 8)]);
     return { ok: true };
   } finally { lock.releaseLock(); }
 }
@@ -164,6 +166,7 @@ function updateGuest(id, fields) {
   if ('side' in fields) allowed.side = fields.side === 'bride' ? 'bride' : 'groom';
   if ('max' in fields) allowed.max = Math.max(1, Math.min(30, Number(fields.max) || 1));
   if ('events' in fields) allowed.events = (fields.events || []).filter(function (e) { return EVENTS.indexOf(e) > -1; }).join(',');
+  if ('sent' in fields) allowed.sent_at = fields.sent ? new Date() : '';
   setCells(g._row, allowed);
   return { ok: true };
 }

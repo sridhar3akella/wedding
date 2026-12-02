@@ -137,20 +137,42 @@
     var prev = guest.rsvp || {}, P = L()[0];
     $('[data-rsvp-events]').innerHTML = myEvents().map(function (ev) {
       var ans = prev.answers && prev.answers[ev.id];
-      return '<div class="rq"><span class="rq__name">' + tx(ev.id) + '</span><span class="rq__opts">' +
-        '<label><input type="radio" name="ev-' + ev.id + '" value="yes"' + (ans === 'yes' ? ' checked' : '') + '><span lang="' + P + '">' + T.yes[P] + '</span></label>' +
-        '<label><input type="radio" name="ev-' + ev.id + '" value="no"' + (ans === 'no' ? ' checked' : '') + '><span lang="' + P + '">' + T.no[P] + '</span></label></span></div>';
+      return '<div class="rq"><span class="rq__name">' + tx(ev.id) + '</span><span class="rq__opts">' + ['yes', 'maybe', 'no'].map(function (a) {
+        return '<label><input type="radio" name="ev-' + ev.id + '" value="' + a + '"' + (ans === a ? ' checked' : '') + '><span lang="' + P + '">' + T[a][P] + '</span></label>';
+      }).join('') + '</span></div>';
     }).join('');
     countIn.max = guest.max || 10;
     if (prev.count) countIn.value = prev.count;
-    if (prev.note) form.note.value = prev.note;
+    if (prev.maybeReason) form.maybeReason.value = prev.maybeReason;
+    if (prev.message) form.message.value = prev.message;
+    if (prev.messageTo) form.querySelector('input[name="messageTo"][value="' + prev.messageTo + '"]').checked = true;
+    form.helper.checked = !!prev.helper;
+    form.message.placeholder = T.msgPh[P];
+    syncMaybe();
     showDone(!!prev.answers && !editing, false);
   }
-  function anyYes(a) { return a && Object.keys(a).some(function (k) { return a[k] === 'yes'; }); }
+  function anyIs(a, v) { return a && Object.keys(a).some(function (k) { return a[k] === v; }); }
+  function anyYes(a) { return anyIs(a, 'yes'); }
+  /* the "what's making it a maybe?" box opens only when a maybe is chosen */
+  var maybeBox = form.querySelector('.maybe');
+  function syncMaybe() {
+    var on = !!form.querySelector('.rq input[value="maybe"]:checked');
+    if (on === !maybeBox.hidden) return;
+    maybeBox.hidden = !on;
+    if (on && G && !reduce) G.from(maybeBox, { height: 0, opacity: 0, duration: .5, ease: 'power3.out', clearProps: 'height' });
+  }
+  form.addEventListener('change', function (e) { if (e.target.name && e.target.name.indexOf('ev-') === 0) syncMaybe(); });
+  form.helper.addEventListener('change', function () {
+    if (form.helper.checked && G && !reduce) {
+      G.fromTo('.crew__card', { scale: .97 }, { scale: 1, duration: .6, ease: 'elastic.out(1.1, .4)' });
+      var r = form.querySelector('.crew__btn').getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 26);
+    }
+  });
   function showDone(on, animate) {
     form.hidden = on; done.hidden = !on;
     if (!on) return;
-    $('[data-thanks]').innerHTML = tx(anyYes(guest.rsvp.answers) ? 'thanks' : 'thanksNo');
+    var a = guest.rsvp.answers;
+    $('[data-thanks]').innerHTML = tx(anyYes(a) ? 'thanks' : anyIs(a, 'maybe') ? 'thanksMaybe' : 'thanksNo');
     if (animate && G && !reduce) {
       G.fromTo('.reply__done .seal', { scale: 2.6, rotate: -26, opacity: 0 }, { scale: 1, rotate: -8, opacity: 1, duration: .5, ease: 'power4.in',
         onComplete: function () {
@@ -172,11 +194,14 @@
       form.querySelectorAll('.rq').forEach(function (r) { if (!r.querySelector(':checked')) r.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(0)' }], { duration: 340 }); });
       return;
     }
-    var payload = { action: 'rsvp', id: gid, answers: answers, count: Math.max(1, +countIn.value || 1), note: form.note.value.trim().slice(0, 600), lang: mode };
+    var maybe = anyIs(answers, 'maybe');
+    var payload = { action: 'rsvp', id: gid, answers: answers, count: Math.max(1, +countIn.value || 1), lang: mode,
+      maybeReason: maybe ? form.maybeReason.value.trim().slice(0, 400) : '', message: form.message.value.trim().slice(0, 800),
+      messageTo: form.querySelector('input[name="messageTo"]:checked').value, helper: form.helper.checked };
     var btn = form.querySelector('.btn'), err = form.querySelector('.reply__err');
     btn.disabled = true; btn.innerHTML = tx('sending'); err.hidden = true;
     send(payload).then(function () {
-      guest.rsvp = { answers: answers, count: payload.count, note: payload.note };
+      guest.rsvp = { answers: answers, count: payload.count, maybeReason: payload.maybeReason, message: payload.message, messageTo: payload.messageTo, helper: payload.helper };
       editing = false; showDone(true, true);
     }).catch(function () { err.hidden = false; })
       .then(function () { btn.disabled = false; btn.innerHTML = tx('send'); });
@@ -199,7 +224,7 @@
   function post(body) { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }); }
   function send(payload) {
     if (!API) {
-      try { localStorage.setItem('rsvp:' + gid, JSON.stringify({ answers: payload.answers, count: payload.count, note: payload.note })); } catch (e) {}
+      try { localStorage.setItem('rsvp:' + gid, JSON.stringify({ answers: payload.answers, count: payload.count, maybeReason: payload.maybeReason, message: payload.message, messageTo: payload.messageTo, helper: payload.helper })); } catch (e) {}
       return new Promise(function (r) { setTimeout(r, 600); });
     }
     return post(payload).then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.error || 'failed'); });

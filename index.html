@@ -97,10 +97,26 @@
               <button type="button" class="stepper__b" data-step="1" aria-label="More">+</button>
             </div>
           </div>
-          <div class="field">
-            <label for="rs-note" data-t="note"></label>
-            <textarea id="rs-note" name="note" rows="3" maxlength="600"></textarea>
+          <div class="field maybe" hidden>
+            <label for="rs-maybe" data-t="maybeQ"></label>
+            <textarea id="rs-maybe" name="maybeReason" rows="2" maxlength="400"></textarea>
           </div>
+          <div class="field msg">
+            <span class="msg__h" data-t="msgH"></span>
+            <div class="msg__to" role="radiogroup">
+              <label><input type="radio" name="messageTo" value="couple" checked><span data-t="msgCouple"></span></label>
+              <label><input type="radio" name="messageTo" value="families"><span data-t="msgFam"></span></label>
+            </div>
+            <textarea id="rs-msg" name="message" rows="3" maxlength="800" aria-label="Message"></textarea>
+          </div>
+          <label class="crew">
+            <input type="checkbox" name="helper">
+            <span class="crew__card">
+              <span class="crew__h" data-t="helpH"></span>
+              <span class="crew__d" data-t="helpD"></span>
+              <span class="crew__btn"><span class="crew__tick" aria-hidden="true"></span><span data-t="helpYes"></span></span>
+            </span>
+          </label>
           <button class="btn" type="submit"><span data-t="send"></span></button>
           <p class="reply__err" role="alert" hidden data-t="failed"></p>
         </form>
