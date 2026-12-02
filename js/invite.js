@@ -324,9 +324,6 @@
     G.from('.count__n', { scale: .7, opacity: 0, duration: 1, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.count', start: 'top 90%' } });
     G.from('.reply__card', { opacity: 0, y: 40, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '.reply', start: 'top 88%' } });
     ['.days > .h2', '.presence', '.love', '.sign'].forEach(function (s) { G.from(s, { opacity: 0, y: 20, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: s, start: 'top 92%' } }); });
-    G.from('.fin__groom', { xPercent: -40, opacity: 0, duration: 1.6, ease: 'power3.out', scrollTrigger: { trigger: '.fin', start: 'top 80%' } });
-    G.from('.fin__bride', { xPercent: 40, opacity: 0, duration: 1.6, ease: 'power3.out', scrollTrigger: { trigger: '.fin', start: 'top 80%' },
-      onComplete: function () { var r = $('.fin__pair').getBoundingClientRect(); burst(r.left + r.width / 2, r.top + 30, 40); } });
   }
 
   /* ================================================================ the coin */

@@ -125,16 +125,16 @@ body.is-open .cover { display: none; }
   background: radial-gradient(closest-side, rgba(75, 29, 66, .18), transparent); z-index: -1;
 }
 .fig--groom img { transform: scaleX(-1); }
-.fig--groom { height: clamp(280px, 43svh, 900px); left: -2vw; }
-.fig--bride { height: clamp(280px, 42svh, 900px); right: -6vw; }
+.fig--groom { height: clamp(290px, 44.5svh, 900px); left: -2vw; }
+.fig--bride { height: clamp(262px, 40svh, 820px); right: -5vw; } /* Sridhar stands a little taller */
 .cue { position: absolute; left: 50%; bottom: 22px; z-index: 2; width: 1px; height: 46px; background: linear-gradient(var(--gold), transparent); overflow: hidden; translate: -50% 0; }
 .cue::after { content: ""; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: var(--plum); animation: cue 2.4s var(--ease) infinite; }
 @keyframes cue { to { top: 110%; } }
 
 @media (min-width: 900px) {
   .hero { align-content: center; padding-top: 40px; }
-  .fig--groom { height: min(92svh, 940px); left: max(1vw, calc(50% - 660px)); }
-  .fig--bride { height: min(90svh, 920px); right: max(-2vw, calc(50% - 700px)); }
+  .fig--groom { height: min(94svh, 960px); left: max(1vw, calc(50% - 660px)); }
+  .fig--bride { height: min(85svh, 865px); right: max(-1vw, calc(50% - 690px)); }
   .hero__text { max-width: 520px; }
   .names .n { font-size: clamp(60px, min(9vw, 12.5svh), 132px); }
 }
@@ -351,11 +351,7 @@ body.is-open .cover { display: none; }
 .link .tx__s { display: none; }
 
 /* ============================================================ fin */
-.fin { padding: 0 20px clamp(80px, 14vw, 130px); text-align: center; }
-.fin__pair { display: flex; justify-content: center; align-items: flex-end; gap: 0; height: clamp(220px, 46vw, 300px); margin: 0 auto 10px; }
-.fin__pair img { height: 100%; width: auto; }
-.fin__groom { transform: scaleX(-1); margin-right: -14px; }
-.fin__bride { height: 97% !important; }
+.fin { padding: 10px 20px clamp(80px, 14vw, 130px); text-align: center; }
 .presence { margin: 18px 0 0; font: italic 400 clamp(30px, 8vw, 46px)/1.15 var(--display); color: var(--plum); }
 .presence .tx__p:lang(te), .presence .tx__p:lang(hi) { font-style: normal; font-size: .82em; line-height: 1.45; }
 .presence .tx__s { margin-top: 8px; font: 500 10.5px/1.4 var(--label); letter-spacing: .28em; text-transform: uppercase; font-style: normal; color: var(--gold-d); }
