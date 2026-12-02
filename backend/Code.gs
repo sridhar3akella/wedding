@@ -115,6 +115,7 @@ function markOpened(id) {
 function saveRsvp(b) {
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
+    if (!b.id) return saveOpenRsvp(b); /* someone replying from the general link, not a personal one */
     var g = findGuest(b.id); if (!g) return { ok: false, error: 'not found' };
     var invited = String(g.events).split(','), answers = {}, yes = false, maybe = false;
     invited.forEach(function (ev) {
@@ -173,5 +174,16 @@ function updateGuest(id, fields) {
 function deleteGuest(id) {
   var g = findGuest(id); if (!g) return { ok: false, error: 'not found' };
   sheet('Guests').deleteRow(g._row);
+  return { ok: true };
+}
+
+/* replies from the main link: no guest row, so they land in the RSVPs tab with the name they typed */
+function saveOpenRsvp(b) {
+  var name = clean(b.name, 80); if (!name) return { ok: false, error: 'name' };
+  var answers = {}, yes = false, maybe = false;
+  EVENTS.forEach(function (ev) { var a = b.answers && b.answers[ev]; if (ANSWERS.indexOf(a) > -1) { answers[ev] = a; if (a === 'yes') yes = true; if (a === 'maybe') maybe = true; } });
+  var count = Math.max(1, Math.min(10, Math.round(Number(b.count) || 1)));
+  var reason = maybe ? clean(b.maybeReason, 400) : '', msg = clean(b.message, 800), to = b.messageTo === 'families' ? 'families' : 'couple';
+  sheet('RSVPs').appendRow([new Date(), '(main link)', name, answers.haldi || '', answers.puja || '', answers.sangeet || '', answers.wedding || '', yes || maybe ? count : 0, reason, msg ? to : '', msg, b.helper ? 'yes' : '', clean(b.lang, 8)]);
   return { ok: true };
 }

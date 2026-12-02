@@ -14,6 +14,7 @@ window.WED = {
     tivoli: { en: 'Tivoli Gardens, Secunderabad', te: 'టివోలి గార్డెన్స్, సికింద్రాబాద్', hi: 'टिवोली गार्डन्स, सिकंदराबाद',
               map: 'https://www.google.com/maps/search/?api=1&query=Tivoli+Gardens+Secunderabad' },
     bride:  { en: "Manasa's family home", te: 'మానస గారి ఇంటి వద్ద', hi: 'मानसा के घर पर', map: '' },
+    homes:  { en: 'At our family homes', te: 'మా ఇళ్లలో', hi: 'हमारे घरों पर', map: '' },
     groom:  { en: "Sridhar's family home", te: 'శ్రీధర్ గారి ఇంటి వద్ద', hi: 'श्रीधर के घर पर', map: '' }
   },
 

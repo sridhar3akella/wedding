@@ -15,12 +15,10 @@
   /* ================================================================ art: paintings drop in as they're added */
   $$('img[data-fallback]').forEach(function (im) { im.addEventListener('error', function () { if (im.dataset.fallback) { var f = im.dataset.fallback; im.dataset.fallback = ''; im.src = f; } }, { once: false }); if (im.complete && !im.naturalWidth && im.dataset.fallback) { var f = im.dataset.fallback; im.dataset.fallback = ''; im.src = f; } });
   $$('img[data-optional]').forEach(function (im) {
-    var host = im.closest('.wreath, .night, .ribbon');
+    var host = im.closest('.wreath, .night');
     var ok = function () { if (host) host.classList.add('has-art'); }, bad = function () { im.remove(); };
     if (im.complete) { if (im.naturalWidth) ok(); else bad(); } else { im.addEventListener('load', ok); im.addEventListener('error', bad); }
   });
-  var flapImg = $('img[data-flap]'); /* until the painted backdrop arrives, the flap is plum damask */
-  if (flapImg) { var noFlap = function () { $('.env__flap').classList.add('no-art'); }; if (flapImg.complete && !flapImg.naturalWidth) noFlap(); else flapImg.addEventListener('error', noFlap); }
 
   /* ================================================================ text */
   var MODES = { 'te-en': ['te', 'en'], te: ['te'], 'hi-en': ['hi', 'en'], en: ['en'] };
@@ -31,12 +29,12 @@
   /* a line in the guest's languages: primary first, English beneath */
   function tx(key, vars) {
     var e = T[key] || key;
-    return '<span class="tx">' + L().map(function (l, i) {
+    return '<span class="tx">' + L().slice(0, 1).map(function (l, i) {
       var s = typeof e === 'string' ? e : (e[l] || e.en);
       return span(l, fill(s, vars && (vars[l] || vars.en)), i);
     }).join('') + '</span>';
   }
-  function each(fn) { return '<span class="tx">' + L().map(function (l, i) { return span(l, fn(l), i); }).join('') + '</span>'; }
+  function each(fn) { return '<span class="tx">' + L().slice(0, 1).map(function (l, i) { return span(l, fn(l), i); }).join('') + '</span>'; }
   function nameIn(l) { return guest ? esc(l !== 'en' && guest.native ? guest.native : guest.name) : ''; }
   function nameVars() { return { en: { name: nameIn('en') }, te: { name: nameIn('te') }, hi: { name: nameIn('hi') } }; }
   function chars(s) { return s.split('').map(function (c) { return '<span class="ch">' + esc(c) + '</span>'; }).join(''); }
@@ -46,8 +44,7 @@
     document.documentElement.lang = P;
     $$('[data-t]').forEach(function (el) { el.innerHTML = tx(el.dataset.t); });
     /* the blessing is the same words in every language: shown once, with its transliteration */
-    $('[data-blessing]').innerHTML = '<span class="tx">' + span(P, T.blessing[P], 0) + (P !== 'en' && two ? span('en', T.blessingTr[P], 1) : '') + '</span>';
-    $('[data-blessing-short]').innerHTML = span(P, T.blessing[P], 0);
+    $('[data-blessing]').innerHTML = '<span class="tx">' + span(P, T.blessing[P], 0) + '</span>';
     $('[data-gate-for]').innerHTML = guest ? tx('forName', nameVars()) : tx('forAll');
     $('[data-dear]').innerHTML = guest ? tx('dear', nameVars()) : tx('dearAll');
     var names = $('[data-names]');
@@ -57,12 +54,11 @@
         '<span class="amp" aria-hidden="true">&amp;</span>' +
         '<span class="n" lang="en">' + chars('Sridhar') + (two ? '<span class="nat" lang="' + P + '">' + T.groom[P] + '</span>' : '') + '</span>'
       : '<span class="n" lang="' + P + '">' + T.bride[P] + '</span><span class="amp" aria-hidden="true">&amp;</span><span class="n" lang="' + P + '">' + T.groom[P] + '</span>';
-    $('[data-names-sm]').innerHTML = '<span class="tx"><span class="tx__p" lang="en">Manasa &amp; Sridhar</span>' + (P !== 'en' ? span(P, T.bride[P] + ' &amp; ' + T.groom[P], 1) : '') + '</span>';
+    $('[data-names-sm]').innerHTML = '<span class="tx"><span class="tx__p" lang="en">Manasa &amp; Sridhar</span></span>';
     var sign = $('[data-sign]'), latin = P === 'en' || two;
     sign.lang = latin ? 'en' : P;
     sign.innerHTML = latin ? 'Manasa &amp; Sridhar' : T.bride[P] + ' &amp; ' + T.groom[P];
     var tv = W.venues.tivoli;
-    $('[data-venue-name]').innerHTML = each(function (l) { return tv[l] || tv.en; });
     var vm = $('[data-venue-map]'); vm.href = tv.map; vm.lang = P; vm.innerHTML = PIN + T.directions[P];
     tickCount(); renderDays(); renderRsvp(); renderLang();
   }
@@ -91,7 +87,8 @@
   var PIN = '<svg viewBox="0 0 16 16"><path d="M8 15 s5 -5.2 5 -8.6 A5 5 0 0 0 3 6.4 C3 9.8 8 15 8 15 Z"/><circle cx="8" cy="6.4" r="1.8"/></svg>';
   var CAL = '<svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 7 h12 M5.5 1.5 v3 M10.5 1.5 v3"/></svg>';
   function myEvents() { var ids = guest ? guest.events : W.events.map(function (e) { return e.id; }); return W.events.filter(function (e) { return ids.indexOf(e.id) > -1; }); }
-  function venueOf(ev) { return W.venues[ev.venue === 'home' ? (guest && guest.side === 'bride' ? 'bride' : 'groom') : ev.venue]; }
+  function venueOf(ev) { /* the Haldi is at each family's home: a guest sees their side's, everyone else sees both */
+    return W.venues[ev.venue === 'home' ? (guest && guest.side === 'bride' ? 'bride' : guest && guest.side === 'groom' ? 'groom' : 'homes') : ev.venue]; }
 
   function renderDays() {
     var byDate = {}, order = [], P = L()[0], script = P === 'hi' ? 'hi' : 'te', n = 0;
@@ -145,17 +142,21 @@
 
   /* ================================================================ rsvp */
   var form = $('.reply__form'), done = $('.reply__done'), countIn = document.getElementById('rs-count'), editing = false;
+  /* someone on the main link (no personal invite) can still reply: they just tell us their name */
+  var openGuest = { open: true, events: W.events.map(function (e) { return e.id; }), max: 10, rsvp: null };
+  try { var os = localStorage.getItem('rsvp:_open'); if (os) openGuest.rsvp = JSON.parse(os); } catch (e) {}
+  function rg() { return guest || openGuest; }
   function renderRsvp() {
-    document.getElementById('rsvp').hidden = !guest;
-    if (!guest) return;
-    var prev = guest.rsvp || {}, P = L()[0];
+    var g = rg(), prev = g.rsvp || {}, P = L()[0];
+    $('[data-open-only]').hidden = !!guest;
+    if (!guest && prev.name) form.gname.value = prev.name;
     $('[data-rsvp-events]').innerHTML = myEvents().map(function (ev) {
       var ans = prev.answers && prev.answers[ev.id];
       return '<div class="rq"><span class="rq__name">' + tx(ev.id) + '</span><span class="rq__opts">' + ['yes', 'maybe', 'no'].map(function (a) {
         return '<label><input type="radio" name="ev-' + ev.id + '" value="' + a + '"' + (ans === a ? ' checked' : '') + '><span lang="' + P + '">' + T[a][P] + '</span></label>';
       }).join('') + '</span></div>';
     }).join('');
-    countIn.max = guest.max || 10;
+    countIn.max = g.max || 10;
     if (prev.count) countIn.value = prev.count;
     if (prev.maybeReason) form.maybeReason.value = prev.maybeReason;
     if (prev.message) form.message.value = prev.message;
@@ -185,13 +186,13 @@
   function showDone(on, animate) {
     form.hidden = on; done.hidden = !on;
     if (!on) return;
-    var a = guest.rsvp.answers;
+    var a = rg().rsvp.answers;
     $('[data-thanks]').innerHTML = tx(anyYes(a) ? 'thanks' : anyIs(a, 'maybe') ? 'thanksMaybe' : 'thanksNo');
     if (animate && G && !reduce) {
       G.fromTo('.reply__done .seal', { scale: 2.6, rotate: -26, opacity: 0 }, { scale: 1, rotate: -8, opacity: 1, duration: .5, ease: 'power4.in',
         onComplete: function () {
           G.fromTo('.reply__card', { x: -3 }, { x: 0, duration: .4, ease: 'elastic.out(1.2, .3)' });
-          if (anyYes(guest.rsvp.answers)) { var r = $('.reply__done .seal').getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 60); }
+          if (anyYes(rg().rsvp.answers)) { var r = $('.reply__done .seal').getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 60); }
         } });
       G.from('.reply__thanks, .reply__done .link', { opacity: 0, y: 12, duration: .7, delay: .55, stagger: .1, ease: 'power3.out' });
     }
@@ -204,18 +205,21 @@
     e.preventDefault();
     var answers = {}, missing = false;
     myEvents().forEach(function (ev) { var c = form.querySelector('input[name="ev-' + ev.id + '"]:checked'); if (c) answers[ev.id] = c.value; else missing = true; });
+    var nameIn = form.gname, gname = guest ? '' : nameIn.value.trim().slice(0, 80);
+    if (!guest && !gname) { nameIn.focus(); nameIn.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(0)' }], { duration: 340 }); return; }
     if (missing) {
       form.querySelectorAll('.rq').forEach(function (r) { if (!r.querySelector(':checked')) r.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(0)' }], { duration: 340 }); });
       return;
     }
     var maybe = anyIs(answers, 'maybe');
-    var payload = { action: 'rsvp', id: gid, answers: answers, count: Math.max(1, +countIn.value || 1), lang: mode,
+    var payload = { action: 'rsvp', id: guest ? gid : '', name: gname, answers: answers, count: Math.max(1, +countIn.value || 1), lang: mode,
       maybeReason: maybe ? form.maybeReason.value.trim().slice(0, 400) : '', message: form.message.value.trim().slice(0, 800),
       messageTo: form.querySelector('input[name="messageTo"]:checked').value, helper: form.helper.checked };
     var btn = form.querySelector('.btn'), err = form.querySelector('.reply__err');
     btn.disabled = true; btn.innerHTML = tx('sending'); err.hidden = true;
     send(payload).then(function () {
-      guest.rsvp = { answers: answers, count: payload.count, maybeReason: payload.maybeReason, message: payload.message, messageTo: payload.messageTo, helper: payload.helper };
+      rg().rsvp = { answers: answers, count: payload.count, maybeReason: payload.maybeReason, message: payload.message, messageTo: payload.messageTo, helper: payload.helper, name: gname };
+      if (!guest) try { localStorage.setItem('rsvp:_open', JSON.stringify(rg().rsvp)); } catch (e) {}
       editing = false; showDone(true, true);
     }).catch(function () { err.hidden = false; })
       .then(function () { btn.disabled = false; btn.innerHTML = tx('send'); });
@@ -238,7 +242,7 @@
   function post(body) { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }); }
   function send(payload) {
     if (!API) {
-      try { localStorage.setItem('rsvp:' + gid, JSON.stringify({ answers: payload.answers, count: payload.count, maybeReason: payload.maybeReason, message: payload.message, messageTo: payload.messageTo, helper: payload.helper })); } catch (e) {}
+      if (gid) try { localStorage.setItem('rsvp:' + gid, JSON.stringify({ answers: payload.answers, count: payload.count, maybeReason: payload.maybeReason, message: payload.message, messageTo: payload.messageTo, helper: payload.helper })); } catch (e) {}
       return new Promise(function (r) { setTimeout(r, 600); });
     }
     return post(payload).then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.error || 'failed'); });
@@ -280,69 +284,46 @@
     if (!raf) ctx.clearRect(0, 0, innerWidth, innerHeight);
   }
 
-  /* ================================================================ opening: untie, open, step into the courtyard */
-  function doorPoint() { /* where the courtyard's doors are on this screen (object-fit: cover, positioned 60% 62%) */
-    var iw = 941, ih = 1672, vw = innerWidth, vh = innerHeight, k = Math.max(vw / iw, vh / ih);
-    return { x: (vw - iw * k) * .60 + iw * k * .615, y: (vh - ih * k) * .62 + ih * k * .58 };
-  }
+  /* ================================================================ opening: the ribbon melts away, the four flaps fold back onto the page */
   var openTl = null;
   function open() {
-    if (opened) { if (openTl) openTl.timeScale(3.2); return; } /* a second tap hurries it along */
+    if (opened) { if (openTl) openTl.timeScale(3); return; } /* a second tap hurries it along */
     opened = true;
     if (API && gid) post({ action: 'opened', id: gid }).catch(function () {});
     if (!G || reduce) { document.body.classList.remove('is-closed'); document.body.classList.add('is-open'); afterOpen(); return; }
     $('.cover').classList.add('is-going');
-    G.set('.fig--groom', { xPercent: -30, opacity: 0 }); G.set('.fig--bride', { xPercent: 30, opacity: 0 });
+    G.set('.fig--groom', { xPercent: -24, opacity: 0 }); G.set('.fig--bride', { xPercent: 24, opacity: 0 });
     G.set('.names .ch, .names--native .n', { yPercent: 110, opacity: 0 });
-    var d = doorPoint(), scene = $('.scene');
-    scene.style.setProperty('--door', d.x + 'px ' + d.y + 'px');
-    var tl = openTl = G.timeline({ defaults: { ease: 'power3.inOut' } });
-    tl.to('.env__pocket > *', { opacity: 0, y: 10, duration: .35, stagger: .04, ease: 'power2.in' })
-      /* a little tug on the bow ... */
-      .to('.ribbon__bow', { scale: .9, rotate: -4, duration: .16, ease: 'power2.in' }, 0)
-      .to('.ribbon__bow', { scale: 1.08, rotate: 3, y: -12, duration: .22, ease: 'power2.out' })
-      .to('.band--l', { rotate: -5, duration: .22, ease: 'power2.out' }, '<')
-      .to('.band--r', { rotate: 5, duration: .22, ease: 'power2.out' }, '<')
-      .to('.env', { y: 5, duration: .1, yoyo: true, repeat: 1, ease: 'power1.inOut' }, '<')
-      /* ... it comes loose and drops away, and the band slides off round the sides */
-      .to('.ribbon', { y: innerHeight * .75, rotate: 28, duration: 1, ease: 'power2.in' }, '>-.02')
-      .to('.ribbon__bow', { scaleX: .7, scaleY: 1.15, opacity: 0, duration: 1, ease: 'power1.in' }, '<')
-      .to('.band--l', { xPercent: -104, rotate: -1, duration: .85, ease: 'power3.in' }, '<.08')
-      .to('.band--r', { xPercent: 104, rotate: 1, duration: .85, ease: 'power3.in' }, '<')
-      .add(function () { var r = $('.env').getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height * .58, 22); }, '<.1')
-      /* the flap lifts, the letter rises */
-      .to('.env__flap', { rotateX: 180, duration: 1, ease: 'power2.inOut' }, '-=.35')
-      .set('.env__flap', { zIndex: 1 }, '-=.5')
-      .to('.env__letter', { yPercent: -34, duration: .95, ease: 'power3.out' }, '-=.25')
-      .add(function () { shower(70); }, '<.2')
-      /* the envelope slips away; the courtyard comes into focus behind the letter */
-      .to('.env__pocket', { yPercent: 110, duration: 1, ease: 'power3.in' }, '+=.25')
-      .to('.env__flap, .env__inside', { opacity: 0, duration: .7 }, '<.15')
-      .to('.scene__soft', { opacity: 0, duration: 1.3, ease: 'power2.inOut' }, '<')
-      .add(function () { scene.classList.add('is-clear'); }, '<')
-      .to('.env__letter', { y: -40, scale: 1.12, opacity: 0, duration: 1, ease: 'power2.in' }, '<.25')
-      /* welcome ... */
-      .fromTo('.scene__words', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .9, ease: 'power3.out' }, '-=.35')
-      /* ... and in through the doors */
-      .to('.scene', { scale: 3, transformOrigin: d.x + 'px ' + d.y + 'px', duration: 1.9, ease: 'power3.in' }, '+=.55')
-      .to('.scene__words', { opacity: 0, y: -24, scale: 1.1, duration: .6, ease: 'power2.in' }, '<')
-      .to('.scene__glow', { opacity: 1, duration: 1.2, ease: 'power2.in' }, '<.6')
-      .to('.cover', { opacity: 0, duration: .7, ease: 'power1.inOut', onStart: function () { document.body.classList.remove('is-closed'); } }, '-=.35')
-      .add(function () { document.body.classList.add('is-open'); openTl = null; }, '-=.05')
-      .add(intro, '-=.75');
+    G.set('.hero__text > *:not(.names)', { opacity: 0, y: 14 });
+    var soft = 'power2.inOut', tl = openTl = G.timeline();
+    tl.to('.cover__tap', { opacity: 0, duration: .4 }, 0)
+      /* the ribbon doesn't fight: it simply dissolves, like chiffon slipping off */
+      .to('.tie__bow', { scale: 1.06, y: -8, duration: .5, ease: 'sine.out' }, 0)
+      .to('.tie', { opacity: 0, filter: 'blur(10px)', scale: 1.04, duration: 1.05, ease: soft }, .15)
+      .to('.folds', { opacity: 0, duration: .6 }, .5)
+      /* the flaps, top first as on a real envelope, then the bottom, then the sides */
+      .add(function () { document.body.classList.remove('is-closed'); }, .9)
+      .to('.flap--t', { rotateX: 180, duration: 1.3, ease: soft }, .95)
+      .to('.flap--t .flap__face i', { opacity: .45, duration: .65, ease: 'power1.in' }, .95)
+      .to('.flap--b', { rotateX: -180, duration: 1.3, ease: soft }, 1.2)
+      .to('.flap--b .flap__face i', { opacity: .4, duration: .65, ease: 'power1.in' }, 1.2)
+      .to('.flap--l', { rotateY: -180, duration: 1.3, ease: soft }, 1.42)
+      .to('.flap--r', { rotateY: 180, duration: 1.3, ease: soft }, 1.42)
+      .to('.flap--l .flap__face i, .flap--r .flap__face i', { opacity: .35, duration: .65, ease: 'power1.in' }, 1.42)
+      .add(function () { shower(46); }, 1.3)
+      .add(intro, 1.55)
+      .to('.cover', { opacity: 0, duration: .5, ease: 'power1.out' }, 2.45)
+      .add(function () { document.body.classList.add('is-open'); openTl = null; });
   }
   $('.cover__open').addEventListener('click', open);
-  $('.ribbon').addEventListener('click', open);
-  $('.cover').addEventListener('click', function (e) { if (opened && !e.target.closest('button')) open(); });
 
   function intro() {
     var tl = G.timeline({ defaults: { ease: 'power3.out' } });
     tl.to('.fig--groom, .fig--bride', { xPercent: 0, opacity: 1, duration: 1.8, stagger: .1, ease: 'power4.out' })
-      .from('.blessing, .hero .eyebrow', { opacity: 0, y: 12, duration: 1, stagger: .1 }, .2)
+      .to('.hero__text > *:not(.names)', { opacity: 1, y: 0, duration: 1.1, stagger: .12 }, .25)
       .to('.names .ch, .names--native .n', { yPercent: 0, opacity: 1, duration: 1.1, stagger: .04, ease: 'power4.out' }, .35)
       .from('.names .nat', { opacity: 0, y: 10, duration: .9, stagger: .12 }, .8)
       .from('.names .amp', { scale: .4, opacity: 0, duration: 1, ease: 'back.out(1.8)' }, .7)
-      .from('.date', { opacity: 0, y: 10, duration: .9 }, 1)
       ;
     bindReveals(); scrollFx(); afterOpen();
   }
@@ -374,7 +355,8 @@
     $$('.letter > *').forEach(function (n) { G.from(n, { opacity: 0, y: 22, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: n, start: 'top 92%' } }); });
     G.from('.wreath', { opacity: 0, scale: .92, duration: 1.3, ease: 'power3.out', scrollTrigger: { trigger: '.countdown', start: 'top 85%' } });
     G.from('.cd > div', { opacity: 0, y: 16, duration: .9, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: '.cd', start: 'top 90%' } });
-    G.from('.night__frame', { opacity: 0, y: 40, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: '.night', start: 'top 75%' } });
+    G.from('.night__h', { opacity: 0, y: 24, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: '.night', start: 'top 80%' } });
+    G.from('.night__info > *', { opacity: 0, y: 20, duration: 1, stagger: .12, ease: 'power3.out', scrollTrigger: { trigger: '.night__info', start: 'top 90%' } });
     G.fromTo('.night__art', { scale: 1.08 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.night', start: 'top bottom', end: 'center center', scrub: .6 } });
     G.from('.reply__card', { opacity: 0, y: 40, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '.reply', start: 'top 88%' } });
     ['.days > .h2', '.presence', '.love', '.sign'].forEach(function (s) { G.from(s, { opacity: 0, y: 20, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: s, start: 'top 92%' } }); });
