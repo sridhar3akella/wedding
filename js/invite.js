@@ -310,18 +310,7 @@
     if (!raf) ctx.clearRect(0, 0, innerWidth, innerHeight);
   }
 
-  /* ================================================================ opening: untie the ribbon at the door, walk in, open the envelope */
-  var ART = { w: 941, h: 1672, px: .60, py: .62 }; /* the courtyard painting, and how it is cropped (object-position) */
-  function onArt(fx, fy) { /* a point on the painting -> a point on this screen */
-    var k = Math.max(innerWidth / ART.w, innerHeight / ART.h);
-    return { x: (innerWidth - ART.w * k) * ART.px + ART.w * k * fx, y: (innerHeight - ART.h * k) * ART.py + ART.h * k * fy };
-  }
-  function placeTie() { /* tie the ribbon across the painted doorway, between its garlanded posts */
-    var l = onArt(.355, .545), r = onArt(.885, .545), k = onArt(.615, .545), c = $('.cover');
-    c.style.setProperty('--bx', l.x + 'px'); c.style.setProperty('--bw', (r.x - l.x) + 'px');
-    c.style.setProperty('--by', l.y + 'px'); c.style.setProperty('--kx', k.x + 'px');
-  }
-  placeTie(); addEventListener('resize', function () { if (!opened) placeTie(); });
+  /* ================================================================ opening: the ribbon melts away, the four flaps fold back onto the page */
   var openTl = null;
   function open() {
     if (opened) { if (openTl) openTl.timeScale(3); return; } /* a second tap hurries it along */
@@ -332,33 +321,25 @@
     G.set('.fig--groom', { xPercent: -24, opacity: 0 }); G.set('.fig--bride', { xPercent: 24, opacity: 0 });
     G.set('.names .ch, .names--native .n', { yPercent: 110, opacity: 0 });
     G.set('.hero__text > *:not(.names)', { opacity: 0, y: 14 });
-    var door = onArt(.615, .57), scene = $('.scene'), soft = 'power2.inOut';
-    scene.style.setProperty('--door', door.x + 'px ' + door.y + 'px');
-    var tl = openTl = G.timeline();
+    var soft = 'power2.inOut', tl = openTl = G.timeline();
     tl.to('.cover__tap', { opacity: 0, duration: .4 }, 0)
-      /* the ribbon across the door melts away */
-      .to('.tie__bow', { scale: 1.06, y: -6, duration: .45, ease: 'sine.out' }, 0)
-      .to('.tie', { opacity: 0, filter: 'blur(8px)', duration: .9, ease: soft }, .12)
-      /* and we walk in through the doors, towards the light */
-      .to(scene, { scale: 3.4, transformOrigin: door.x + 'px ' + door.y + 'px', duration: 2.5, ease: 'power2.inOut' }, .6)
-      .to('.scene__soft', { opacity: 1, duration: 1.1, ease: 'power1.in' }, 1.7)
-      .to('.scene__glow', { opacity: .75, duration: 1.2, ease: 'power1.in' }, 1.9)
-      /* an envelope is waiting inside */
-      .fromTo('.env', { opacity: 0, y: 50, scale: .9, rotate: -2 }, { opacity: 1, y: 0, scale: 1, rotate: 0, duration: 1.1, ease: 'power3.out' }, 2.75)
-      .to('.env__seal', { scale: 1.25, opacity: 0, duration: .45, ease: 'power2.in' }, 4.0)
-      .to('.env__flap', { rotateX: 180, duration: 1, ease: soft }, 4.15)
-      .set('.env__card', { visibility: 'visible' }, 4.3)
-      .set('.env__flap', { zIndex: 0 }, 4.7)
-      .to('.env__card', { yPercent: -58, duration: .95, ease: 'power3.out' }, 4.85)
-      .add(function () { shower(50); }, 5.0)
-      /* the card comes forward and becomes the page */
-      .set('.env__card', { zIndex: 6 }, 5.75)
-      .to('.env__back, .env__pocket, .env__flap', { opacity: 0, y: 40, duration: .7, ease: 'power2.in' }, 5.75)
-      .to('.env__card', { yPercent: -20, scale: 3.2, opacity: 0, duration: 1.05, ease: 'power2.in' }, 5.8)
-      .add(function () { document.body.classList.remove('is-closed'); }, 5.9)
-      .to('.cover', { opacity: 0, duration: .8, ease: 'power1.inOut' }, 6.05)
-      .add(intro, 6.15)
-      .add(function () { document.body.classList.add('is-open'); openTl = null; }, 6.85);
+      /* the ribbon doesn't fight: it simply dissolves, like chiffon slipping off */
+      .to('.tie__bow', { scale: 1.06, y: -8, duration: .5, ease: 'sine.out' }, 0)
+      .to('.tie', { opacity: 0, filter: 'blur(10px)', scale: 1.04, duration: 1.05, ease: soft }, .15)
+      .to('.folds', { opacity: 0, duration: .6 }, .5)
+      /* the flaps, top first as on a real envelope, then the bottom, then the sides */
+      .add(function () { document.body.classList.remove('is-closed'); }, .9)
+      .to('.flap--t', { rotateX: 180, duration: 1.3, ease: soft }, .95)
+      .to('.flap--t .flap__face i', { opacity: .45, duration: .65, ease: 'power1.in' }, .95)
+      .to('.flap--b', { rotateX: -180, duration: 1.3, ease: soft }, 1.2)
+      .to('.flap--b .flap__face i', { opacity: .4, duration: .65, ease: 'power1.in' }, 1.2)
+      .to('.flap--l', { rotateY: -180, duration: 1.3, ease: soft }, 1.42)
+      .to('.flap--r', { rotateY: 180, duration: 1.3, ease: soft }, 1.42)
+      .to('.flap--l .flap__face i, .flap--r .flap__face i', { opacity: .35, duration: .65, ease: 'power1.in' }, 1.42)
+      .add(function () { shower(46); }, 1.3)
+      .add(intro, 1.55)
+      .to('.cover', { opacity: 0, duration: .5, ease: 'power1.out' }, 2.45)
+      .add(function () { document.body.classList.add('is-open'); openTl = null; });
   }
   $('.cover__open').addEventListener('click', open);
 
@@ -376,12 +357,8 @@
   /* ================================================================ scroll */
   var lenis = null;
   function scrollFx() {
-    if (fine && window.Lenis && !lenis) { /* smooth wheel scrolling on desktop only; phones keep their native scroll */
-      lenis = new window.Lenis({ lerp: .14, wheelMultiplier: 1.05 });
-      lenis.on('scroll', ST.update);
-      G.ticker.add(function (t) { lenis.raf(t * 1000); }); G.ticker.lagSmoothing(0);
-    }
-    var hero = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: .6 };
+    /* native scrolling everywhere: no smoothing layer, nothing that lags behind the finger or the wheel */
+    var hero = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
     /* the figures never move down (that clipped their feet); the names lift away a touch faster */
     G.to('.hero__text', { y: -50, opacity: .2, ease: 'none', scrollTrigger: hero });
   }
@@ -402,7 +379,6 @@
     G.from('.cd > div', { opacity: 0, y: 16, duration: .9, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: '.cd', start: 'top 90%' } });
     G.from('.night__h', { opacity: 0, y: 24, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: '.night', start: 'top 80%' } });
     G.from('.night__info > *', { opacity: 0, y: 20, duration: 1, stagger: .12, ease: 'power3.out', scrollTrigger: { trigger: '.night__info', start: 'top 90%' } });
-    G.fromTo('.night__art', { scale: 1.08 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.night', start: 'top bottom', end: 'center center', scrub: .6 } });
     G.from('.reply__card', { opacity: 0, y: 40, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '.reply', start: 'top 88%' } });
     ['.days > .h2', '.presence', '.love', '.sign'].forEach(function (s) { G.from(s, { opacity: 0, y: 20, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: s, start: 'top 92%' } }); });
   }
