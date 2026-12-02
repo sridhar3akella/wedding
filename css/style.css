@@ -11,6 +11,7 @@
 @font-face { font-family: "Bodoni"; src: url(../fonts/bodoni-moda-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
 @font-face { font-family: "Fraunces"; src: url(../fonts/fraunces-latin-soft-normal.woff2) format("woff2"); font-weight: 300 600; font-style: normal; font-display: swap; }
 @font-face { font-family: "Fraunces"; src: url(../fonts/fraunces-latin-soft-italic.woff2) format("woff2"); font-weight: 300 600; font-style: italic; font-display: swap; }
+@font-face { font-family: "Signature"; src: url(../fonts/waterfall-latin-400-normal.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Pinyon"; src: url(../fonts/pinyon-script-latin-400-normal.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Jost"; src: url(../fonts/jost-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Jost"; src: url(../fonts/jost-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
@@ -36,6 +37,7 @@
   --text: "Fraunces", "Telugu Text", "Hindi Text", Georgia, serif;
   --label: "Jost", "Telugu Text", "Hindi Text", system-ui, sans-serif;
   --script: "Pinyon", "Bodoni", serif;
+  --sig: "Signature", "Pinyon", serif; /* the names, as on the engagement sign */
   --ease: cubic-bezier(.22, 1, .36, 1);
 }
 
@@ -136,10 +138,12 @@ body.is-open .cover { display: none; }
 .blessing .tx__p:lang(en) { font: 500 11px/1.5 var(--label); letter-spacing: .32em; text-transform: uppercase; }
 .blessing .tx__s { margin-top: 2px; font: 500 10px/1.5 var(--label); letter-spacing: .3em; text-transform: uppercase; opacity: .75; }
 .names { margin: 18px 0 0; font-weight: 400; line-height: 1; color: var(--plum); }
-.names .n { display: block; font: italic 400 clamp(52px, min(16vw, 9svh), 132px)/.95 var(--display); letter-spacing: -.02em; }
+.names .n { display: block; font: 400 clamp(76px, min(23vw, 12.5svh), 180px)/1 var(--sig); letter-spacing: 0; }
 .names .ch { display: inline-block; }
 .names .nat { display: block; margin-top: 6px; font: 400 clamp(18px, 4.6vw, 24px)/1.2 var(--display); letter-spacing: .02em; color: var(--gold-d); }
-.names .amp { display: block; width: max-content; margin: .02em auto -.04em; padding: 0 .15em; font: 400 clamp(64px, 15vw, 108px)/1 var(--script); color: var(--rose); background: var(--nat); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.names .amp { display: block; width: clamp(58px, 16vw, 96px); margin: -.02em auto .02em; }
+.names .amp .rings { display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 4px rgba(120, 80, 30, .22)); }
+.rings { display: inline-block; width: auto; max-width: none; height: .62em; vertical-align: -.02em; margin: 0 .12em; }
 .names--native .n { font-style: normal; font-size: clamp(52px, min(14vw, 10svh), 110px); line-height: 1.2; }
 .date { margin: 18px 0 0; font: 500 12.5px/1.5 var(--label); letter-spacing: .3em; text-transform: uppercase; color: var(--ink); }
 .date .tx__p:lang(te), .date .tx__p:lang(hi) { font: 400 19px/1.4 var(--display); letter-spacing: .02em; text-transform: none; }
@@ -165,7 +169,7 @@ body.is-open .cover { display: none; }
   .fig--groom { height: min(94svh, 960px); left: max(1vw, calc(50% - 660px)); }
   .fig--bride { height: min(85svh, 865px); right: max(-1vw, calc(50% - 690px)); }
   .hero__text { max-width: 520px; }
-  .names .n { font-size: clamp(60px, min(9vw, 12.5svh), 132px); }
+  .names .n { font-size: clamp(80px, min(12vw, 15svh), 180px); }
 }
 @media (max-width: 899px) { .cue { display: none; } }
 
@@ -211,7 +215,7 @@ body.is-open .cover { display: none; }
 .dear .tx__s { margin-top: 6px; font-size: .58em; color: var(--muted); }
 .invite { max-width: 32ch; margin: 0 auto; font-size: 19px; line-height: 1.75; color: var(--ink); }
 .invite .tx__s { margin-top: 12px; font-style: italic; font-size: .88em; color: var(--muted); }
-.names-sm { margin: 24px 0 0; font: 400 clamp(46px, 12vw, 64px)/1.1 var(--script); color: var(--plum); }
+.names-sm { margin: 24px 0 0; font: 400 clamp(42px, 12vw, 76px)/1.1 var(--sig); color: var(--plum); white-space: nowrap; }
 .names-sm .tx__s { margin-top: 2px; font: 400 19px/1.3 var(--display); color: var(--gold-d); }
 
 /* ============================================================ countdown in a wreath */
@@ -427,7 +431,7 @@ body.is-open .cover { display: none; }
 .presence .tx__s { margin-top: 8px; font: 500 10.5px/1.4 var(--label); letter-spacing: .28em; text-transform: uppercase; font-style: normal; color: var(--gold-d); }
 .love { margin: 26px 0 0; font: italic 400 17px/1.5 var(--text); color: var(--muted); }
 .love .tx__s { font-size: .9em; }
-.sign { margin: 6px 0 0; font: 400 clamp(46px, 12vw, 66px)/1.15 var(--script); color: var(--plum); }
+.sign { margin: 6px 0 0; font: 400 clamp(42px, 12vw, 78px)/1.15 var(--sig); color: var(--plum); white-space: nowrap; }
 .sign:lang(te), .sign:lang(hi) { font: 400 clamp(30px, 8vw, 42px)/1.4 var(--display); }
 
 /* ============================================================ language: a quiet glyph that opens into three languages; tucks away while you scroll */

@@ -199,9 +199,9 @@
   function loadImg(name) { return new Promise(function (res) { var i = new Image(); i.onload = function () { IMG[name] = i; res(); }; i.onerror = res; i.src = ART + name + '.webp'; }); }
   function ready() {
     if (!fontsReady) fontsReady = Promise.all([
-      document.fonts.load('italic 400 60px Bodoni'), document.fonts.load('400 60px Pinyon'), document.fonts.load('500 30px Jost'), document.fonts.load('italic 400 30px Fraunces'),
+      document.fonts.load('italic 400 60px Bodoni'), document.fonts.load('400 60px Pinyon'), document.fonts.load('400 60px Signature'), document.fonts.load('500 30px Jost'), document.fonts.load('italic 400 30px Fraunces'),
       document.fonts.load('60px "Telugu Display"', 'తెలుగు'), document.fonts.load('60px "Hindi Display"', 'हिन्दी'),
-      loadImg('together'), loadImg('groom'), loadImg('bride')
+      loadImg('together'), loadImg('groom'), loadImg('bride'), loadImg('rings')
     ]).catch(function () {});
     return fontsReady;
   }
@@ -237,12 +237,11 @@
     }
     /* names: Manasa & Sridhar with a copperplate ampersand */
     ctx.save(); ctx.globalAlpha = a(1.6); var ry = 20 * (1 - a(1.6)), y = 1040 + ry;
-    ctx.font = 'italic 400 92px Bodoni'; var w1 = ctx.measureText('Manasa').width, w2 = ctx.measureText('Sridhar').width;
-    ctx.font = '400 84px Pinyon'; var wa = ctx.measureText('&').width, gap = 22, total = w1 + w2 + wa + gap * 2, x = 540 - total / 2;
-    ctx.fillStyle = C.plum; ctx.textAlign = 'left'; ctx.font = 'italic 400 92px Bodoni'; ctx.fillText('Manasa', x, y);
-    var ag = ctx.createLinearGradient(x + w1 + gap, 0, x + w1 + gap + wa, 0); ag.addColorStop(0, '#ff6f96'); ag.addColorStop(.52, '#ff9466'); ag.addColorStop(1, '#f2c14e');
-    ctx.fillStyle = ag; ctx.font = '400 84px Pinyon'; ctx.fillText('&', x + w1 + gap, y + 6);
-    ctx.fillStyle = C.plum; ctx.font = 'italic 400 92px Bodoni'; ctx.fillText('Sridhar', x + w1 + wa + gap * 2, y); ctx.restore();
+    var NF = '400 124px Signature, Pinyon'; ctx.font = NF; var w1 = ctx.measureText('Manasa').width, w2 = ctx.measureText('Sridhar').width;
+    var R = IMG.rings, rw = R ? 96 : 0, rh = R ? rw * R.height / R.width : 0, gap = 20, total = w1 + w2 + rw + gap * 2, x = 540 - total / 2;
+    ctx.fillStyle = C.plum; ctx.textAlign = 'left'; ctx.fillText('Manasa', x, y);
+    if (R) ctx.drawImage(R, x + w1 + gap, y - rh - 4, rw, rh); /* the gold rings, as on the engagement sign */
+    ctx.fillText('Sridhar', x + w1 + rw + gap * 2, y); ctx.restore();
     if (P !== 'en') text(ctx, T.bride[P] + '  &  ' + T.groom[P], 1098, 32, function (px) { return fontFor(P, px); }, C.goldD, a(1.9));
     text(ctx, T.when.en.toUpperCase(), P !== 'en' ? 1168 : 1130, 22, function (px) { return '500 ' + px + 'px Jost'; }, C.ink, a(2.2), 0, 6);
     text(ctx, T.presence[P], 1262, P === 'en' ? 36 : 32, function (px) { return fontFor(P, px, P === 'en' ? 'italic 400' : ''); }, C.plum, a(2.6));
