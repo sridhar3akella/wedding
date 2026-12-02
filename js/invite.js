@@ -85,7 +85,7 @@
     catch (e) { return iso; }
   }
   function fmtTime(ev, l) {
-    if (!ev.time) return T.timeTba[l] || T.timeTba.en;
+    if (!ev.time) return (ev.part ? T[ev.part][l] + ' · ' : '') + (T.timeTba[l] || T.timeTba.en); /* until the times are fixed: the part of the day */
     var f = function (t) { return new Intl.DateTimeFormat(l + '-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date(ev.date + 'T' + t + ':00+05:30')); };
     return f(ev.time) + (ev.end ? ' – ' + f(ev.end) : '');
   }
@@ -177,7 +177,8 @@
     if (!guest && prev.name) form.gname.value = prev.name;
     $('[data-rsvp-events]').innerHTML = myEvents().map(function (ev) {
       var ans = prev.answers && prev.answers[ev.id];
-      return '<div class="rq"><span class="rq__name">' + tx(ev.id) + '</span><span class="rq__opts">' + ['yes', 'maybe', 'no'].map(function (a) {
+      var when = new Intl.DateTimeFormat(P + '-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(ev.date + 'T12:00:00+05:30')) + (ev.part ? ' · ' + T[ev.part][P] : '');
+      return '<div class="rq"><span class="rq__name">' + tx(ev.id) + '<span class="rq__when" lang="' + P + '">' + when + '</span></span><span class="rq__opts">' + ['yes', 'maybe', 'no'].map(function (a) {
         return '<label><input type="radio" name="ev-' + ev.id + '" value="' + a + '"' + (ans === a ? ' checked' : '') + '><span lang="' + P + '">' + T[a][P] + '</span></label>';
       }).join('') + '</span></div>';
     }).join('');

@@ -20,10 +20,10 @@ window.WED = {
 
   /* order here is the order on the invite. time: 'HH:MM' (24h) or null while not fixed */
   events: [
-    { id: 'haldi',   date: '2027-02-20', time: null, end: null, venue: 'home',   icon: 'haldi' },
-    { id: 'puja',    date: '2027-02-20', time: null, end: null, venue: 'tivoli', icon: 'puja' },
-    { id: 'sangeet', date: '2027-02-20', time: null, end: null, venue: 'tivoli', icon: 'sangeet' },
-    { id: 'wedding', date: '2027-02-21', time: null, end: null, venue: 'tivoli', icon: 'wedding' }
+    { id: 'haldi',   date: '2027-02-20', time: null, end: null, venue: 'home',   icon: 'haldi',   part: 'morning' },
+    { id: 'puja',    date: '2027-02-20', time: null, end: null, venue: 'tivoli', icon: 'puja',    part: 'evening' },
+    { id: 'sangeet', date: '2027-02-20', time: null, end: null, venue: 'tivoli', icon: 'sangeet', part: 'night' },
+    { id: 'wedding', date: '2027-02-21', time: null, end: null, venue: 'tivoli', icon: 'wedding', part: 'morning' }
   ],
 
   /* demo guests, used only when no backend URL is set */
