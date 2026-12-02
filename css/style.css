@@ -72,25 +72,12 @@ button { font: inherit; color: inherit; }
 
 /* ============================================================ the entrance: the painting is the envelope */
 .cover { position: fixed; inset: 0; z-index: 50; overflow: hidden; }
-.flaps { position: absolute; inset: 0; perspective: 1700px; perspective-origin: 50% 52%; }
-.flap { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
-.flap__face, .flap__back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.flap__face { background: #e7d2cc url("../assets/art/backdrop.webp") 60% 62% / cover no-repeat; }
-.flap__face i { position: absolute; inset: 0; background: #2a1020; opacity: 0; } /* shade as a flap turns away from the light */
-.flap__back { background: radial-gradient(ellipse at 50% 30%, #f6e7e3, #e9cfcc); }
-.flap--t { z-index: 4; transform-origin: 50% 0; }    .flap--t > span { clip-path: polygon(0 0, 100% 0, 50% 52%); }    .flap--t .flap__back { clip-path: polygon(0 100%, 100% 100%, 50% 48%); transform: rotateX(180deg); }
-.flap--b { z-index: 3; transform-origin: 50% 100%; } .flap--b > span { clip-path: polygon(0 100%, 100% 100%, 50% 52%); } .flap--b .flap__back { clip-path: polygon(0 0, 100% 0, 50% 48%); transform: rotateX(180deg); }
-.flap--l { z-index: 2; transform-origin: 0 50%; }    .flap--l > span { clip-path: polygon(0 0, 0 100%, 50% 52%); }    .flap--l .flap__back { clip-path: polygon(100% 0, 100% 100%, 50% 52%); transform: rotateY(180deg); }
-.flap--r { z-index: 2; transform-origin: 100% 50%; } .flap--r > span { clip-path: polygon(100% 0, 100% 100%, 50% 52%); } .flap--r .flap__back { clip-path: polygon(0 0, 0 100%, 50% 52%); transform: rotateY(180deg); }
-/* the folds: a whisper of light and shadow where the paper meets */
-.folds { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; fill: none; }
-.folds path { vector-effect: non-scaling-stroke; }
-.folds__shadow { stroke: rgba(60, 20, 35, .28); stroke-width: 3; filter: blur(1.5px); }
-.folds__light { stroke: rgba(255, 246, 236, .7); stroke-width: 1; }
-.folds__soft { stroke: rgba(255, 246, 236, .35); stroke-width: 1; }
-.cover::after { /* paper grain and a soft vignette over the envelope */
+.cover { background: radial-gradient(ellipse 90% 70% at 50% 45%, #fbf5ec, #f2e6d8); }
+.house { position: absolute; inset: 0; z-index: 1; opacity: 0; will-change: opacity, transform;
+  background: #f2e6d8 url("../assets/art/backdrop.webp") 60% 62% / cover no-repeat; }
+.cover::after { /* paper grain and a soft vignette */
   content: ""; position: absolute; inset: 0; z-index: 6; pointer-events: none; mix-blend-mode: multiply;
-  background: radial-gradient(ellipse 80% 70% at 50% 50%, transparent 55%, rgba(80, 30, 45, .28)),
+  background: radial-gradient(ellipse 80% 70% at 50% 50%, transparent 60%, rgba(80, 30, 45, .12)),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .4 0 0 0 0 .35 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
 /* the ribbon: sheer chiffon across the envelope, the painted bow where the flaps meet */
@@ -112,8 +99,8 @@ button { font: inherit; color: inherit; }
 .tag__in::before { content: ""; position: absolute; left: 50%; top: 6px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #e9dccb; box-shadow: inset 0 1px 1px rgba(0, 0, 0, .25); }
 .tag__in .tx__p:lang(te), .tag__in .tx__p:lang(hi) { font: 400 clamp(17px, 4.8vw, 21px)/1.4 var(--display); font-style: normal; }
 @keyframes swing { 0%, 100% { rotate: 1.5deg; } 50% { rotate: -1.5deg; } }
-.cover__open { position: absolute; inset: 0; z-index: 8; background: linear-gradient(transparent 78%, rgba(50, 18, 32, .45)) !important; display: flex; align-items: flex-end; justify-content: center; padding: 0 0 calc(30px + env(safe-area-inset-bottom)); border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.cover__tap { font: 500 11px/1 var(--label); letter-spacing: .38em; text-transform: uppercase; color: #fffaf3; text-shadow: 0 1px 10px rgba(60, 20, 35, .8), 0 0 2px rgba(60, 20, 35, .5); animation: breathe 2.8s ease-in-out infinite; }
+.cover__open { position: absolute; inset: 0; z-index: 8; display: flex; align-items: flex-end; justify-content: center; padding: 0 0 calc(30px + env(safe-area-inset-bottom)); border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cover__tap { font: 500 11px/1 var(--label); letter-spacing: .38em; text-transform: uppercase; color: var(--berry); animation: breathe 2.8s ease-in-out infinite; }
 .cover__tap :lang(te), .cover__tap :lang(hi) { font: 400 15px/1 var(--text); letter-spacing: .04em; text-transform: none; }
 @keyframes breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 .cover.is-going .tie__bow, .cover.is-going .tag, .cover.is-going .cover__tap { animation: none; }
@@ -474,5 +461,8 @@ body.is-open .lang.is-tucked:not(.is-open) { opacity: 0; translate: 0 -60px; poi
 /* the secret door: a bloom of berry and gold out of the rings */
 @property --r { syntax: "<length>"; inherits: false; initial-value: 0px; }
 .egg { position: fixed; inset: 0; z-index: 100; pointer-events: none; --r: 0px;
-  background: radial-gradient(circle at var(--x) var(--y), #fff6e4 0, #f2c14e 8%, #ff9466 22%, #c46a93 42%, #6a2145 70%, #3a1328);
+  background: radial-gradient(circle at 50% 40%, #ffd9a8, #ff9466 25%, #c46a93 55%, #8c2f5b);
   clip-path: circle(var(--r) at var(--x) var(--y)); }
+
+/* page-to-page hops cross-fade instead of blinking (where the browser supports it) */
+@view-transition { navigation: auto; }

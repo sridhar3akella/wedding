@@ -141,11 +141,10 @@ textarea.inp { resize: vertical; }
 .check em { color: #8a7682; font-size: 13px; }
 .g__name small { font-weight: 400; font-size: .8em; color: #8a7682; }
 
-/* arriving through the secret door: the bloom (painted before the page) recedes into it */
+/* arriving through the secret door: the page simply surfaces out of the bloom's colour, one continuous fade */
 html.egg::after { content: ""; position: fixed; inset: 0; z-index: 100; pointer-events: none;
-  background: radial-gradient(circle at 50% 40%, #fff6e4 0, #f2c14e 8%, #ff9466 22%, #c46a93 42%, #6a2145 70%, #3a1328);
-  animation: eggOut .95s cubic-bezier(.65, 0, .25, 1) forwards; }
-@keyframes eggOut { from { clip-path: circle(150% at 50% 40%); } to { clip-path: circle(0% at 50% 40%); } }
-html.egg .lock__card, html.egg [data-view="app"] { animation: eggCard .8s cubic-bezier(.2, .8, .2, 1) .45s both; }
-@keyframes eggCard { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  background: radial-gradient(circle at 50% 40%, #ffd9a8, #ff9466 25%, #c46a93 55%, #8c2f5b);
+  animation: eggFade .9s cubic-bezier(.4, 0, .2, 1) forwards; }
+@keyframes eggFade { from { opacity: 1; } to { opacity: 0; } }
 html.keyed [data-view="lock"] { display: none; }
+@view-transition { navigation: auto; }

@@ -311,7 +311,7 @@
     if (!raf) ctx.clearRect(0, 0, innerWidth, innerHeight);
   }
 
-  /* ================================================================ opening: the ribbon melts away, the four flaps fold back onto the page */
+  /* ================================================================ opening: untie the ribbon, the courtyard appears, then dissolves into the page */
   var openTl = null;
   function open() {
     if (opened) { if (openTl) openTl.timeScale(3); return; } /* a second tap hurries it along */
@@ -322,25 +322,20 @@
     G.set('.fig--groom', { xPercent: -24, opacity: 0 }); G.set('.fig--bride', { xPercent: 24, opacity: 0 });
     G.set('.names .ch, .names--native .n', { yPercent: 110, opacity: 0 });
     G.set('.hero__text > *:not(.names)', { opacity: 0, y: 14 });
-    var soft = 'power2.inOut', tl = openTl = G.timeline();
+    var tl = openTl = G.timeline();
     tl.to('.cover__tap', { opacity: 0, duration: .4 }, 0)
-      /* the ribbon doesn't fight: it simply dissolves, like chiffon slipping off */
+      /* the ribbon melts away like chiffon slipping off */
       .to('.tie__bow', { scale: 1.06, y: -8, duration: .5, ease: 'sine.out' }, 0)
-      .to('.tie', { opacity: 0, filter: 'blur(10px)', scale: 1.04, duration: 1.05, ease: soft }, .15)
-      .to('.folds', { opacity: 0, duration: .6 }, .5)
-      /* the flaps, top first as on a real envelope, then the bottom, then the sides */
-      .add(function () { document.body.classList.remove('is-closed'); }, .9)
-      .to('.flap--t', { rotateX: 180, duration: 1.3, ease: soft }, .95)
-      .to('.flap--t .flap__face i', { opacity: .45, duration: .65, ease: 'power1.in' }, .95)
-      .to('.flap--b', { rotateX: -180, duration: 1.3, ease: soft }, 1.2)
-      .to('.flap--b .flap__face i', { opacity: .4, duration: .65, ease: 'power1.in' }, 1.2)
-      .to('.flap--l', { rotateY: -180, duration: 1.3, ease: soft }, 1.42)
-      .to('.flap--r', { rotateY: 180, duration: 1.3, ease: soft }, 1.42)
-      .to('.flap--l .flap__face i, .flap--r .flap__face i', { opacity: .35, duration: .65, ease: 'power1.in' }, 1.42)
-      .add(function () { shower(46); }, 1.3)
-      .add(intro, 1.55)
-      .to('.cover', { opacity: 0, duration: .5, ease: 'power1.out' }, 2.45)
-      .add(function () { document.body.classList.add('is-open'); openTl = null; });
+      .to('.tie', { opacity: 0, filter: 'blur(10px)', scale: 1.04, duration: 1, ease: 'power2.inOut' }, .15)
+      /* the courtyard appears, drifting gently closer */
+      .fromTo('.house', { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1.02, duration: 1.6, ease: 'power2.out' }, .7)
+      .to('.house', { scale: 1, duration: 2.5, ease: 'none' }, 2.3)
+      .add(function () { shower(46); }, 1.1)
+      /* and dissolves into the page */
+      .add(function () { document.body.classList.remove('is-closed'); }, 2.9)
+      .to('.cover', { opacity: 0, duration: 1.6, ease: 'power2.inOut' }, 3.2) /* the painting itself melts into the page beneath */
+      .add(intro, 3.5)
+      .add(function () { document.body.classList.add('is-open'); openTl = null; }, 4.7);
   }
   $('.cover__open').addEventListener('click', open);
 
@@ -464,7 +459,7 @@
       veil.style.setProperty('--x', x + 'px'); veil.style.setProperty('--y', y + 'px');
       document.body.appendChild(veil);
       try { sessionStorage.setItem('egg', '1'); } catch (e) {}
-      var leave = function () { document.documentElement.style.background = '#3a1328'; location.href = 'create/'; };
+      var leave = function () { document.documentElement.style.background = '#c46a93'; location.href = 'create/'; };
       if (!G || reduce) { leave(); return; }
       burst(x, y, 26);
       G.timeline({ onComplete: leave })
