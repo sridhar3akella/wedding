@@ -459,11 +459,12 @@
     function go(ringEl) {
       if (going) return; going = true;
       var r = ringEl.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      ['create/', 'css/create.css', 'js/create.js'].forEach(function (u) { var l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; document.head.appendChild(l); }); /* fetched while the bloom plays */
       var veil = document.createElement('div'); veil.className = 'egg';
       veil.style.setProperty('--x', x + 'px'); veil.style.setProperty('--y', y + 'px');
       document.body.appendChild(veil);
       try { sessionStorage.setItem('egg', '1'); } catch (e) {}
-      var leave = function () { location.href = 'create/'; };
+      var leave = function () { document.documentElement.style.background = '#3a1328'; location.href = 'create/'; };
       if (!G || reduce) { leave(); return; }
       burst(x, y, 26);
       G.timeline({ onComplete: leave })

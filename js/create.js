@@ -80,7 +80,10 @@
     api('admin.check').then(function (j) { if (j.ok) { sessionStorage.setItem('wed-key', key); unlock(); } else $('[data-lock-err]').hidden = false; })
       .catch(function () { $('[data-lock-err]').hidden = false; }).then(function () { btn.disabled = false; });
   });
-  if (key) api('admin.check').then(function (j) { if (j.ok) unlock(); }).catch(function () {});
+  if (key) { /* already unlocked this session: straight to the app, and only fall back to the lock if the key stopped working */
+    unlock();
+    api('admin.check').then(function (j) { if (!j.ok) { sessionStorage.removeItem('wed-key'); document.documentElement.classList.remove('keyed'); location.reload(); } }).catch(function () {});
+  }
   $('[data-logout]').addEventListener('click', function () { sessionStorage.removeItem('wed-key'); location.reload(); });
   function tab(name) {
     $$('.tabs [data-tab]').forEach(function (b) { b.classList.toggle('is-on', b.dataset.tab === name); });

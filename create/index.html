@@ -9,9 +9,12 @@
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/create.css">
+  <script>/* decided before anything is drawn: arriving through the rings (the bloom recedes), and whether we are already unlocked (skip the lock screen) */
+    try { var h = document.documentElement;
+      if (sessionStorage.getItem('egg')) { sessionStorage.removeItem('egg'); h.classList.add('egg'); setTimeout(function () { h.classList.remove('egg'); }, 1500); }
+      if (sessionStorage.getItem('wed-key')) h.classList.add('keyed'); } catch (x) {}</script>
 </head>
 <body class="admin">
-  <script>try { if (sessionStorage.getItem('egg')) { sessionStorage.removeItem('egg'); document.body.classList.add('from-egg'); var e = document.createElement('div'); e.className = 'egg-in'; document.body.appendChild(e); setTimeout(function () { e.remove(); }, 1400); } } catch (x) {}</script>
 
   <!-- passphrase -->
   <section class="lock" data-view="lock">
