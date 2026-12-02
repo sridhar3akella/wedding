@@ -242,7 +242,7 @@
       ctx.restore();
       var st = IMG['us-sticker'];
       if (st) { /* a die-cut sticker of the two of us that pops on a beat after the painting, with a little overshoot */
-        var p = a(1.3, .7), pop = p < 1 ? p * 1.12 - .12 * p * p : 1, sw = 300, sh = sw * st.height / st.width, sx = ax + aw - 20, sy = ay + ah - 110;
+        var p = a(1.3, .7), pop = p < 1 ? p * 1.12 - .12 * p * p : 1, sw = 220, sh = sw * st.height / st.width, sx = ax + aw - 10, sy = ay + ah - 84;
         ctx.save(); ctx.globalAlpha = Math.min(1, p * 1.5); ctx.translate(sx, sy); ctx.rotate(-.1); ctx.scale(pop, pop);
         ctx.shadowColor = 'rgba(60,30,30,.32)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 8;
         ctx.drawImage(st, -sw / 2, -sh / 2, sw, sh);
