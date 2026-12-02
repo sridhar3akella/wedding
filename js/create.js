@@ -241,13 +241,11 @@
       ctx.strokeStyle = 'rgba(176,133,58,.55)'; ctx.lineWidth = 1.5; ctx.strokeRect(-aw / 2 - 7, -ah / 2 - 7, aw + 14, ah + 14);
       ctx.restore();
       var st = IMG['us-sticker'];
-      if (st) { /* pops on a beat after the painting, with a little overshoot */
-        var p = a(1.3, .7), pop = p < 1 ? p * 1.12 - .12 * p * p : 1, r = 118, sx = ax + aw - 18, sy = ay + ah - 92;
-        ctx.save(); ctx.globalAlpha = Math.min(1, p * 1.5); ctx.translate(sx, sy); ctx.rotate(-.12); ctx.scale(pop, pop);
-        ctx.shadowColor = 'rgba(60,30,30,.35)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8;
-        ctx.beginPath(); ctx.arc(0, 0, r + 10, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
-        ctx.shadowColor = 'transparent'; ctx.drawImage(st, -r, -r, r * 2, r * 2);
-        ctx.beginPath(); ctx.arc(0, 0, r + 10, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(240,138,166,.55)'; ctx.lineWidth = 2; ctx.stroke();
+      if (st) { /* a die-cut sticker of the two of us that pops on a beat after the painting, with a little overshoot */
+        var p = a(1.3, .7), pop = p < 1 ? p * 1.12 - .12 * p * p : 1, sw = 300, sh = sw * st.height / st.width, sx = ax + aw - 20, sy = ay + ah - 110;
+        ctx.save(); ctx.globalAlpha = Math.min(1, p * 1.5); ctx.translate(sx, sy); ctx.rotate(-.1); ctx.scale(pop, pop);
+        ctx.shadowColor = 'rgba(60,30,30,.32)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 8;
+        ctx.drawImage(st, -sw / 2, -sh / 2, sw, sh);
         ctx.restore();
       }
     }
