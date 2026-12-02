@@ -14,6 +14,7 @@
     <radialGradient id="glint"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
     <clipPath id="front"><rect x="50" y="40" width="34" height="28"/></clipPath>
   </defs>
+  <g transform="translate(140 0) scale(-1 1)"> <!-- mirrored: her diamond ring on the left by Manasa, his band on the right by Sridhar -->
 
   <!-- the band: a plain, broad gold ring -->
   <g id="A" transform="rotate(-14 50 60)" fill="none">
@@ -43,4 +44,5 @@
 
   <!-- the band passes back over the engagement ring at the lower crossing, so they interlock -->
   <use href="#A" clip-path="url(#front)"/>
+  </g>
 </svg>
