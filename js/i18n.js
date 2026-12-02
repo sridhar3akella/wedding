@@ -62,7 +62,7 @@ window.T = {
   scroll:    { en: 'Scroll', te: 'కిందకు', hi: 'नीचे' },
   painted:   { en: 'The painting', te: 'చిత్రం', hi: 'चित्र' },
   real:      { en: 'The real us', te: 'నిజంగా మేము', hi: 'असली हम' },
-  rsvpSub:   { en: 'Kindly let us know, so we can plan with love.', te: 'దయచేసి తెలియజేయండి, మీ కోసం ప్రేమగా ఏర్పాట్లు చేస్తాం.', hi: 'कृपया बताएँ, ताकि हम प्यार से तैयारी कर सकें।' },
+  rsvpSub:   { en: 'Let us know, so we can plan with love.', te: 'మాకు తెలియజేయండి, మీ కోసం ప్రేమగా ఏర్పాట్లు చేస్తాం.', hi: 'हमें बताइए, ताकि हम प्यार से तैयारी कर सकें।' },
   yes:       { en: 'Yes!', te: 'వస్తాం', hi: 'आएँगे' },
   maybe:     { en: 'Maybe', te: 'బహుశా', hi: 'शायद' },
   no:        { en: 'Sadly no', te: 'రాలేము', hi: 'नहीं' },
