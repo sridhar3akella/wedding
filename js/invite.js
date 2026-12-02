@@ -57,13 +57,13 @@
     names.classList.toggle('names--native', P !== 'en' && !two);
     names.innerHTML = (P === 'en' || two)
       ? '<span class="n" lang="en">' + chars('Manasa') + (two ? '<span class="nat" lang="' + P + '">' + T.bride[P] + '</span>' : '') + '</span>' +
-        '<span class="amp" aria-hidden="true"><img class=\"rings\" src=\"assets/art/rings.webp\" alt=\"\" aria-hidden=\"true\"></span>' +
+        '<span class="amp" aria-hidden="true"><img class=\"rings\" src=\"assets/art/rings.svg\" alt=\"\" aria-hidden=\"true\"></span>' +
         '<span class="n" lang="en">' + chars('Sridhar') + (two ? '<span class="nat" lang="' + P + '">' + T.groom[P] + '</span>' : '') + '</span>'
-      : '<span class="n" lang="' + P + '">' + T.bride[P] + '</span><span class="amp" aria-hidden="true"><img class=\"rings\" src=\"assets/art/rings.webp\" alt=\"\" aria-hidden=\"true\"></span><span class="n" lang="' + P + '">' + T.groom[P] + '</span>';
-    $('[data-names-sm]').innerHTML = '<span class="tx"><span class="tx__p" lang="en">Manasa <img class="rings" src="assets/art/rings.webp" alt="" aria-hidden="true"> Sridhar</span></span>';
+      : '<span class="n" lang="' + P + '">' + T.bride[P] + '</span><span class="amp" aria-hidden="true"><img class=\"rings\" src=\"assets/art/rings.svg\" alt=\"\" aria-hidden=\"true\"></span><span class="n" lang="' + P + '">' + T.groom[P] + '</span>';
+    $('[data-names-sm]').innerHTML = '<span class="tx"><span class="tx__p" lang="en">Manasa <img class="rings" src="assets/art/rings.svg" alt="" aria-hidden="true"> Sridhar</span></span>';
     var sign = $('[data-sign]'), latin = P === 'en' || two;
     sign.lang = latin ? 'en' : P;
-    sign.innerHTML = latin ? 'Manasa <img class="rings" src="assets/art/rings.webp" alt="" aria-hidden="true"> Sridhar' : T.bride[P] + ' &amp; ' + T.groom[P];
+    sign.innerHTML = latin ? 'Manasa <img class="rings" src="assets/art/rings.svg" alt="" aria-hidden="true"> Sridhar' : T.bride[P] + ' &amp; ' + T.groom[P];
     var tv = W.venues.tivoli, here = myEvents().filter(function (e) { return e.venue === 'tivoli'; });
     $('.night').hidden = !here.length;
     if (here.length) {

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 84" width="132" height="84">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff1c2"/><stop offset=".22" stop-color="#e2b864"/><stop offset=".45" stop-color="#a97a2c"/>
+      <stop offset=".62" stop-color="#f6dc95"/><stop offset=".82" stop-color="#c08f3e"/><stop offset="1" stop-color="#8a6322"/>
+    </linearGradient>
+    <linearGradient id="g2" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff4cf"/><stop offset=".25" stop-color="#dcae58"/><stop offset=".5" stop-color="#9e7128"/>
+      <stop offset=".68" stop-color="#f3d68a"/><stop offset="1" stop-color="#b8873a"/>
+    </linearGradient>
+    <clipPath id="front"><rect x="52" y="0" width="30" height="34"/></clipPath>
+  </defs>
+  <!-- ring A (left, slightly larger) -->
+  <g id="A" transform="rotate(-14 48 46)" fill="none">
+    <ellipse cx="48" cy="46" rx="32" ry="23" stroke="#7a561c" stroke-opacity=".18" stroke-width="9.5"/>
+    <ellipse cx="48" cy="46" rx="32" ry="23" stroke="url(#g1)" stroke-width="7.5"/>
+    <ellipse cx="48" cy="46" rx="29.6" ry="20.8" stroke="#fffbe8" stroke-opacity=".75" stroke-width="1.1"/>
+    <ellipse cx="48" cy="46" rx="34.6" ry="25.4" stroke="#6e4c17" stroke-opacity=".35" stroke-width=".8"/>
+  </g>
+  <!-- ring B (right), threaded through A -->
+  <g transform="rotate(12 84 38)" fill="none">
+    <ellipse cx="84" cy="38" rx="29" ry="21" stroke="#7a561c" stroke-opacity=".18" stroke-width="8.5"/>
+    <ellipse cx="84" cy="38" rx="29" ry="21" stroke="url(#g2)" stroke-width="6.5"/>
+    <ellipse cx="84" cy="38" rx="26.8" ry="19" stroke="#fffbe8" stroke-opacity=".75" stroke-width="1"/>
+    <ellipse cx="84" cy="38" rx="31.4" ry="23.2" stroke="#6e4c17" stroke-opacity=".35" stroke-width=".8"/>
+  </g>
+  <!-- A passes back over B at the top crossing, so they interlock -->
+  <use href="#A" clip-path="url(#front)"/>
+</svg>

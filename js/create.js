@@ -196,12 +196,12 @@
 
   /* ================================================================ drawing the invite card */
   var IMG = {}, fontsReady = null;
-  function loadImg(name) { return new Promise(function (res) { var i = new Image(); i.onload = function () { IMG[name] = i; res(); }; i.onerror = res; i.src = ART + name + '.webp'; }); }
+  function loadImg(name, ext) { return new Promise(function (res) { var i = new Image(); i.onload = function () { IMG[name] = i; res(); }; i.onerror = res; i.src = ART + name + '.' + (ext || 'webp'); }); }
   function ready() {
     if (!fontsReady) fontsReady = Promise.all([
       document.fonts.load('italic 400 60px Bodoni'), document.fonts.load('400 60px Pinyon'), document.fonts.load('400 60px Signature'), document.fonts.load('500 30px Jost'), document.fonts.load('italic 400 30px Fraunces'),
       document.fonts.load('60px "Telugu Display"', 'తెలుగు'), document.fonts.load('60px "Hindi Display"', 'हिन्दी'),
-      loadImg('together'), loadImg('groom'), loadImg('bride'), loadImg('rings')
+      loadImg('together'), loadImg('groom'), loadImg('bride'), loadImg('rings', 'svg'), loadImg('kalyanam'), loadImg('us-sticker')
     ]).catch(function () {});
     return fontsReady;
   }
@@ -230,20 +230,36 @@
     var fam = g.family === true || g.family === 'yes', FN = fam ? T.forFamily : T.forName;
     text(ctx, FN[P].replace('{name}', nm(P)), 196, P === 'en' ? 50 : 46, function (px) { return fontFor(P, px, P === 'en' ? 'italic 400' : ''); }, C.plum, a(.3), 14 * (1 - a(.3)));
     if (two) text(ctx, FN.en.replace('{name}', g.name).toUpperCase(), 244, 20, function (px) { return '500 ' + px + 'px Jost'; }, C.goldD, a(.5), 0, 5);
-    var art = IMG.together;
+    /* the kalyanam painting, framed, with the two of us as a little sticker on its corner */
+    var art = IMG.kalyanam;
     if (art) {
-      var aw = 880, ah = aw * art.height / art.width, s = .94 + .06 * a(.6, 1.6);
-      ctx.save(); ctx.globalAlpha = a(.6, 1.4); ctx.translate(540, 288 + ah / 2); ctx.scale(s, s); ctx.drawImage(art, -aw / 2, -ah / 2, aw, ah); ctx.restore();
+      var ah = 640, aw = ah * art.width / art.height, ax = 540 - aw / 2, ay = 290, s = .95 + .05 * a(.6, 1.6);
+      ctx.save(); ctx.globalAlpha = a(.6, 1.4); ctx.translate(540, ay + ah / 2); ctx.scale(s, s);
+      ctx.shadowColor = 'rgba(92,52,40,.22)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12;
+      ctx.fillStyle = '#fffaf3'; ctx.fillRect(-aw / 2 - 14, -ah / 2 - 14, aw + 28, ah + 28);
+      ctx.shadowColor = 'transparent'; ctx.drawImage(art, -aw / 2, -ah / 2, aw, ah);
+      ctx.strokeStyle = 'rgba(176,133,58,.55)'; ctx.lineWidth = 1.5; ctx.strokeRect(-aw / 2 - 7, -ah / 2 - 7, aw + 14, ah + 14);
+      ctx.restore();
+      var st = IMG['us-sticker'];
+      if (st) { /* pops on a beat after the painting, with a little overshoot */
+        var p = a(1.3, .7), pop = p < 1 ? p * 1.12 - .12 * p * p : 1, r = 118, sx = ax + aw - 18, sy = ay + ah - 92;
+        ctx.save(); ctx.globalAlpha = Math.min(1, p * 1.5); ctx.translate(sx, sy); ctx.rotate(-.12); ctx.scale(pop, pop);
+        ctx.shadowColor = 'rgba(60,30,30,.35)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8;
+        ctx.beginPath(); ctx.arc(0, 0, r + 10, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.shadowColor = 'transparent'; ctx.drawImage(st, -r, -r, r * 2, r * 2);
+        ctx.beginPath(); ctx.arc(0, 0, r + 10, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(240,138,166,.55)'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.restore();
+      }
     }
     /* names: Manasa & Sridhar with a copperplate ampersand */
-    ctx.save(); ctx.globalAlpha = a(1.6); var ry = 20 * (1 - a(1.6)), y = 1040 + ry;
+    ctx.save(); ctx.globalAlpha = a(1.6); var ry = 20 * (1 - a(1.6)), y = 1066 + ry;
     var NF = '400 124px Signature, Pinyon'; ctx.font = NF; var w1 = ctx.measureText('Manasa').width, w2 = ctx.measureText('Sridhar').width;
     var R = IMG.rings, rw = R ? 96 : 0, rh = R ? rw * R.height / R.width : 0, gap = 20, total = w1 + w2 + rw + gap * 2, x = 540 - total / 2;
     ctx.fillStyle = C.plum; ctx.textAlign = 'left'; ctx.fillText('Manasa', x, y);
     if (R) ctx.drawImage(R, x + w1 + gap, y - rh - 4, rw, rh); /* the gold rings, as on the engagement sign */
     ctx.fillText('Sridhar', x + w1 + rw + gap * 2, y); ctx.restore();
-    if (P !== 'en') text(ctx, T.bride[P] + '  &  ' + T.groom[P], 1098, 32, function (px) { return fontFor(P, px); }, C.goldD, a(1.9));
-    text(ctx, T.when.en.toUpperCase(), P !== 'en' ? 1168 : 1130, 22, function (px) { return '500 ' + px + 'px Jost'; }, C.ink, a(2.2), 0, 6);
+    if (P !== 'en') text(ctx, T.bride[P] + '  &  ' + T.groom[P], 1116, 32, function (px) { return fontFor(P, px); }, C.goldD, a(1.9));
+    text(ctx, T.when.en.toUpperCase(), P !== 'en' ? 1178 : 1146, 22, function (px) { return '500 ' + px + 'px Jost'; }, C.ink, a(2.2), 0, 6);
     text(ctx, T.presence[P], 1262, P === 'en' ? 36 : 32, function (px) { return fontFor(P, px, P === 'en' ? 'italic 400' : ''); }, C.plum, a(2.6));
     if (petals) drawPetals(ctx, petals);
   }
