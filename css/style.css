@@ -141,7 +141,7 @@ body.is-open .cover { display: none; }
 .names .n { display: block; font: 400 clamp(76px, min(23vw, 12.5svh), 180px)/1 var(--sig); letter-spacing: 0; }
 .names .ch { display: inline-block; }
 .names .nat { display: block; margin-top: 6px; font: 400 clamp(18px, 4.6vw, 24px)/1.2 var(--display); letter-spacing: .02em; color: var(--gold-d); }
-.names .amp { display: block; width: clamp(58px, 16vw, 96px); margin: -.02em auto .02em; }
+.names .amp { touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: default; display: block; width: clamp(58px, 16vw, 96px); margin: -.02em auto .02em; }
 .names .amp .rings { display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 4px rgba(120, 80, 30, .22)); }
 .rings { display: inline-block; width: auto; max-width: none; height: .62em; vertical-align: -.02em; margin: 0 .12em; }
 .names--native .n { font-style: normal; font-size: clamp(52px, min(14vw, 10svh), 110px); line-height: 1.2; }
@@ -470,3 +470,9 @@ body.is-open .lang.is-tucked:not(.is-open) { opacity: 0; translate: 0 -60px; poi
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
 }
+
+/* the secret door: a bloom of berry and gold out of the rings */
+@property --r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.egg { position: fixed; inset: 0; z-index: 100; pointer-events: none; --r: 0px;
+  background: radial-gradient(circle at var(--x) var(--y), #fff6e4 0, #f2c14e 8%, #ff9466 22%, #c46a93 42%, #6a2145 70%, #3a1328);
+  clip-path: circle(var(--r) at var(--x) var(--y)); }

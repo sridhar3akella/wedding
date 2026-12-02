@@ -140,3 +140,11 @@ textarea.inp { resize: vertical; }
 .check input { width: 18px; height: 18px; margin-top: 2px; accent-color: #8c2f5b; flex: none; }
 .check em { color: #8a7682; font-size: 13px; }
 .g__name small { font-weight: 400; font-size: .8em; color: #8a7682; }
+
+/* arriving through the secret door: the bloom shrinks away into the page */
+.egg-in { position: fixed; inset: 0; z-index: 100; pointer-events: none;
+  background: radial-gradient(circle at 50% 40%, #fff6e4 0, #f2c14e 8%, #ff9466 22%, #c46a93 42%, #6a2145 70%, #3a1328);
+  animation: eggOut 1.1s cubic-bezier(.7, 0, .2, 1) .1s forwards; }
+@keyframes eggOut { from { clip-path: circle(150% at 50% 40%); } to { clip-path: circle(0% at 50% 40%); } }
+.egg-in + * , body.from-egg .lock__card { animation: eggCard .9s cubic-bezier(.2, .8, .2, 1) .55s both; }
+@keyframes eggCard { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }

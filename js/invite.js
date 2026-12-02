@@ -453,6 +453,30 @@
     if (lenis) lenis.scrollTo(replySec, { offset: -10, duration: 1.6 }); else replySec.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
+  /* ================================================================ a secret: double-tap the rings to slip into the creator */
+  (function () {
+    var last = 0, going = false;
+    function go(ringEl) {
+      if (going) return; going = true;
+      var r = ringEl.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      var veil = document.createElement('div'); veil.className = 'egg';
+      veil.style.setProperty('--x', x + 'px'); veil.style.setProperty('--y', y + 'px');
+      document.body.appendChild(veil);
+      try { sessionStorage.setItem('egg', '1'); } catch (e) {}
+      var leave = function () { location.href = 'create/'; };
+      if (!G || reduce) { leave(); return; }
+      burst(x, y, 26);
+      G.timeline({ onComplete: leave })
+        .to(ringEl, { rotate: 360, scale: 1.5, duration: .7, ease: 'back.in(1.6)' })
+        .to(veil, { '--r': Math.hypot(innerWidth, innerHeight) * 1.1 + 'px', duration: .85, ease: 'power3.in' }, .35);
+    }
+    document.addEventListener('dblclick', function (e) { var a = e.target.closest('.names .amp'); if (a) { e.preventDefault(); go(a); } });
+    document.addEventListener('touchend', function (e) { /* phones: two quick taps */
+      var a = e.target.closest('.names .amp'); if (!a) return;
+      var now = Date.now(); if (now - last < 380) { e.preventDefault(); go(a); } last = now;
+    }, { passive: false });
+  })();
+
   /* ================================================================ go */
   load().then(function (g) {
     guest = g;
