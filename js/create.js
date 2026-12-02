@@ -203,7 +203,7 @@
     ]).catch(function () {});
     return fontsReady;
   }
-  var C = { plum: '#4b1d42', gold: '#b0853a', goldD: '#87632a', goldL: '#e2c486', ink: '#2b1a27', muted: '#6f5b68' };
+  var C = { plum: '#5c4339', gold: '#b0853a', goldD: '#87632a', goldL: '#e2c486', ink: '#2b1a27', muted: '#6f5b68' };
   function langsOf(g) { return ({ 'te-en': ['te', 'en'], te: ['te'], 'hi-en': ['hi', 'en'], en: ['en'] })[g.lang] || ['te', 'en']; }
   function fontFor(l, px, style) { return (style || '') + ' ' + px + 'px ' + (l === 'te' ? '"Telugu Display"' : l === 'hi' ? '"Hindi Display"' : 'Bodoni'); }
   function ease(x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); }
@@ -249,7 +249,7 @@
     var out = [];
     for (var i = 0; i < n; i++) { var r = Math.random(), k = r < .4 ? 0 : r < .7 ? 1 : r < .88 ? 2 : 3;
       out.push({ x: Math.random() * 1080, y: -40 - Math.random() * 900, vx: (Math.random() - .5) * 1.6, vy: 2 + Math.random() * 3, r: Math.random() * 6, vr: (Math.random() - .5) * .12, s: 1.8 + Math.random() * 1.4, w: Math.random() * 6, k: k,
-        c: k === 0 ? '#fffaf0' : k === 1 ? '#e9b9c4' : k === 2 ? '#e2c486' : '#c98bb5' }); }
+        c: k === 0 ? '#fffaf0' : k === 1 ? '#e9b9c4' : k === 2 ? '#e2c486' : '#e8c9a0' }); }
     return out;
   }
   function stepPetals(ps) { ps.forEach(function (p) { p.vy = Math.min(p.vy + .12, 6); p.w += .06; p.x += p.vx + Math.sin(p.w) * 1.2; p.y += p.vy; p.r += p.vr; }); }

@@ -251,7 +251,7 @@
   var cv = $('.fall'), ctx = cv.getContext('2d'), parts = [], raf = 0, dpr = Math.min(devicePixelRatio || 1, 2);
   function size() { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; }
   size(); addEventListener('resize', size);
-  var COLORS = ['#fffaf0', '#fffaf0', '#e9b9c4', '#e2c486', '#c98bb5'];
+  var COLORS = ['#fffaf0', '#fffaf0', '#e9b9c4', '#e2c486', '#e8c9a0'];
   function make(x, y, vx, vy) {
     var r = Math.random(), k = r < .4 ? 0 : r < .7 ? 1 : r < .88 ? 2 : 3; /* jasmine, rose petal, gold leaf, plum petal */
     return { x: x, y: y, vx: vx, vy: vy, k: k, r: Math.random() * 6.3, vr: (Math.random() - .5) * .1, s: .8 + Math.random() * .7, w: Math.random() * 6.3,
