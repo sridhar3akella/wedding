@@ -12,6 +12,19 @@
   function $(s) { return document.querySelector(s); }
   function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
 
+  /* ================================================================ art: paintings drop in as they're added */
+  $$('img[data-fallback]').forEach(function (im) { im.addEventListener('error', function () { if (im.dataset.fallback) { var f = im.dataset.fallback; im.dataset.fallback = ''; im.src = f; } }, { once: false }); if (im.complete && !im.naturalWidth && im.dataset.fallback) { var f = im.dataset.fallback; im.dataset.fallback = ''; im.src = f; } });
+  $$('img[data-optional]').forEach(function (im) {
+    var host = im.closest('.wreath, .night, .ribbon');
+    var ok = function () { if (host) host.classList.add('has-art'); }, bad = function () { im.remove(); if (host && host.classList.contains('ribbon')) knot(host); };
+    if (im.complete) { if (im.naturalWidth) ok(); else bad(); } else { im.addEventListener('load', ok); im.addEventListener('error', bad); }
+  });
+  var flapImg = $('img[data-flap]'); /* until the painted backdrop arrives, the flap is plum damask */
+  if (flapImg) { var noFlap = function () { $('.env__flap').classList.add('no-art'); }; if (flapImg.complete && !flapImg.naturalWidth) noFlap(); else flapImg.addEventListener('error', noFlap); }
+  function knot(host) { /* a satin knot for the ribbon until the painted bow arrives */
+    var k = document.createElement('span'); k.className = 'ribbon__knot'; k.innerHTML = '<i></i><i></i><b></b>'; host.appendChild(k);
+  }
+
   /* ================================================================ text */
   var MODES = { 'te-en': ['te', 'en'], te: ['te'], 'hi-en': ['hi', 'en'], en: ['en'] };
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -51,7 +64,10 @@
     var sign = $('[data-sign]'), latin = P === 'en' || two;
     sign.lang = latin ? 'en' : P;
     sign.innerHTML = latin ? 'Manasa &amp; Sridhar' : T.bride[P] + ' &amp; ' + T.groom[P];
-    renderCount(); renderDays(); renderRsvp(); renderCoin();
+    var tv = W.venues.tivoli;
+    $('[data-venue-name]').innerHTML = each(function (l) { return tv[l] || tv.en; });
+    var vm = $('[data-venue-map]'); vm.href = tv.map; vm.lang = P; vm.innerHTML = PIN + T.directions[P];
+    tickCount(); renderDays(); renderRsvp(); renderCoin();
   }
 
   /* ================================================================ dates */
@@ -64,11 +80,15 @@
     var f = function (t) { return new Intl.DateTimeFormat(l + '-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date(ev.date + 'T' + t + ':00+05:30')); };
     return f(ev.time) + (ev.end ? ' – ' + f(ev.end) : '');
   }
-  function renderCount() {
-    var days = Math.ceil((new Date(W.muhurtham) - new Date()) / 864e5);
-    $('[data-days]').textContent = days > 0 ? days : '✦';
-    $('[data-count-label]').innerHTML = days > 0 ? each(function (l) { return T.days[l] + ' ' + T.countdown[l]; }) : tx('today');
+  /* a live countdown, to the second */
+  var cdEls = { d: $('[data-cd="d"]'), h: $('[data-cd="h"]'), m: $('[data-cd="m"]'), s: $('[data-cd="s"]') };
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function tickCount() {
+    var ms = Math.max(0, new Date(W.muhurtham) - new Date()), sec = Math.floor(ms / 1000);
+    cdEls.d.textContent = Math.floor(sec / 86400); cdEls.h.textContent = pad(Math.floor(sec % 86400 / 3600));
+    cdEls.m.textContent = pad(Math.floor(sec % 3600 / 60)); cdEls.s.textContent = pad(sec % 60);
   }
+  setInterval(function () { if (!document.hidden) tickCount(); }, 1000);
 
   /* ================================================================ the celebrations */
   var PIN = '<svg viewBox="0 0 16 16"><path d="M8 15 s5 -5.2 5 -8.6 A5 5 0 0 0 3 6.4 C3 9.8 8 15 8 15 Z"/><circle cx="8" cy="6.4" r="1.8"/></svg>';
@@ -77,26 +97,23 @@
   function venueOf(ev) { return W.venues[ev.venue === 'home' ? (guest && guest.side === 'bride' ? 'bride' : 'groom') : ev.venue]; }
 
   function renderDays() {
-    var byDate = {}, order = [], P = L()[0], script = P === 'hi' ? 'hi' : 'te';
+    var byDate = {}, order = [], P = L()[0], script = P === 'hi' ? 'hi' : 'te', n = 0;
     myEvents().forEach(function (e) { if (!byDate[e.date]) { byDate[e.date] = []; order.push(e.date); } byDate[e.date].push(e); });
     $('[data-days-list]').innerHTML = order.map(function (date) {
-      var evs = byDate[date];
-      return '<div class="day"><div class="day__head" data-rv><p class="eyebrow">' + tx(date === '2027-02-21' ? 'day2' : 'day1') + '</p>' +
-        '<p class="day__date">' + each(function (l) { return fmtDate(date, l); }) + '</p></div>' +
-        '<div class="arches' + (evs.length === 1 ? ' arches--one' : '') + '">' + evs.map(function (ev) {
+      return '<div class="tl__day" data-rv><p class="eyebrow">' + tx(date === '2027-02-21' ? 'day2' : 'day1') + '</p>' +
+        '<p class="tl__date">' + each(function (l) { return fmtDate(date, l); }) + '</p></div>' +
+        byDate[date].map(function (ev) {
           var v = venueOf(ev);
-          return '<article class="arch" data-ev="' + ev.id + '" data-rv>' +
-            '<p class="arch__glyph" lang="' + script + '" aria-hidden="true">' + T[ev.id][script] + '</p>' +
-            '<h3 class="arch__name">' + (P === 'en' ? tx(ev.id) : '<span class="tx">' + (two() ? span('en', T[ev.id].en, 1) : '') + '</span>') + '</h3>' +
-            '<span class="arch__rule"></span>' +
-            '<p class="arch__time" lang="' + P + '">' + fmtTime(ev, P) + '</p>' +
-            '<p class="arch__where">' + each(function (l) { return v[l] || v.en; }) + '</p>' +
-            '<p class="arch__desc" lang="' + P + '">' + (T[ev.id + 'D'][P] || T[ev.id + 'D'].en) + '</p>' +
-            '<div class="arch__acts">' +
-              (v.map ? '<a class="pill" lang="' + P + '" href="' + v.map + '" target="_blank" rel="noopener">' + PIN + T.directions[P] + '</a>' : '') +
-              '<button class="pill" lang="' + P + '" type="button" data-ics="' + ev.id + '">' + CAL + T.calendar[P] + '</button>' +
-            '</div></article>';
-        }).join('') + '</div></div>';
+          return '<div class="tl__item" data-rv>' +
+            '<div class="tl__vis"><img src="assets/art/v-' + ev.id + '.webp" alt="" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;tl__glyph&quot; lang=&quot;' + script + '&quot;>' + T[ev.id][script] + '</span>\'"></div>' +
+            '<span class="tl__dot" aria-hidden="true"></span>' +
+            '<div class="tl__txt"><h3 class="tl__name">' + tx(ev.id) + '</h3>' +
+              '<p class="tl__time" lang="' + P + '">' + fmtTime(ev, P) + '</p>' +
+              '<p class="tl__where">' + each(function (l) { return v[l] || v.en; }) + '</p>' +
+              '<p class="tl__desc" lang="' + P + '">' + (T[ev.id + 'D'][P] || T[ev.id + 'D'].en) + '</p>' +
+              '<div class="tl__acts">' + (v.map ? '<a class="pill" lang="' + P + '" href="' + v.map + '" target="_blank" rel="noopener">' + PIN + T.directions[P] + '</a>' : '') +
+              '<button class="pill" lang="' + P + '" type="button" data-ics="' + ev.id + '">' + CAL + T.calendar[P] + '</button></div></div></div>';
+        }).join('');
     }).join('');
     if (opened) bindReveals();
   }
@@ -274,14 +291,23 @@
     G.set('.fig--groom', { xPercent: -30, opacity: 0 }); G.set('.fig--bride', { xPercent: 30, opacity: 0 });
     G.set('.names .ch, .names--native .n', { yPercent: 110, opacity: 0 });
     var tl = G.timeline({ defaults: { ease: 'power3.inOut' } });
-    tl.to('.cover__in', { opacity: 0, scale: 1.06, duration: .6, ease: 'power2.in' })
-      .add(function () { document.body.classList.remove('is-closed'); shower(90); }, '-=.1')
-      .to('.cover__half--l', { xPercent: -100, duration: 1.3 }, '<')
-      .to('.cover__half--r', { xPercent: 100, duration: 1.3 }, '<')
-      .add(function () { document.body.classList.add('is-open'); }, '-=.2')
+    tl.to('.env__pocket > *', { opacity: 0, y: 10, duration: .4, stagger: .04, ease: 'power2.in' })
+      .to('.ribbon__bow, .ribbon__knot', { y: -46, scale: 1.12, rotate: -14, opacity: 0, duration: .7, ease: 'back.in(1.4)' }, '<.1')
+      .to('.ribbon__band--l', { scaleX: 0, duration: .8 }, '<.25')
+      .to('.ribbon__band--r', { scaleX: 0, duration: .8 }, '<')
+      .to('.env__flap', { rotateX: 180, duration: 1.1, ease: 'power2.inOut' }, '-=.35')
+      .set('.env__flap', { zIndex: 1 }, '-=.55')
+      .to('.env__letter', { yPercent: -30, duration: 1, ease: 'power3.out' }, '-=.2')
+      .add(function () { shower(80); }, '<.2')
+      .to('.env__pocket', { yPercent: 105, duration: 1.1, ease: 'power3.in' }, '+=.1')
+      .to('.env__flap, .env__inside', { opacity: 0, duration: .8 }, '<.2')
+      .to('.env__letter', { yPercent: -10, scaleX: 1.2, scaleY: 1.4, opacity: 0, duration: 1.1, ease: 'power2.in' }, '<.2')
+      .to('.cover', { opacity: 0, duration: .9, ease: 'power1.inOut', onStart: function () { document.body.classList.remove('is-closed'); } }, '-=.7')
+      .add(function () { document.body.classList.add('is-open'); }, '-=.1')
       .add(intro, '-=1');
   }
   $('.cover__open').addEventListener('click', open);
+  $('.ribbon').addEventListener('click', open);
 
   function intro() {
     var tl = G.timeline({ defaults: { ease: 'power3.out' } });
@@ -321,7 +347,10 @@
     G.from('.together__frame', { opacity: 0, y: 40, scale: .96, duration: 1.4, ease: 'power3.out', scrollTrigger: { trigger: '.together', start: 'top 85%' } });
     G.from('.flip', { opacity: 0, y: 10, duration: .8, delay: .4, scrollTrigger: { trigger: '.together', start: 'top 85%' } });
     $$('.letter > *').forEach(function (n) { G.from(n, { opacity: 0, y: 22, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: n, start: 'top 92%' } }); });
-    G.from('.count__n', { scale: .7, opacity: 0, duration: 1, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.count', start: 'top 90%' } });
+    G.from('.wreath', { opacity: 0, scale: .92, duration: 1.3, ease: 'power3.out', scrollTrigger: { trigger: '.countdown', start: 'top 85%' } });
+    G.from('.cd > div', { opacity: 0, y: 16, duration: .9, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: '.cd', start: 'top 90%' } });
+    G.from('.night__frame', { opacity: 0, y: 40, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: '.night', start: 'top 75%' } });
+    G.from('.night__art', { yPercent: -12, ease: 'none', scrollTrigger: { trigger: '.night', start: 'top bottom', end: 'bottom top', scrub: .6 } });
     G.from('.reply__card', { opacity: 0, y: 40, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '.reply', start: 'top 88%' } });
     ['.days > .h2', '.presence', '.love', '.sign'].forEach(function (s) { G.from(s, { opacity: 0, y: 20, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: s, start: 'top 92%' } }); });
   }

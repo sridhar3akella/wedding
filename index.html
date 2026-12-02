@@ -17,15 +17,27 @@
 </head>
 <body class="is-closed">
 
-  <!-- ================= the cover: a monogram card that parts like doors ================= -->
+  <!-- ================= the entrance: a painted envelope tied with a ribbon ================= -->
   <div class="cover" aria-live="polite">
-    <div class="cover__half cover__half--l"></div>
-    <div class="cover__half cover__half--r"></div>
-    <div class="cover__in">
-      <p class="cover__bless" data-blessing-short></p>
-      <div class="mono" aria-hidden="true"><span class="mono__ring"></span><span class="mono__m">M</span><span class="mono__amp">&amp;</span><span class="mono__s">S</span></div>
-      <p class="cover__for" data-gate-for></p>
-      <button class="cover__open" type="button"><span data-t="tap"></span></button>
+    <img class="cover__bg" src="assets/art/backdrop.webp" alt="" onerror="this.remove()">
+    <div class="env">
+      <div class="env__inside"></div>
+      <div class="env__letter">
+        <div class="mono" aria-hidden="true"><span class="mono__ring"></span><span class="mono__m">M</span><span class="mono__amp">&amp;</span><span class="mono__s">S</span></div>
+      </div>
+      <div class="env__pocket">
+        <p class="cover__bless" data-blessing-short></p>
+        <p class="cover__for" data-gate-for></p>
+        <button class="cover__open" type="button"><span data-t="tap"></span></button>
+      </div>
+      <div class="env__flap">
+        <div class="env__flap-out"><img src="assets/art/backdrop.webp" alt="" data-flap></div>
+        <div class="env__flap-in"></div>
+      </div>
+      <div class="ribbon" aria-hidden="true">
+        <span class="ribbon__band ribbon__band--l"></span><span class="ribbon__band ribbon__band--r"></span>
+        <img class="ribbon__bow" src="assets/art/ribbon.webp" alt="" data-optional>
+      </div>
     </div>
   </div>
 
@@ -68,17 +80,44 @@
         <p class="dear" data-dear></p>
         <p class="invite" data-t="invite"></p>
         <p class="names-sm" data-names-sm></p>
-        <div class="count" aria-live="polite">
-          <span class="count__n" data-days>—</span>
-          <span class="count__l" data-count-label></span>
+      </div>
+    </section>
+
+    <!-- ================= countdown in a wreath ================= -->
+    <section class="countdown">
+      <div class="wreath">
+        <img class="wreath__img" src="assets/art/wreath.webp" alt="" data-optional>
+        <div class="wreath__in">
+          <p class="eyebrow" data-t="cdH"></p>
+          <div class="cd" aria-live="off">
+            <div><b data-cd="d">—</b><span data-t="days"></span></div>
+            <div><b data-cd="h">—</b><span data-t="hours"></span></div>
+            <div><b data-cd="m">—</b><span data-t="mins"></span></div>
+            <div><b data-cd="s">—</b><span data-t="secs"></span></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ================= the celebrations ================= -->
+    <!-- ================= the celebration: a night page ================= -->
+    <section class="night">
+      <img class="night__art" src="assets/art/night.webp" alt="" data-optional>
+      <div class="night__frame">
+        <span class="night__corner night__corner--tl"></span><span class="night__corner night__corner--tr"></span>
+        <span class="night__corner night__corner--bl"></span><span class="night__corner night__corner--br"></span>
+        <p class="eyebrow" data-t="venueH"></p>
+        <h2 class="h2" data-venue-name></h2>
+        <p class="night__city" data-t="venueCity"></p>
+        <p class="night__date" data-t="when"></p>
+        <p class="night__note" data-t="venueNote"></p>
+        <a class="pill pill--night" data-venue-map target="_blank" rel="noopener"></a>
+      </div>
+    </section>
+
+    <!-- ================= the days: a timeline ================= -->
     <section class="days" aria-labelledby="ev-h">
       <h2 class="h2" id="ev-h" data-t="joinUs"></h2>
-      <div data-days-list></div>
+      <div class="tl" data-days-list></div>
     </section>
 
     <!-- ================= kindly reply ================= -->
