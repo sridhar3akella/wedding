@@ -73,22 +73,24 @@ button { font: inherit; color: inherit; }
 
 /* ============================================================ the entrance: the painting is the envelope */
 .cover { position: fixed; inset: 0; z-index: 50; overflow: hidden; }
-.cover { background: var(--ivory); } /* exactly the page colour, so it runs seamlessly under the phone's status bar and toolbar */
+.cover { background: var(--ivory); }
+/* wide, short screens (laptops): lift the knot so the bow, string and tag always clear 'tap to open' */
+@media (min-aspect-ratio: 1/1) { .cover { --ky: 42%; } } /* exactly the page colour, so it runs seamlessly under the phone's status bar and toolbar */
 .house { position: absolute; inset: 0; z-index: 1; opacity: 0;
   background: #f2e6d8 url("../assets/art/backdrop.webp") 60% 62% / cover no-repeat; }
 
 /* the ribbon: sheer chiffon across the envelope, the painted bow where the flaps meet */
 .tie { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
-.tie__band { position: absolute; left: 50%; top: 52%; width: 260vmax; height: clamp(54px, 15vw, 84px); translate: -50% -50%; rotate: -28deg;
+.tie__band { position: absolute; left: 50%; top: var(--ky, 52%); width: 260vmax; height: clamp(54px, 15vw, 84px); translate: -50% -50%; rotate: -28deg;
   background:
     linear-gradient(180deg, transparent 0, rgba(255, 240, 246, .85) 1.5px, transparent 3px, transparent calc(100% - 3px), rgba(255, 240, 246, .85) calc(100% - 1.5px), transparent 100%),
     linear-gradient(180deg, rgba(190, 96, 140, .5), rgba(244, 196, 218, .62) 28%, rgba(206, 124, 164, .5) 52%, rgba(250, 214, 230, .6) 74%, rgba(184, 88, 132, .52));
   -webkit-backdrop-filter: blur(2px) saturate(1.15); backdrop-filter: blur(2px) saturate(1.15); box-shadow: 0 8px 18px -10px rgba(60, 20, 35, .55); }
-.tie__knot { position: absolute; left: 50%; top: 52%; width: min(54vw, 260px); translate: -50% -32%; }
+.tie__knot { position: absolute; left: 50%; top: var(--ky, 52%); width: min(54vw, 260px, 34svh); translate: -50% -32%; }
 .tie__bow { position: relative; z-index: 1; width: 100%; height: auto; transform-origin: 50% 32%; filter: drop-shadow(0 10px 14px rgba(43, 16, 30, .4)); animation: sway 4s ease-in-out infinite; }
 @keyframes sway { 0%, 100% { rotate: -2deg; } 50% { rotate: 2deg; } }
 /* a little name tag hung from the knot */
-.tag { position: absolute; left: 50%; top: 30%; z-index: 0; display: block; padding-top: min(44vw, 210px); transform-origin: 50% 0; translate: -50% 0; animation: swing 4s ease-in-out infinite; }
+.tag { position: absolute; left: 50%; top: 30%; z-index: 0; display: block; padding-top: min(44vw, 210px, 26svh); transform-origin: 50% 0; translate: -50% 0; animation: swing 4s ease-in-out infinite; }
 .tag::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 30px; width: 1px; background: linear-gradient(#d9a868, #b88a4d); }
 .tag__in { position: relative; display: block; width: max-content; min-width: 150px; max-width: 72vw; padding: 16px 20px 12px; border-radius: 3px; text-align: center; rotate: 3deg; white-space: normal;
   background: linear-gradient(180deg, #fffdf8, #f6ecdf); box-shadow: 0 10px 22px -10px rgba(43, 16, 30, .6), inset 0 0 0 1px rgba(194, 154, 82, .35);
