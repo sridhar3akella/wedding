@@ -65,7 +65,7 @@ window.T = {
   rsvpSub:   { en: 'Let us know, so we can plan with love.', te: 'మాకు తెలియజేయండి, మీ కోసం ప్రేమగా ఏర్పాట్లు చేస్తాం.', hi: 'हमें बताइए, ताकि हम प्यार से तैयारी कर सकें।' },
   yes:       { en: 'Yes!', te: 'వస్తాం', hi: 'आएँगे' },
   maybe:     { en: 'Maybe', te: 'బహుశా', hi: 'शायद' },
-  no:        { en: 'Sadly no', te: 'రాలేము', hi: 'नहीं' },
+  no:        { en: 'No', te: 'రాలేము', hi: 'नहीं' },
   maybeQ:    { en: 'What’s making it a maybe? No pressure, it just helps us plan.', te: 'ఏదైనా సందేహం ఉంటే చెప్పండి. మా ఏర్పాట్లకు సహాయపడుతుంది.', hi: 'क्या अड़चन है? बता देंगे तो तैयारी में मदद होगी।' },
   msgH:      { en: 'A few words for us', te: 'మాకు రెండు మాటలు', hi: 'हमारे लिए दो शब्द' },
   msgCouple: { en: 'The two of us', te: 'మా ఇద్దరికి', hi: 'हम दोनों के लिए' },

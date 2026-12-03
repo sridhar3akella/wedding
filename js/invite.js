@@ -186,6 +186,7 @@
         return '<label><input type="radio" name="ev-' + ev.id + '" value="' + a + '"' + (ans === a ? ' checked' : '') + '><span lang="' + P + '">' + T[a][P] + '</span></label>';
       }).join('') + '</span></div>';
     }).join('');
+    dodged.forEach(function (id) { var sp = $('input[name="ev-' + id + '"][value="no"] + span'); if (sp) sp.style.transform = 'translateX(' + (sp.dataset.dx || 26) + 'px)'; });
     countIn.max = g.max || 10;
     if (prev.count) countIn.value = prev.count;
     if (prev.maybeReason) form.maybeReason.value = prev.maybeReason;
@@ -476,6 +477,22 @@
       var now = Date.now(); if (now - last < 380) { e.preventDefault(); go(a); } last = now;
     }, { passive: false });
   })();
+
+  /* ================================================================ a shy 'No': it skips away to the right the first time, then gives in */
+  var dodged = new Set();
+  document.addEventListener('click', function (e) {
+    var lab = e.target.closest('.rq__opts label'); if (!lab) return;
+    var inp = lab.querySelector('input'); if (!inp || inp.value !== 'no' || inp.checked) return;
+    var id = inp.name.slice(3); if (dodged.has(id)) return; /* second time: let it register */
+    e.preventDefault(); dodged.add(id);
+    var sp = lab.querySelector('span'), row = lab.closest('.rq'), r = sp.getBoundingClientRect(), rr = row.getBoundingClientRect();
+    var dx = Math.max(14, Math.min(44, rr.right - 8 - r.right)); sp.dataset.dx = dx; /* as far right as the card allows */
+    if (!G || reduce) { sp.style.transform = 'translateX(' + dx + 'px)'; return; }
+    G.timeline()
+      .to(sp, { x: dx * .6, y: -9, rotate: 8, duration: .18, ease: 'power2.out' })
+      .to(sp, { x: dx, y: 0, rotate: -5, duration: .22, ease: 'power2.in' })
+      .to(sp, { rotate: 0, duration: .5, ease: 'elastic.out(1.4, .35)' });
+  }, true);
 
   /* ================================================================ go */
   load().then(function (g) {
