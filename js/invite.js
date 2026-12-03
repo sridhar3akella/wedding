@@ -486,12 +486,12 @@
     var id = inp.name.slice(3); if (dodged.has(id)) return; /* second time: let it register */
     e.preventDefault(); dodged.add(id);
     var sp = lab.querySelector('span'), row = lab.closest('.rq'), r = sp.getBoundingClientRect(), rr = row.getBoundingClientRect();
-    var dx = Math.max(14, Math.min(44, rr.right - 8 - r.right)); sp.dataset.dx = dx; /* as far right as the card allows */
+    var dx = Math.max(30, Math.min(96, rr.right - 6 - r.right)); sp.dataset.dx = dx; /* as far right as the card allows */
     if (!G || reduce) { sp.style.transform = 'translateX(' + dx + 'px)'; return; }
     G.timeline()
-      .to(sp, { x: dx * .6, y: -9, rotate: 8, duration: .18, ease: 'power2.out' })
-      .to(sp, { x: dx, y: 0, rotate: -5, duration: .22, ease: 'power2.in' })
-      .to(sp, { rotate: 0, duration: .5, ease: 'elastic.out(1.4, .35)' });
+      .to(sp, { x: dx * .6, y: -11, rotate: 9, duration: .12, ease: 'power2.out' })
+      .to(sp, { x: dx, y: 0, rotate: -6, duration: .15, ease: 'power2.in' })
+      .to(sp, { rotate: 0, duration: .4, ease: 'elastic.out(1.4, .35)' });
   }, true);
 
   /* ================================================================ go */
