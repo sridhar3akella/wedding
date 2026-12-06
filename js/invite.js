@@ -409,7 +409,7 @@
       var next = modeFor(b.dataset.l);
       clearTimeout(langTimer); setTimeout(closeLang, 450);
       if (next === mode) return;
-      try { localStorage.setItem('lang:' + (gid || '_'), next); } catch (e) {}
+      try { localStorage.setItem('lang:' + (gid || '_'), JSON.stringify({ m: next, base: homeMode })); } catch (e) {} /* remembered against the guest's set language */
       $$('.lang__menu button').forEach(function (x) { x.classList.toggle('is-on', x === b); });
       var swap = function () {
         mode = next; revealed = true; render();
@@ -498,8 +498,10 @@
   load().then(function (g) {
     guest = g;
     homeMode = g && MODES[g.lang] ? g.lang : 'te-en';
-    var saved = null; try { saved = localStorage.getItem('lang:' + (gid || '_')); } catch (e) {}
-    mode = MODES[params.get('lang')] ? params.get('lang') : (saved && MODES[saved] ? saved : homeMode);
+    /* a visitor's own switch is honoured only while the guest's language (set in the creator) is unchanged */
+    var saved = null; try { saved = JSON.parse(localStorage.getItem('lang:' + (gid || '_'))); } catch (e) {}
+    if (!saved || saved.base !== homeMode || !MODES[saved.m]) saved = null;
+    mode = MODES[params.get('lang')] ? params.get('lang') : (saved ? saved.m : homeMode);
         render();
     if (params.has('open')) open();
   });
