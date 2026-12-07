@@ -8,6 +8,7 @@
   var gid = (params.get('g') || '').trim();
   var API = W.api[W.env];
   var guest = null, mode = 'te-en', homeMode = 'te-en', opened = false, revealed = false;
+  var picked = null; /* the language mode chosen with the switch during this visit */
   if (G && ST) {
     G.registerPlugin(ST);
     G.config({ force3D: true }); /* animate on the GPU layer, never through layout */
@@ -175,12 +176,17 @@
   var openGuest = { open: true, events: W.events.map(function (e) { return e.id; }), max: 10, rsvp: null };
   try { var os = localStorage.getItem('rsvp:_open'); if (os) openGuest.rsvp = JSON.parse(os); } catch (e) {}
   function rg() { return guest || openGuest; }
+  var filledFor = null; /* whose saved reply is already in the form */
   function renderRsvp() {
-    var g = rg(), prev = g.rsvp || {}, P = L()[0];
+    var g = rg(), prev = g.rsvp || {}, P = L()[0], fresh = g !== filledFor;
+    /* on a re-render (language switch) keep what is chosen but not yet sent */
+    var chosen = {};
+    if (!fresh) $$('.rq input:checked').forEach(function (i) { chosen[i.name.slice(3)] = i.value; });
+    else if (filledFor) form.reset();
+    filledFor = g;
     $('[data-open-only]').hidden = !!guest;
-    if (!guest && prev.name) form.gname.value = prev.name;
     $('[data-rsvp-events]').innerHTML = myEvents().map(function (ev) {
-      var ans = prev.answers && prev.answers[ev.id];
+      var ans = fresh ? prev.answers && prev.answers[ev.id] : chosen[ev.id];
       var when = new Intl.DateTimeFormat(P + '-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(ev.date + 'T12:00:00+05:30')) + (ev.part ? ' · ' + T[ev.part][P] : '');
       return '<div class="rq"><span class="rq__name">' + tx(ev.id) + '<span class="rq__when" lang="' + P + '">' + when + '</span></span><span class="rq__opts">' + ['yes', 'maybe', 'no'].map(function (a) {
         return '<label><input type="radio" name="ev-' + ev.id + '" value="' + a + '"' + (ans === a ? ' checked' : '') + '><span lang="' + P + '">' + T[a][P] + '</span></label>';
@@ -188,11 +194,14 @@
     }).join('');
     dodged.forEach(function (id) { var sp = $('input[name="ev-' + id + '"][value="no"] + span'); if (sp) sp.style.transform = 'translateX(' + (sp.dataset.dx || 26) + 'px)'; });
     countIn.max = g.max || 10;
-    if (prev.count) countIn.value = prev.count;
-    if (prev.maybeReason) form.maybeReason.value = prev.maybeReason;
-    if (prev.message) form.message.value = prev.message;
-    if (prev.messageTo) form.querySelector('input[name="messageTo"][value="' + prev.messageTo + '"]').checked = true;
-    form.helper.checked = !!prev.helper;
+    if (fresh) {
+      if (!guest && prev.name) form.gname.value = prev.name;
+      if (prev.count) countIn.value = prev.count;
+      if (prev.maybeReason) form.maybeReason.value = prev.maybeReason;
+      if (prev.message) form.message.value = prev.message;
+      if (prev.messageTo) form.querySelector('input[name="messageTo"][value="' + prev.messageTo + '"]').checked = true;
+      form.helper.checked = !!prev.helper;
+    }
     form.message.placeholder = T.msgPh[P];
     syncMaybe();
     showDone(!!prev.answers && !editing, false);
@@ -233,6 +242,10 @@
     b.addEventListener('click', function () { countIn.value = Math.max(1, Math.min(+countIn.max || 10, (+countIn.value || 1) + +b.dataset.step)); });
   });
   $('[data-change]').addEventListener('click', function () { editing = true; showDone(false); });
+  function label(btn, key) { var s = btn.querySelector('[data-t]'); s.dataset.t = key; s.innerHTML = tx(key); }
+  /* a typed head count stays within 1 and the guest's limit */
+  function clampCount() { countIn.value = Math.max(1, Math.min(+countIn.max || 10, Math.round(+countIn.value) || 1)); return +countIn.value; }
+  countIn.addEventListener('change', clampCount);
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var answers = {}, missing = false;
@@ -240,21 +253,23 @@
     var nameIn = form.gname, gname = guest ? '' : nameIn.value.trim().slice(0, 80);
     if (!guest && !gname) { nameIn.focus(); nameIn.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(0)' }], { duration: 340 }); return; }
     if (missing) {
+      var first = Array.prototype.filter.call(form.querySelectorAll('.rq'), function (r) { return !r.querySelector(':checked'); })[0];
+      if (first) first.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
       form.querySelectorAll('.rq').forEach(function (r) { if (!r.querySelector(':checked')) r.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(0)' }], { duration: 340 }); });
       return;
     }
     var maybe = anyIs(answers, 'maybe');
-    var payload = { action: 'rsvp', id: guest ? gid : '', name: gname, answers: answers, count: Math.max(1, +countIn.value || 1), lang: mode,
+    var payload = { action: 'rsvp', id: guest ? gid : '', name: gname, answers: answers, count: clampCount(), lang: mode,
       maybeReason: maybe ? form.maybeReason.value.trim().slice(0, 400) : '', message: form.message.value.trim().slice(0, 800),
       messageTo: form.querySelector('input[name="messageTo"]:checked').value, helper: form.helper.checked };
     var btn = form.querySelector('.btn'), err = form.querySelector('.reply__err');
-    btn.disabled = true; btn.innerHTML = tx('sending'); err.hidden = true;
+    btn.disabled = true; label(btn, 'sending'); err.hidden = true;
     send(payload).then(function () {
       rg().rsvp = { answers: answers, count: payload.count, maybeReason: payload.maybeReason, message: payload.message, messageTo: payload.messageTo, helper: payload.helper, name: gname };
       if (!guest) try { localStorage.setItem('rsvp:_open', JSON.stringify(rg().rsvp)); } catch (e) {}
       editing = false; showDone(true, true);
     }).catch(function () { err.hidden = false; })
-      .then(function () { btn.disabled = false; btn.innerHTML = tx('send'); });
+      .then(function () { btn.disabled = false; label(btn, 'send'); });
   });
 
   /* ================================================================ backend */
@@ -386,6 +401,17 @@
 
   /* ================================================================ language: a quiet glyph that opens into three languages */
   var langBox = $('.lang'), langCur = $('.lang__cur');
+  function langKey() { return 'lang:' + (gid || '_'); }
+  function saveLang(m) { try { localStorage.setItem(langKey(), JSON.stringify({ m: m, base: homeMode })); } catch (e) {} } /* remembered against the guest's set language */
+  function savedLang() { try { var s = JSON.parse(localStorage.getItem(langKey())); return s && MODES[s.m] ? s : null; } catch (e) { return null; } }
+  function urlLang() { var l = params.get('lang'); return MODES[l] ? l : null; }
+  /* a ?lang= in the address must not undo the visitor's own switch on the next reload */
+  function dropLangParam() {
+    if (!params.has('lang')) return;
+    params.delete('lang');
+    var q = params.toString();
+    try { history.replaceState(history.state, '', location.pathname + (q ? '?' + q : '') + location.hash); } catch (e) {}
+  }
   function modeFor(l) { return MODES[homeMode][0] === l ? homeMode : l === 'en' ? 'en' : l + '-en'; }
   function renderLang() {
     var P = L()[0];
@@ -408,11 +434,13 @@
     b.addEventListener('click', function () {
       var next = modeFor(b.dataset.l);
       clearTimeout(langTimer); setTimeout(closeLang, 450);
-      if (next === mode) return;
-      try { localStorage.setItem('lang:' + (gid || '_'), JSON.stringify({ m: next, base: homeMode })); } catch (e) {} /* remembered against the guest's set language */
+      if (next === (picked || mode)) return; /* compare with the latest tap: the swap below lands a moment later */
+      picked = next;
+      saveLang(next);
+      dropLangParam();
       $$('.lang__menu button').forEach(function (x) { x.classList.toggle('is-on', x === b); });
       var swap = function () {
-        mode = next; revealed = true; render();
+        mode = picked; revealed = true; render();
         $$('[data-rv]').forEach(function (n) { n.style.opacity = 1; n.style.transform = 'none'; });
         $$('.names .ch, .names--native .n').forEach(function (n) { n.style.opacity = 1; n.style.transform = 'none'; });
         if (ST) ST.refresh();
@@ -498,12 +526,16 @@
   load().then(function (g) {
     guest = g;
     homeMode = g && MODES[g.lang] ? g.lang : 'te-en';
-    /* a visitor's own switch is honoured only while the guest's language (set in the creator) is unchanged */
-    var saved = null; try { saved = JSON.parse(localStorage.getItem('lang:' + (gid || '_'))); } catch (e) {}
-    if (!saved || saved.base !== homeMode || !MODES[saved.m]) saved = null;
-    mode = MODES[params.get('lang')] ? params.get('lang') : (saved ? saved.m : homeMode);
-        render();
+    /* a visitor's own switch is honoured only while the guest's language (set in the creator) is unchanged.
+       If a personal link could not be looked up we don't know their set, so the visitor's choice stands */
+    var saved = savedLang();
+    if (saved && (g || !gid) && saved.base !== homeMode) saved = null;
+    mode = picked || urlLang() || (saved ? saved.m : homeMode);
+    if (picked) saveLang(picked); /* switched while the guest was still loading: keep it */
+    render();
     if (params.has('open')) open();
   });
+  /* first paint, before the guest has loaded: already in the visitor's language if we know it */
+  mode = urlLang() || (savedLang() || { m: mode }).m;
   render();
 })();
