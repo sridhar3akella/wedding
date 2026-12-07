@@ -48,8 +48,8 @@ html.lenis, html.lenis body { height: auto; }
 body {
   margin: 0; font: 400 18px/1.65 var(--text); color: var(--ink); overflow-x: clip;
   -webkit-font-smoothing: antialiased; font-variation-settings: "SOFT" 60, "opsz" 16;
-  /* watercolour paper: a fine static grain, nothing that repaints on scroll */
-  background: var(--ivory) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .25 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* watercolour paper: a fine static grain, as a tiny bitmap tile (cheap to paint while scrolling) */
+  background: var(--ivory) url("../assets/art/paper.png");
 }
 body.is-closed { overflow: hidden; height: 100svh; }
 img { display: block; max-width: 100%; height: auto; }
@@ -466,3 +466,6 @@ body.is-open .lang.is-tucked:not(.is-open) { opacity: 0; translate: 0 -60px; poi
 
 /* page-to-page hops cross-fade instead of blinking (where the browser supports it) */
 @view-transition { navigation: auto; }
+
+/* a personal link waits for its guest's language before showing words on the cover */
+html.wait .tag__in, html.wait .cover__tap { visibility: hidden; }

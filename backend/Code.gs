@@ -20,6 +20,8 @@ var TABS = { groom: 'Guests - Sridhar', bride: 'Guests - Manasa' };
 var C = { name: 'Guest / Family Name', group: 'Group', phone: 'Phone', pax: 'Total Pax', sent: 'Invite Sent', rsvp: 'RSVP', notes: 'Notes' };
 /* which planner column decides whether a guest is invited to each website event */
 var EVENT_COL = { haldi: 'Home Functions', puja: 'Wedding Day 1', sangeet: 'Wedding Day 1', wedding: 'Wedding Day 2' };
+/* Puja and Sangeet are both on Saturday evening (Wedding Day 1); this column says which of the two. Blank = both. */
+var SAT = 'Sat Evening', SAT_BOTH = 'Puja + Sangeet', SAT_PUJA = 'Puja only', SAT_SANGEET = 'Sangeet only';
 
 /* the website's columns (already on both guest tabs; the pink ones are filled in by the site) */
 var W = {
@@ -43,6 +45,13 @@ function setup() {
     if (!sh) throw new Error('Could not find the tab "' + TABS[side] + '"');
     var h = headRow(sh);
     if (!h) throw new Error('"' + TABS[side] + '" has no "' + C.name + '" header in its first 10 rows');
+    if (!headers(sh)[SAT] && headers(sh)[EVENT_COL.puja]) {   /* one-time: add "Sat Evening" right after Wedding Day 1 */
+      var wd1 = headers(sh)[EVENT_COL.puja], rows = sh.getMaxRows() - h;
+      sh.insertColumnAfter(wd1);
+      sh.getRange(h, wd1 + 1).setValue(SAT).setNote('Who is invited to on Saturday evening. Blank means both the Puja and the Sangeet.');
+      sh.getRange(h + 1, wd1 + 1, rows, 1).clearContent().setDataValidation(
+        SpreadsheetApp.newDataValidation().requireValueInList([SAT_BOTH, SAT_PUJA, SAT_SANGEET], true).build());
+    }
     var have = headers(sh);
     [C.name, C.pax, C.rsvp, C.sent, EVENT_COL.haldi, EVENT_COL.puja, EVENT_COL.wedding, W.code, W.link, W.lang].forEach(function (x) {
       if (!have[x]) throw new Error('"' + TABS[side] + '" has no "' + x + '" column in row ' + h);
@@ -164,7 +173,13 @@ function stamp(v) { return v instanceof Date ? v.toISOString() : String(v || '')
 
 /* a planner row, in the shape the website and creator page use */
 function guestAt(t, i) {
-  var events = EVENTS.filter(function (e) { return yes(get(t, i, EVENT_COL[e])); });
+  var sat = String(get(t, i, SAT)).toLowerCase();
+  var events = EVENTS.filter(function (e) {
+    if (!yes(get(t, i, EVENT_COL[e]))) return false;
+    if (e === 'puja') return sat.indexOf('sangeet only') < 0;
+    if (e === 'sangeet') return sat.indexOf('puja only') < 0;
+    return true;
+  });
   var pax = Number(get(t, i, C.pax)) || 1;
   var r = String(get(t, i, C.rsvp)).trim().toLowerCase();
   var g = {
@@ -263,7 +278,9 @@ function freeRow(t, used) {
 }
 function writeEvents(t, row, events) {
   put(t, row, EVENT_COL.haldi, events.indexOf('haldi') > -1 ? 'Yes' : 'No');
-  put(t, row, EVENT_COL.puja, events.indexOf('puja') > -1 || events.indexOf('sangeet') > -1 ? 'Yes' : 'No');
+  var p = events.indexOf('puja') > -1, s = events.indexOf('sangeet') > -1;
+  put(t, row, EVENT_COL.puja, p || s ? 'Yes' : 'No');
+  put(t, row, SAT, p && s ? SAT_BOTH : p ? SAT_PUJA : s ? SAT_SANGEET : '');
   put(t, row, EVENT_COL.wedding, events.indexOf('wedding') > -1 ? 'Yes' : 'No');
 }
 function writeMax(t, row, max) { put(t, row, C.pax, max); }

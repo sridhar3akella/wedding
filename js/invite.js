@@ -319,6 +319,7 @@
   /* ================================================================ opening: untie the ribbon, the courtyard appears, then dissolves into the page */
   var openTl = null;
   function open() {
+    if (!ready) { wantOpen = true; return; }                     /* tapped before the guest arrived: open as soon as they do */
     if (opened) { if (openTl) openTl.timeScale(3); return; } /* a second tap hurries it along */
     opened = true;
     if (API && gid) post({ action: 'opened', id: gid }).catch(function () {});
@@ -334,13 +335,13 @@
       .to('.tie', { opacity: 0, filter: 'blur(10px)', scale: 1.04, duration: 1, ease: 'power2.inOut' }, .15)
       /* the courtyard appears, drifting gently closer */
       .fromTo('.house', { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1.02, duration: 1.6, ease: 'power2.out' }, .7)
-      .to('.house', { scale: 1, duration: 2, ease: 'none' }, 2.3)
+      .to('.house', { scale: 1, duration: 1.5, ease: 'none' }, 2.3)
       .add(function () { shower(46); }, 1.1)
       /* and dissolves into the page */
-      .add(function () { document.body.classList.remove('is-closed'); }, 2.4)
-      .to('.cover', { opacity: 0, duration: 1.5, ease: 'power2.inOut' }, 2.7) /* the painting itself melts into the page beneath */
-      .add(intro, 2.95)
-      .add(function () { document.body.classList.add('is-open'); openTl = null; }, 4.2);
+      .add(function () { document.body.classList.remove('is-closed'); }, 1.9)
+      .to('.cover', { opacity: 0, duration: 1.5, ease: 'power2.inOut' }, 2.2) /* the painting itself melts into the page beneath */
+      .add(intro, 2.45)
+      .add(function () { document.body.classList.add('is-open'); openTl = null; }, 3.7);
   }
   $('.cover__open').addEventListener('click', open);
 
@@ -495,15 +496,27 @@
   }, true);
 
   /* ================================================================ go */
-  load().then(function (g) {
+  /* a personal link waits for its guest before showing any words, so it never flashes the wrong language.
+     The guest is remembered on this device, so a second visit shows instantly. The main link opens in English. */
+  var ready = false, wantOpen = false;
+  function apply(g) {
     guest = g;
-    homeMode = g && MODES[g.lang] ? g.lang : 'te-en';
+    homeMode = g && MODES[g.lang] ? g.lang : gid ? 'te-en' : 'en';
     /* a visitor's own switch is honoured only while the guest's language (set in the creator) is unchanged */
     var saved = null; try { saved = JSON.parse(localStorage.getItem('lang:' + (gid || '_'))); } catch (e) {}
     if (!saved || saved.base !== homeMode || !MODES[saved.m]) saved = null;
     mode = MODES[params.get('lang')] ? params.get('lang') : (saved ? saved.m : homeMode);
-        render();
-    if (params.has('open')) open();
+    render();
+    if (!ready) { ready = true; document.documentElement.classList.remove('wait'); if (wantOpen || params.has('open')) open(); }
+  }
+  var cached = null;
+  if (gid) { try { cached = JSON.parse(localStorage.getItem('guest:' + gid)); } catch (e) {} }
+  if (!gid) apply(null);
+  else if (cached) apply(cached);
+  var late = gid && !cached ? setTimeout(function () { if (!ready) apply(null); }, 8000) : 0; /* never leave a guest staring at a blank tag */
+  if (gid) load().then(function (g) {
+    clearTimeout(late);
+    if (g) { try { localStorage.setItem('guest:' + gid, JSON.stringify(g)); } catch (e) {} }
+    if (g || !ready) apply(g || cached);
   });
-  render();
 })();

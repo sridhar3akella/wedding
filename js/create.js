@@ -176,8 +176,8 @@
   /* the WhatsApp message, in the guest's languages */
   function message(g) {
     var link = linkFor(g), nat = g.native || g.name, fam = g.family === true || g.family === 'yes', en = g.name + (fam ? ' & family' : '');
-    var te = 'నమస్కారం ' + nat + ' గారు 🙏\nమా వివాహ మహోత్సవానికి మిమ్మల్ని ' + (fam ? 'సకుటుంబ సమేతంగా ' : '') + 'ఆహ్వానిస్తున్నాం. మీ ఆహ్వాన పత్రిక ఇక్కడ:\n' + link;
-    var hi = 'नमस्ते ' + nat + ' जी 🙏\nहमारे विवाह समारोह में आप' + (fam ? ' सपरिवार' : '') + ' सादर आमंत्रित हैं। आपका निमंत्रण यहाँ है:\n' + link;
+    var te = 'నమస్తే ' + nat + ' గారు 🙏\nమా పెళ్లికి మిమ్మల్ని ' + (fam ? 'కుటుంబంతో సహా ' : '') + 'పిలుస్తున్నాం, తప్పకుండా రండి! మీ శుభలేఖ ఇక్కడ:\n' + link;
+    var hi = 'नमस्ते ' + nat + ' जी 🙏\nहमारी शादी में आप' + (fam ? ' परिवार के साथ' : '') + ' ज़रूर आइए! आपका न्योता यहाँ है:\n' + link;
     var enLong = 'Dear ' + en + ',\nWith the blessings of our elders, we would love for you to join us at our wedding in Hyderabad, 20–21 February 2027. Your invitation is here:\n' + link;
     var enShort = 'Dear ' + en + ', we would be so happy to have you with us. Your invitation is at the link above.';
     var sign = '\n\nWith love,\nManasa & Sridhar';
@@ -442,9 +442,3 @@
   });
 })();
 
-/* Puja and Sangeet share one column in the planner sheet ("Wedding Day 1"), so they're ticked together */
-document.addEventListener('change', function (e) {
-  var c = e.target; if (c.name !== 'events' || (c.value !== 'puja' && c.value !== 'sangeet')) return;
-  var other = c.form && c.form.querySelector('input[name="events"][value="' + (c.value === 'puja' ? 'sangeet' : 'puja') + '"]');
-  if (other) other.checked = c.checked;
-});
