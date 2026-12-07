@@ -17,7 +17,7 @@
 
 var SITE = 'https://sridhar3akella.github.io/wedding/';   /* override with a SITE_URL script property once the domain is live */
 var TABS = { groom: 'Guests - Sridhar', bride: 'Guests - Manasa' };
-var HEAD_ROW = 4;                                           /* the row with "Guest / Family Name", "Side", ... */
+var HEAD_ROW = 4;                                           /* the header row ("Guest / Family Name", "Group", ...) */
 
 /* your planner's own columns (matched by header text) */
 var C = { name: 'Guest / Family Name', group: 'Group', phone: 'Phone', pax: 'Total Pax', sent: 'Invite Sent', rsvp: 'RSVP', notes: 'Notes' };
@@ -26,7 +26,7 @@ var DROP = ['Side', 'Relation', 'City', 'Adults', 'Kids', 'Invite Mode', 'Diet',
 /* which planner column decides whether a guest is invited to each website event */
 var EVENT_COL = { haldi: 'Home Functions', puja: 'Wedding Day 1', sangeet: 'Wedding Day 1', wedding: 'Wedding Day 2' };
 
-/* the website's columns, added after "Notes" */
+/* the website's columns */
 var W = {
   code: 'Invite Code', link: 'Invite Link', native: 'Name in Telugu / Hindi', lang: 'Invite Language', family: '& Family',
   opened: 'Opened', replied: 'Replied', haldi: 'Haldi', puja: 'Puja', sangeet: 'Sangeet', wedding: 'Wedding',
