@@ -14,7 +14,7 @@
 
 var SITE = 'https://sridhar3akella.github.io/wedding/';   /* override with a SITE_URL script property once the domain is live */
 var TABS = { groom: 'Guests - Sridhar', bride: 'Guests - Manasa' };
-var HEAD_ROW = 4;                                           /* the header row ("Guest / Family Name", "Group", ...) */
+/* the header row is whichever of the first 10 rows has "Guest / Family Name" in it, so inserting or removing rows above it is fine */
 
 /* your planner's own columns (matched by header text) */
 var C = { name: 'Guest / Family Name', group: 'Group', phone: 'Phone', pax: 'Total Pax', sent: 'Invite Sent', rsvp: 'RSVP', notes: 'Notes' };
@@ -41,9 +41,11 @@ function setup() {
   Object.keys(TABS).forEach(function (side) {
     var sh = ss.getSheetByName(TABS[side]);
     if (!sh) throw new Error('Could not find the tab "' + TABS[side] + '"');
+    var h = headRow(sh);
+    if (!h) throw new Error('"' + TABS[side] + '" has no "' + C.name + '" header in its first 10 rows');
     var have = headers(sh);
-    [C.name, C.pax, C.rsvp, C.sent, EVENT_COL.haldi, EVENT_COL.puja, EVENT_COL.wedding, W.code, W.link, W.lang].forEach(function (h) {
-      if (!have[h]) throw new Error('"' + TABS[side] + '" has no "' + h + '" column in row ' + HEAD_ROW);
+    [C.name, C.pax, C.rsvp, C.sent, EVENT_COL.haldi, EVENT_COL.puja, EVENT_COL.wedding, W.code, W.link, W.lang].forEach(function (x) {
+      if (!have[x]) throw new Error('"' + TABS[side] + '" has no "' + x + '" column in row ' + h);
     });
   });
   if (!ss.getSheetByName(LOG)) { var log = ss.insertSheet(LOG); log.appendRow(LOG_COLS); log.setFrozenRows(1); }
@@ -56,13 +58,14 @@ function onEdit(e) {
   try {
     var sh = e.range.getSheet(), side = null;
     Object.keys(TABS).forEach(function (s) { if (TABS[s] === sh.getName()) side = s; });
-    if (!side || e.range.getLastRow() <= HEAD_ROW) return;
+    var hr = headRow(sh);
+    if (!side || !hr || e.range.getLastRow() <= hr) return;
     var c = headers(sh); if (!c[C.name] || !c[W.code]) return;
     var tabs = Object.keys(TABS).map(load), taken = {};
     tabs.forEach(function (t) { t.v.forEach(function (r, i) { var x = get(t, i, W.code); if (x) taken[x] = 1; }); });
     var t = tabs.filter(function (x) { return x.side === side; })[0];
-    for (var row = Math.max(e.range.getRow(), HEAD_ROW + 1); row <= e.range.getLastRow(); row++) {
-      var i = row - HEAD_ROW - 1; if (!t.v[i] || !String(get(t, i, C.name)).trim() || get(t, i, W.code)) continue;
+    for (var row = Math.max(e.range.getRow(), hr + 1); row <= e.range.getLastRow(); row++) {
+      var i = row - hr - 1; if (!t.v[i] || !String(get(t, i, C.name)).trim() || get(t, i, W.code)) continue;
       var id = newId(taken);
       put(t, row, W.code, id); put(t, row, W.link, site() + '?g=' + id);
       if (!get(t, i, W.lang)) put(t, row, W.lang, LANG_LABEL['te-en']);
@@ -111,22 +114,27 @@ function isAdmin(key) {
 
 /* ======================================================================= sheet helpers */
 function site() { return PropertiesService.getScriptProperties().getProperty('SITE_URL') || SITE; }
+function headRow(sh) {
+  var v = sh.getRange(1, 1, Math.min(10, Math.max(sh.getLastRow(), 1)), Math.max(sh.getLastColumn(), 1)).getValues();
+  for (var r = 0; r < v.length; r++) if (v[r].some(function (x) { return String(x).trim() === C.name; })) return r + 1;
+  return 0;
+}
 function headers(sh) {
-  var n = sh.getLastColumn(), h = n ? sh.getRange(HEAD_ROW, 1, 1, n).getValues()[0] : [], m = {};
+  var hr = headRow(sh), n = sh.getLastColumn(), h = hr && n ? sh.getRange(hr, 1, 1, n).getValues()[0] : [], m = {};
   h.forEach(function (v, i) { v = String(v).trim(); if (v && !m[v]) m[v] = i + 1; });
   return m;
 }
 /* one guest tab, read in a single call */
 function load(side) {
-  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TABS[side]), c = headers(sh);
-  var n = Math.max(sh.getLastRow() - HEAD_ROW, 0), w = sh.getLastColumn();
-  return { side: side, sh: sh, c: c, v: n ? sh.getRange(HEAD_ROW + 1, 1, n, w).getValues() : [] };
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TABS[side]), c = headers(sh), h = headRow(sh);
+  var n = Math.max(sh.getLastRow() - h, 0), w = sh.getLastColumn();
+  return { side: side, sh: sh, c: c, h: h, v: n ? sh.getRange(h + 1, 1, n, w).getValues() : [] };
 }
 function get(t, i, header) { var c = t.c[header]; return c ? t.v[i][c - 1] : ''; }
 function put(t, row, header, value) {
   var c = t.c[header]; if (!c) return;
   t.sh.getRange(row, c).setValue(value);
-  var i = row - HEAD_ROW - 1; if (t.v[i]) t.v[i][c - 1] = value;
+  var i = row - t.h - 1; if (t.v[i]) t.v[i][c - 1] = value;
 }
 function find(id) {
   if (!id) return null;
@@ -134,7 +142,7 @@ function find(id) {
   var sides = Object.keys(TABS);
   for (var s = 0; s < sides.length; s++) {
     var t = load(sides[s]);
-    for (var i = 0; i < t.v.length; i++) if (String(get(t, i, W.code)) === id) return { t: t, i: i, row: HEAD_ROW + 1 + i };
+    for (var i = 0; i < t.v.length; i++) if (String(get(t, i, W.code)) === id) return { t: t, i: i, row: t.h + 1 + i };
   }
   return null;
 }
@@ -232,7 +240,7 @@ function listGuests() {
   tabs.forEach(function (t) {
     t.v.forEach(function (r, i) {
       if (!String(get(t, i, C.name)).trim()) return;
-      var row = HEAD_ROW + 1 + i;
+      var row = t.h + 1 + i;
       if (!get(t, i, W.code)) {
         var id = newId(taken);
         put(t, row, W.code, id); put(t, row, W.link, site() + '?g=' + id);
@@ -246,10 +254,10 @@ function listGuests() {
 /* the first row of the tab whose name cell is empty (inside your table), else a new row below it */
 function freeRow(t, used) {
   for (var i = 0; i < t.v.length; i++) {
-    var row = HEAD_ROW + 1 + i;
+    var row = t.h + 1 + i;
     if (!used[row] && !String(get(t, i, C.name)).trim()) return row;
   }
-  var row2 = HEAD_ROW + t.v.length + 1;
+  var row2 = t.h + t.v.length + 1;
   while (used[row2]) row2++;
   return row2;
 }
