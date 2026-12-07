@@ -4,8 +4,7 @@
  * The website runs on the two guest tabs, "Guests - Sridhar" and "Guests - Manasa" (the tab decides the side).
  * setup() reshapes them for the website, once:
  *   - saves a hidden backup copy of each guest tab first, then clears the guest rows (first run only) so the list starts fresh,
- *   - removes planner-only columns (Side, Relation, City, Adults, Kids, Invite Mode, Diet, Stay Needed, Pickup Needed, Gift / Shagun),
- *     folding Adults + Kids into Total Pax,
+ *   - removes planner-only columns (Side, Relation, City, Adults, Kids, Invite Mode, Diet, Stay Needed, Pickup Needed, Gift / Shagun);
  *   - adds the website columns and puts everything in a website-first order,
  *   - keeps Group, Total Pax, the four event columns, Invite Sent and RSVP under the same names, so Home, Events and both Dashboards keep working,
  *   - moves the guest tabs (and a new "Website RSVPs" log) up next to the dashboards,
