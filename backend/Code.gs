@@ -1,16 +1,12 @@
 /**
- * Manasa & Sridhar · wedding backend (Google Apps Script, bound to the "Our_Wedding" planner sheet).
+ * Manasa & Sridhar · wedding backend (Google Apps Script, bound to the "Our_Wedding" sheet).
  *
  * The website runs on the two guest tabs, "Guests - Sridhar" and "Guests - Manasa" (the tab decides the side).
- * setup() reshapes them for the website, once:
- *   - saves a hidden backup copy of each guest tab first, then clears the guest rows (first run only) so the list starts fresh,
- *   - removes planner-only columns (Side, Relation, City, Adults, Kids, Invite Mode, Diet, Stay Needed, Pickup Needed, Gift / Shagun);
- *   - adds the website columns and puts everything in a website-first order,
- *   - keeps Group, Total Pax, the four event columns, Invite Sent and RSVP under the same names, so Home, Events and both Dashboards keep working,
- *   - moves the guest tabs (and a new "Website RSVPs" log) up next to the dashboards,
- *   - sets Home Functions on the Events tab to Sat 20 Feb (the Haldi).
- * Typing a name into a guest tab by hand gives that row its invite code and link right away (onEdit).
- * Columns are found by their header text, so running setup again is harmless.
+ * The tabs are already laid out for the website; this script only reads and writes them:
+ *   - typing a name into a guest tab gives that row its invite code and link right away (onEdit),
+ *   - guests added on the creator page go into the first empty row of the right tab,
+ *   - opens and replies fill Opened, RSVP, Replied and the reply columns, and every reply is logged in "Website RSVPs".
+ * Columns are found by their header text, so moving or adding your own columns is fine.
  *
  * Guests can only read their own invite (by its random code). Everything else needs the admin passphrase,
  * which lives in Script Properties (ADMIN_KEY) and never in the public website code.
@@ -22,25 +18,15 @@ var HEAD_ROW = 4;                                           /* the header row ("
 
 /* your planner's own columns (matched by header text) */
 var C = { name: 'Guest / Family Name', group: 'Group', phone: 'Phone', pax: 'Total Pax', sent: 'Invite Sent', rsvp: 'RSVP', notes: 'Notes' };
-/* planner-only columns setup removes (their old values stay in the hidden backup tabs) */
-var DROP = ['Side', 'Relation', 'City', 'Adults', 'Kids', 'Invite Mode', 'Diet', 'Stay Needed', 'Pickup Needed', 'Gift / Shagun'];
 /* which planner column decides whether a guest is invited to each website event */
 var EVENT_COL = { haldi: 'Home Functions', puja: 'Wedding Day 1', sangeet: 'Wedding Day 1', wedding: 'Wedding Day 2' };
 
-/* the website's columns */
+/* the website's columns (already on both guest tabs; the pink ones are filled in by the site) */
 var W = {
   code: 'Invite Code', link: 'Invite Link', native: 'Name in Telugu / Hindi', lang: 'Invite Language', family: '& Family',
   opened: 'Opened', replied: 'Replied', haldi: 'Haldi', puja: 'Puja', sangeet: 'Sangeet', wedding: 'Wedding',
   count: 'Coming (pax)', reason: 'Maybe Because', to: 'Message To', message: 'Message', helper: 'Wants to Help', by: 'Added By'
 };
-var W_ORDER = ['code', 'link', 'native', 'lang', 'family', 'opened', 'replied', 'haldi', 'puja', 'sangeet', 'wedding', 'count', 'reason', 'to', 'message', 'helper', 'by'];
-/* the column order setup leaves the guest tabs in: who, invited to, where it stands, what they said, then the plumbing */
-var ORDER = [C.name, W.native, W.family, W.lang, C.group, C.phone, C.pax,
-  'Engagement', 'Home Functions', 'Wedding Day 1', 'Wedding Day 2',
-  C.sent, W.opened, C.rsvp, W.replied, W.count, W.haldi, W.puja, W.sangeet, W.wedding, W.helper, W.to, W.message, W.reason,
-  W.link, W.code, W.by, C.notes];
-var HIDE = ['Engagement', W.code, W.by];
-var TAB_ORDER = ['Home', 'Dashboard - Sridhar', 'Dashboard - Manasa', 'Guests - Sridhar', 'Guests - Manasa', 'Website RSVPs'];
 
 var LOG = 'Website RSVPs';
 var LOG_COLS = ['When', 'Invite Code', 'Name', 'Side', 'Haldi', 'Puja', 'Sangeet', 'Wedding', 'Coming (pax)', 'Maybe Because', 'Message To', 'Message', 'Wants to Help', 'Language'];
@@ -49,100 +35,19 @@ var ANSWERS = ['yes', 'maybe', 'no'];
 var EVENTS = ['haldi', 'puja', 'sangeet', 'wedding'];
 var LANG_LABEL = { 'te-en': 'Telugu + English', te: 'Telugu', 'hi-en': 'Hindi + English', en: 'English' };
 
-/* ======================================================================= setup (run once from the editor) */
+/* ======================================================================= setup (run once from the editor: it checks the sheet and asks for permissions) */
 function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   Object.keys(TABS).forEach(function (side) {
     var sh = ss.getSheetByName(TABS[side]);
     if (!sh) throw new Error('Could not find the tab "' + TABS[side] + '"');
     var have = headers(sh);
-    [C.name, C.pax, C.rsvp, C.sent, C.group, EVENT_COL.haldi, EVENT_COL.puja, EVENT_COL.wedding].forEach(function (h) {
+    [C.name, C.pax, C.rsvp, C.sent, EVENT_COL.haldi, EVENT_COL.puja, EVENT_COL.wedding, W.code, W.link, W.lang].forEach(function (h) {
       if (!have[h]) throw new Error('"' + TABS[side] + '" has no "' + h + '" column in row ' + HEAD_ROW);
     });
-
-    /* 1. a hidden backup of the tab exactly as it was, made only the first time */
-    var bName = 'Backup · ' + TABS[side];
-    if (!ss.getSheetByName(bName)) { var b = sh.copyTo(ss); b.setName(bName); b.hideSheet(); }
-
-    /* 2. start fresh: the guest rows are cleared once, on the first run only (the backup above keeps the old list) */
-    var props = PropertiesService.getScriptProperties(), flag = 'WIPED ' + TABS[side];
-    if (!props.getProperty(flag)) {
-      var n = sh.getMaxRows() - HEAD_ROW;
-      if (n > 0) sh.getRange(HEAD_ROW + 1, 1, n, sh.getMaxColumns()).clearContent();
-      props.setProperty(flag, new Date().toISOString());
-    }
-
-    /* 3. drop the planner-only columns, right to left */
-    DROP.map(function (h) { return have[h]; }).filter(Boolean).sort(function (x, y) { return y - x; })
-      .forEach(function (c) { sh.deleteColumn(c); });
-
-    /* 4. website-first order for the columns already there (all inside your table, so it simply reorders it) */
-    ORDER.forEach(function (h, i) {
-      var cur = headers(sh)[h], want = ORDER.slice(0, i).filter(function (x) { return headers(sh)[x]; }).length + 1;
-      if (cur && cur !== want) sh.moveColumns(sh.getRange(1, cur, sh.getMaxRows(), 1), want);
-    });
-
-    /* 5. add the website columns that are missing, each inserted in its place inside the table (Notes stays last) */
-    var rowsN = sh.getMaxRows() - HEAD_ROW;
-    ORDER.forEach(function (h, i) {
-      if (headers(sh)[h]) return;
-      var next = ORDER.slice(i + 1).map(function (x) { return headers(sh)[x]; }).filter(Boolean)[0];
-      sh.insertColumnBefore(next);
-      sh.getRange(HEAD_ROW, next).setValue(h);
-      sh.getRange(HEAD_ROW + 1, next, rowsN, 1).clearDataValidations().clearContent();
-    });
-
-    /* 6. dropdowns, notes, a soft lock on the codes, widths, and tuck away the plumbing */
-    have = headers(sh);
-    var rows = sh.getMaxRows() - HEAD_ROW, col = function (h) { return sh.getRange(HEAD_ROW + 1, have[h], rows, 1); };
-    col(W.code).setNumberFormat('@'); col(C.phone).setNumberFormat('@');
-    col(W.lang).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(values(LANG_LABEL), true).setAllowInvalid(false).build());
-    col(W.family).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['Yes', 'No'], true).build());
-    var note = function (h, t) { sh.getRange(HEAD_ROW, have[h]).setNote(t); };
-    note(C.name, 'How the invite addresses them, e.g. "Ravi Mavayya" or "Lasya & Kiran".');
-    note(W.native, 'Optional. Their name in Telugu or Hindi script, used when the invite is in that language.');
-    note(W.family, 'Yes = the invite says "and family".');
-    note(W.lang, 'Which language their invite opens in. Blank means Telugu + English.');
-    note(C.pax, 'How many people this invite covers. The reply form lets them choose up to this many.');
-    note(EVENT_COL.haldi, 'Yes = invited to the Haldi.');
-    note(EVENT_COL.puja, 'Yes = invited to the Puja and the Sangeet.');
-    note(EVENT_COL.wedding, 'Yes = invited to the Wedding.');
-    note(C.rsvp, 'Filled in automatically when they reply on the website.');
-    note(W.link, 'Their private invite link. Copy it from here or from the creator page.');
-    note(W.code, 'Filled by the website. The link uses this code, so please don\'t edit it.');
-    if (!sh.getProtections(SpreadsheetApp.ProtectionType.RANGE).some(function (p) { return p.getDescription() === 'Invite codes'; })) {
-      sh.getRange(HEAD_ROW + 1, have[W.link], rows, 2).protect().setDescription('Invite codes').setWarningOnly(true);
-    }
-    [W.opened, W.replied, W.count, W.haldi, W.puja, W.sangeet, W.wedding, W.helper, W.to, W.message, W.reason, W.link, W.code, W.by]
-      .forEach(function (h) { sh.getRange(HEAD_ROW, have[h]).setBackground('#f6dde8').setFontColor('#5b2340'); });
-    sh.setColumnWidth(have[W.message], 260); sh.setColumnWidth(have[W.link], 240); sh.setColumnWidth(have[W.native], 150);
-    HIDE.forEach(function (h) { if (have[h]) sh.hideColumns(have[h]); });
-    sh.setFrozenColumns(1);
   });
-
-  /* the reply log */
-  var log = ss.getSheetByName(LOG) || ss.insertSheet(LOG);
-  log.getRange(1, 1, 1, LOG_COLS.length).setValues([LOG_COLS]).setFontWeight('bold').setBackground('#f6dde8').setFontColor('#5b2340');
-  log.setFrozenRows(1);
-  log.getRange(2, 2, log.getMaxRows() - 1, 1).setNumberFormat('@');
-
-  /* the Haldi is on the morning of Saturday 20 Feb, so Home Functions moves to that date on the Events tab */
-  var ev = ss.getSheetByName('Events');
-  if (ev) {
-    var eh = ev.getRange(HEAD_ROW, 1, 1, ev.getLastColumn()).getValues()[0], dc = eh.indexOf('Date') + 1;
-    var names = ev.getRange(HEAD_ROW + 1, 1, Math.max(ev.getLastRow() - HEAD_ROW, 1), 1).getValues();
-    names.forEach(function (r, i) { if (String(r[0]).trim() === 'Home Functions' && dc) ev.getRange(HEAD_ROW + 1 + i, dc).setValue(new Date(2027, 1, 20)); });
-  }
-
-  /* guest tabs up front, right after the dashboards */
-  var pos = 1;
-  TAB_ORDER.forEach(function (name) {
-    var t = ss.getSheetByName(name); if (!t) return;
-    ss.setActiveSheet(t); ss.moveActiveSheet(pos++);
-  });
-  ss.setActiveSheet(ss.getSheetByName(TABS.groom));
-
-  Logger.log(PropertiesService.getScriptProperties().getProperty('ADMIN_KEY') ? 'Done.' : 'Done. Now add ADMIN_KEY under Project Settings → Script properties.');
+  if (!ss.getSheetByName(LOG)) { var log = ss.insertSheet(LOG); log.appendRow(LOG_COLS); log.setFrozenRows(1); }
+  Logger.log(PropertiesService.getScriptProperties().getProperty('ADMIN_KEY') ? 'All good.' : 'All good. Now add ADMIN_KEY under Project Settings → Script properties.');
 }
 
 /* ======================================================================= typing a guest in by hand */
@@ -205,17 +110,11 @@ function isAdmin(key) {
 }
 
 /* ======================================================================= sheet helpers */
-function values(o) { return Object.keys(o).map(function (k) { return o[k]; }); }
 function site() { return PropertiesService.getScriptProperties().getProperty('SITE_URL') || SITE; }
 function headers(sh) {
   var n = sh.getLastColumn(), h = n ? sh.getRange(HEAD_ROW, 1, 1, n).getValues()[0] : [], m = {};
   h.forEach(function (v, i) { v = String(v).trim(); if (v && !m[v]) m[v] = i + 1; });
   return m;
-}
-function lastHeaderCol(sh) {
-  var n = sh.getLastColumn(), h = sh.getRange(HEAD_ROW, 1, 1, n).getValues()[0];
-  for (var i = h.length - 1; i >= 0; i--) if (String(h[i]).trim()) return i + 1;
-  return 0;
 }
 /* one guest tab, read in a single call */
 function load(side) {
@@ -396,10 +295,10 @@ function updateGuest(id, fields) {
   /* side is the tab the guest lives in; moving someone between tabs is done in the sheet itself */
   return 'side' in fields && fields.side !== t.side ? { ok: true, note: 'side' } : { ok: true };
 }
-/* only guests added from the creator page can be removed from it; your planner rows are left alone */
+/* only guests added from the creator page can be removed from it; rows typed into the sheet are left alone */
 function deleteGuest(id) {
   var f = find(id); if (!f) return { ok: false, error: 'not found' };
-  if (!get(f.t, f.i, W.by)) return { ok: false, error: 'This guest is from your planner sheet. Remove them there.' };
+  if (!get(f.t, f.i, W.by)) return { ok: false, error: 'This guest was typed into the sheet by hand. Remove them there.' };
   var rg = f.t.sh.getRange(f.row, 1, 1, f.t.sh.getLastColumn()), formulas = rg.getFormulas()[0];
   rg.clearContent();                                           /* keeps dropdowns and formatting */
   formulas.forEach(function (x, j) { if (x) f.t.sh.getRange(f.row, j + 1).setFormula(x); });
