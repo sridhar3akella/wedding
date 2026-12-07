@@ -90,7 +90,8 @@ function newId() {
   for (var i = 0; i < 7; i++) s += a.charAt(Math.floor(Math.random() * a.length));
   return s;
 }
-function clean(s, n) { return String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n || 120); }
+/* typed text must stay text: a leading = + - @ would otherwise run as a formula in the Sheet */
+function clean(s, n) { var v = String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n || 120); return /^[=+\-@]/.test(v) ? "'" + v : v; }
 
 /* ---------- guest side ---------- */
 function publicGuest(g) {
