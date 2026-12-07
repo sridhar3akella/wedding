@@ -126,10 +126,10 @@
     if (!g.events.length) { err.textContent = 'Pick at least one event.'; err.hidden = false; return; }
     err.hidden = true; btn.disabled = true;
     var job = editingId
-      ? api('admin.update', { id: editingId, fields: g }).then(function (j) { if (!j.ok) throw new Error(j.error); var old = guests.filter(function (x) { return x.id === editingId; })[0] || {}; var o = norm(old); for (var k in g) o[k] = g[k]; o.id = editingId; return o; })
+      ? api('admin.update', { id: editingId, fields: g }).then(function (j) { if (!j.ok) throw new Error(j.error); var note = j.note; var old = guests.filter(function (x) { return x.id === editingId; })[0] || {}; var o = norm(old); for (var k in g) o[k] = g[k]; o.id = editingId; if (note === 'side') { o.side = old.side; o._note = 'side'; } return o; })
       : api('admin.add', { guests: [g] }).then(function (j) { if (!j.ok || !j.guests.length) throw new Error(j.error || 'failed'); var m = norm(j.guests[0]); m.phone = g.phone; return m; });
     btn.textContent = editingId ? 'Saving…' : 'Creating…';
-    job.then(function (made) { var wasEdit = !!editingId; stopEdit(); showResult(made); refresh(true); toast(wasEdit ? 'Saved. Their link stays the same.' : 'Invite ready'); })
+    job.then(function (made) { var wasEdit = !!editingId; stopEdit(); showResult(made); refresh(true); toast(made._note === 'side' ? 'Saved. To move them to the other side, move their row to the other tab in the sheet.' : wasEdit ? 'Saved. Their link stays the same.' : 'Invite ready'); })
       .catch(function (x) { err.textContent = 'That didn’t work: ' + x.message; err.hidden = false; btn.textContent = editingId ? 'Save changes' : 'Create invite'; })
       .then(function () { btn.disabled = false; });
   });
@@ -412,14 +412,15 @@
       var st = g.rsvp_status === 'Coming' ? '<span class="st st--yes">Coming · ' + (g.rsvp_count || 1) + '</span>'
         : g.rsvp_status === 'Maybe' ? '<span class="st st--maybe">Maybe · ' + (g.rsvp_count || 1) + '</span>'
         : g.rsvp_status === 'Not coming' ? '<span class="st st--no">Not coming</span>' : '<span class="st st--wait">Waiting</span>';
-      var evs = g.events.map(function (e) { var a = g[e]; return '<span class="ev-chip' + (a ? ' ev-chip--' + a : '') + '">' + EV[e] + '</span>'; }).join('');
+      var evs = g.events.length ? g.events.map(function (e) { var a = g[e]; return '<span class="ev-chip' + (a ? ' ev-chip--' + a : '') + '">' + EV[e] + '</span>'; }).join('')
+        : '<span class="ev-chip ev-chip--none">No events ticked yet</span>';
       var meta = [g.side === 'bride' ? 'Manasa’s side' : 'Sridhar’s side', g.group, 'up to ' + (g.max || 1), g.opened_at ? 'opened' : '', g.createdBy ? 'added by ' + g.createdBy : ''].filter(Boolean).join(' · ');
       var notes = (g.maybe_reason ? '<p class="g__note"><b>Maybe because</b>' + esc(g.maybe_reason) + '</p>' : '') +
         (g.message ? '<p class="g__note"><b>To ' + (g.message_to === 'families' ? 'the families' : 'you two') + '</b>' + esc(g.message) + '</p>' : '');
       return '<li class="g"><input class="g__sent" type="checkbox" title="Sent" aria-label="Sent to ' + esc(g.name) + '" data-sent="' + g.id + '"' + (g.sent_at ? ' checked' : '') + '>' +
         '<div><div class="g__name">' + esc(g.name) + (g.family === true || g.family === 'yes' ? ' <small>&amp; family</small>' : '') + (g.native ? '<span class="g__native">' + esc(g.native) + '</span>' : '') + '</div><div class="g__meta">' + esc(meta) + '</div><div class="g__evs">' + evs + '</div></div>' +
         '<div class="g__side">' + st + (g.helper === 'yes' ? '<span class="st st--crew">Helping hand</span>' : '') +
-        '<div class="g__acts"><button class="pill" data-act="share" data-id="' + g.id + '">Share</button><button class="pill" data-act="copy" data-id="' + g.id + '">Link</button><button class="pill" data-act="edit" data-id="' + g.id + '">Edit</button><button class="pill" data-act="del" data-id="' + g.id + '">Delete</button></div></div>' +
+        '<div class="g__acts"><button class="pill" data-act="share" data-id="' + g.id + '">Share</button><button class="pill" data-act="copy" data-id="' + g.id + '">Link</button><button class="pill" data-act="edit" data-id="' + g.id + '">Edit</button>' + (g.createdBy ? '<button class="pill" data-act="del" data-id="' + g.id + '">Delete</button>' : '') + '</div></div>' +
         (notes ? '<div class="g__notes">' + notes + '</div>' : '') + '</li>';
     }).join('');
   }
@@ -437,6 +438,13 @@
     if (b.dataset.act === 'copy') copy(linkFor(g));
     if (b.dataset.act === 'share') { tab('add'); stopEdit(); showResult(g); }
     if (b.dataset.act === 'edit') startEdit(g);
-    if (b.dataset.act === 'del' && confirm('Delete the invite for ' + g.name + '? Their link will stop working.')) api('admin.delete', { id: g.id }).then(function () { toast('Deleted'); refresh(true); });
+    if (b.dataset.act === 'del' && confirm('Delete the invite for ' + g.name + '? Their link will stop working.')) api('admin.delete', { id: g.id }).then(function (j) { toast(j.ok ? 'Deleted' : j.error); refresh(true); });
   });
 })();
+
+/* Puja and Sangeet share one column in the planner sheet ("Wedding Day 1"), so they're ticked together */
+document.addEventListener('change', function (e) {
+  var c = e.target; if (c.name !== 'events' || (c.value !== 'puja' && c.value !== 'sangeet')) return;
+  var other = c.form && c.form.querySelector('input[name="events"][value="' + (c.value === 'puja' ? 'sangeet' : 'puja') + '"]');
+  if (other) other.checked = c.checked;
+});

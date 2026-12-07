@@ -109,6 +109,7 @@ textarea.inp { resize: vertical; }
 .ev-chip { padding: 3px 10px; border-radius: 999px; font-size: 13px; background: var(--plum-s); color: var(--ink); }
 .ev-chip--yes { background: rgba(47, 140, 80, .14); color: #1f6b3a; }
 .ev-chip--maybe { background: rgba(227, 161, 26, .18); color: #7c5300; }
+.ev-chip--none { background: transparent; border: 1px dashed currentColor; color: #8a6a7a; }
 .ev-chip--no { background: rgba(111, 91, 104, .14); color: #5b4a56; text-decoration: line-through; }
 .g__notes { grid-column: 2 / -1; display: grid; gap: 6px; }
 .g__note { margin: 0; padding: 8px 12px; border-left: 2px solid var(--gold-l); font: italic 400 15.5px/1.45 var(--text); color: var(--ink); background: rgba(244, 234, 217, .45); border-radius: 0 10px 10px 0; }
