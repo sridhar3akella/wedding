@@ -349,7 +349,7 @@
     var tl = G.timeline({ defaults: { ease: 'power3.out' } });
     tl.to('.fig--groom, .fig--bride', { xPercent: 0, opacity: 1, duration: 1.8, stagger: .1, ease: 'power4.out' })
       .to('.hero__text > *:not(.names)', { opacity: 1, y: 0, duration: 1.1, stagger: .12 }, .25)
-      .to('.names .ch, .names--native .n', { yPercent: 0, opacity: 1, duration: 1.1, stagger: .04, ease: 'power4.out' }, .35)
+      .to('.names .ch, .names--native .n', { yPercent: 0, opacity: 1, duration: 1.1, stagger: .04, ease: 'power4.out', clearProps: 'transform' }, .35)
       .from('.names .nat', { opacity: 0, y: 10, duration: .9, stagger: .12 }, .8)
       .from('.names .amp', { scale: .4, opacity: 0, duration: 1, ease: 'back.out(1.8)' }, .7)
       ;

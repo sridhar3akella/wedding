@@ -90,14 +90,15 @@ button { font: inherit; color: inherit; }
 .tie__bow { position: relative; z-index: 1; width: 100%; height: auto; transform-origin: 50% 32%; filter: drop-shadow(0 10px 14px rgba(43, 16, 30, .4)); animation: sway 4s ease-in-out infinite; }
 @keyframes sway { 0%, 100% { rotate: -2deg; } 50% { rotate: 2deg; } }
 /* a little name tag hung from the knot */
-.tag { position: absolute; left: 50%; top: 30%; z-index: 0; display: block; padding-top: min(44vw, 210px, 26svh); transform-origin: 50% 0; translate: -50% 0; animation: swing 4s ease-in-out infinite; }
+.tag { position: absolute; left: 50%; top: 30%; z-index: 0; display: block; width: max-content; padding-top: min(44vw, 210px, 26svh); transform-origin: 50% 0; transform: translateX(-50%); animation: swing 4s ease-in-out infinite; }
 .tag::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 30px; width: 1px; background: linear-gradient(#d9a868, #b88a4d); }
 .tag__in { position: relative; display: block; width: max-content; min-width: 150px; max-width: 72vw; padding: 16px 20px 12px; border-radius: 3px; text-align: center; rotate: 3deg; white-space: normal;
   background: linear-gradient(180deg, #fffdf8, #f6ecdf); box-shadow: 0 10px 22px -10px rgba(43, 16, 30, .6), inset 0 0 0 1px rgba(194, 154, 82, .35);
   font: italic 400 clamp(19px, 5.4vw, 24px)/1.25 var(--display); color: var(--plum); }
 .tag__in::before { content: ""; position: absolute; left: 50%; top: 6px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #e9dccb; box-shadow: inset 0 1px 1px rgba(0, 0, 0, .25); }
 .tag__in .tx__p:lang(te), .tag__in .tx__p:lang(hi) { font: 400 clamp(17px, 4.8vw, 21px)/1.4 var(--display); font-style: normal; }
-@keyframes swing { 0%, 100% { rotate: 1.5deg; } 50% { rotate: -1.5deg; } }
+/* centring and swinging live in one transform: iOS Safari can drop a separate `translate` while it animates `rotate`, pushing the tag off its string */
+@keyframes swing { 0%, 100% { transform: translateX(-50%) rotate(1.5deg); } 50% { transform: translateX(-50%) rotate(-1.5deg); } }
 .cover__open { position: absolute; inset: 0; z-index: 8; display: flex; align-items: flex-end; justify-content: center; padding: 0 0 calc(30px + env(safe-area-inset-bottom)); border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cover__tap { font: 500 11px/1 var(--label); letter-spacing: .38em; text-transform: uppercase; color: var(--berry); animation: breathe 2.8s ease-in-out infinite; }
 .cover__tap :lang(te), .cover__tap :lang(hi) { font: 400 15px/1 var(--text); letter-spacing: .04em; text-transform: none; }
@@ -126,7 +127,7 @@ body.is-open .cover { display: none; }
 .blessing .tx__s { margin-top: 2px; font: 500 10px/1.5 var(--label); letter-spacing: .3em; text-transform: uppercase; opacity: .75; }
 .names { margin: 18px 0 0; font-weight: 400; line-height: 1; color: var(--plum); }
 .names .n { display: block; font: 400 clamp(76px, min(23vw, 12.5svh), 180px)/1 var(--sig); letter-spacing: 0; }
-.names .ch { display: inline-block; }
+.names .ch { display: inline-block; padding: .35em .12em .25em; margin: -.35em -.12em -.25em; } /* room for the script's tall loops, so nothing gets clipped while it animates */
 .names .nat { display: block; margin-top: 6px; font: 400 clamp(18px, 4.6vw, 24px)/1.2 var(--display); letter-spacing: .02em; color: var(--gold-d); }
 .names .amp { touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: default; display: block; width: clamp(58px, 16vw, 96px); margin: -.02em auto .02em; }
 .names .amp .rings { display: block; width: 100%; height: auto; }
