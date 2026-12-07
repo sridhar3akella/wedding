@@ -21,6 +21,10 @@ function setup() {
     sh.getRange(1, 1, 1, t[1].length).setValues([t[1]]).setFontWeight('bold').setBackground('#f3e5c8');
     sh.setFrozenRows(1);
   });
+  /* store codes and phone numbers as plain text, so Sheets never turns a code like '2e45678' into a number or drops a '+' */
+  var g = ss.getSheetByName('Guests'), r = ss.getSheetByName('RSVPs');
+  ['id', 'phone'].forEach(function (c) { var i = GUEST_COLS.indexOf(c) + 1; g.getRange(1, i, g.getMaxRows(), 1).setNumberFormat('@'); });
+  r.getRange(1, RSVP_COLS.indexOf('id') + 1, r.getMaxRows(), 1).setNumberFormat('@');
   var s1 = ss.getSheetByName('Sheet1'); if (s1 && ss.getSheets().length > 2) ss.deleteSheet(s1);
   if (!PropertiesService.getScriptProperties().getProperty('ADMIN_KEY')) {
     Logger.log('Now add ADMIN_KEY under Project Settings → Script properties.');
