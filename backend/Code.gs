@@ -3,12 +3,14 @@
  *
  * The website runs on the two guest tabs, "Guests - Sridhar" and "Guests - Manasa" (the tab decides the side).
  * setup() reshapes them for the website, once:
- *   - saves a hidden backup copy of each guest tab first,
+ *   - saves a hidden backup copy of each guest tab first, then clears the guest rows (first run only) so the list starts fresh,
  *   - removes planner-only columns (Side, Relation, City, Adults, Kids, Invite Mode, Diet, Stay Needed, Pickup Needed, Gift / Shagun),
  *     folding Adults + Kids into Total Pax,
  *   - adds the website columns and puts everything in a website-first order,
  *   - keeps Group, Total Pax, the four event columns, Invite Sent and RSVP under the same names, so Home, Events and both Dashboards keep working,
- *   - moves the guest tabs (and a new "Website RSVPs" log) up next to the dashboards.
+ *   - moves the guest tabs (and a new "Website RSVPs" log) up next to the dashboards,
+ *   - sets Home Functions on the Events tab to Sat 20 Feb (the Haldi).
+ * Typing a name into a guest tab by hand gives that row its invite code and link right away (onEdit).
  * Columns are found by their header text, so running setup again is harmless.
  *
  * Guests can only read their own invite (by its random code). Everything else needs the admin passphrase,
@@ -63,15 +65,12 @@ function setup() {
     var bName = 'Backup · ' + TABS[side];
     if (!ss.getSheetByName(bName)) { var b = sh.copyTo(ss); b.setName(bName); b.hideSheet(); }
 
-    /* 2. Total Pax becomes a plain number (Adults + Kids), since those two columns go */
-    if (have.Adults || have.Kids) {
-      var n = sh.getMaxRows() - HEAD_ROW, v = sh.getRange(HEAD_ROW + 1, 1, n, sh.getLastColumn()).getValues();
-      var pax = v.map(function (r) {
-        if (!String(r[have[C.name] - 1]).trim()) return [''];
-        var a = have.Adults ? Number(r[have.Adults - 1]) || 0 : 0, k = have.Kids ? Number(r[have.Kids - 1]) || 0 : 0;
-        return [a + k || Number(r[have[C.pax] - 1]) || 1];
-      });
-      sh.getRange(HEAD_ROW + 1, have[C.pax], n, 1).setValues(pax);
+    /* 2. start fresh: the guest rows are cleared once, on the first run only (the backup above keeps the old list) */
+    var props = PropertiesService.getScriptProperties(), flag = 'WIPED ' + TABS[side];
+    if (!props.getProperty(flag)) {
+      var n = sh.getMaxRows() - HEAD_ROW;
+      if (n > 0) sh.getRange(HEAD_ROW + 1, 1, n, sh.getMaxColumns()).clearContent();
+      props.setProperty(flag, new Date().toISOString());
     }
 
     /* 3. drop the planner-only columns, right to left */
@@ -128,6 +127,14 @@ function setup() {
   log.setFrozenRows(1);
   log.getRange(2, 2, log.getMaxRows() - 1, 1).setNumberFormat('@');
 
+  /* the Haldi is on the morning of Saturday 20 Feb, so Home Functions moves to that date on the Events tab */
+  var ev = ss.getSheetByName('Events');
+  if (ev) {
+    var eh = ev.getRange(HEAD_ROW, 1, 1, ev.getLastColumn()).getValues()[0], dc = eh.indexOf('Date') + 1;
+    var names = ev.getRange(HEAD_ROW + 1, 1, Math.max(ev.getLastRow() - HEAD_ROW, 1), 1).getValues();
+    names.forEach(function (r, i) { if (String(r[0]).trim() === 'Home Functions' && dc) ev.getRange(HEAD_ROW + 1 + i, dc).setValue(new Date(2027, 1, 20)); });
+  }
+
   /* guest tabs up front, right after the dashboards */
   var pos = 1;
   TAB_ORDER.forEach(function (name) {
@@ -137,6 +144,28 @@ function setup() {
   ss.setActiveSheet(ss.getSheetByName(TABS.groom));
 
   Logger.log(PropertiesService.getScriptProperties().getProperty('ADMIN_KEY') ? 'Done.' : 'Done. Now add ADMIN_KEY under Project Settings → Script properties.');
+}
+
+/* ======================================================================= typing a guest in by hand */
+/* when you type a name into a guest tab, the row gets its invite code, link, default language and Pending straight away */
+function onEdit(e) {
+  try {
+    var sh = e.range.getSheet(), side = null;
+    Object.keys(TABS).forEach(function (s) { if (TABS[s] === sh.getName()) side = s; });
+    if (!side || e.range.getLastRow() <= HEAD_ROW) return;
+    var c = headers(sh); if (!c[C.name] || !c[W.code]) return;
+    var tabs = Object.keys(TABS).map(load), taken = {};
+    tabs.forEach(function (t) { t.v.forEach(function (r, i) { var x = get(t, i, W.code); if (x) taken[x] = 1; }); });
+    var t = tabs.filter(function (x) { return x.side === side; })[0];
+    for (var row = Math.max(e.range.getRow(), HEAD_ROW + 1); row <= e.range.getLastRow(); row++) {
+      var i = row - HEAD_ROW - 1; if (!t.v[i] || !String(get(t, i, C.name)).trim() || get(t, i, W.code)) continue;
+      var id = newId(taken);
+      put(t, row, W.code, id); put(t, row, W.link, site() + '?g=' + id);
+      if (!get(t, i, W.lang)) put(t, row, W.lang, LANG_LABEL['te-en']);
+      if (!get(t, i, C.rsvp)) put(t, row, C.rsvp, 'Pending');
+      if (!get(t, i, C.pax)) put(t, row, C.pax, 1);
+    }
+  } catch (err) { /* never get in the way of typing */ }
 }
 
 /* ======================================================================= HTTP */
