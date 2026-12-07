@@ -2,14 +2,15 @@
 
 The site uses the **Our_Wedding** planner sheet directly. Guests stay in **Guests - Sridhar** and **Guests - Manasa**.
 
-What the script touches:
-- It adds website columns to the right of **Notes** on both guest tabs: Invite Code, Invite Link, Name in Telugu / Hindi,
-  Invite Language, & Family, Opened, Replied, Haldi, Puja, Sangeet, Wedding, Coming (pax), Maybe Because, Message To, Message,
-  Wants to Help, Added By.
-- It fills **RSVP**, **Invite Sent** and **Invite Mode** when guests reply or you mark an invite sent.
-- When you edit a guest on the creator page, it updates **Adults** and the **Home Functions / Wedding Day 1 / Wedding Day 2** cells.
-- It adds a **Website RSVPs** tab that logs every reply, including replies from the main link.
-- It never deletes your columns or planner rows. Every other tab is left alone.
+What setup does (once; running it again is harmless):
+- Saves a hidden backup of each guest tab first ("Backup · Guests - Sridhar / Manasa").
+- Removes the planner-only columns: Side (the tab decides it), Relation, City, Adults, Kids (folded into Total Pax), Invite Mode,
+  Diet, Stay Needed, Pickup Needed, Gift / Shagun. Their old values stay in the backups.
+- Website-first order: Name · Name in Telugu / Hindi · & Family · Invite Language · Group · Phone · Total Pax ·
+  Engagement (hidden) · Home Functions · Wedding Day 1 · Wedding Day 2 · Invite Sent · Opened · RSVP · Replied · Coming (pax) ·
+  Haldi · Puja · Sangeet · Wedding · Wants to Help · Message To · Message · Maybe Because · Invite Link · (Invite Code, Added By hidden) · Notes.
+- Group, Total Pax, the four event columns, Invite Sent and RSVP keep their names, so Home, Events and both Dashboards keep working.
+- Moves the guest tabs and a new "Website RSVPs" log up next to the dashboards.
 
 Events map like this: Home Functions → Haldi; Wedding Day 1 → Puja + Sangeet; Wedding Day 2 → Wedding.
 
