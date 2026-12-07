@@ -7,7 +7,7 @@
   var params = new URLSearchParams(location.search);
   var gid = (params.get('g') || '').trim();
   var API = W.api[W.env];
-  var guest = null, mode = 'te-en', homeMode = 'te-en', opened = false, revealed = false;
+  var guest = null, mode = 'en', homeMode = 'en', opened = false, revealed = false;
   var picked = null; /* the language mode chosen with the switch during this visit */
   if (G && ST) {
     G.registerPlugin(ST);
@@ -402,7 +402,8 @@
   /* ================================================================ language: a quiet glyph that opens into three languages */
   var langBox = $('.lang'), langCur = $('.lang__cur');
   function langKey() { return 'lang:' + (gid || '_'); }
-  function saveLang(m) { try { localStorage.setItem(langKey(), JSON.stringify({ m: m, base: homeMode })); } catch (e) {} } /* remembered against the guest's set language */
+  /* remembered against the guest's set language; no base while a personal link's set is unknown */
+  function saveLang(m) { try { localStorage.setItem(langKey(), JSON.stringify({ m: m, base: gid && !guest ? null : homeMode })); } catch (e) {} }
   function savedLang() { try { var s = JSON.parse(localStorage.getItem(langKey())); return s && MODES[s.m] ? s : null; } catch (e) { return null; } }
   function urlLang() { var l = params.get('lang'); return MODES[l] ? l : null; }
   /* a ?lang= in the address must not undo the visitor's own switch on the next reload */
@@ -525,11 +526,11 @@
   /* ================================================================ go */
   load().then(function (g) {
     guest = g;
-    homeMode = g && MODES[g.lang] ? g.lang : 'te-en';
-    /* a visitor's own switch is honoured only while the guest's language (set in the creator) is unchanged.
-       If a personal link could not be looked up we don't know their set, so the visitor's choice stands */
+    /* a personal link opens in the guest's own language; the main link (or an unknown guest) in English */
+    homeMode = !g ? 'en' : MODES[g.lang] ? g.lang : 'te-en';
+    /* the visitor's own switch wins on later visits, unless the guest's language was since changed in the creator */
     var saved = savedLang();
-    if (saved && (g || !gid) && saved.base !== homeMode) saved = null;
+    if (saved && g && saved.base && saved.base !== homeMode) saved = null;
     mode = picked || urlLang() || (saved ? saved.m : homeMode);
     if (picked) saveLang(picked); /* switched while the guest was still loading: keep it */
     render();
