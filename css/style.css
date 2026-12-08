@@ -601,3 +601,19 @@ html.wait .tag__in, html.wait .cover__tap { visibility: hidden; }
   .tl { max-width: 1200px; }
   .tl__vis img { width: 380px; }
 }
+
+/* Cinematic revision: preserve both door leaves; fit the real footage, never scale it up artificially. */
+.tie__band { display:block !important; }
+.gate { object-fit:contain; object-position:center; }
+.cover { background:#d5c5ad; }
+.gate__blur { background-size:contain; background-repeat:no-repeat; background-color:#d5c5ad; transition:none; }
+.cover .gate__blur { opacity:1; }
+.hero { height:300svh; }
+.hero__pin { background:#d5c5ad; }
+.hero__still { background-image:url("../assets/intro/hero-tall.webp"); background-size:contain; background-color:#d5c5ad; }
+.gate.gate--hero { opacity:1; z-index:-2; object-fit:contain; }
+.hero__veil { background:radial-gradient(ellipse at 50% 48%,rgba(34,18,26,.40),transparent 78%),linear-gradient(180deg,rgba(34,18,26,.12),transparent 30%,transparent 75%,rgba(34,18,26,.16)); }
+.invite-sec { margin-top:-100svh; }
+@media(min-aspect-ratio:1/1){ .hero__pin { background:#d5c5ad url("../assets/intro/hero-wide.webp") center / contain no-repeat; } }
+@media(min-width:900px){ .invite-sec { margin-top:-100svh; } }
+@media(prefers-reduced-motion:reduce){ .hero { height:auto; } .invite-sec { margin-top:0!important; } }
