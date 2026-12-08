@@ -109,6 +109,15 @@ button { font: inherit; color: inherit; }
 .cover.is-going .tie__bow, .cover.is-going .tag, .cover.is-going .cover__tap { animation: none; }
 .cover.is-going { pointer-events: none; }
 .cover.is-going .house { will-change: opacity, transform; }
+/* 2026-12-08: wide screens show the whole painting, height-fitted, over a soft blurred copy of itself (cover-cropping a tall painting zoomed it onto the steps) */
+@media (min-aspect-ratio: 1/1) {
+  .house { background: #f2e6d8; overflow: hidden; }
+  .house::before, .house::after { content: ""; position: absolute; background-image: url("../assets/art/backdrop.webp"); background-repeat: no-repeat; }
+  .house::before { inset: -60px; background-position: center; background-size: cover; filter: blur(30px) saturate(1.05) brightness(1.04); opacity: .85; }
+  .house::after { inset: 0; background-position: 50% 60%; background-size: auto 106%;
+    -webkit-mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    left: 50%; width: min(100%, calc(106svh * 941 / 1672)); translate: -50% 0; background-position: 50% 60%; }
+}
 body.is-open .cover { display: none; }
 
 /* ============================================================ petals */
