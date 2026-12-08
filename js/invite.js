@@ -349,8 +349,9 @@
       .to('.tie__bow', { scale: 1.06, y: -8, duration: .5, ease: 'sine.out' }, 0)
       .to('.tie', { opacity: 0, filter: 'blur(10px)', scale: 1.04, duration: 1, ease: 'power2.inOut' }, .15)
       /* the courtyard appears, drifting gently closer */
-      .fromTo('.house', { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1.02, duration: 1.6, ease: 'power2.out' }, .7)
-      .to('.house', { scale: 1, duration: 1.5, ease: 'none' }, 2.3)
+      .to('.threshold__door--left', { rotationY: 100, duration: 1.85, ease: 'power2.inOut' }, .25)
+      .to('.threshold__door--right', { rotationY: -100, duration: 1.85, ease: 'power2.inOut' }, .25)
+      .fromTo('.house', { opacity: 1, scale: 1 }, { opacity: 1, scale: 1.22, duration: 3, ease: 'power2.inOut' }, .55)
       .add(function () { shower(46); }, 1.1)
       /* and dissolves into the page */
       .add(function () { document.body.classList.remove('is-closed'); }, 1.9)
@@ -378,6 +379,7 @@
     var hero = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
     /* the figures never move down (that clipped their feet); the names lift away a touch faster */
     G.to('.hero__text', { y: -50, opacity: .2, ease: 'none', scrollTrigger: hero });
+    G.to('.hero__wash', { scale: 1.12, opacity: .5, ease: 'none', scrollTrigger: hero });
   }
   var revealsBound = false;
   function bindReveals() {
