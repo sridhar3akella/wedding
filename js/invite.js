@@ -363,7 +363,7 @@
   /* 2026-12-08: on the tap the ribbon flies onto the gate and ties the two door handles together; it unties (the bow tugs, springs open,
      the ribbon parts and its halves swing down from the handles), then the doors open and we walk in */
   var F = .95; /* the last frame with the doors shut */
-  var HANDLES = { tall: { w: 810, h: 1396, x: 384, y: 710, door: 430, stop: 2.1 }, wide: { w: 1280, h: 720, x: 550, y: 355, door: 215, stop: 2.35 } };
+  var HANDLES = { tall: { w: 810, h: 1396, x: 384, y: 710, door: 430, stop: 1.83 }, wide: { w: 1280, h: 720, x: 550, y: 355, door: 215, stop: 2.35 } };
   function handleSpot() {
     var k = gate.dataset.cut, m = HANDLES[k], W = innerWidth, H = innerHeight, sc = Math.max(W / m.w, H / m.h);
     return { x: (W - m.w * sc) / 2 + m.x * sc, y: (H - m.h * sc) / 2 + m.y * sc, door: m.door * sc };
@@ -489,7 +489,7 @@
       raf = 0;
       var r = hero.getBoundingClientRect(), run = hero.offsetHeight - 2 * pin.offsetHeight; /* the last screen is where the page rises over it */
       var p = Math.min(1, Math.max(0, -r.top / (run || 1)));
-      if (tall) still.style.transform = 'translate3d(0,0,0) scale(' + (1 + .16 * Math.min(1, p / .86)).toFixed(4) + ')'; /* compositor only */
+      if (tall && p > .015 && walkV && walkV.paused && !walkV.dataset.played) { walkV.dataset.played = 1; walkV.style.opacity = 1; var pr = walkV.play(); if (pr && pr.catch) pr.catch(function () {}); } /* phones: the walk plays once, natively, as you start to scroll */
       else { want = Math.round(Math.min(1, p / .86) * (n - 1)); draw(false); }
       var tp = Math.min(1, p / .22); /* the words lift away first */
       txt.style.opacity = 1 - tp; txt.style.transform = 'translateY(' + (-40 * tp) + 'px)';
@@ -502,7 +502,12 @@
     if (!tall) load(0);
     /* the rest load once the invitation is open, nearest first */
     var started = false;
-    function loadAll() { if (started || tall) return; started = true; var i = 1; (function next() { for (var k = 0; k < 6 && i < n; k++, i++) load(i); if (i < n) setTimeout(next, 120); })(); }
+    /* phones: the rest of the walk is a short native clip (smooth on iPhone, unlike drawing frames); it waits on the hero still until the first scroll */
+    var walkV = null;
+    if (tall) { walkV = document.createElement('video'); walkV.className = 'hero__walk'; walkV.muted = true; walkV.playsInline = true; walkV.setAttribute('playsinline', ''); walkV.preload = 'none'; walkV.playbackRate = .85; walkV.addEventListener('playing', function () { walkV.playbackRate = .85; }, { once: true }); still.parentNode.insertBefore(walkV, still.nextSibling); }
+    function loadAll() {
+      if (started) return; started = true;
+      if (tall) { walkV.preload = 'auto'; walkV.src = 'assets/intro/walk-tall.mp4'; walkV.load(); return; } started = true; var i = 1; (function next() { for (var k = 0; k < 6 && i < n; k++, i++) load(i); if (i < n) setTimeout(next, 120); })(); }
     /* not during the intro (it would compete with the film): they load the moment the page is open */
     new MutationObserver(function () { if (document.body.classList.contains('is-open')) loadAll(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     if (params.has('open')) loadAll();
