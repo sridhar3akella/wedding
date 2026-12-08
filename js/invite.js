@@ -385,12 +385,13 @@
   var hero=$('.hero'), pin=$('.hero__pin'), txt=$('.hero__text'), ivory=$('.hero__ivory'), veil=$('.hero__veil'), cue=$('.hero .cue'), paint=$('.together'), pan=$('.hero__pan');
   var cover=$('.cover'), knot=$('.tie__knot'), bow=$('.tie__bow'), tag=$('.tag');
   var tall=matchMedia('(max-aspect-ratio: 1/1)').matches, cut=tall?'tall':'wide';
-  var F=tall?.95:1.42; /* the last frame with the doors shut: the poster, the blurred cover and where the film waits */
+  var F=tall?1.5:1.42; /* the last frame with the doors shut: the poster, the blurred cover and where the film waits */
   /* the door handles in each film at F, in video pixels; stop = where the film holds as the hero */
   /* 2026-12-08: from Sridhar's cropped clip (1040x720, no logo). Phones: a full-height 336x720 window (no zoom) that follows the walk, encoded at 2x; it stops at 1.58s, where both doors frame the courtyard equally */
-  var FILM={ tall:{ w:672, h:1440, x:324, y:710, door:430, stop:1.58 }, wide:{ w:1680, h:1080, x:825, y:525, door:330, stop:2.58 } }[cut];
+  /* phones (2026-12-08): Sridhar's two 1080p vertical clips (doors to the passage, then the courtyard), cropped to 784x1698 to drop the logo, crossfaded; stops at 2.38s with a door on each side */
+  var FILM={ tall:{ w:784, h:1698, x:248, y:925, door:500, stop:2.38 }, wide:{ w:1680, h:1080, x:825, y:525, door:330, stop:2.58 } }[cut];
   /* desktop (2026-12-08): Sridhar's two 1080p clips (doors, then the pillared passage) cropped to 1680x1080 to drop the logo and crossfaded into one 7.5s film; stops at 2.58s with both doors framing the way in */
-  var END=tall?3.96:7.50, CROP=688; /* the phone film's last frame is the source cropped from x=688, at twice the size */
+  var END=7.50, CROP=0; /* CROP: the old phone film's pan over the last frame; the new vertical film needs none */ /* the phone film's last frame is the source cropped from x=688, at twice the size */
   var walkActive=false, target=FILM.stop, scrollFrame=0, openingTimer=0, loadTimer=0, chasing=0;
   /* Safari tints its bars from the page colour: match the film while it is on screen, then the cream */
   var barsNow='';
@@ -448,10 +449,10 @@
   /* the doors in slow motion, then an easy glide through that slows to a halt as the words arrive */
   function watchGate(){
     if(finishing)return;
-    var t=gate.currentTime, left=FILM.stop-t, rate=t<1.5?.6:.85;
+    var t=gate.currentTime, left=FILM.stop-t, rate=t<F+.6?.6:.85;
     if(left<.45)rate=Math.max(.22,.85*left/.45);
     if(Math.abs(gate.playbackRate-rate)>.04)gate.playbackRate=rate;
-    if(t>1.3&&!watchGate.petals){watchGate.petals=true;shower(24);}
+    if(t>F+.3&&!watchGate.petals){watchGate.petals=true;shower(24);}
     if(left<Math.min(.6,FILM.stop-1.26)&&!wordsIn){wordsIn=true;intro();} /* as the doors clear, never while they are still shut */
     if(left<=.02){gate.pause();settle();return;}
     requestAnimationFrame(watchGate);
@@ -463,7 +464,7 @@
     document.body.classList.remove('is-closed');document.body.classList.add('is-open');
     walkActive=true;updateWalk();
     setTimeout(wirePage,350);
-    if(tall&&pan&&!pan.src)setTimeout(function(){pan.src=pan.dataset.pan;},600); /* ready well before the walk reaches it */
+    if(tall&&pan&&CROP&&!pan.src)setTimeout(function(){pan.src=pan.dataset.pan;},600); /* ready well before the walk reaches it */
   }
   function fallback(){
     if(finishing)return;finishing=true;clearTimeout(openingTimer);clearTimeout(loadTimer);
@@ -480,8 +481,8 @@
   if(gate&&!reduce){
     if('scrollRestoration' in history)history.scrollRestoration='manual'; scrollTo(0,0); /* the cover sits at the top of the page */
     pin.classList.add('has-film');
-    gate.poster=tall?'assets/intro/poster2-tall.jpg':'assets/intro/poster3-wide.jpg';
-    gate.src=tall?'assets/intro/film2-tall.mp4':'assets/intro/film3-wide.mp4';
+    gate.poster=tall?'assets/intro/poster4-tall.jpg':'assets/intro/poster3-wide.jpg';
+    gate.src=tall?'assets/intro/film4-tall.mp4':'assets/intro/film3-wide.mp4';
     gate.addEventListener('loadeddata',function(){try{gate.currentTime=F;}catch(e){}cover.classList.add('has-gate');},{once:true});
     gate.load();
     bars(tall?'#b09d86':'#a99a83');
@@ -504,7 +505,7 @@
   /* phones: the last frame, uncropped, lined up exactly over the film's last (cropped) frame, then panned across */
   var panBox=null;
   function sizePan(){
-    if(!tall||!pan)return;
+    if(!tall||!pan||!CROP)return;
     var W=pin.offsetWidth, H=pin.offsetHeight, sc=Math.max(W/672,H/1440), k=2*sc;
     panBox={ k:k, x0:(W-672*sc)/2-CROP*k, x1:(W-672*sc)/2-150*k }; /* from where the film ends, across the lawn to the lamp by the wall */
     pan.style.width=(1040*k)+'px'; pan.style.height=(720*k)+'px'; pan.style.top=((H-1440*sc)/2)+'px';
@@ -514,7 +515,7 @@
   function updateWalk(){
     scrollFrame=0;if(!walkActive)return;
     var vh=pin.offsetHeight||innerHeight, travel=Math.max(1,hero.offsetHeight-vh), y=Math.max(0,-hero.getBoundingClientRect().top);
-    var p=Math.min(1,y/travel), filmEnd=tall?.5:.62;
+    var p=Math.min(1,y/travel), filmEnd=CROP?.5:.62;
     if(filmReady){ target=FILM.stop+Math.min(1,p/filmEnd)*(END-FILM.stop); if(!chasing)chasing=requestAnimationFrame(chase); }
     var fade=Math.min(1,p/.14);
     txt.style.opacity=1-fade;veil.style.opacity=1-fade*.8;txt.style.transform='translateY('+(-24*fade)+'px)';

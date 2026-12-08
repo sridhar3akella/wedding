@@ -701,3 +701,5 @@ html.hero-wait .hero .cue { animation: none; visibility: hidden; } /* its pulse 
 .cover .gate__blur, .cover.has-gate .gate__blur { background-image: linear-gradient(rgba(251,246,238,.22), rgba(251,246,238,.22)), url("../assets/intro/blur2-tall.jpg"); }
 @media (min-aspect-ratio: 1/1) { .cover .gate__blur, .cover.has-gate .gate__blur { background-image: linear-gradient(rgba(251,246,238,.22), rgba(251,246,238,.22)), url("../assets/intro/blur2-wide.jpg"); } }
 @media (min-aspect-ratio: 1/1) { .cover .gate__blur, .cover.has-gate .gate__blur { background-image: linear-gradient(rgba(251,246,238,.22), rgba(251,246,238,.22)), url("../assets/intro/blur3-wide.jpg"); } } /* the 1080p desktop film */
+.cover .gate__blur, .cover.has-gate .gate__blur { background-image: linear-gradient(rgba(251,246,238,.22), rgba(251,246,238,.22)), url("../assets/intro/blur4-tall.jpg"); } /* the 1080p phone film */
+@media (min-aspect-ratio: 1/1) { .cover .gate__blur, .cover.has-gate .gate__blur { background-image: linear-gradient(rgba(251,246,238,.22), rgba(251,246,238,.22)), url("../assets/intro/blur3-wide.jpg"); } }
