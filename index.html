@@ -16,7 +16,7 @@
   <link rel="preload" href="assets/art/groom.webp?v=2612072325" as="image">
   <link rel="preload" href="assets/art/bride.webp" as="image">
   <link rel="stylesheet" href="css/style.css?v=2612081530">
-  <link rel="stylesheet" href="css/entrance.css?v=2">
+  <link rel="stylesheet" href="css/entrance.css?v=3">
 </head>
 <body class="is-closed">
 
@@ -24,10 +24,10 @@
   <div class="cover">
     <div class="house" aria-hidden="true"></div>
     <div class="heritage-scenes" aria-hidden="true">
-      <img class="heritage-scene heritage-arrival" src="assets/art/heritage-arrival.webp" alt="" fetchpriority="high" decoding="async">
-      <img class="heritage-scene heritage-passage" src="assets/art/heritage-passage.webp" alt="" decoding="async">
-      <img class="heritage-scene heritage-courtyard" src="assets/art/heritage-courtyard.webp" alt="" decoding="async">
+      <img class="heritage-scene heritage-arrival" src="assets/art/heritage-arrival.webp" alt="" fetchpriority="high">
+      <video class="heritage-film" muted playsinline preload="auto" poster="assets/art/heritage-arrival.webp" src="assets/art/heritage-intro.mp4"></video>
     </div>
+    <button class="heritage-skip" type="button" hidden aria-label="Skip animation">Skip ›</button>
     <div class="tie" aria-hidden="true">
       
       <span class="tie__knot">
@@ -183,6 +183,6 @@
   <script src="js/i18n.js?v=2612081530"></script>
   <script src="js/vendor/gsap.min.js?v=2612081530" defer></script>
   <script src="js/vendor/ScrollTrigger.min.js?v=2612081530" defer></script>
-  <script src="js/invite.js?v=heritage2" defer></script>
+  <script src="js/invite.js?v=cinema3" defer></script>
 </body>
 </html>

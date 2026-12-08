@@ -22,3 +22,10 @@
 .countdown { background:radial-gradient(ellipse at 50% 40%,rgba(233,211,164,.09),transparent 65%); }
 @media(max-width:899px){ .heritage-arrival { object-position:42% 50%; } .heritage-passage { object-position:66% 50%; } .heritage-courtyard { object-position:58% 50%; } .hero__wash { background-position:center,57% 50%; } }
 @media(prefers-reduced-motion:reduce){ .heritage-scene { transform:none!important; } }
+
+/* Continuous real camera motion; preserve the still if video is unavailable. */
+.heritage-film { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 50%; opacity:0; pointer-events:none; }
+.heritage-skip { position:absolute; z-index:10; right: max(20px,env(safe-area-inset-right)); top:calc(20px + env(safe-area-inset-top)); padding:10px 17px; color:#fffaf0; background:#30261d99; border:1px solid #fffaf066; border-radius:100px; font:500 12px/1.2 var(--label); cursor:pointer; pointer-events:auto; }
+.cover.is-going .heritage-skip { pointer-events:auto; }
+.hero__wash { background:linear-gradient(180deg,rgba(251,246,238,.76),rgba(251,246,238,.91) 56%,#fbf6ee 96%),url("../assets/art/heritage-courtyard.webp") center / cover no-repeat; }
+@media(prefers-reduced-motion:reduce){ .heritage-film { display:none; } }

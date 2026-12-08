@@ -343,26 +343,33 @@
     G.set('.fig--groom', { xPercent: -24, opacity: 0 }); G.set('.fig--bride', { xPercent: 24, opacity: 0 });
     G.set('.names .ch, .names--native .n', { yPercent: 110, opacity: 0 });
     G.set('.hero__text > *:not(.names)', { opacity: 0, y: 14 });
-    var tl = openTl = G.timeline();
-    var arrival = $('.heritage-arrival'), passage = $('.heritage-passage'), courtyard = $('.heritage-courtyard');
-    var loaded = function (im) { return im && im.complete && im.naturalWidth > 0; };
-    tl.to('.cover__tap', { opacity: 0, duration: .35 }, 0)
-      .to('.tie', { opacity: 0, y: 10, duration: .5, ease: 'power2.out' }, 0);
-    if (loaded(arrival)) {
-      tl.to(arrival, { scale: 1.24, duration: 1.55, ease: 'sine.inOut' }, 0);
-    } else {
-      tl.to('.house', { scale: 1.13, duration: 1.55, ease: 'sine.inOut' }, 0);
-    }
-    if (loaded(passage)) {
-      tl.fromTo(passage, { opacity: 0, scale: 1.02 }, { opacity: 1, scale: 1.14, duration: 1.45, ease: 'sine.inOut' }, .95);
-    }
-    if (loaded(courtyard)) {
-      tl.fromTo(courtyard, { opacity: 0, scale: 1.01 }, { opacity: 1, scale: 1.07, duration: 1.35, ease: 'sine.inOut' }, 2.05);
-    }
-    tl.add(function () { document.body.classList.remove('is-closed'); }, 3.2)
-      .to('.cover', { opacity: 0, duration: 1.1, ease: 'sine.inOut' }, 3.2)
-      .add(intro, 3.3)
-      .add(function () { document.body.classList.add('is-open'); openTl = null; }, 4.3);
+    var film = $('.heritage-film'), skip = $('.heritage-skip'), finished = false, timer, startup;
+    var finish = function () {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer); clearTimeout(startup);
+      skip.hidden = true;
+      film.pause();
+      document.body.classList.remove('is-closed');
+      intro();
+      openTl = G.timeline();
+      openTl.to('.cover', { opacity: 0, duration: 1.05, ease: 'sine.inOut' })
+        .add(function () { document.body.classList.add('is-open'); openTl = null; });
+    };
+    skip.hidden = false;
+    skip.addEventListener('click', finish, { once:true });
+    film.addEventListener('ended', finish, { once:true });
+    film.addEventListener('error', finish, { once:true });
+    film.addEventListener('playing', function () {
+      clearTimeout(startup);
+      if (finished) { film.pause(); return; }
+      G.to(film, { opacity:1, duration:.18 });
+      G.to('.tie, .cover__tap', { opacity:0, duration:.35 });
+    }, { once:true });
+    startup = setTimeout(finish, 2200);
+    timer = setTimeout(finish, 12000);
+    if (film.error) { finish(); return; }
+    try { var p = film.play(); if (p && p.catch) p.catch(finish); } catch (e) { finish(); }
   }
   $('.cover__open').addEventListener('click', open);
 
