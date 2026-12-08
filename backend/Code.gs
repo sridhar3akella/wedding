@@ -159,6 +159,11 @@ function yes(v) { return /^(yes|y|true|✓|☑)$/i.test(String(v).trim()); }
 function langOf(v) {
   v = String(v || '').trim(); if (LANG_LABEL[v]) return v;
   for (var k in LANG_LABEL) if (LANG_LABEL[k].toLowerCase() === v.toLowerCase()) return k;
+  /* hand-typed values: 'Hindi', 'telugu+english', 'English only' and the like */
+  var s = v.toLowerCase(), te = /telugu/.test(s), hi = /hindi/.test(s), en = /english/.test(s);
+  if (hi) return 'hi-en';
+  if (te) return en ? 'te-en' : 'te';
+  if (en) return 'en';
   return 'te-en';
 }
 function answerOf(v) { v = String(v || '').trim().toLowerCase(); return ANSWERS.indexOf(v) > -1 ? v : ''; }
@@ -168,7 +173,8 @@ function newId(taken) {
   do { s = ''; for (var i = 0; i < 7; i++) s += a.charAt(Math.floor(Math.random() * a.length)); } while (taken[s]);
   taken[s] = 1; return s;
 }
-function clean(s, n) { return String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n || 120); }
+/* typed text must stay text: a leading = + - @ would otherwise run as a formula in the Sheet */
+function clean(s, n) { var v = String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n || 120); return /^[=+\-@]/.test(v) ? "'" + v : v; }
 function stamp(v) { return v instanceof Date ? v.toISOString() : String(v || ''); }
 
 /* a planner row, in the shape the website and creator page use */
