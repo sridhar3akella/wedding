@@ -58,6 +58,7 @@ window.T = {
   timeTba:   { en: 'exact time to follow', te: 'సమయం త్వరలో చెబుతాం', hi: 'समय जल्द बताएँगे' },
   directions:{ en: 'Directions', te: 'దారి', hi: 'रास्ता' },
   calendar:  { en: 'Add to calendar', te: 'క్యాలెండర్‌లో చేర్చండి', hi: 'कैलेंडर में जोड़ें' },
+  calAll:    { en: 'Save every date to your calendar', te: 'అన్ని వేడుకలూ క్యాలెండర్‌లో చేర్చండి', hi: 'सभी समारोह कैलेंडर में जोड़ें' },
   rsvpTitle: { en: 'Will you join us?', te: 'మీరు వస్తున్నారా?', hi: 'आप आएँगे ना?' },
   scroll:    { en: 'Scroll', te: 'కిందకు', hi: 'नीचे' },
   painted:   { en: 'The painting', te: 'చిత్రం', hi: 'चित्र' },

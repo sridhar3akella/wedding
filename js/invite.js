@@ -99,8 +99,13 @@
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function tickCount() {
     var ms = Math.max(0, new Date(W.muhurtham) - new Date()), sec = Math.floor(ms / 1000);
-    cdEls.d.textContent = Math.floor(sec / 86400); cdEls.h.textContent = pad(Math.floor(sec % 86400 / 3600));
-    cdEls.m.textContent = pad(Math.floor(sec % 3600 / 60)); cdEls.s.textContent = pad(sec % 60);
+    setCd('d', String(Math.floor(sec / 86400))); setCd('h', pad(Math.floor(sec % 86400 / 3600)));
+    setCd('m', pad(Math.floor(sec % 3600 / 60))); setCd('s', pad(sec % 60));
+  }
+  function setCd(k, v) {
+    var el = cdEls[k]; if (el.textContent === v) return;
+    var first = el.textContent === '—'; el.textContent = v;
+    if (!first) { el.classList.toggle('is-tick', false); void el.offsetWidth; el.classList.add('is-tick'); }
   }
   setInterval(function () { if (!document.hidden) tickCount(); }, 1000);
 
@@ -115,8 +120,8 @@
     var byDate = {}, order = [], P = L()[0], script = P === 'hi' ? 'hi' : 'te', n = 0;
     myEvents().forEach(function (e) { if (!byDate[e.date]) { byDate[e.date] = []; order.push(e.date); } byDate[e.date].push(e); });
     $('[data-days-list]').innerHTML = order.map(function (date) {
-      return '<div class="tl__day" data-rv><p class="eyebrow">' + tx(date === '2027-02-21' ? 'day2' : 'day1') + '</p>' +
-        '<p class="tl__date">' + each(function (l) { return fmtDate(date, l); }) + '</p></div>' +
+      return '<div class="tl__grp"><div class="tl__day" data-rv><p class="eyebrow">' + tx(date === '2027-02-21' ? 'day2' : 'day1') + '</p>' +
+        '<p class="tl__date">' + each(function (l) { return fmtDate(date, l); }) + '</p><span class="tl__orn" aria-hidden="true"></span></div><div class="tl__evs">' +
         byDate[date].map(function (ev) {
           var v = venueOf(ev);
           if (ev.id === 'wedding') return '<div class="tl__item tl__item--star" data-rv><span class="tl__dot" aria-hidden="true"></span><div class="tl__star">' +
@@ -137,22 +142,27 @@
               '<p class="tl__desc" lang="' + P + '">' + (T[ev.id + 'D'][P] || T[ev.id + 'D'].en) + '</p>' +
               '<div class="tl__acts">' + (v.map ? '<a class="pill" lang="' + P + '" href="' + v.map + '" target="_blank" rel="noopener">' + PIN + T.directions[P] + '</a>' : '') +
               '<button class="pill" lang="' + P + '" type="button" data-ics="' + ev.id + '">' + CAL + T.calendar[P] + '</button></div></div></div>';
-        }).join('');
-    }).join('');
+        }).join('') + '</div></div>';
+    }).join('') + (myEvents().length > 1 ? '<div class="tl__all" data-rv><button class="pill pill--gold" lang="' + P + '" type="button" data-ics="all">' + CAL + T.calAll[P] + '</button></div>' : '');
+    railFx();
     if (opened) bindReveals();
   }
   function two() { return L().length > 1; }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-ics]'); if (!b) return;
-    var ev = W.events.filter(function (x) { return x.id === b.dataset.ics; })[0], v = venueOf(ev);
-    var d = ev.date.replace(/-/g, ''), stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-    var when = ev.time
-      ? 'DTSTART;TZID=Asia/Kolkata:' + d + 'T' + ev.time.replace(':', '') + '00\r\nDTEND;TZID=Asia/Kolkata:' + d + 'T' + (ev.end || ev.time).replace(':', '') + '00'
-      : 'DTSTART;VALUE=DATE:' + d + '\r\nDTEND;VALUE=DATE:' + String(+d + 1);
-    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//manasa-sridhar//invite//EN', 'BEGIN:VEVENT', 'UID:' + ev.id + '-2027@manasa-sridhar', 'DTSTAMP:' + stamp, when,
-      'SUMMARY:' + T[ev.id].en + ' · Manasa & Sridhar', 'LOCATION:' + v.en.replace(/,/g, '\\,'), 'DESCRIPTION:' + location.href, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    var all = b.dataset.ics === 'all', stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    var evs = all ? myEvents() : W.events.filter(function (x) { return x.id === b.dataset.ics; });
+    var vevent = function (ev) {
+      var v = venueOf(ev), d = ev.date.replace(/-/g, '');
+      var when = ev.time
+        ? 'DTSTART;TZID=Asia/Kolkata:' + d + 'T' + ev.time.replace(':', '') + '00\r\nDTEND;TZID=Asia/Kolkata:' + d + 'T' + (ev.end || ev.time).replace(':', '') + '00'
+        : 'DTSTART;VALUE=DATE:' + d + '\r\nDTEND;VALUE=DATE:' + String(+d + 1);
+      return ['BEGIN:VEVENT', 'UID:' + ev.id + '-2027@manasa-sridhar', 'DTSTAMP:' + stamp, when,
+        'SUMMARY:' + T[ev.id].en + ' · Manasa & Sridhar', 'LOCATION:' + v.en.replace(/,/g, '\\,'), 'DESCRIPTION:' + location.href, 'END:VEVENT'].join('\r\n');
+    };
+    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//manasa-sridhar//invite//EN'].concat(evs.map(vevent), ['END:VCALENDAR']).join('\r\n');
     var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = ev.id + '-manasa-sridhar.ics';
+    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = (all ? 'wedding' : evs[0].id) + '-manasa-sridhar.ics';
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   });
 
@@ -368,7 +378,7 @@
       .from('.names .nat', { opacity: 0, y: 10, duration: .9, stagger: .12 }, .8)
       .from('.names .amp', { scale: .4, opacity: 0, duration: 1, ease: 'back.out(1.8)' }, .7)
       ;
-    bindReveals(); scrollFx(); afterOpen();
+    bindReveals(); scrollFx(); railFx(); afterOpen();
   }
 
   /* ================================================================ scroll */
@@ -379,6 +389,20 @@
     /* the figures never move down (that clipped their feet); the names lift away a touch faster */
     G.to('.hero__text', { y: -50, opacity: .2, ease: 'none', scrollTrigger: hero });
   }
+  function railFx() {
+    if (!G || !ST || reduce) { $$('.tl__evs').forEach(function (r) { r.style.setProperty('--p', 1); r.classList.add('is-drawn'); }); return; }
+    if (!opened) return;
+    railSts.forEach(function (t) { t.kill(); }); railSts = [];
+    $$('.tl__evs').forEach(function (rail) {
+      var dots = $$('.tl__dot').filter(function (d) { return rail.contains(d); });
+      railSts.push(ST.create({ trigger: rail, start: 'top 78%', end: 'bottom 62%', scrub: .6, onUpdate: function (st) {
+        rail.style.setProperty('--p', st.progress.toFixed(3));
+        var h = rail.getBoundingClientRect().top + rail.offsetHeight * st.progress;
+        dots.forEach(function (d) { d.classList.toggle('is-lit', d.getBoundingClientRect().top <= h + 4); });
+      } }));
+    });
+  }
+  var railSts = [];
   var revealsBound = false;
   function bindReveals() {
     if (!G || reduce) return;
