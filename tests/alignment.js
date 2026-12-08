@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
 const path = require('path');
 const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
 const TOL = 2;
-const SIZES = [[375, 812, true], [390, 844, true], [430, 932, true], [768, 1024, true], [1280, 800, false], [1440, 900, false], [1920, 1080, false]];
+const SIZES = [[375, 812, true], [390, 844, true], [430, 932, true], [768, 1024, true], [1024, 768, false], [1280, 800, false], [1440, 900, false], [1920, 1080, false]];
 const STILL = '*,*::before,*::after{animation-play-state:paused!important;animation-delay:0s!important;animation-name:none!important}';
 
 /* in the page: ink centre of every line inside a block that centres its text, and of flex-centred items */

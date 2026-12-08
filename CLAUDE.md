@@ -14,7 +14,7 @@ git config core.hooksPath .githooks   # once per clone: the pre-push hook then r
 node tests/gate.js                     # or: npm run gate   (needs Playwright with Chromium)
 ```
 The gate runs:
-1. **Alignment** (tests/alignment.js): 375, 390, 430, 768, 1280, 1440 and 1920 wide, at the cover, the bow on the doors, the hero, and every section. Any centred element more than 2px off fails. Text is measured by its letters, without trailing letter-spacing.
+1. **Alignment** (tests/alignment.js): 375, 390, 430, 768, 1024, 1280, 1440 and 1920 wide, at the cover, the bow on the doors, the hero, and every section. Any centred element more than 2px off fails. Text is measured by its letters, without trailing letter-spacing.
 2. **Early paint**: nothing of the hero (names, rings, blessing, date, arrow, shade) may be visible from first paint until the film slows into the hero.
 3. **Intro capture**: a frame every ~120ms for 4.5s after the tap at 390 and 1440, saved in tests/out/. Look at them.
 4. **Phone text fit**: the hero date is on one line with at least 28px clear on each side, and no blessing line starts or ends with a dot (360 to 430 wide).
