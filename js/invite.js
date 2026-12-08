@@ -497,7 +497,9 @@
   function onScroll() {
     var y = scrollY, r = replySec.getBoundingClientRect(), nearReply = r.top < innerHeight * .9 && r.bottom > 0;
     var past = y > innerHeight * .85, atEnd = innerHeight + y > document.documentElement.scrollHeight - 40;
-    nudge.classList.toggle('is-on', past && !nearReply && !atEnd && !(replied() && y > lastY + 2));
+    /* the pill steps aside while a button sits underneath it, so it never covers something a guest might tap */
+    var zone = innerHeight - 96, under = $$('.page .pill, .page .flip, .night__map').some(function (b) { var q = b.getBoundingClientRect(); return q.bottom > zone && q.top < innerHeight && q.width > 0; });
+    nudge.classList.toggle('is-on', past && !nearReply && !atEnd && !under && !(replied() && y > lastY + 2));
     if (Math.abs(y - lastY) > 6) langBox.classList.toggle('is-tucked', y > lastY && y > 120);
     lastY = y; ticking = false;
   }
