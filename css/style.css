@@ -617,3 +617,16 @@ html.wait .tag__in, html.wait .cover__tap { visibility: hidden; }
 @media(min-aspect-ratio:1/1){ .hero__pin { background:#d5c5ad url("../assets/intro/hero-wide.webp") center / contain no-repeat; } }
 @media(min-width:900px){ .invite-sec { margin-top:-100svh; } }
 @media(prefers-reduced-motion:reduce){ .hero { height:auto; } .invite-sec { margin-top:0!important; } }
+
+/* Full original clip, complete scroll traversal, no cropped doorway. */
+.cover { --ky:48%; --knot-x:50%; }
+.tie__knot { left:var(--knot-x); top:var(--ky); }
+.tie__band { left:var(--knot-x); top:var(--ky); }
+.gate,.gate.gate--hero,.gate--snapshot { object-fit:contain; object-position:center; }
+.gate--snapshot { opacity:1; z-index:2; }
+.cover .gate__blur { background-image:linear-gradient(rgba(251,246,238,.23),rgba(251,246,238,.23)),url("../assets/intro/gate-wide-blur.jpg"); }
+.hero { height:280svh; }
+.invite-sec { margin-top:0; background:var(--ivory); }
+@media(min-width:900px){ .invite-sec { margin-top:0; } }
+.hero__text { will-change:opacity,transform; }
+@media(prefers-reduced-motion:reduce){ .hero{height:auto;} }

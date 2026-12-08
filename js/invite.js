@@ -343,117 +343,133 @@
   }
 
   /* ================================================================ opening: untie the ribbon, the courtyard appears, then dissolves into the page */
-  /* Cinematic entrance: one media element, one continuous timeline, no digital zoom. */
-  var openTl = null, gate = $('.gate'), finishing = false, filmStarted = false, filmReady = false;
-  var tall = matchMedia('(max-aspect-ratio: 1/1)').matches;
-  var F = .95, HANDLES = { tall: { w:810,h:1396,x:424,y:710,door:430,stop:1.75 }, wide: { w:1280,h:720,x:550,y:355,door:215,stop:2.35 } };
-  var cut = tall ? 'tall' : 'wide', meta = HANDLES[cut], pauseAt = meta.stop;
-  var hero = $('.hero'), pin = $('.hero__pin'), txt = $('.hero__text'), ivory = $('.hero__ivory'), cue = $('.hero .cue'), paint = $('.together');
-  var film = gate, scrollFrame = 0, walkActive = false, requested = null;
-  function handleSpot() {
-    var r = gate.getBoundingClientRect(), w = gate.videoWidth || meta.w, h = gate.videoHeight || meta.h;
-    var sc = Math.min(r.width / w, r.height / h);
-    return { x:r.left+(r.width-w*sc)/2+meta.x*w/meta.w*sc, y:r.top+(r.height-h*sc)/2+meta.y*h/meta.h*sc, door:meta.door*w/meta.w*sc };
+  /* One original, untrimmed film, held at the doorway and scrubbed to its last frame. */
+  var openTl=null, gate=$('.gate'), finishing=false, filmStarted=false, filmReady=false;
+  var hero=$('.hero'), pin=$('.hero__pin'), txt=$('.hero__text'), ivory=$('.hero__ivory'), cue=$('.hero .cue');
+  var cover=$('.cover'), knot=$('.tie__knot'), bow=$('.tie__bow'), band=$('.tie__band'), tag=$('.tag');
+  var tall=matchMedia('(max-aspect-ratio: 1/1)').matches, cut=tall?'tall':'wide';
+  var startAt=0, pauseAt=0, endAt=0, scrollFrame=0, walkActive=false, requested=null;
+  var openingTimer=0, loadTimer=0;
+  /* Use the landscape master on desktop and the full-length portrait encode on phones.
+     The latter is the existing gate asset; if its duration is shorter, use the master. */
+  function geometry(){
+    var r=gate.getBoundingClientRect(), w=gate.videoWidth||1280,h=gate.videoHeight||720;
+    var sc=Math.min(r.width/w,r.height/h);
+    return {x:r.left+r.width/2,y:r.top+(r.height-h*sc)/2+h*sc*.48,door:Math.min(w*sc*.18,innerWidth*.38)};
   }
-  function open() {
-    if (!ready) { wantOpen = true; return; }
-    if (opened) return;
-    opened = true;
-    if (API && gid) post({ action:'opened', id:gid }).catch(function(){});
-    if (!G || reduce) { document.body.classList.remove('is-closed'); document.body.classList.add('is-open'); afterOpen(); return; }
-    $('.cover').classList.add('is-going');
-    G.set('.names .ch, .names--native .n', { yPercent:110, opacity:0 });
-    G.set('.hero__text > *:not(.names)', {opacity:0,y:14});
-    if (gate && !gate.error && gate.readyState >= 2) walkIn(); else {
-      var wait = setTimeout(function(){ if(!filmStarted) fallback(); },1800);
-      gate.addEventListener('loadeddata',function(){clearTimeout(wait);if(!finishing && !filmStarted)walkIn();},{once:true});
-      gate.addEventListener('error',function(){clearTimeout(wait);fallback();},{once:true});
+  function alignRibbon(){
+    if(opened)return;
+    var at=geometry();
+    cover.style.setProperty('--knot-x',at.x+'px');
+    cover.style.setProperty('--ky',at.y+'px');
+  }
+  function open(){
+    if(!ready){wantOpen=true;return;}
+    if(opened)return; opened=true;
+    if(API&&gid)post({action:'opened',id:gid}).catch(function(){});
+    if(!G||reduce){document.body.classList.remove('is-closed');document.body.classList.add('is-open');afterOpen();return;}
+    cover.classList.add('is-going');
+    G.set(txt,{opacity:0,y:18});
+    G.set('.hero__text > *',{opacity:0,y:16});
+    G.set(cue,{opacity:0});
+    if(gate.readyState>=2&&!gate.error)walkIn();
+    else{
+      loadTimer=setTimeout(fallback,6500);
+      gate.addEventListener('loadeddata',walkIn,{once:true});
+      gate.addEventListener('error',fallback,{once:true});
     }
   }
-  function walkIn() {
-    if (filmStarted || finishing) return; filmStarted = true;
-    var knot=$('.tie__knot'), bow=$('.tie__bow'), tag=$('.tag'), at=handleSpot(), r=knot.getBoundingClientRect();
-    var cx=r.left+r.width/2, cy=r.top+r.height*.32;
-    var scale=Math.max(38,at.door*.32)/knot.offsetWidth;
+  function walkIn(){
+    if(finishing||filmStarted)return;
+    clearTimeout(loadTimer);filmStarted=true;
+    var duration=gate.duration;
+    if(!isFinite(duration)||duration<1){fallback();return;}
+    startAt=0;endAt=Math.max(0,duration-.035);
+    /* Hold at the doorway, not at the end of a shortened gate-only export. */
+    pauseAt=Math.min(endAt*.70, duration*.57);
+    var at=geometry(),r=knot.getBoundingClientRect();
+    gate.pause();try{gate.currentTime=startAt;}catch(e){}
     G.set(knot,{transformOrigin:'50% 32%'});
-    gate.pause();
-    try { gate.currentTime=F; } catch(e){}
     var tl=openTl=G.timeline();
-    tl.to('.cover__tap',{opacity:0,duration:.3},0)
-      .to('.tie__band',{y:innerHeight*1.1,opacity:0,rotation:9,duration:1.05,ease:'power2.in'},0)
-      .to(tag,{opacity:0,y:24,duration:.6,ease:'sine.inOut'},.08)
-      .to('.gate__blur',{opacity:0,duration:1.25,ease:'sine.inOut'},.1)
-      .to(knot,{x:at.x-cx,y:at.y-cy,scale:Math.min(.8,scale),duration:1.45,ease:'power2.inOut'},.15)
-      .to(bow,{scaleX:.88,scaleY:1.08,duration:.28,ease:'sine.inOut'},1.55)
-      .add(function(){gate.playbackRate=.65;var p=gate.play();if(p&&p.catch)p.catch(fallback);watchGate();},1.8)
-      .to(bow,{scaleX:1.65,scaleY:.65,rotation:12,y:32,opacity:0,duration:.85,ease:'sine.inOut'},1.8);
+    tl.to('.cover__tap',{opacity:0,duration:.45},0)
+      .to(band,{y:innerHeight*1.12,opacity:0,rotation:8,duration:1.15,ease:'power2.in'},0)
+      .to(tag,{opacity:0,y:14,duration:.65,ease:'sine.inOut'},.05)
+      .to('.gate__blur',{opacity:0,duration:1.25,ease:'sine.inOut'},.05)
+      .to(knot,{x:at.x-(r.left+r.width/2),y:at.y-(r.top+r.height*.32),scale:Math.min(.65,Math.max(38,at.door*.65)/knot.offsetWidth),duration:1.4,ease:'sine.inOut'},.12)
+      .to(bow,{scaleX:.94,scaleY:1.04,duration:.3,ease:'sine.inOut'},1.45)
+      .add(function(){gate.playbackRate=.72;var p=gate.play();if(p&&p.catch)p.catch(fallback);watchGate();},1.65)
+      .to(bow,{scaleX:1.35,scaleY:.78,y:12,opacity:0,duration:.9,ease:'sine.inOut'},1.75);
+    openingTimer=setTimeout(function(){if(!finishing)fallback();},15000);
     gate.addEventListener('ended',handoff,{once:true});
-    setTimeout(function(){if(!finishing)handoff();},10000);
   }
-  function watchGate() {
+  function watchGate(){
     if(finishing)return;
-    if(gate.currentTime>=pauseAt-.025){gate.pause();handoff();return;}
+    if(gate.currentTime>=pauseAt-.035){gate.pause();handoff();return;}
     requestAnimationFrame(watchGate);
   }
-  function handoff() {
-    if(finishing)return;finishing=true;gate.pause();
-    /* Reparent the SAME paused video into the sticky hero. No mismatch between two encoded cuts. */
-    pin.insertBefore(gate,pin.firstChild);
-    gate.classList.add('gate--hero');
+  function handoff(){
+    if(finishing)return;finishing=true;clearTimeout(openingTimer);gate.pause();
+    pauseAt=gate.currentTime;
+    /* Keep the decoded video in its existing DOM position during the handoff.
+       Move it to the hero only after covering that hero with the same paused frame. */
+    var snapshot=document.createElement('canvas');
+    snapshot.className='gate gate--snapshot';
+    try{snapshot.width=gate.videoWidth;snapshot.height=gate.videoHeight;snapshot.getContext('2d').drawImage(gate,0,0);cover.insertBefore(snapshot,gate.nextSibling);}catch(e){}
+    pin.insertBefore(gate,pin.firstChild);gate.classList.add('gate--hero');
     filmReady=true;
     document.body.classList.remove('is-closed');
     var tl=openTl=G.timeline();
-    tl.to('.cover',{opacity:0,duration:.65,ease:'sine.inOut'},0)
-      .add(intro,.35)
-      .add(function(){document.body.classList.add('is-open');openTl=null;walkActive=true;updateWalk();},.75);
+    tl.to(cover,{opacity:0,duration:1.05,ease:'sine.inOut'},0)
+      .add(function(){document.body.classList.add('is-open');walkActive=true;updateWalk();},1.05)
+      .add(intro,1.05);
   }
-  function fallback() {
-    if(finishing)return;finishing=true;
-    $('.cover').classList.add('is-painting');
-    if(openTl)openTl.kill();
+  function fallback(){
+    if(finishing)return;finishing=true;clearTimeout(openingTimer);clearTimeout(loadTimer);
+    if(openTl)openTl.kill();gate.pause();cover.classList.add('is-painting');
     var tl=openTl=G.timeline();
-    tl.to('.tie, .cover__tap',{opacity:0,duration:.55},0)
+    tl.to('.tie,.cover__tap',{opacity:0,duration:.65},0)
       .to('.house',{opacity:1,duration:.75},0)
       .add(function(){document.body.classList.remove('is-closed');},.65)
-      .to('.cover',{opacity:0,duration:.9},.65)
-      .add(intro,.8)
-      .add(function(){document.body.classList.add('is-open');walkActive=true;updateWalk();},1.6);
+      .to(cover,{opacity:0,duration:1},.65)
+      .add(function(){document.body.classList.add('is-open');walkActive=true;updateWalk();},1.65)
+      .add(intro,1.65);
   }
   if(gate&&!reduce){
-    gate.poster='assets/intro/gate-'+cut+'.jpg';
-    gate.src='assets/intro/gate-'+cut+'.mp4';gate.dataset.cut=cut;
-    gate.addEventListener('loadeddata',function(){if(!filmStarted){try{gate.currentTime=F;}catch(e){}}$('.cover').classList.add('has-gate');},{once:true});
+    gate.poster='assets/intro/gate-wide.jpg';
+    gate.src='assets/intro/full-walkthrough.mp4';
+    gate.addEventListener('loadedmetadata',alignRibbon);
+    gate.addEventListener('loadeddata',function(){cover.classList.add('has-gate');alignRibbon();},{once:true});
     gate.load();
   }
+  alignRibbon();
   $('.cover__open').addEventListener('click',open);
   function seekFilm(){
     if(!filmReady||gate.seeking||requested===null||!isFinite(gate.duration))return;
-    if(Math.abs(gate.currentTime-requested)>.016){try{gate.currentTime=requested;}catch(e){}}
+    if(Math.abs(gate.currentTime-requested)>.012){try{gate.currentTime=requested;}catch(e){}}
   }
   gate.addEventListener('seeked',seekFilm);
   function updateWalk(){
     scrollFrame=0;if(!walkActive)return;
-    var vh=pin.offsetHeight||innerHeight, travel=Math.max(1,hero.offsetHeight-2*vh), p=Math.max(0,Math.min(1,-hero.getBoundingClientRect().top/travel));
-    if(filmReady&&isFinite(gate.duration)){
-      requested=pauseAt+Math.min(1,p/.84)*Math.max(0,gate.duration-.045-pauseAt);
-      seekFilm();
-    }
-    var fade=Math.max(0,Math.min(1,(p-.06)/.35));
-    txt.style.opacity=1-fade;txt.style.transform='translateY('+(-32*fade)+'px)';
-    if(cue)cue.style.opacity=1-Math.min(1,p/.12);
-    var ft=paint.getBoundingClientRect().top;
-    ivory.style.opacity=Math.max(0,Math.min(1,(vh*.87-ft)/(vh*.53)));
+    var vh=pin.offsetHeight||innerHeight, travel=Math.max(1,hero.offsetHeight-vh), y=Math.max(0,-hero.getBoundingClientRect().top);
+    /* First 78% of sticky travel is exclusively the remaining video.
+       Last 22% dissolves the completed courtyard into the invitation. */
+    var p=Math.min(1,y/travel), motion=Math.min(1,p/.78);
+    if(filmReady){requested=pauseAt+motion*Math.max(0,endAt-pauseAt);seekFilm();}
+    var fade=Math.max(0,Math.min(1,(p-.12)/.36));
+    txt.style.opacity=1-fade;txt.style.transform='translateY('+(-28*fade)+'px)';
+    cue.style.opacity=1-Math.min(1,p/.15);
+    var dissolve=Math.max(0,Math.min(1,(p-.78)/.22));
+    ivory.style.opacity=dissolve*dissolve*(3-2*dissolve);
   }
-  addEventListener('scroll',function(){if(!scrollFrame)scrollFrame=requestAnimationFrame(updateWalk);},{passive:true});
-  addEventListener('resize',function(){if(!scrollFrame)scrollFrame=requestAnimationFrame(updateWalk);});
-  function intro() {
-    var tl = G.timeline({ defaults: { ease: 'power3.out' } });
-    tl.to('.hero__text > *:not(.names)', { opacity: 1, y: 0, duration: 1.1, stagger: .12 }, .25)
-      .to('.names .ch, .names--native .n', { yPercent: 0, opacity: 1, duration: 1.1, stagger: .04, ease: 'power4.out', clearProps: 'transform' }, .35)
-      .from('.names .nat', { opacity: 0, y: 10, duration: .9, stagger: .12 }, .8)
-      .from('.names .amp', { scale: .4, opacity: 0, duration: 1, ease: 'back.out(1.8)' }, .7)
-      ;
-    bindReveals(); scrollFx(); railFx(); afterOpen();
+  function queueWalk(){if(!scrollFrame)scrollFrame=requestAnimationFrame(updateWalk);}
+  addEventListener('scroll',queueWalk,{passive:true});
+  addEventListener('resize',function(){alignRibbon();queueWalk();});
+  function intro(){
+    G.set(txt,{opacity:1,y:0});
+    var tl=G.timeline({defaults:{ease:'sine.out'}});
+    tl.to('.hero__text > *',{opacity:1,y:0,duration:1.25,stagger:.23},.08)
+      .to(cue,{opacity:.7,duration:1},1.05);
+    bindReveals();scrollFx();railFx();afterOpen();
   }
 
   /* ================================================================ scroll */
