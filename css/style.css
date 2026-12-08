@@ -703,3 +703,26 @@ html.hero-wait .hero .cue { animation: none; visibility: hidden; } /* its pulse 
 @media (min-aspect-ratio: 1/1) { .cover .gate__blur, .cover.has-gate .gate__blur { background-image: linear-gradient(rgba(251,246,238,.22), rgba(251,246,238,.22)), url("../assets/intro/blur3-wide.jpg"); } } /* the 1080p desktop film */
 .cover .gate__blur, .cover.has-gate .gate__blur { background-image: linear-gradient(rgba(251,246,238,.22), rgba(251,246,238,.22)), url("../assets/intro/blur4-tall.jpg"); } /* the 1080p phone film */
 @media (min-aspect-ratio: 1/1) { .cover .gate__blur, .cover.has-gate .gate__blur { background-image: linear-gradient(rgba(251,246,238,.22), rgba(251,246,238,.22)), url("../assets/intro/blur3-wide.jpg"); } }
+
+/* ============================================================ 2026-12-09: the walk ends in its own last frame, not in cream
+   The last frame crossfades to a softly blurred copy of itself (.hero__end) under a light cream wash (.hero__ivory at .38),
+   and the painting and the real-us switch sit on it. Below the hero the same washed colour carries the letter,
+   then deepens into the night sky, which now follows the invitation. */
+.hero__end { position: absolute; inset: 0; z-index: -2; opacity: 0; pointer-events: none; background: #c6b9ac center / cover no-repeat; }
+.invite-sec { --end: rgb(198, 185, 172); }
+@media (min-aspect-ratio: 1/1) { .invite-sec { --end: rgb(195, 177, 160); } }
+.invite-sec::before { content: ""; position: absolute; left: 0; right: 0; top: 40svh; bottom: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, transparent 0, var(--end) 20svh, var(--end) calc(100% - 46svh), #1c1833 100%); }
+@media (min-width: 900px) { .invite-sec::before { top: 62svh; } }
+@media (prefers-reduced-motion: reduce) { .invite-sec::before { top: 0; background: linear-gradient(180deg, var(--ivory) 0, var(--ivory) calc(100% - 46svh), #1c1833 100%); } }
+.together__frame::before { background: radial-gradient(closest-side, rgba(251, 246, 238, .8), rgba(251, 246, 238, .3) 62%, transparent); }
+.invite-sec + .night { margin-top: -1px; }
+.invite-sec + .night::before { display: none; }
+.invite-sec .flip__lab { color: #6f5a4c; }
+/* room below the letter for the courtyard to darken into the night, so no words sit on the dark part */
+.invite-sec { padding-bottom: calc(var(--sp) + 44svh); }
+.invite-sec::before { background: linear-gradient(180deg, transparent 0, var(--end) 20svh, var(--end) calc(100% - 52svh), #2a2340 calc(100% - 22svh), #1c1833 100%); }
+@media (prefers-reduced-motion: reduce) { .invite-sec::before { background: linear-gradient(180deg, var(--ivory) 0, var(--ivory) calc(100% - 52svh), #1c1833 100%); } }
+.invite-sec::before { left: calc(50% - 50vw); right: calc(50% - 50vw); } /* full bleed: the section itself is narrower on desktop */
+.invite-sec { padding-bottom: calc(var(--sp) + 26svh); }
+.invite-sec::before { background: linear-gradient(180deg, transparent 0, var(--end) 20svh, var(--end) calc(100% - 40svh), #2a2340 calc(100% - 14svh), #1c1833 100%); }

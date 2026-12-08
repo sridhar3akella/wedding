@@ -382,7 +382,7 @@
      - the film eases down into the stop while the words fade in, so it never looks stuck.
      - scrolling plays the rest of the film to its very last frame; on phones the camera then pans across the whole courtyard; then the painting rises. */
   var openTl=null, gate=$('.gate'), finishing=false, filmStarted=false, filmReady=false, wordsIn=false;
-  var hero=$('.hero'), pin=$('.hero__pin'), txt=$('.hero__text'), ivory=$('.hero__ivory'), veil=$('.hero__veil'), cue=$('.hero .cue'), paint=$('.together'), pan=$('.hero__pan');
+  var hero=$('.hero'), pin=$('.hero__pin'), txt=$('.hero__text'), ivory=$('.hero__ivory'), veil=$('.hero__veil'), cue=$('.hero .cue'), paint=$('.together'), pan=$('.hero__pan'), endEl=$('.hero__end');
   var cover=$('.cover'), knot=$('.tie__knot'), bow=$('.tie__bow'), tag=$('.tag');
   var tall=matchMedia('(max-aspect-ratio: 1/1)').matches, cut=tall?'tall':'wide';
   var F=tall?1.5:1.42; /* the last frame with the doors shut: the poster, the blurred cover and where the film waits */
@@ -482,6 +482,7 @@
     if('scrollRestoration' in history)history.scrollRestoration='manual'; scrollTo(0,0); /* the cover sits at the top of the page */
     pin.classList.add('has-film');
     gate.poster=tall?'assets/intro/poster4-tall.jpg':'assets/intro/poster3-wide.jpg';
+    if(endEl)endEl.style.backgroundImage='url(assets/intro/end-blur-'+(tall?'tall':'wide')+'.jpg)';
     gate.src=tall?'assets/intro/film6-tall.mp4':'assets/intro/film5-wide.mp4';
     gate.addEventListener('loadeddata',function(){try{gate.currentTime=F;}catch(e){}cover.classList.add('has-gate');},{once:true});
     gate.load();
@@ -530,7 +531,7 @@
     /* the painting rises in from below just as the walk ends; the cream comes in around it and is whole once it has risen */
     var pt=paint.getBoundingClientRect().top, start=vh*.92, endAt=paint.dataset.rest?+paint.dataset.rest:vh*.3;
     var k=smooth((start-pt)/Math.max(1,start-endAt));
-    ivory.style.opacity=k;
+    ivory.style.opacity=k*.38; if(endEl)endEl.style.opacity=k; /* 2026-12-09: the last frame stays, blurred under a light cream wash, and the painting sits on it */
     if(!rest)rest=[].slice.call(document.querySelectorAll('.invite-sec > :not(.together)'));
     for(var i=0;i<rest.length;i++)rest[i].style.opacity=k;
     bars(k>=.99||hero.getBoundingClientRect().bottom<=0?'':(tall?'#b09d86':'#a99a83'));
