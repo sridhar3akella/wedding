@@ -1,0 +1,21 @@
+/* Isolated entrance experiment. Existing invitation styles remain intact. */
+.cover { background:#d9c3a0; perspective:1200px; }
+.cover .house { opacity:1; background-position:50% 58%; }
+.cover .house::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(255,239,199,.12),transparent 55%,rgba(91,57,29,.12)); }
+.threshold { position:absolute; inset:0; z-index:3; perspective:1100px; overflow:hidden; pointer-events:none; }
+.threshold__door { position:absolute; top:0; bottom:0; width:50.2%; background: repeating-linear-gradient(90deg,transparent 0 12%,rgba(46,23,10,.12) 12.2% 12.7%,transparent 13% 25%),linear-gradient(100deg,#634027,#a47446 30%,#815332 70%,#51321e); box-shadow:inset 0 0 0 8px #593820,inset 0 0 0 11px #ad8952,inset 0 0 50px #422713; backface-visibility:hidden; }
+.threshold__door--left { left:0; transform-origin:left center; }
+.threshold__door--right { right:0; transform-origin:right center; }
+.threshold__door::before { content:""; position:absolute; inset:7% 9%; border:3px double #bd965d; border-radius:48% 48% 2px 2px / 14% 14% 2px 2px; box-shadow:inset 0 0 0 7px #70482c,inset 0 0 0 9px #a67a48,inset 0 0 35px #4d2d1a; background:repeating-linear-gradient(0deg,transparent 0 24%,rgba(63,37,20,.38) 24% 24.5%,rgba(204,159,95,.55) 24.5% 25%,transparent 25% 26%); }
+.threshold__door::after { content:""; position:absolute; top:52%; width:clamp(22px,5vw,48px); aspect-ratio:1; border:5px solid #bfa05f; border-radius:50%; box-shadow:0 3px 5px #392310,inset 0 2px 3px #392310; background:radial-gradient(circle,#8b6337 0 17%,#c6a364 18% 25%,transparent 26%); }
+.threshold__door--left::after { right:9%; } .threshold__door--right::after { left:9%; }
+.cover .tie { z-index:7; } .cover .tie__band,.cover .tie__bow { display:none; }
+.cover .tie__knot { top:39%; width:100%; transform:none; }
+.cover .tag { top:0; padding-top:0; animation:none; }
+.cover .tag::before { display:none; }
+.cover .tag__in { rotate:0deg; background:#fff8e9; box-shadow:0 8px 28px #38231566; padding:18px 24px; }
+.cover .tag__in::before { display:none; }
+.cover .cover__tap { color:#fff6e2; background:#51321ee0; border:1px solid #d9b978; padding:15px 22px; border-radius:999px; animation:none; }
+.hero__wash { background:linear-gradient(180deg,rgba(251,246,238,.82),rgba(251,246,238,.94) 55%,#fbf6ee),url("../assets/art/backdrop.webp") center 58% / cover no-repeat; }
+.invite-sec { background:radial-gradient(ellipse at 50% 10%,#e9d3a426,transparent 65%); }
+@media(prefers-reduced-motion:reduce){ .threshold__door { transition:none; } }
