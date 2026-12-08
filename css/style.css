@@ -640,3 +640,32 @@ html.wait .tag__in, html.wait .cover__tap { visibility: hidden; }
 .cover:not(.has-gate) .gate__blur { background: #d5c5ad url("../assets/intro/gate-tall-blur.jpg") center / cover no-repeat; }
 @media(min-aspect-ratio:1/1){.cover:not(.has-gate) .gate__blur {background-image:url("../assets/intro/gate-wide-blur.jpg");}}
 .hero__pin.has-film .hero__veil { background:linear-gradient(180deg,rgba(28,17,14,.10),rgba(28,17,14,.22) 50%,rgba(28,17,14,.10)); }
+
+/* 2026-12-08 rev 3: the painting rises over the last of the walk (see updateWalk); the section is clear at the top so the courtyard shows around it until the cream comes in */
+.hero { height: 300svh; }
+.invite-sec { margin-top: -82svh; background: none; }
+@media (min-width: 900px) { .invite-sec { margin-top: -82svh; } }
+.hero__pin.has-film { background: #241e17 !important; }
+@media (prefers-reduced-motion: reduce) { .hero { height: auto; } .invite-sec { margin-top: 0 !important; } }
+/* the blur is a blurred still of the very frame the film waits on: a live backdrop blur over video is too heavy for iPhone */
+.cover .gate__blur, .cover.has-gate .gate__blur { backdrop-filter: none; -webkit-backdrop-filter: none; background: linear-gradient(rgba(251,246,238,.22), rgba(251,246,238,.22)), url("../assets/intro/gate-tall-blur.jpg") center / cover no-repeat; }
+@media (min-aspect-ratio: 1/1) { .cover .gate__blur, .cover.has-gate .gate__blur { background-image: linear-gradient(rgba(251,246,238,.22), rgba(251,246,238,.22)), url("../assets/intro/gate-wide-blur.jpg"); } }
+
+/* 2026-12-08 rev 3: the names' typeface. Three candidates, switchable with ?font=a|b|c (remembered on that device) until Sridhar picks one.
+   a: Cormorant Garamond italic, an engraved-invitation serif (default) · b: Cinzel, carved Roman capitals · c: Great Vibes, a fuller calligraphic script */
+@font-face { font-family: "Cormorant"; src: url(../fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2"); font-weight: 500; font-style: italic; font-display: swap; }
+@font-face { font-family: "Cinzel"; src: url(../fonts/cinzel-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Great Vibes"; src: url(../fonts/great-vibes-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+html[data-font="a"] { --sig: "Cormorant", "Bodoni", serif; }
+html[data-font="a"] .names .n, html[data-font="a"] .names-sm, html[data-font="a"] .sign { font-style: italic; font-weight: 500; letter-spacing: .01em; }
+html[data-font="a"] .names .n { font-size: clamp(68px, min(19vw, 11svh), 150px); line-height: .95; }
+html[data-font="b"] { --sig: "Cinzel", "Bodoni", serif; }
+html[data-font="b"] .names .n { font-size: clamp(44px, min(12.5vw, 8svh), 104px); line-height: 1.05; letter-spacing: .08em; }
+html[data-font="b"] .names-sm, html[data-font="b"] .sign { font-size: clamp(30px, 8.4vw, 56px); letter-spacing: .06em; }
+html[data-font="c"] { --sig: "Great Vibes", "Pinyon", serif; }
+html[data-font="c"] .names .n { font-size: clamp(70px, min(20vw, 11.5svh), 160px); }
+/* the words over the film: a soft shade behind them so they read against the sky, lifting away as you walk on */
+.hero__pin.has-film .hero__veil, .hero__veil { background: radial-gradient(ellipse 85% 52% at 50% 44%, rgba(26, 14, 12, .42), rgba(26, 14, 12, .16) 62%, transparent 86%), linear-gradient(180deg, rgba(26, 14, 12, .22), transparent 34%); }
+.hero .blessing, .hero .eyebrow, .hero .names .nat, .hero .date .tx__s { color: #f6e2b4; }
+.hero__text { text-shadow: 0 1px 2px rgba(20, 10, 8, .55), 0 0 18px rgba(20, 10, 8, .35); }
+.hero .blessing, .hero .eyebrow { text-wrap: balance; }

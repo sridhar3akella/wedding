@@ -343,19 +343,21 @@
   }
 
   /* ================================================================ opening: untie the ribbon, the courtyard appears, then dissolves into the page */
-  /* One original, untrimmed film, held at the doorway and scrubbed to its last frame. */
+  /* 2026-12-08 (rev 3): one film per screen shape (film-tall on phones, film-wide on desktop), both cut from Sridhar's gate clip with a keyframe every 6 frames.
+     The bow waits on the door handles over the blurred film; on the tap the blur clears, the band falls away, the bow unties as the doors open,
+     and the film holds just through the gate (frame C on phones, centred so both doors match). That paused video moves into the hero, and scrolling
+     plays the rest of the walk forward natively (no seeking, which stuttered), while the painting of the two of you rises over the last of it. */
   var openTl=null, gate=$('.gate'), finishing=false, filmStarted=false, filmReady=false;
-  var hero=$('.hero'), pin=$('.hero__pin'), txt=$('.hero__text'), ivory=$('.hero__ivory'), cue=$('.hero .cue');
+  var hero=$('.hero'), pin=$('.hero__pin'), txt=$('.hero__text'), ivory=$('.hero__ivory'), veil=$('.hero__veil'), cue=$('.hero .cue'), paint=$('.together');
   var cover=$('.cover'), knot=$('.tie__knot'), bow=$('.tie__bow'), band=$('.tie__band'), tag=$('.tag');
   var tall=matchMedia('(max-aspect-ratio: 1/1)').matches, cut=tall?'tall':'wide';
-  var startAt=0, pauseAt=0, endAt=0, scrollFrame=0, walkActive=false, requested=null;
-  var openingTimer=0, loadTimer=0;
-  /* Use the landscape master on desktop and the full-length portrait encode on phones.
-     The latter is the existing gate asset; if its duration is shorter, use the master. */
+  var F=.95; /* the last frame with the doors shut: the poster, the blurred cover and where the film waits */
+  /* the door handles in each film at F, in video pixels; stop = where the film holds as the hero */
+  var FILM={ tall:{ w:810, h:1396, x:424, y:710, door:430, stop:1.75 }, wide:{ w:1280, h:720, x:550, y:355, door:215, stop:2.35 } }[cut];
+  var END=3.96, walkActive=false, target=FILM.stop, scrollFrame=0, openingTimer=0, loadTimer=0;
   function geometry(){
-    var r=gate.getBoundingClientRect(), w=gate.videoWidth||1280,h=gate.videoHeight||720;
-    var sc=Math.max(r.width/w,r.height/h);
-    return {x:r.left+r.width/2,y:r.top+(r.height-h*sc)/2+h*sc*.48,door:Math.min(w*sc*.18,innerWidth*.38)};
+    var W=innerWidth, H=innerHeight, sc=Math.max(W/FILM.w,H/FILM.h);
+    return { x:(W-FILM.w*sc)/2+FILM.x*sc, y:(H-FILM.h*sc)/2+FILM.y*sc, door:FILM.door*sc };
   }
   function alignRibbon(){
     if(opened)return;
@@ -365,12 +367,13 @@
   }
   function open(){
     if(!ready){wantOpen=true;return;}
-    if(opened)return; opened=true;
+    if(opened){ if(openTl&&!finishing) openTl.timeScale(2.5); return; } /* a second tap hurries it along */
+    opened=true;
     if(API&&gid)post({action:'opened',id:gid}).catch(function(){});
     if(!G||reduce){document.body.classList.remove('is-closed');document.body.classList.add('is-open');afterOpen();return;}
     cover.classList.add('is-going');
-    G.set(txt,{opacity:0,y:18});
-    G.set('.hero__text > *',{opacity:0,y:16});
+    G.set('.names .ch, .names--native .n',{yPercent:110,opacity:0});
+    G.set('.hero__text > *:not(.names)',{opacity:0,y:14});
     G.set(cue,{opacity:0});
     if(gate.readyState>=2&&!gate.error)walkIn();
     else{
@@ -382,46 +385,48 @@
   function walkIn(){
     if(finishing||filmStarted)return;
     clearTimeout(loadTimer);filmStarted=true;
-    var duration=gate.duration;
-    if(!isFinite(duration)||duration<1){fallback();return;}
-    startAt=0;endAt=Math.max(0,duration-.035);
-    /* Hold at the doorway, not at the end of a shortened gate-only export. */
-    pauseAt=Math.min(endAt*.70, duration*.57);
-    var at=geometry(),r=knot.getBoundingClientRect();
-    gate.pause();try{gate.currentTime=startAt;}catch(e){}
-    G.set(knot,{transformOrigin:'50% 32%'});
+    var at=geometry(), r=knot.getBoundingClientRect();
+    gate.pause();try{gate.currentTime=F;}catch(e){}
+    var s=Math.max(64,at.door*.46)/knot.offsetWidth;
+    /* GSAP folds the CSS translate into x/y, so hand the centring to xPercent/yPercent first, or the bow drifts off the handles */
+    knot.style.translate='none';G.set(knot,{xPercent:-50,yPercent:-32,transformOrigin:'50% 32%',force3D:true});
     var tl=openTl=G.timeline();
-    tl.to('.cover__tap',{opacity:0,duration:.45},0)
-      .to(band,{y:innerHeight*1.12,opacity:0,rotation:8,duration:1.15,ease:'power2.in'},0)
-      .to(tag,{opacity:0,y:14,duration:.65,ease:'sine.inOut'},.05)
-      .to('.gate__blur',{opacity:0,duration:1.25,ease:'sine.inOut'},.05)
-      .to(knot,{x:at.x-(r.left+r.width/2),y:at.y-(r.top+r.height*.32),scale:Math.min(.65,Math.max(38,at.door*.65)/knot.offsetWidth),duration:1.4,ease:'sine.inOut'},.12)
-      .to(bow,{scaleX:.94,scaleY:1.04,duration:.3,ease:'sine.inOut'},1.45)
-      .add(function(){gate.playbackRate=.72;var p=gate.play();if(p&&p.catch)p.catch(fallback);watchGate();},1.65)
-      .to(bow,{scaleX:1.35,scaleY:.78,y:12,opacity:0,duration:.9,ease:'sine.inOut'},1.75);
+    tl.to('.cover__tap',{opacity:0,duration:.4},0)
+      .to(tag,{opacity:0,y:14,duration:.5,ease:'power2.in'},0)
+      /* the band slips away and the gate comes into focus */
+      .to(band,{opacity:0,scaleX:1.06,duration:.7,ease:'power2.inOut'},.05)
+      .to('.gate__blur',{opacity:0,duration:1.1,ease:'power2.inOut'},.1)
+      /* the bow settles onto the handles */
+      .to(knot,{x:at.x-(r.left+r.width/2),y:at.y-(r.top+r.height*.32),scale:s,duration:1.1,ease:'power3.inOut'},.1)
+      .to(bow,{rotation:-4,duration:.35,ease:'sine.inOut',yoyo:true,repeat:1},1.05)
+      /* a tug: it gives, and the doors begin to open as it unties */
+      .to(bow,{scaleX:.9,scaleY:1.08,y:3,duration:.22,ease:'power2.in'},1.6)
+      .add(function(){gate.playbackRate=.6;var p=gate.play();if(p&&p.catch)p.catch(fallback);watchGate();},1.78)
+      .add(function(){var b=bow.getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height*.32,30);},1.82)
+      .to(bow,{scale:1.45,rotation:18,y:-22,opacity:0,duration:.85,ease:'power3.out'},1.82);
     openingTimer=setTimeout(function(){if(!finishing)fallback();},15000);
-    gate.addEventListener('ended',handoff,{once:true});
   }
+  /* the doors in slow motion, then an easy glide through */
   function watchGate(){
     if(finishing)return;
-    if(gate.currentTime>=pauseAt-.035){gate.pause();handoff();return;}
+    var t=gate.currentTime, rate=t<1.55?.6:.85; if(gate.playbackRate!==rate)gate.playbackRate=rate;
+    if(t>1.3&&!watchGate.petals){watchGate.petals=true;shower(36);}
+    if(t>=FILM.stop-.03){gate.pause();handoff();return;}
     requestAnimationFrame(watchGate);
   }
+  /* the paused video itself moves into the hero, so the frame under the names is the one you just walked to */
   function handoff(){
     if(finishing)return;finishing=true;clearTimeout(openingTimer);gate.pause();
-    pauseAt=gate.currentTime;
-    /* Keep the decoded video in its existing DOM position during the handoff.
-       Move it to the hero only after covering that hero with the same paused frame. */
     var snapshot=document.createElement('canvas');
     snapshot.className='gate gate--snapshot';
     try{snapshot.width=gate.videoWidth;snapshot.height=gate.videoHeight;snapshot.getContext('2d').drawImage(gate,0,0);cover.insertBefore(snapshot,gate.nextSibling);}catch(e){}
-    pin.insertBefore(gate,pin.firstChild);gate.classList.add('gate--hero'); pin.classList.add('has-film');
-    filmReady=true;
+    pin.insertBefore(gate,pin.firstChild);gate.classList.add('gate--hero');pin.classList.add('has-film');
+    filmReady=true;target=gate.currentTime;
     document.body.classList.remove('is-closed');
     var tl=openTl=G.timeline();
-    tl.to(cover,{opacity:0,duration:1.05,ease:'sine.inOut'},0)
-      .add(function(){document.body.classList.add('is-open');walkActive=true;updateWalk();},1.05)
-      .add(intro,1.05);
+    tl.to(cover,{opacity:0,duration:.8,ease:'power1.inOut'},0)
+      .add(intro,.15)
+      .add(function(){document.body.classList.add('is-open');walkActive=true;openTl=null;updateWalk();},.8);
   }
   function fallback(){
     if(finishing)return;finishing=true;clearTimeout(openingTimer);clearTimeout(loadTimer);
@@ -431,44 +436,61 @@
       .to('.house',{opacity:1,duration:.75},0)
       .add(function(){document.body.classList.remove('is-closed');},.65)
       .to(cover,{opacity:0,duration:1},.65)
-      .add(function(){document.body.classList.add('is-open');walkActive=true;updateWalk();},1.65)
-      .add(intro,1.65);
+      .add(intro,.9)
+      .add(function(){document.body.classList.add('is-open');walkActive=true;updateWalk();},1.65);
   }
   if(gate&&!reduce){
     gate.poster='assets/intro/gate-'+cut+'.jpg';
-    gate.src='assets/intro/full-walkthrough.mp4';
-    gate.addEventListener('loadedmetadata',alignRibbon);
-    gate.addEventListener('loadeddata',function(){cover.classList.add('has-gate');alignRibbon();},{once:true});
+    gate.src='assets/intro/film-'+cut+'.mp4';
+    gate.addEventListener('loadeddata',function(){try{gate.currentTime=F;}catch(e){}cover.classList.add('has-gate');},{once:true});
     gate.load();
   }
   alignRibbon();
   $('.cover__open').addEventListener('click',open);
-  function seekFilm(){
-    if(!filmReady||gate.seeking||requested===null||!isFinite(gate.duration))return;
-    if(Math.abs(gate.currentTime-requested)>.012){try{gate.currentTime=requested;}catch(e){}}
+
+  /* ================================================================ the walk: scrolling carries you on through the courtyard, and the painting rises over its last steps */
+  /* the film is played forward at a pace that chases the scroll (a native decode, smooth on iPhone); scrolling back seeks, which the short keyframe gap keeps cheap */
+  var chasing=0;
+  function chase(){
+    chasing=0; if(!filmReady)return;
+    var d=target-gate.currentTime;
+    if(d>.04){
+      var r=Math.min(2.5,Math.max(.4,d*2)); if(Math.abs(gate.playbackRate-r)>.15)gate.playbackRate=r;
+      if(gate.paused){var pr=gate.play();if(pr&&pr.catch)pr.catch(function(){});}
+    } else if(d<-.08){ if(!gate.paused)gate.pause(); if(!gate.seeking){try{gate.currentTime=target;}catch(e){}} }
+    else { if(!gate.paused)gate.pause(); return; }
+    chasing=requestAnimationFrame(chase);
   }
-  gate.addEventListener('seeked',function(){seekFilm(); if(walkActive)queueWalk();});
+  var rest=null; /* the other parts of the invitation section fade in with the cream */
   function updateWalk(){
     scrollFrame=0;if(!walkActive)return;
     var vh=pin.offsetHeight||innerHeight, travel=Math.max(1,hero.offsetHeight-vh), y=Math.max(0,-hero.getBoundingClientRect().top);
-    /* First 78% of sticky travel is exclusively the remaining video.
-       Last 22% dissolves the completed courtyard into the invitation. */
-    var p=Math.min(1,y/travel), motion=Math.min(1,p/.78);
-    if(filmReady){requested=pauseAt+motion*Math.max(0,endAt-pauseAt);seekFilm();}
-    var fade=Math.max(0,Math.min(1,(p-.12)/.36));
-    txt.style.opacity=1-fade;txt.style.transform='translateY('+(-28*fade)+'px)';
-    cue.style.opacity=1-Math.min(1,p/.15);
-    var dissolve=Math.max(0,Math.min(1,(p-.78)/.22)); if(filmReady && (gate.seeking || gate.currentTime<endAt-.12)) dissolve=0;
-    ivory.style.opacity=dissolve*dissolve*(3-2*dissolve);
+    var p=Math.min(1,y/travel);
+    if(filmReady){ target=FILM.stop+Math.min(1,p/.94)*(END-FILM.stop); if(!chasing)chasing=requestAnimationFrame(chase); }
+    var fade=Math.min(1,p/.16);
+    txt.style.opacity=1-fade;veil.style.opacity=1-fade*.8;txt.style.transform='translateY('+(-30*fade)+'px)';
+    if(cue)cue.style.opacity=(1-Math.min(1,p/.06))*.7;
+    /* the cream comes in under the rising painting, and is whole by the time it has risen and the walk has ended */
+    var pt=paint.getBoundingClientRect().top, start=vh*.92, endAt=paint.dataset.rest?+paint.dataset.rest:vh*.2;
+    var k=Math.max(0,Math.min(1,(start-pt)/Math.max(1,start-endAt))); k=k*k*(3-2*k);
+    ivory.style.opacity=k;
+    if(!rest)rest=[].slice.call(document.querySelectorAll('.invite-sec > :not(.together)'));
+    for(var i=0;i<rest.length;i++)rest[i].style.opacity=k;
+  }
+  /* where the painting sits once the hero is done: measured from the layout so the cream finishes exactly then */
+  function measureRest(){
+    var vh=pin.offsetHeight||innerHeight, travel=Math.max(1,hero.offsetHeight-vh);
+    var top=paint.getBoundingClientRect().top+scrollY; paint.dataset.rest=top-(hero.offsetTop+travel);
   }
   function queueWalk(){if(!scrollFrame)scrollFrame=requestAnimationFrame(updateWalk);}
   addEventListener('scroll',queueWalk,{passive:true});
-  addEventListener('resize',function(){alignRibbon();queueWalk();});
+  addEventListener('resize',function(){alignRibbon();measureRest();queueWalk();});
+  addEventListener('load',measureRest); measureRest();
   function intro(){
-    G.set(txt,{opacity:1,y:0});
-    var tl=G.timeline({defaults:{ease:'sine.out'}});
-    tl.to('.hero__text > *',{opacity:1,y:0,duration:1.25,stagger:.23},.08)
-      .to(cue,{opacity:.7,duration:1},1.05);
+    var tl=G.timeline({defaults:{ease:'power3.out'}});
+    tl.to('.hero__text > *:not(.names)',{opacity:1,y:0,duration:1.1,stagger:.12},.1)
+      .to('.names .ch, .names--native .n',{yPercent:0,opacity:1,duration:1.1,stagger:.04,ease:'power4.out',clearProps:'transform'},.2)
+      .to(cue,{opacity:.7,duration:1},1.2);
     bindReveals();scrollFx();railFx();afterOpen();
   }
 
