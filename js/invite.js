@@ -389,9 +389,9 @@
   /* the door handles in each film at F, in video pixels; stop = where the film holds as the hero */
   /* 2026-12-08: from Sridhar's cropped clip (1040x720, no logo). Phones: a full-height 336x720 window (no zoom) that follows the walk, encoded at 2x; it stops at 1.58s, where both doors frame the courtyard equally */
   /* phones (2026-12-08): Sridhar's two 1080p vertical clips (doors to the passage, then the courtyard), cropped to 784x1698 to drop the logo, crossfaded; stops at 2.38s with a door on each side */
-  var FILM={ tall:{ w:784, h:1698, x:248, y:925, door:500, stop:2.38 }, wide:{ w:1680, h:1080, x:825, y:525, door:330, stop:2.58 } }[cut];
+  var FILM={ tall:{ w:784, h:1698, x:248, y:925, door:500, stop:3.25 }, wide:{ w:1680, h:1080, x:825, y:525, door:330, stop:2.58 } }[cut];
   /* desktop (2026-12-08): Sridhar's two 1080p clips (doors, then the pillared passage) cropped to 1680x1080 to drop the logo and crossfaded into one 7.5s film; stops at 2.58s with both doors framing the way in */
-  var END=7.43, CROP=0; /* film5: 48fps (motion-interpolated from the 24fps clips) so the slow-motion doors show 29 frames a second, not 14 */ /* CROP: the old phone film's pan over the last frame; the new vertical film needs none */ /* the phone film's last frame is the source cropped from x=688, at twice the size */
+  var END=tall?6.40:7.43, CROP=0; /* phones (2026-12-09): film6-tall.mp4 plays at its own speed from start to end: the slow-down into the stop (3.25s, through the doors) and the start of the walk are built into the file, and the two clips meet in one long dissolve. iPhone Safari stuttered on playbackRate changes. */ /* film5: 48fps (motion-interpolated from the 24fps clips) so the slow-motion doors show 29 frames a second, not 14 */ /* CROP: the old phone film's pan over the last frame; the new vertical film needs none */ /* the phone film's last frame is the source cropped from x=688, at twice the size */
   var walkActive=false, target=FILM.stop, scrollFrame=0, openingTimer=0, loadTimer=0, chasing=0;
   /* Safari tints its bars from the page colour: match the film while it is on screen, then the cream */
   var barsNow='';
@@ -441,7 +441,7 @@
       .to(bow,{rotation:-5,duration:.32,ease:'sine.inOut',yoyo:true,repeat:1},1.1)
       /* a tug: it gives, and the doors begin to open as it unties */
       .to(bow,{scaleX:.88,scaleY:1.1,y:2,duration:.2,ease:'power2.in'},1.6)
-      .add(function(){gate.playbackRate=.6;var p=gate.play();if(p&&p.catch)p.catch(fallback);watchGate();},1.76)
+      .add(function(){gate.playbackRate=tall?1:.6;var p=gate.play();if(p&&p.catch)p.catch(fallback);watchGate();},1.76)
       .add(function(){var b=bow.getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height*.32,22);},1.8)
       .to(bow,{scale:1.6,rotation:18,y:-14,opacity:0,duration:.8,ease:'power3.out'},1.8);
     openingTimer=setTimeout(function(){if(!finishing)fallback();},15000);
@@ -451,7 +451,7 @@
     if(finishing)return;
     var t=gate.currentTime, left=FILM.stop-t, rate=t<F+.6?.6:.85;
     if(left<.45)rate=Math.max(.5,.85*left/.45);
-    if(Math.abs(gate.playbackRate-rate)>.04)gate.playbackRate=rate;
+    if(!tall&&Math.abs(gate.playbackRate-rate)>.04)gate.playbackRate=rate; /* phones: never touch the rate, the film slows itself */
     if(t>F+.3&&!watchGate.petals){watchGate.petals=true;shower(24);}
     if(left<Math.min(.6,FILM.stop-1.26)&&!wordsIn){wordsIn=true;intro();} /* as the doors clear, never while they are still shut */
     if(left<=.02){gate.pause();settle();return;}
@@ -482,7 +482,7 @@
     if('scrollRestoration' in history)history.scrollRestoration='manual'; scrollTo(0,0); /* the cover sits at the top of the page */
     pin.classList.add('has-film');
     gate.poster=tall?'assets/intro/poster4-tall.jpg':'assets/intro/poster3-wide.jpg';
-    gate.src=tall?'assets/intro/film5-tall.mp4':'assets/intro/film5-wide.mp4';
+    gate.src=tall?'assets/intro/film6-tall.mp4':'assets/intro/film5-wide.mp4';
     gate.addEventListener('loadeddata',function(){try{gate.currentTime=F;}catch(e){}cover.classList.add('has-gate');},{once:true});
     gate.load();
     bars(tall?'#b09d86':'#a99a83');
@@ -494,6 +494,7 @@
   /* the film plays forward at a pace that chases the scroll (a native decode, smooth on iPhone); scrolling back seeks, kept cheap by a keyframe every 6 frames */
   function chase(){
     chasing=0; if(!filmReady)return;
+    if(tall){ if(gate.paused&&target>gate.currentTime+.03&&!gate.ended){gate.playbackRate=1;var tp=gate.play();if(tp&&tp.catch)tp.catch(function(){});} return; } /* phones: the walk plays through once at its own speed, untouched */
     var d=target-gate.currentTime;
     if(d>.03){
       var r=Math.min(tall?2:1.6,.5+d*1.6); if(Math.abs(gate.playbackRate-r)>.1)gate.playbackRate=r; /* the 1080p desktop film decodes more per frame: a gentler top speed */
@@ -516,7 +517,7 @@
     scrollFrame=0;if(!walkActive)return;
     var vh=pin.offsetHeight||innerHeight, travel=Math.max(1,hero.offsetHeight-vh), y=Math.max(0,-hero.getBoundingClientRect().top);
     var p=Math.min(1,y/travel), filmEnd=CROP?.5:.62;
-    if(filmReady){ target=FILM.stop+Math.min(1,p/filmEnd)*(END-FILM.stop); if(!chasing)chasing=requestAnimationFrame(chase); }
+    if(filmReady){ target=tall?(p>.01?END:FILM.stop):FILM.stop+Math.min(1,p/filmEnd)*(END-FILM.stop); if(!chasing)chasing=requestAnimationFrame(chase); }
     var fade=Math.min(1,p/.14);
     txt.style.opacity=1-fade;veil.style.opacity=1-fade*.8;txt.style.transform='translateY('+(-24*fade)+'px)';
     if(cue)cue.style.opacity=(1-Math.min(1,p/.06))*.7;
