@@ -726,3 +726,7 @@ html.hero-wait .hero .cue { animation: none; visibility: hidden; } /* its pulse 
 .invite-sec::before { left: calc(50% - 50vw); right: calc(50% - 50vw); } /* full bleed: the section itself is narrower on desktop */
 .invite-sec { padding-bottom: calc(var(--sp) + 26svh); }
 .invite-sec::before { background: linear-gradient(180deg, transparent 0, var(--end) 20svh, var(--end) calc(100% - 40svh), #2a2340 calc(100% - 14svh), #1c1833 100%); }
+/* 2026-12-09 (later): original order restored (painting, countdown, night). The courtyard now settles into the cream the countdown sits on. */
+.invite-sec { padding-bottom: calc(var(--sp) + 14svh); }
+.invite-sec::before { background: linear-gradient(180deg, transparent 0, var(--end) 20svh, var(--end) calc(100% - 34svh), var(--ivory) 100%); }
+.invite-sec::before { background: linear-gradient(180deg, transparent 0, var(--end) 20svh, var(--end) calc(100% - 40svh), rgba(198, 185, 172, 0) 100%); } /* ends see-through, so the paper texture of the page carries on without a line */

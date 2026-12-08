@@ -18,7 +18,7 @@
   <link rel="preload" href="assets/intro/blur4-tall.jpg" as="image" media="(max-aspect-ratio: 1/1)">
   <link rel="preload" href="assets/intro/blur3-wide.jpg" as="image" media="(min-aspect-ratio: 1/1)">
   <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("hero-wait");</script>
-  <link rel="stylesheet" href="css/style.css?v=2612100140">
+  <link rel="stylesheet" href="css/style.css?v=2612100150">
 </head>
 <body class="is-closed">
 
@@ -86,18 +86,6 @@
       </div>
     </section>
 
-    <!-- ================= the celebration: a night page (2026-12-09: straight after the invitation, the courtyard gives way to it) ================= -->
-    <section class="night">
-      <div class="night__stars" aria-hidden="true"></div>
-      <h2 class="night__h" data-t="venueH"></h2>
-      <img decoding="async" class="night__art" data-src="assets/art/night.webp" alt="Tivoli Gardens, Secunderabad" data-optional>
-      <div class="night__info">
-        <p class="night__date" data-t="when"></p>
-        <p class="night__note" data-venue-note></p>
-        <a class="night__map" data-venue-map target="_blank" rel="noopener"></a>
-      </div>
-    </section>
-
     <!-- ================= countdown in a wreath ================= -->
     <section class="countdown">
       <div class="wreath">
@@ -117,6 +105,18 @@
 
 
     <!-- ================= the days: a timeline ================= -->
+    <!-- ================= the celebration: a night page ================= -->
+    <section class="night">
+      <div class="night__stars" aria-hidden="true"></div>
+      <h2 class="night__h" data-t="venueH"></h2>
+      <img decoding="async" class="night__art" data-src="assets/art/night.webp" alt="Tivoli Gardens, Secunderabad" data-optional>
+      <div class="night__info">
+        <p class="night__date" data-t="when"></p>
+        <p class="night__note" data-venue-note></p>
+        <a class="night__map" data-venue-map target="_blank" rel="noopener"></a>
+      </div>
+    </section>
+
     <section class="days" aria-labelledby="ev-h">
       <h2 class="h2" id="ev-h" data-t="joinUs"></h2>
       <div class="tl" data-days-list></div>
@@ -192,9 +192,9 @@
   <a class="nudge" href="#rsvp" aria-label="Reply to the invitation"><span class="nudge__q" data-nudge-q></span><span class="nudge__go" data-nudge-go></span></a>
 
   <script src="js/config.js?v=2612090300"></script>
-  <script src="js/i18n.js?v=2612100140"></script>
+  <script src="js/i18n.js?v=2612100150"></script>
   <script src="js/vendor/gsap.min.js?v=2612090300" defer></script>
   <script src="js/vendor/ScrollTrigger.min.js?v=2612090300" defer></script>
-  <script src="js/invite.js?v=2612100140" defer></script>
+  <script src="js/invite.js?v=2612100150" defer></script>
 </body>
 </html>

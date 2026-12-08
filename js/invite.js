@@ -483,7 +483,7 @@
     pin.classList.add('has-film');
     gate.poster=tall?'assets/intro/poster4-tall.jpg':'assets/intro/poster3-wide.jpg';
     if(endEl)endEl.style.backgroundImage='url(assets/intro/end-blur-'+(tall?'tall':'wide')+'.jpg)';
-    gate.src=tall?'assets/intro/film6-tall.mp4':'assets/intro/film5-wide.mp4';
+    gate.src=tall?'assets/intro/film7-tall.mp4':'assets/intro/film5-wide.mp4';
     gate.addEventListener('loadeddata',function(){try{gate.currentTime=F;}catch(e){}cover.classList.add('has-gate');},{once:true});
     gate.load();
     bars(tall?'#b09d86':'#a99a83');
