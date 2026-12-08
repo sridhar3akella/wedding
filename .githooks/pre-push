@@ -1,0 +1,4 @@
+#!/bin/sh
+# Blocks the push unless the gate passes. Enable once per clone:  git config core.hooksPath .githooks
+echo "Running the wedding gate (tests/gate.js) before push..."
+node tests/gate.js || { echo "Gate failed: push blocked. Fix the failures above and push again."; exit 1; }

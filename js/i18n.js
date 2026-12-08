@@ -1,8 +1,8 @@
 /* Every line of the invite in English, Telugu and Hindi.
    {name} is replaced with the guest's name. Telugu and Hindi drafts: have a family elder read them once. */
 window.T = {
-  blessing:  { en: 'Śrīrastu · Śubhamastu · Avighnamastu', te: 'శ్రీరస్తు • శుభమస్తు • అవిఘ్నమస్తు', hi: '॥ श्री गणेशाय नमः ॥' },
-  blessingTr:{ en: '', te: 'Śrīrastu · Śubhamastu · Avighnamastu', hi: 'Śrī Gaṇeśāya Namaḥ' },
+  blessing:  { en: 'Śrīrastu\u00a0· Śubhamastu\u00a0· Avighnamastu', te: 'శ్రీరస్తు • శుభమస్తు • అవిఘ్నమస్తు', hi: '॥ श्री गणेशाय नमः ॥' },
+  blessingTr:{ en: '', te: 'Śrīrastu\u00a0· Śubhamastu\u00a0· Avighnamastu', hi: 'Śrī Gaṇeśāya Namaḥ' },
   forName:   { en: 'For {name}', te: '{name} గారికి', hi: '{name} के लिए' },
   forFamily: { en: 'For {name} & family', te: '{name} గారి కుటుంబానికి', hi: '{name} और परिवार के लिए' },
   forAll:    { en: 'An invitation for you', te: 'మీకు ఆహ్వానం', hi: 'आपके लिए न्योता' },
@@ -30,7 +30,7 @@ window.T = {
                hi: 'बड़ों के आशीर्वाद से हमारी शादी हो रही है, और हम चाहते हैं कि आप अपने परिवार के साथ ज़रूर आएँ' },
   bride:     { en: 'Manasa', te: 'మానస', hi: 'मानसा' },
   groom:     { en: 'Sridhar', te: 'శ్రీధర్', hi: 'श्रीधर' },
-  when:      { en: '20 – 21 February 2027 · Hyderabad', te: '20 – 21 ఫిబ్రవరి 2027 · హైదరాబాద్', hi: '20 – 21 फ़रवरी 2027 · हैदराबाद' },
+  when:      { en: '20\u00a0– 21 February 2027\u00a0· Hyderabad', te: '20\u00a0– 21 ఫిబ్రవరి 2027\u00a0· హైదరాబాద్', hi: '20\u00a0– 21 फ़रवरी 2027\u00a0· हैदराबाद' },
   countdown: { en: 'until the Muhurtham', te: 'శుభ ముహూర్తానికి', hi: 'शुभ मुहूर्त तक' },
   days:      { en: 'days', te: 'రోజులు', hi: 'दिन' },
   hours:     { en: 'hours', te: 'గంటలు', hi: 'घंटे' },

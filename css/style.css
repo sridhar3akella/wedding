@@ -688,3 +688,12 @@ html[data-font="c"] .names .n { font-size: clamp(70px, min(20vw, 11.5svh), 160px
    GSAP's inline opacity overrides this; the class is only added when motion is on, and is dropped if GSAP is missing. */
 html.hero-wait .hero__text > *:not(.names), html.hero-wait .names .ch, html.hero-wait .names--native .n, html.hero-wait .names .amp, html.hero-wait .names .nat, html.hero-wait .hero .cue, html.hero-wait .hero__veil { opacity: 0; }
 html.hero-wait .hero .cue { animation: none; visibility: hidden; } /* its pulse animates opacity, which would beat the hold above */
+/* 2026-12-08: "Tap to open" hangs under the bow, wherever the bow sits (on desktop the door handles are left of centre), and its trailing letter-spacing is balanced so the letters themselves are centred */
+.cover__tap { position: absolute; left: var(--knot-x, 50%); bottom: calc(30px + env(safe-area-inset-bottom)); translate: -50% 0; padding-left: .38em; white-space: nowrap; }
+.cover__tap :lang(te), .cover__tap :lang(hi) { padding-left: 0; }
+/* 2026-12-08 alignment test fixes: the rings were nudged 4px right by a shared margin; the thicker script overflowed its column at 1920 */
+.names .amp .rings { margin-left: auto; margin-right: auto; }
+@media (min-width: 900px) { .names-sm { font-size: clamp(56px, 4.4vw, 74px); } }
+/* phones: the date on one line, well clear of the doors */
+@media (max-width: 699px) { .hero .date { font-size: 11.5px; letter-spacing: .2em; } }
+@media (max-width: 699px) { .hero .blessing .tx__p:lang(en) { font-size: 10.5px; letter-spacing: .2em; white-space: nowrap; } } /* one line, so no line starts or ends on a dot */

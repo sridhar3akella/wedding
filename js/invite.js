@@ -82,7 +82,7 @@
       });
     }
     var vm = $('[data-venue-map]'); vm.href = tv.map; vm.lang = P; vm.innerHTML = PIN + T.directions[P];
-    tickCount(); renderDays(); renderRsvp(); renderLang();
+    tickCount(); renderDays(); renderRsvp(); renderLang(); balanceSpacing();
   }
 
   /* ================================================================ dates */
@@ -323,8 +323,21 @@
   }
   function shower(n) { if (reduce) return; for (var i = 0; i < n; i++) parts.push(make(Math.random() * innerWidth, -20 - Math.random() * innerHeight * .7, (Math.random() - .5), 1 + Math.random() * 1.5)); go(); }
   function go() { if (!raf) raf = requestAnimationFrame(tick); }
+  /* petals pass behind the hero's words, never over them: the letters' own boxes are kept clear (read a few times a second) */
+  var keep = [], keepAt = 0;
+  function keepOut() {
+    var now = performance.now(); if (now - keepAt < 250) return keep; keepAt = now; keep = [];
+    var t = document.querySelector('.hero__text'); if (!t || +getComputedStyle(t).opacity < .02) return keep;
+    var r = t.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return keep;
+    var w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT), n, rg = document.createRange();
+    while ((n = w.nextNode())) { if (!n.data.trim()) continue; rg.selectNodeContents(n); var rs = rg.getClientRects(); for (var i = 0; i < rs.length; i++) keep.push(rs[i]); }
+    var a = t.querySelector('.amp'); if (a) keep.push(a.getBoundingClientRect());
+    return keep;
+  }
   function tick() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, innerWidth, innerHeight);
+    var ko = keepOut(); ctx.save();
+    if (ko.length) { ctx.beginPath(); ctx.rect(0, 0, innerWidth, innerHeight); for (var j = 0; j < ko.length; j++) ctx.rect(ko[j].left - 6, ko[j].top - 4, ko[j].width + 12, ko[j].height + 8); ctx.clip('evenodd'); }
     for (var i = parts.length - 1; i >= 0; i--) {
       var p = parts[i];
       p.vy = Math.min(p.vy + .09, 1.8 + p.s * 1.2); p.vx *= .985; p.w += .05;
@@ -338,8 +351,27 @@
       else { ctx.beginPath(); ctx.moveTo(0, -6); ctx.bezierCurveTo(5, -3, 4, 4, 0, 6); ctx.bezierCurveTo(-4, 4, -5, -3, 0, -6); ctx.fill(); }
       ctx.restore();
     }
+    ctx.restore();
     raf = parts.length ? requestAnimationFrame(tick) : 0;
     if (!raf) ctx.clearRect(0, 0, innerWidth, innerHeight);
+  }
+
+  /* ================================================================ centred letter-spaced text */
+  /* letter-spacing adds space after every letter, the last one on each line too, so centred spaced capitals sit left of centre by half a letter-space.
+     Each inline run of such text gets the same space on its left, repeated on every line it wraps to. In em, so it holds across sizes. */
+  function balanceSpacing() {
+    var all = document.querySelectorAll('.cover *, .page *');
+    for (var i = 0; i < all.length; i++) {
+      var e = all[i], c = getComputedStyle(e);
+      if (e.dataset.lsb) { e.style.paddingLeft = ''; delete e.dataset.lsb; c = getComputedStyle(e); }
+      var ls = parseFloat(c.letterSpacing) || 0, fs = parseFloat(c.fontSize) || 16;
+      if (ls < .5 || c.display !== 'inline') continue;
+      var own = false; for (var k = e.firstChild; k; k = k.nextSibling) if (k.nodeType === 3 && k.data.trim()) { own = true; break; }
+      if (!own) continue;
+      var b = e.parentElement; while (b && getComputedStyle(b).display === 'inline') b = b.parentElement;
+      if (!b || getComputedStyle(b).textAlign !== 'center') continue;
+      e.style.paddingLeft = (ls / fs).toFixed(3) + 'em'; e.style.webkitBoxDecorationBreak = 'clone'; e.style.boxDecorationBreak = 'clone'; e.dataset.lsb = 1;
+    }
   }
 
   /* ================================================================ opening: untie the ribbon, the courtyard appears, then dissolves into the page */
@@ -368,7 +400,8 @@
   function alignRibbon(){
     if(opened)return;
     var at=geometry();
-    cover.style.setProperty('--knot-x',at.x+'px');
+    /* on the cover the bow, its tag and "Tap to open" stand centred together; only the height matches the handles, and the bow flies across to them on the tap */
+    cover.style.setProperty('--knot-x','50%');
     cover.style.setProperty('--ky',at.y+'px');
   }
   function open(){
@@ -391,7 +424,7 @@
   function walkIn(){
     if(finishing||filmStarted)return;
     clearTimeout(loadTimer);filmStarted=true;
-    var at=geometry(), r=knot.getBoundingClientRect();
+    var at=geometry(), r=knot.getBoundingClientRect(); cover.dataset.hx=at.x; cover.dataset.hy=at.y; /* the handle spot, read by tests/alignment.js */
     gate.pause();try{gate.currentTime=F;}catch(e){}
     /* GSAP folds the CSS translate into x/y, so hand the centring to xPercent/yPercent first, or the bow drifts off the handles */
     knot.style.translate='none';G.set(knot,{xPercent:-50,yPercent:-32,transformOrigin:'50% 32%',force3D:true});
@@ -427,6 +460,8 @@
     if(!wordsIn){wordsIn=true;intro();}
     document.body.classList.remove('is-closed');document.body.classList.add('is-open');
     walkActive=true;updateWalk();
+    setTimeout(wirePage,350);
+    if(tall&&pan&&!pan.src)setTimeout(function(){pan.src=pan.dataset.pan;},600); /* ready well before the walk reaches it */
   }
   function fallback(){
     if(finishing)return;finishing=true;clearTimeout(openingTimer);clearTimeout(loadTimer);
@@ -437,7 +472,7 @@
       .add(function(){document.body.classList.remove('is-closed');},.65)
       .to(cover,{opacity:0,duration:1},.65)
       .add(function(){if(!wordsIn){wordsIn=true;intro();}},.9)
-      .add(function(){document.body.classList.add('is-open');walkActive=true;updateWalk();},1.65);
+      .add(function(){document.body.classList.add('is-open');walkActive=true;updateWalk();wirePage();},1.65);
   }
   if(!G)document.documentElement.classList.remove('hero-wait');
   if(gate&&!reduce){
@@ -516,8 +551,10 @@
       .fromTo('.names .nat',{opacity:0,y:8},{opacity:1,y:0,duration:1.2,stagger:.12},1.1)
       .add(function(){document.documentElement.classList.remove('hero-wait');},1.6) /* the words hold their own opacity now; the cue may pulse */
       .fromTo(cue,{opacity:0},{opacity:.7,duration:1.2},1.6);
-    bindReveals();scrollFx();railFx();afterOpen();
   }
+  /* the rest of the page is wired up once the film has stopped, so the setup never costs the film a frame */
+  var wired=false;
+  function wirePage(){ if(wired)return; wired=true; bindReveals();scrollFx();railFx();afterOpen(); }
 
   /* ================================================================ scroll */
   var lenis = null;

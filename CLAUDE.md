@@ -3,3 +3,26 @@
 main is the live invite site: every push is a release.
 
 Before EVERY push, run the gate in the brain repo, skills/quality-gate/SKILL.md (github.com/sridhar3akella/brain), on your change: alignment at 390, 430, 1024 and 1440 wide (3 px), intro frames at 390 and 1440 with motion on, video quality and smoothness numbers. Fail: fix it first, never push to fix later. Pass: put the numbers in the commit message body ('gate: ...') and in your reply. No numbers, not done.
+
+This repo also has its own gate, which the pre-push hook runs on every push:
+
+Sridhar checks this site on his iPhone and catches regressions himself. Validation happens while you work, not after.
+
+## Before every push: run the gate
+```
+git config core.hooksPath .githooks   # once per clone: the pre-push hook then runs the gate and blocks a failing push
+node tests/gate.js                     # or: npm run gate   (needs Playwright with Chromium)
+```
+The gate runs:
+1. **Alignment** (tests/alignment.js): 375, 390, 430, 768, 1280, 1440 and 1920 wide, at the cover, the bow on the doors, the hero, and every section. Any centred element more than 2px off fails. Text is measured by its letters, without trailing letter-spacing.
+2. **Early paint**: nothing of the hero (names, rings, blessing, date, arrow, shade) may be visible from first paint until the film slows into the hero.
+3. **Intro capture**: a frame every ~120ms for 4.5s after the tap at 390 and 1440, saved in tests/out/. Look at them.
+4. **Phone text fit**: the hero date is on one line with at least 28px clear on each side, and no blessing line starts or ends with a dot (360 to 430 wide).
+
+Put the gate's output tables in the commit message body and in your report, not a summary. Never push with a failing gate, and never use `--no-verify`. If you add a centred element, a stage, or a screen size, extend the tests in the same commit.
+
+## Also
+- Pull before you push: more than one agent works here.
+- Phones (iPhone Safari) are the primary view. Chromium emulation does not prove iOS behaviour, so say what you could not test there.
+- Never delete files: supersede them and leave them in place.
+- The gate source film is 4.0s and 96 frames, 1280x720 (assets/intro/full-walkthrough.mp4). Phone and desktop cuts are assets/intro/film-tall.mp4 and film-wide.mp4.
