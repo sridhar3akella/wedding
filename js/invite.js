@@ -350,7 +350,6 @@
     if (API && gid) post({ action: 'opened', id: gid }).catch(function () {});
     if (!G || reduce) { document.body.classList.remove('is-closed'); document.body.classList.add('is-open'); afterOpen(); return; }
     $('.cover').classList.add('is-going');
-    G.set('.fig--groom', { xPercent: -24, opacity: 0 }); G.set('.fig--bride', { xPercent: 24, opacity: 0 });
     G.set('.names .ch, .names--native .n', { yPercent: 110, opacity: 0 });
     G.set('.hero__text > *:not(.names)', { opacity: 0, y: 14 });
     if (gateOk()) { walkIn(); return; }
@@ -363,7 +362,7 @@
   /* 2026-12-08: on the tap the ribbon flies onto the gate and ties the two door handles together; it unties (the bow tugs, springs open,
      the ribbon parts and its halves swing down from the handles), then the doors open and we walk in */
   var F = .95; /* the last frame with the doors shut */
-  var HANDLES = { tall: { w: 540, h: 930, x: 256, y: 473, door: 287 }, wide: { w: 1280, h: 720, x: 568, y: 366, door: 222 } };
+  var HANDLES = { tall: { w: 540, h: 930, x: 256, y: 473, door: 287, stop: 1.75 }, wide: { w: 1280, h: 720, x: 568, y: 366, door: 222, stop: 2.35 } };
   function handleSpot() {
     var k = gate.dataset.cut, m = HANDLES[k], W = innerWidth, H = innerHeight, sc = Math.max(W / m.w, H / m.h);
     return { x: (W - m.w * sc) / 2 + m.x * sc, y: (H - m.h * sc) / 2 + m.y * sc, door: m.door * sc };
@@ -411,19 +410,19 @@
   /* the film's pace: an unhurried approach, the doors in slow motion, then an easy glide into the courtyard */
   function pace() {
     if (finishing) return;
-    var t = gate.currentTime, d = gate.duration || 4;
-    gate.playbackRate = t < 1.0 ? .85 : t < 2.4 ? .5 : .8;
-    if (t > 1.5 && !pace.petals) { pace.petals = true; shower(40); }
-    if (t >= d - .55) { finish(); return; }
+    var t = gate.currentTime, stop = HANDLES[gate.dataset.cut].stop;
+    gate.playbackRate = t < 1.6 ? .55 : .8;
+    if (t > 1.3 && !pace.petals) { pace.petals = true; shower(40); }
+    if (t >= stop - .03) { gate.pause(); finish(); return; } /* just through the gate: the courtyard becomes the page */
     requestAnimationFrame(pace);
   }
   function finish() {
     if (finishing) return; finishing = true; openTl = null;
     var tl = G.timeline();
     tl.add(function () { document.body.classList.remove('is-closed'); }, 0)
-      .to('.cover', { opacity: 0, duration: 1.4, ease: 'power2.inOut' }, 0)
-      .add(intro, .25)
-      .add(function () { document.body.classList.add('is-open'); if (gate) gate.pause(); }, 1.5);
+      .to('.cover', { opacity: 0, duration: .9, ease: 'power1.inOut' }, 0) /* the same frame lies beneath, so this is seamless */
+      .add(intro, .2)
+      .add(function () { document.body.classList.add('is-open'); if (gate) gate.pause(); }, 1.0);
   }
   function paintingOpen() {
     var tl = openTl = G.timeline();
@@ -452,10 +451,46 @@
   })();
   $('.cover__open').addEventListener('click', open);
 
+  /* ================================================================ the walk: scrolling carries you on into the courtyard */
+  (function () {
+    var hero = $('.hero'), pin = $('.hero__pin'), cv = $('.hero__film'), txt = $('.hero__text'), ivory = $('.hero__ivory'), cue = $('.hero .cue');
+    if (!cv || reduce) return;
+    var tall = matchMedia('(max-aspect-ratio: 1/1)').matches, n = tall ? 36 : 26, dir = 'assets/intro/walk-' + (tall ? 'tall' : 'wide') + '/';
+    var frames = [], ctx = cv.getContext('2d'), shown = -1, want = 0, raf = 0;
+    function pad2(i) { return (i < 10 ? '0' : '') + i; }
+    function load(i) { if (frames[i]) return; var im = new Image(); im.decoding = 'async'; im.onload = function () { im.ok = true; if (i === want) draw(true); }; im.src = dir + pad2(i + 1) + '.webp'; frames[i] = im; }
+    function size() { var r = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(cv.clientWidth * r); cv.height = Math.round(cv.clientHeight * r); shown = -1; draw(true); }
+    function draw(force) {
+      var i = want; while (i > 0 && !(frames[i] && frames[i].ok)) i--; /* nearest loaded frame at or before */
+      var im = frames[i]; if (!im || !im.ok || (i === shown && !force)) return;
+      var W = cv.width, H = cv.height, s = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s;
+      ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); shown = i;
+    }
+    function update() {
+      raf = 0;
+      var r = hero.getBoundingClientRect(), run = hero.offsetHeight - 2 * pin.offsetHeight; /* the last screen is where the page rises over it */
+      var p = Math.min(1, Math.max(0, -r.top / (run || 1)));
+      want = Math.round(Math.min(1, p / .86) * (n - 1)); draw(false);
+      var tp = Math.min(1, p / .22); /* the words lift away first */
+      txt.style.opacity = 1 - tp; txt.style.transform = 'translateY(' + (-40 * tp) + 'px)';
+      if (cue) cue.style.opacity = 1 - Math.min(1, p / .06);
+      ivory.style.opacity = Math.max(0, (p - .8) / .2); /* and at the end, the courtyard gives way to the page */
+    }
+    function onScroll() { if (!raf) raf = requestAnimationFrame(update); }
+    load(0);
+    /* the rest load once the invitation is open, nearest first */
+    var started = false;
+    function loadAll() { if (started) return; started = true; for (var i = 1; i < n; i++) load(i); }
+    document.querySelector('.cover__open').addEventListener('click', function () { setTimeout(loadAll, 600); });
+    if (params.has('open')) loadAll();
+    addEventListener('scroll', function () { loadAll(); onScroll(); }, { passive: true });
+    addEventListener('resize', size);
+    size(); update();
+  })();
+
   function intro() {
     var tl = G.timeline({ defaults: { ease: 'power3.out' } });
-    tl.to('.fig--groom, .fig--bride', { xPercent: 0, opacity: 1, duration: 1.8, stagger: .1, ease: 'power4.out' })
-      .to('.hero__text > *:not(.names)', { opacity: 1, y: 0, duration: 1.1, stagger: .12 }, .25)
+    tl.to('.hero__text > *:not(.names)', { opacity: 1, y: 0, duration: 1.1, stagger: .12 }, .25)
       .to('.names .ch, .names--native .n', { yPercent: 0, opacity: 1, duration: 1.1, stagger: .04, ease: 'power4.out', clearProps: 'transform' }, .35)
       .from('.names .nat', { opacity: 0, y: 10, duration: .9, stagger: .12 }, .8)
       .from('.names .amp', { scale: .4, opacity: 0, duration: 1, ease: 'back.out(1.8)' }, .7)
@@ -467,9 +502,9 @@
   var lenis = null;
   function scrollFx() {
     /* native scrolling everywhere: no smoothing layer, nothing that lags behind the finger or the wheel */
-    var hero = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
-    /* the figures never move down (that clipped their feet); the names lift away a touch faster */
-    G.to('.hero__text', { y: -50, opacity: .2, ease: 'none', scrollTrigger: hero });
+    /* the two of you step in from either side as the page closes */
+    G.from('.fin .fig--groom', { xPercent: -18, opacity: 0, duration: 1.6, ease: 'power4.out', scrollTrigger: { trigger: '.fin', start: 'top 80%' } });
+    G.from('.fin .fig--bride', { xPercent: 18, opacity: 0, duration: 1.6, ease: 'power4.out', scrollTrigger: { trigger: '.fin', start: 'top 80%' } });
   }
   function railFx() {
     if (!G || !ST || reduce) { $$('.tl__evs').forEach(function (r) { r.style.setProperty('--p', 1); r.classList.add('is-drawn'); }); return; }
