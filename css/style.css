@@ -670,3 +670,4 @@ html[data-font="c"] .names .n { font-size: clamp(70px, min(20vw, 11.5svh), 160px
 .hero__text { text-shadow: 0 1px 2px rgba(20, 10, 8, .55), 0 0 18px rgba(20, 10, 8, .35); }
 .hero .blessing, .hero .eyebrow { text-wrap: balance; }
 /* 2026-12-08: Sridhar meant visibility, not the typeface: the names stay in the original Waterfall script (the font options above are unused); the shade and shadow above stay */
+/* 2026-12-08 22:55 IST: Sridhar picked the thicker script, Great Vibes (data-font="c" on <html>) */
