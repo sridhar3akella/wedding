@@ -671,3 +671,16 @@ html[data-font="c"] .names .n { font-size: clamp(70px, min(20vw, 11.5svh), 160px
 .hero .blessing, .hero .eyebrow { text-wrap: balance; }
 /* 2026-12-08: Sridhar meant visibility, not the typeface: the names stay in the original Waterfall script (the font options above are unused); the shade and shadow above stay */
 /* 2026-12-08 22:55 IST: Sridhar picked the thicker script, Great Vibes (data-font="c" on <html>) */
+
+/* 2026-12-08 rev 4 (Sridhar on his iPhone): no band; the cover is see-through over the hero's own film; full-bleed under Safari's bars */
+.tie__band { display: none !important; }
+.cover, .cover.has-gate { background: transparent; }
+/* fixed layers stop short of iOS Safari's bars, page content does not: so the cover sits in the page at the top, a large-viewport tall */
+.cover { position: absolute; inset: 0 auto auto 0; width: 100%; height: 100lvh; }
+.hero__pin { height: 100lvh; }
+.gate.gate--hero { z-index: -2; opacity: 1; object-fit: cover; object-position: 50% 50%; }
+.hero__pan { position: absolute; left: 0; top: 0; z-index: -1; max-width: none; opacity: 0; pointer-events: none; will-change: transform; }
+.hero__pin.has-film .hero__still { display: none !important; }
+.invite-sec { margin-top: -60svh; }
+@media (min-width: 900px) { .invite-sec { margin-top: -82svh; } }
+@media (prefers-reduced-motion: reduce) { .invite-sec { margin-top: 0 !important; } .hero__pin { height: 100svh; } }

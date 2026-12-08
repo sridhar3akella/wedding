@@ -15,16 +15,15 @@
   <link rel="preload" href="assets/intro/gate-tall.jpg" as="image" media="(max-aspect-ratio: 1/1)">
   <link rel="preload" href="assets/intro/gate-wide.jpg" as="image" media="(min-aspect-ratio: 1/1)">
   <link rel="preload" href="assets/art/ribbon.webp" as="image">
-  <link rel="preload" href="assets/intro/hero-tall-in.webp" as="image" media="(max-aspect-ratio: 1/1)">
+  <link rel="preload" href="assets/intro/gate-tall-blur.jpg" as="image" media="(max-aspect-ratio: 1/1)">
   <link rel="preload" href="assets/intro/gate-wide-blur.jpg" as="image" media="(min-aspect-ratio: 1/1)">
-  <link rel="stylesheet" href="css/style.css?v=2612091840">
+  <link rel="stylesheet" href="css/style.css?v=2612092330">
 </head>
 <body class="is-closed">
 
   <!-- ================= the entrance: cream paper and a ribbon; untie it, the courtyard appears, and dissolves into the page ================= -->
   <div class="cover">
     <div class="house" aria-hidden="true"></div>
-    <video class="gate" muted playsinline preload="auto" aria-hidden="true"></video>
     <div class="gate__blur" aria-hidden="true"></div>
     <div class="tie" aria-hidden="true">
       <span class="tie__band"></span>
@@ -45,6 +44,9 @@
     <section class="hero">
      <div class="hero__pin">
       <div class="hero__still" aria-hidden="true"></div>
+      <!-- 2026-12-08 rev 4: the one film lives here from the start; the cover above is see-through, so nothing is swapped at the handoff -->
+      <video class="gate gate--hero" muted playsinline preload="auto" aria-hidden="true"></video>
+      <img class="hero__pan" data-pan="assets/intro/end-wide.webp" alt="" aria-hidden="true" decoding="async">
       
       <div class="hero__veil" aria-hidden="true"></div>
       <div class="hero__text">
@@ -189,6 +191,6 @@
   <script src="js/i18n.js?v=2612090300"></script>
   <script src="js/vendor/gsap.min.js?v=2612090300" defer></script>
   <script src="js/vendor/ScrollTrigger.min.js?v=2612090300" defer></script>
-  <script src="js/invite.js?v=2612091800" defer></script>
+  <script src="js/invite.js?v=2612092330" defer></script>
 </body>
 </html>
