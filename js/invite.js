@@ -363,59 +363,34 @@
   /* 2026-12-08: on the tap the ribbon flies onto the gate and ties the two door handles together; it unties (the bow tugs, springs open,
      the ribbon parts and its halves swing down from the handles), then the doors open and we walk in */
   var F = .95; /* the last frame with the doors shut */
-  var HANDLES = { tall: { w: 810, h: 1396, x: 384, y: 710, door: 430, stop: 1.83 }, wide: { w: 1280, h: 720, x: 550, y: 355, door: 215, stop: 2.35 } };
+  var HANDLES = { tall: { w: 810, h: 1396, x: 424, y: 710, door: 430, stop: 1.75 }, wide: { w: 1280, h: 720, x: 550, y: 355, door: 215, stop: 2.35 } };
   function handleSpot() {
     var k = gate.dataset.cut, m = HANDLES[k], W = innerWidth, H = innerHeight, sc = Math.max(W / m.w, H / m.h);
     return { x: (W - m.w * sc) / 2 + m.x * sc, y: (H - m.h * sc) / 2 + m.y * sc, door: m.door * sc };
   }
+  /* 2026-12-08 (Sridhar's spec): the gate waits softly blurred behind the bow. On the tap the blur clears and only the bow flies to the door handles;
+     it unties as the doors begin to open and the camera moves in. */
   function walkIn() {
-    var band = $('.tie__band'), knot = $('.tie__knot'), bow = $('.tie__bow'), tag = $('.tag'), at = handleSpot();
-    var bandW = at.door * 1.08, bandH = Math.max(14, at.door * .085), knotW = Math.max(70, at.door * .42);
-    /* smooth on phones: everything below moves with transforms and opacity only (no layout, no filters, no live blur over the film) */
-    band.style.backdropFilter = 'none'; band.style.webkitBackdropFilter = 'none';
-    var br = band.getBoundingClientRect(), kr = knot.getBoundingClientRect();
-    var bc = { x: br.left + br.width / 2, y: br.top + br.height / 2 }, W0 = band.offsetWidth, H0 = band.offsetHeight, K0 = knot.offsetWidth;
-    var kc = { x: kr.left + kr.width / 2, y: kr.top + kr.height * .32 };
-    [band, knot].forEach(function (n) { n.style.translate = 'none'; n.style.rotate = 'none'; });
-    G.set(band, { xPercent: -50, yPercent: -50, rotation: -28, transformOrigin: '50% 50%', force3D: true });
+    var knot = $('.tie__knot'), bow = $('.tie__bow'), tag = $('.tag'), at = handleSpot();
+    var knotW = Math.max(70, at.door * .42);
+    var kr = knot.getBoundingClientRect(), K0 = knot.offsetWidth, kc = { x: kr.left + kr.width / 2, y: kr.top + kr.height * .32 };
+    knot.style.translate = 'none'; knot.style.rotate = 'none';
     G.set(knot, { xPercent: -50, yPercent: -32, transformOrigin: '50% 32%', force3D: true });
-    walkIn.band = { x: at.x - bc.x, y: at.y - bc.y, w: bandW, h: bandH };
     gate.pause(); try { gate.currentTime = F; } catch (e) {}
     var tl = openTl = G.timeline();
     tl.to('.cover__tap', { opacity: 0, duration: .3 }, 0)
-      .to(tag, { y: 30, rotation: 8, opacity: 0, duration: .5, ease: 'power2.in' }, 0)
-      .to(gate, { opacity: 1, duration: .9, ease: 'power2.out' }, .05)
-      /* the ribbon flies onto the doors and ties the handles together */
-      .to(band, { x: at.x - bc.x, y: at.y - bc.y, scaleX: bandW / W0, scaleY: bandH / H0, rotation: 0, duration: 1.05, ease: 'power3.inOut' }, .1)
-      .to(knot, { x: at.x - kc.x, y: at.y - kc.y, scale: knotW / K0, duration: 1.05, ease: 'power3.inOut' }, .1)
-      .to(bow, { rotation: -6, duration: .5, ease: 'sine.inOut', yoyo: true, repeat: 1 }, .5)
-      /* a breath, then the bow is tugged */
-      .to(bow, { scaleX: .9, scaleY: 1.1, rotation: -5, y: 3, duration: .28, ease: 'power2.in' }, 1.6)
-      /* it springs open and flutters away */
-      .add(function () { var r = bow.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height * .32, 34); }, 1.9)
-      .to(bow, { scale: 1.45, rotation: 24, y: -18, opacity: 0, duration: .7, ease: 'power3.out' }, 1.88)
-      /* the ribbon parts in the middle; each half swings down from its handle */
-      .add(function () { split(band); }, 1.95)
-      /* and the doors open */
-      .add(function () { var pr = gate.play(); if (pr && pr.catch) pr.catch(finish); pace(); }, 2.75);
+      .to(tag, { opacity: 0, y: 16, duration: .35, ease: 'power2.in' }, 0)
+      .to('.gate__blur', { opacity: 0, duration: 1.0, ease: 'power2.inOut' }, .05)
+      /* the bow alone flies to the handles */
+      .to(knot, { x: at.x - kc.x, y: at.y - kc.y, scale: knotW / K0, duration: 1.1, ease: 'power3.inOut' }, .1)
+      .to(bow, { rotation: -5, duration: .45, ease: 'sine.inOut', yoyo: true, repeat: 1 }, .55)
+      /* a small tug, and as it gives, the doors begin to open */
+      .to(bow, { scaleX: .9, scaleY: 1.1, y: 3, duration: .25, ease: 'power2.in' }, 1.35)
+      .add(function () { var pr = gate.play(); if (pr && pr.catch) pr.catch(finish); pace(); }, 1.55)
+      .add(function () { var r = bow.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height * .32, 34); }, 1.6)
+      .to(bow, { scale: 1.5, rotation: 22, y: -26, opacity: 0, duration: .8, ease: 'power3.out' }, 1.6);
     gate.addEventListener('ended', finish);
     setTimeout(finish, 14000); /* never stay on the cover */
-  }
-  function split(band) {
-    var b = walkIn.band;
-    var halves = ['l', 'r'].map(function (side) {
-      var h = band.cloneNode(false); h.className = 'tie__band tie__band--' + side;
-      h.style.cssText = ''; h.style.translate = 'none'; h.style.rotate = 'none'; h.style.backdropFilter = 'none'; h.style.webkitBackdropFilter = 'none';
-      h.style.width = b.w + 'px'; h.style.height = b.h + 'px'; /* one layout, once, before they swing */
-      h.style.clipPath = side === 'l' ? 'inset(-50% 50% -50% 0)' : 'inset(-50% 0 -50% 50%)';
-      band.parentNode.insertBefore(h, band);
-      G.set(h, { xPercent: -50, yPercent: -50, x: b.x, y: b.y, rotation: 0, transformOrigin: side === 'l' ? '0% 50%' : '100% 50%', force3D: true });
-      return h;
-    });
-    band.style.visibility = 'hidden';
-    G.to(halves[0], { rotation: 70, duration: .75, ease: 'power2.in' });
-    G.to(halves[1], { rotation: -70, duration: .75, ease: 'power2.in' });
-    G.to(halves, { opacity: 0, duration: .35, delay: .4, ease: 'power1.in' }); /* gone before the doors move */
   }
   /* the film's pace: an unhurried approach, the doors in slow motion, then an easy glide into the courtyard */
   function pace() {
@@ -457,7 +432,7 @@
     var tall = matchMedia('(max-aspect-ratio: 1/1)').matches;
     gate.poster = 'assets/intro/gate-' + (tall ? 'tall' : 'wide') + '.jpg';
     gate.src = 'assets/intro/gate-' + (tall ? 'tall' : 'wide') + '.mp4'; gate.dataset.cut = tall ? 'tall' : 'wide';
-    gate.addEventListener('loadeddata', function () { try { gate.currentTime = F; } catch (e) {} }, { once: true });
+    gate.addEventListener('loadeddata', function () { try { gate.currentTime = F; } catch (e) {} $('.cover').classList.add('has-gate'); }, { once: true });
     gate.load();
   })();
   $('.cover__open').addEventListener('click', open);

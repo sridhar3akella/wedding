@@ -86,6 +86,12 @@ button { font: inherit; color: inherit; }
 .gate { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; background: transparent; }
 /* the ribbon: sheer chiffon across the envelope, the painted bow where the flaps meet */
 .tie { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+.tie__band { display: none !important; } /* 2026-12-08: Sridhar: just the bow, no band */
+.gate__blur { position: absolute; inset: 0; z-index: 3; opacity: 0; pointer-events: none; transition: opacity .6s;
+  background: linear-gradient(rgba(251, 246, 238, .42), rgba(251, 246, 238, .42)), #efe6d8 url("../assets/intro/gate-tall-blur.jpg") center / cover no-repeat; }
+@media (min-aspect-ratio: 1/1) { .gate__blur { background-image: linear-gradient(rgba(251, 246, 238, .42), rgba(251, 246, 238, .42)), url("../assets/intro/gate-wide-blur.jpg"); } }
+.cover.has-gate .gate__blur { opacity: 1; }
+.cover.has-gate .gate { opacity: 1; }
 .tie__band { position: absolute; left: 50%; top: var(--ky, 52%); width: 260vmax; height: clamp(54px, 15vw, 84px); translate: -50% -50%; rotate: -28deg;
   background:
     linear-gradient(180deg, transparent 0, rgba(255, 240, 246, .85) 1.5px, transparent 3px, transparent calc(100% - 3px), rgba(255, 240, 246, .85) calc(100% - 1.5px), transparent 100%),
@@ -95,15 +101,15 @@ button { font: inherit; color: inherit; }
 .tie__bow { position: relative; z-index: 1; width: 100%; height: auto; transform-origin: 50% 32%; filter: drop-shadow(0 10px 14px rgba(43, 16, 30, .4)); animation: sway 4s ease-in-out infinite; }
 @keyframes sway { 0%, 100% { rotate: -2deg; } 50% { rotate: 2deg; } }
 /* a little name tag hung from the knot */
-.tag { position: absolute; left: 50%; top: 30%; z-index: 0; display: block; width: max-content; padding-top: min(44vw, 210px, 26svh); transform-origin: 50% 0; transform: translateX(-50%); animation: swing 4s ease-in-out infinite; }
-.tag::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 30px; width: 1px; background: linear-gradient(#d9a868, #b88a4d); }
-.tag__in { position: relative; display: block; width: max-content; min-width: 150px; max-width: 72vw; padding: 16px 20px 12px; border-radius: 3px; text-align: center; rotate: 3deg; white-space: normal;
+/* 2026-12-08: centred by layout, not transforms (iOS Safari left it off-centre): a row as wide as the screen, centred on the knot, its string at the exact middle */
+.tag { position: absolute; left: -100vw; right: -100vw; top: 30%; z-index: 0; display: flex; justify-content: center; padding-top: min(44vw, 210px, 26svh); transform-origin: 50% 0; animation: swing 4s ease-in-out infinite; }
+.tag::before { content: ""; position: absolute; left: 50%; top: 0; height: calc(min(44vw, 210px, 26svh) + 9px); width: 1px; margin-left: -.5px; background: linear-gradient(#d9a868, #b88a4d); }
+.tag__in { position: relative; display: block; width: max-content; min-width: 150px; max-width: 72vw; padding: 16px 20px 12px; border-radius: 3px; text-align: center; white-space: normal;
   background: linear-gradient(180deg, #fffdf8, #f6ecdf); box-shadow: 0 10px 22px -10px rgba(43, 16, 30, .6), inset 0 0 0 1px rgba(194, 154, 82, .35);
   font: italic 400 clamp(19px, 5.4vw, 24px)/1.25 var(--display); color: var(--plum); }
 .tag__in::before { content: ""; position: absolute; left: 50%; top: 6px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #e9dccb; box-shadow: inset 0 1px 1px rgba(0, 0, 0, .25); }
 .tag__in .tx__p:lang(te), .tag__in .tx__p:lang(hi) { font: 400 clamp(17px, 4.8vw, 21px)/1.4 var(--display); font-style: normal; }
-/* centring and swinging live in one transform: iOS Safari can drop a separate `translate` while it animates `rotate`, pushing the tag off its string */
-@keyframes swing { 0%, 100% { transform: translateX(-50%) rotate(1.5deg); } 50% { transform: translateX(-50%) rotate(-1.5deg); } }
+@keyframes swing { 0%, 100% { transform: rotate(1.2deg); } 50% { transform: rotate(-1.2deg); } }
 .cover__open { position: absolute; inset: 0; z-index: 8; display: flex; align-items: flex-end; justify-content: center; padding: 0 0 calc(30px + env(safe-area-inset-bottom)); border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cover__tap { font: 500 11px/1 var(--label); letter-spacing: .38em; text-transform: uppercase; color: var(--berry); animation: breathe 2.8s ease-in-out infinite; }
 .cover__tap :lang(te), .cover__tap :lang(hi) { font: 400 15px/1 var(--text); letter-spacing: .04em; text-transform: none; }
