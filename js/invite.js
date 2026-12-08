@@ -345,7 +345,7 @@
   var openTl = null;
   function open() {
     if (!ready) { wantOpen = true; return; }                     /* tapped before the guest arrived: open as soon as they do */
-    if (opened) { if (openTl) openTl.timeScale(3); return; } /* a second tap hurries it along */
+    if (opened) { if (gate && gate.currentTime > 0 && !finishing) finish(); else if (openTl) openTl.timeScale(3); return; } /* a second tap hurries it along */
     opened = true;
     if (API && gid) post({ action: 'opened', id: gid }).catch(function () {});
     if (!G || reduce) { document.body.classList.remove('is-closed'); document.body.classList.add('is-open'); afterOpen(); return; }
@@ -353,6 +353,41 @@
     G.set('.fig--groom', { xPercent: -24, opacity: 0 }); G.set('.fig--bride', { xPercent: 24, opacity: 0 });
     G.set('.names .ch, .names--native .n', { yPercent: 110, opacity: 0 });
     G.set('.hero__text > *:not(.names)', { opacity: 0, y: 14 });
+    if (gateOk()) { walkIn(); return; }
+    paintingOpen();
+  }
+  /* 2026-12-08: the intro is a film: the ribbon melts, the gate's doors swing open (in slow motion) and we walk into the courtyard, which dissolves into the page.
+     The painted courtyard (paintingOpen) stays as the fallback when the film can't play. */
+  var gate = $('.gate'), finishing = false;
+  function gateOk() { return gate && gate.readyState >= 2 && !gate.error; }
+  function walkIn() {
+    var tl = openTl = G.timeline();
+    tl.to('.cover__tap', { opacity: 0, duration: .4 }, 0)
+      .to('.tie__bow', { scale: 1.06, y: -8, duration: .5, ease: 'sine.out' }, 0)
+      .to('.tie', { opacity: 0, filter: 'blur(10px)', scale: 1.04, duration: 1, ease: 'power2.inOut' }, .15)
+      .to(gate, { opacity: 1, duration: 1.1, ease: 'power2.out' }, .2)
+      .add(function () { gate.currentTime = 0; var pr = gate.play(); if (pr && pr.catch) pr.catch(finish); pace(); }, .3);
+    gate.addEventListener('ended', finish);
+    setTimeout(finish, 12000); /* never stay on the cover */
+  }
+  /* the film's pace: an unhurried approach, the doors in slow motion, then an easy glide into the courtyard */
+  function pace() {
+    if (finishing) return;
+    var t = gate.currentTime, d = gate.duration || 4;
+    gate.playbackRate = t < 1.0 ? .85 : t < 2.4 ? .5 : .8;
+    if (t > 1.5 && !pace.petals) { pace.petals = true; shower(40); }
+    if (t >= d - .55) { finish(); return; }
+    requestAnimationFrame(pace);
+  }
+  function finish() {
+    if (finishing) return; finishing = true; openTl = null;
+    var tl = G.timeline();
+    tl.add(function () { document.body.classList.remove('is-closed'); }, 0)
+      .to('.cover', { opacity: 0, duration: 1.4, ease: 'power2.inOut' }, 0)
+      .add(intro, .25)
+      .add(function () { document.body.classList.add('is-open'); if (gate) gate.pause(); }, 1.5);
+  }
+  function paintingOpen() {
     var tl = openTl = G.timeline();
     tl.to('.cover__tap', { opacity: 0, duration: .4 }, 0)
       /* the ribbon melts away like chiffon slipping off */
@@ -368,6 +403,14 @@
       .add(intro, 2.45)
       .add(function () { document.body.classList.add('is-open'); openTl = null; }, 3.7);
   }
+  /* phones get the tall cut, wider screens the wide one; it loads while the guest reads their tag */
+  (function () {
+    if (!gate || reduce) return;
+    var tall = matchMedia('(max-aspect-ratio: 1/1)').matches;
+    gate.poster = 'assets/intro/gate-' + (tall ? 'tall' : 'wide') + '.jpg';
+    gate.src = 'assets/intro/gate-' + (tall ? 'tall' : 'wide') + '.mp4';
+    gate.load();
+  })();
   $('.cover__open').addEventListener('click', open);
 
   function intro() {

@@ -12,17 +12,19 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/bodoni-moda-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/art/backdrop.webp" as="image">
+  <link rel="preload" href="assets/intro/gate-tall.jpg" as="image" media="(max-aspect-ratio: 1/1)">
+  <link rel="preload" href="assets/intro/gate-wide.jpg" as="image" media="(min-aspect-ratio: 1/1)">
   <link rel="preload" href="assets/art/ribbon.webp" as="image">
   <link rel="preload" href="assets/art/groom.webp?v=2612072325" as="image">
   <link rel="preload" href="assets/art/bride.webp" as="image">
-  <link rel="stylesheet" href="css/style.css?v=2612082130">
+  <link rel="stylesheet" href="css/style.css?v=2612082200">
 </head>
 <body class="is-closed">
 
   <!-- ================= the entrance: cream paper and a ribbon; untie it, the courtyard appears, and dissolves into the page ================= -->
   <div class="cover">
     <div class="house" aria-hidden="true"></div>
+    <video class="gate" muted playsinline preload="auto" aria-hidden="true"></video>
     <div class="tie" aria-hidden="true">
       <span class="tie__band"></span>
       <span class="tie__knot">
@@ -175,10 +177,10 @@
   </div>
   <a class="nudge" href="#rsvp" aria-label="Reply to the invitation"><span class="nudge__q" data-nudge-q></span><span class="nudge__go" data-nudge-go></span></a>
 
-  <script src="js/config.js?v=2612082130"></script>
-  <script src="js/i18n.js?v=2612082130"></script>
-  <script src="js/vendor/gsap.min.js?v=2612082130" defer></script>
-  <script src="js/vendor/ScrollTrigger.min.js?v=2612082130" defer></script>
-  <script src="js/invite.js?v=2612082130" defer></script>
+  <script src="js/config.js?v=2612082200"></script>
+  <script src="js/i18n.js?v=2612082200"></script>
+  <script src="js/vendor/gsap.min.js?v=2612082200" defer></script>
+  <script src="js/vendor/ScrollTrigger.min.js?v=2612082200" defer></script>
+  <script src="js/invite.js?v=2612082200" defer></script>
 </body>
 </html>
