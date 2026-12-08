@@ -360,15 +360,53 @@
      The painted courtyard (paintingOpen) stays as the fallback when the film can't play. */
   var gate = $('.gate'), finishing = false;
   function gateOk() { return gate && gate.readyState >= 2 && !gate.error; }
+  /* 2026-12-08: on the tap the ribbon flies onto the gate and ties the two door handles together; it unties (the bow tugs, springs open,
+     the ribbon parts and its halves swing down from the handles), then the doors open and we walk in */
+  var F = .95; /* the last frame with the doors shut */
+  var HANDLES = { tall: { w: 540, h: 930, x: 256, y: 473, door: 287 }, wide: { w: 1280, h: 720, x: 568, y: 366, door: 222 } };
+  function handleSpot() {
+    var k = gate.dataset.cut, m = HANDLES[k], W = innerWidth, H = innerHeight, sc = Math.max(W / m.w, H / m.h);
+    return { x: (W - m.w * sc) / 2 + m.x * sc, y: (H - m.h * sc) / 2 + m.y * sc, door: m.door * sc };
+  }
   function walkIn() {
+    var band = $('.tie__band'), knot = $('.tie__knot'), bow = $('.tie__bow'), tag = $('.tag'), at = handleSpot();
+    var bandW = at.door * 1.08, bandH = Math.max(14, at.door * .085), knotW = Math.max(70, at.door * .42);
+    /* hand the ribbon's centring over to GSAP so it can move and turn it */
+    [band, knot].forEach(function (n) { n.style.translate = 'none'; n.style.rotate = 'none'; });
+    G.set(band, { xPercent: -50, yPercent: -50, rotation: -28 });
+    G.set(knot, { xPercent: -50, yPercent: -32 });
+    gate.pause(); try { gate.currentTime = F; } catch (e) {}
     var tl = openTl = G.timeline();
-    tl.to('.cover__tap', { opacity: 0, duration: .4 }, 0)
-      .to('.tie__bow', { scale: 1.06, y: -8, duration: .5, ease: 'sine.out' }, 0)
-      .to('.tie', { opacity: 0, filter: 'blur(10px)', scale: 1.04, duration: 1, ease: 'power2.inOut' }, .15)
-      .to(gate, { opacity: 1, duration: 1.1, ease: 'power2.out' }, .2)
-      .add(function () { gate.currentTime = 0; var pr = gate.play(); if (pr && pr.catch) pr.catch(finish); pace(); }, .3);
+    tl.to('.cover__tap', { opacity: 0, duration: .3 }, 0)
+      .to(tag, { y: 30, rotation: 8, opacity: 0, duration: .5, ease: 'power2.in' }, 0)
+      .to(gate, { opacity: 1, duration: .9, ease: 'power2.out' }, .05)
+      /* the ribbon flies onto the doors and ties the handles together */
+      .to(band, { left: at.x, top: at.y, width: bandW, height: bandH, rotation: 0, duration: 1.05, ease: 'power3.inOut' }, .1)
+      .to(knot, { left: at.x, top: at.y, width: knotW, duration: 1.05, ease: 'power3.inOut' }, .1)
+      .to(bow, { rotation: -6, duration: .5, ease: 'sine.inOut', yoyo: true, repeat: 1 }, .5)
+      /* a breath, then the bow is tugged */
+      .to(bow, { scaleX: .9, scaleY: 1.1, rotation: -5, duration: .28, ease: 'power2.in' }, 1.6)
+      .to(knot, { y: 4, duration: .28, ease: 'power2.in' }, 1.6)
+      /* it springs open and flutters away */
+      .add(function () { var r = bow.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height * .32, 34); }, 1.9)
+      .to(bow, { scale: 1.45, rotation: 24, y: -18, opacity: 0, filter: 'blur(5px)', duration: .7, ease: 'power3.out' }, 1.88)
+      /* the ribbon parts in the middle; each half swings down from its handle */
+      .add(function () { split(band); }, 1.95)
+      /* and the doors open */
+      .add(function () { var pr = gate.play(); if (pr && pr.catch) pr.catch(finish); pace(); }, 2.75);
     gate.addEventListener('ended', finish);
-    setTimeout(finish, 12000); /* never stay on the cover */
+    setTimeout(finish, 14000); /* never stay on the cover */
+  }
+  function split(band) {
+    var halves = ['l', 'r'].map(function (side) {
+      var h = band.cloneNode(false); h.className = 'tie__band tie__band--' + side;
+      h.style.cssText = band.style.cssText; h.style.clipPath = side === 'l' ? 'inset(-50% 50% -50% 0)' : 'inset(-50% 0 -50% 50%)';
+      band.parentNode.insertBefore(h, band); return h;
+    });
+    band.style.visibility = 'hidden';
+    G.to(halves[0], { transformOrigin: '0% 50%', rotation: 70, x: -4, duration: .75, ease: 'power2.in' });
+    G.to(halves[1], { transformOrigin: '100% 50%', rotation: -70, x: 4, duration: .75, ease: 'power2.in' });
+    G.to(halves, { opacity: 0, duration: .35, delay: .4, ease: 'power1.in' }); /* gone before the doors move */
   }
   /* the film's pace: an unhurried approach, the doors in slow motion, then an easy glide into the courtyard */
   function pace() {
@@ -408,7 +446,8 @@
     if (!gate || reduce) return;
     var tall = matchMedia('(max-aspect-ratio: 1/1)').matches;
     gate.poster = 'assets/intro/gate-' + (tall ? 'tall' : 'wide') + '.jpg';
-    gate.src = 'assets/intro/gate-' + (tall ? 'tall' : 'wide') + '.mp4';
+    gate.src = 'assets/intro/gate-' + (tall ? 'tall' : 'wide') + '.mp4'; gate.dataset.cut = tall ? 'tall' : 'wide';
+    gate.addEventListener('loadeddata', function () { try { gate.currentTime = F; } catch (e) {} }, { once: true });
     gate.load();
   })();
   $('.cover__open').addEventListener('click', open);
