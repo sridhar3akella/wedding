@@ -391,7 +391,7 @@
   /* phones (2026-12-08): Sridhar's two 1080p vertical clips (doors to the passage, then the courtyard), cropped to 784x1698 to drop the logo, crossfaded; stops at 2.38s with a door on each side */
   var FILM={ tall:{ w:784, h:1698, x:248, y:925, door:500, stop:2.38 }, wide:{ w:1680, h:1080, x:825, y:525, door:330, stop:2.58 } }[cut];
   /* desktop (2026-12-08): Sridhar's two 1080p clips (doors, then the pillared passage) cropped to 1680x1080 to drop the logo and crossfaded into one 7.5s film; stops at 2.58s with both doors framing the way in */
-  var END=7.50, CROP=0; /* CROP: the old phone film's pan over the last frame; the new vertical film needs none */ /* the phone film's last frame is the source cropped from x=688, at twice the size */
+  var END=7.43, CROP=0; /* film5: 48fps (motion-interpolated from the 24fps clips) so the slow-motion doors show 29 frames a second, not 14 */ /* CROP: the old phone film's pan over the last frame; the new vertical film needs none */ /* the phone film's last frame is the source cropped from x=688, at twice the size */
   var walkActive=false, target=FILM.stop, scrollFrame=0, openingTimer=0, loadTimer=0, chasing=0;
   /* Safari tints its bars from the page colour: match the film while it is on screen, then the cream */
   var barsNow='';
@@ -450,7 +450,7 @@
   function watchGate(){
     if(finishing)return;
     var t=gate.currentTime, left=FILM.stop-t, rate=t<F+.6?.6:.85;
-    if(left<.45)rate=Math.max(.22,.85*left/.45);
+    if(left<.45)rate=Math.max(.5,.85*left/.45);
     if(Math.abs(gate.playbackRate-rate)>.04)gate.playbackRate=rate;
     if(t>F+.3&&!watchGate.petals){watchGate.petals=true;shower(24);}
     if(left<Math.min(.6,FILM.stop-1.26)&&!wordsIn){wordsIn=true;intro();} /* as the doors clear, never while they are still shut */
@@ -482,7 +482,7 @@
     if('scrollRestoration' in history)history.scrollRestoration='manual'; scrollTo(0,0); /* the cover sits at the top of the page */
     pin.classList.add('has-film');
     gate.poster=tall?'assets/intro/poster4-tall.jpg':'assets/intro/poster3-wide.jpg';
-    gate.src=tall?'assets/intro/film4-tall.mp4':'assets/intro/film3-wide.mp4';
+    gate.src=tall?'assets/intro/film5-tall.mp4':'assets/intro/film5-wide.mp4';
     gate.addEventListener('loadeddata',function(){try{gate.currentTime=F;}catch(e){}cover.classList.add('has-gate');},{once:true});
     gate.load();
     bars(tall?'#b09d86':'#a99a83');
