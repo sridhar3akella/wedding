@@ -354,7 +354,7 @@
      The latter is the existing gate asset; if its duration is shorter, use the master. */
   function geometry(){
     var r=gate.getBoundingClientRect(), w=gate.videoWidth||1280,h=gate.videoHeight||720;
-    var sc=Math.min(r.width/w,r.height/h);
+    var sc=Math.max(r.width/w,r.height/h);
     return {x:r.left+r.width/2,y:r.top+(r.height-h*sc)/2+h*sc*.48,door:Math.min(w*sc*.18,innerWidth*.38)};
   }
   function alignRibbon(){
@@ -415,7 +415,7 @@
     var snapshot=document.createElement('canvas');
     snapshot.className='gate gate--snapshot';
     try{snapshot.width=gate.videoWidth;snapshot.height=gate.videoHeight;snapshot.getContext('2d').drawImage(gate,0,0);cover.insertBefore(snapshot,gate.nextSibling);}catch(e){}
-    pin.insertBefore(gate,pin.firstChild);gate.classList.add('gate--hero');
+    pin.insertBefore(gate,pin.firstChild);gate.classList.add('gate--hero'); pin.classList.add('has-film');
     filmReady=true;
     document.body.classList.remove('is-closed');
     var tl=openTl=G.timeline();
@@ -435,7 +435,7 @@
       .add(intro,1.65);
   }
   if(gate&&!reduce){
-    gate.poster='assets/intro/gate-wide.jpg';
+    gate.poster='assets/intro/gate-'+cut+'.jpg';
     gate.src='assets/intro/full-walkthrough.mp4';
     gate.addEventListener('loadedmetadata',alignRibbon);
     gate.addEventListener('loadeddata',function(){cover.classList.add('has-gate');alignRibbon();},{once:true});
@@ -447,7 +447,7 @@
     if(!filmReady||gate.seeking||requested===null||!isFinite(gate.duration))return;
     if(Math.abs(gate.currentTime-requested)>.012){try{gate.currentTime=requested;}catch(e){}}
   }
-  gate.addEventListener('seeked',seekFilm);
+  gate.addEventListener('seeked',function(){seekFilm(); if(walkActive)queueWalk();});
   function updateWalk(){
     scrollFrame=0;if(!walkActive)return;
     var vh=pin.offsetHeight||innerHeight, travel=Math.max(1,hero.offsetHeight-vh), y=Math.max(0,-hero.getBoundingClientRect().top);
@@ -458,7 +458,7 @@
     var fade=Math.max(0,Math.min(1,(p-.12)/.36));
     txt.style.opacity=1-fade;txt.style.transform='translateY('+(-28*fade)+'px)';
     cue.style.opacity=1-Math.min(1,p/.15);
-    var dissolve=Math.max(0,Math.min(1,(p-.78)/.22));
+    var dissolve=Math.max(0,Math.min(1,(p-.78)/.22)); if(filmReady && (gate.seeking || gate.currentTime<endAt-.12)) dissolve=0;
     ivory.style.opacity=dissolve*dissolve*(3-2*dissolve);
   }
   function queueWalk(){if(!scrollFrame)scrollFrame=requestAnimationFrame(updateWalk);}

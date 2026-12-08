@@ -630,3 +630,13 @@ html.wait .tag__in, html.wait .cover__tap { visibility: hidden; }
 @media(min-width:900px){ .invite-sec { margin-top:0; } }
 .hero__text { will-change:opacity,transform; }
 @media(prefers-reduced-motion:reduce){ .hero{height:auto;} }
+
+/* A single opaque full-bleed film: never composite a landscape inset over a portrait still. */
+.gate,.gate.gate--hero,.gate--snapshot { object-fit:cover; object-position:50% 50%; background:#241e17; max-width:none; }
+.hero__pin.has-film { background:#241e17 !important; }
+.hero__pin.has-film .hero__still { display:none !important; }
+.gate.gate--hero { z-index:-2; opacity:1; }
+.cover .gate__blur { background-image:none; background-color:rgba(251,246,238,.16); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); }
+.cover:not(.has-gate) .gate__blur { background: #d5c5ad url("../assets/intro/gate-tall-blur.jpg") center / cover no-repeat; }
+@media(min-aspect-ratio:1/1){.cover:not(.has-gate) .gate__blur {background-image:url("../assets/intro/gate-wide-blur.jpg");}}
+.hero__pin.has-film .hero__veil { background:linear-gradient(180deg,rgba(28,17,14,.10),rgba(28,17,14,.22) 50%,rgba(28,17,14,.10)); }
