@@ -307,7 +307,7 @@
   }
 
   /* ================================================================ falling petals (only on moments, never idle) */
-  var cv = $('.fall'), ctx = cv.getContext('2d'), parts = [], raf = 0, dpr = Math.min(devicePixelRatio || 1, 2);
+  var cv = $('.fall'), ctx = cv.getContext('2d'), parts = [], raf = 0, dpr = Math.min(devicePixelRatio || 1, matchMedia('(max-aspect-ratio: 1/1)').matches ? 1.5 : 2); /* petals: lighter on phones */
   function size() { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; }
   size(); addEventListener('resize', size);
   var COLORS = ['#fffaf0', '#fffaf0', '#f8a3ba', '#f9b08c', '#f5cf6e', '#d98aae'];
@@ -363,7 +363,7 @@
   /* 2026-12-08: on the tap the ribbon flies onto the gate and ties the two door handles together; it unties (the bow tugs, springs open,
      the ribbon parts and its halves swing down from the handles), then the doors open and we walk in */
   var F = .95; /* the last frame with the doors shut */
-  var HANDLES = { tall: { w: 810, h: 1396, x: 384, y: 710, door: 430, stop: 1.75 }, wide: { w: 1280, h: 720, x: 550, y: 355, door: 215, stop: 2.35 } };
+  var HANDLES = { tall: { w: 810, h: 1396, x: 384, y: 710, door: 430, stop: 2.1 }, wide: { w: 1280, h: 720, x: 550, y: 355, door: 215, stop: 2.35 } };
   function handleSpot() {
     var k = gate.dataset.cut, m = HANDLES[k], W = innerWidth, H = innerHeight, sc = Math.max(W / m.w, H / m.h);
     return { x: (W - m.w * sc) / 2 + m.x * sc, y: (H - m.h * sc) / 2 + m.y * sc, door: m.door * sc };
@@ -421,7 +421,7 @@
   function pace() {
     if (finishing) return;
     var t = gate.currentTime, stop = HANDLES[gate.dataset.cut].stop;
-    gate.playbackRate = t < 1.6 ? .55 : .8;
+    var rate = t < 1.6 ? .55 : .8; if (gate.playbackRate !== rate) gate.playbackRate = rate;
     if (t > 1.3 && !pace.petals) { pace.petals = true; shower(40); }
     if (t >= stop - .03) { gate.pause(); finish(); return; } /* just through the gate: the courtyard becomes the page */
     requestAnimationFrame(pace);
@@ -466,7 +466,7 @@
   (function () {
     var paint = $('.together'), hero = $('.hero'), pin = $('.hero__pin'), cv = $('.hero__film'), txt = $('.hero__text'), ivory = $('.hero__ivory'), cue = $('.hero .cue');
     if (!cv || reduce) return;
-    var tall = matchMedia('(max-aspect-ratio: 1/1)').matches, n = tall ? 54 : 40, dir = 'assets/intro/walk-' + (tall ? 'tall' : 'wide') + '/';
+    var tall = matchMedia('(max-aspect-ratio: 1/1)').matches, still = $('.hero__still'), n = tall ? 54 : 40, dir = 'assets/intro/walk-' + (tall ? 'tall' : 'wide') + '/';
     var frames = [], ctx = cv.getContext('2d'), shown = -1, want = 0, raf = 0;
     function pad2(i) { return (i < 10 ? '0' : '') + i; }
     /* each frame is fetched and decoded off the main thread (createImageBitmap from the file), so scrolling never waits on a decode */
@@ -489,7 +489,8 @@
       raf = 0;
       var r = hero.getBoundingClientRect(), run = hero.offsetHeight - 2 * pin.offsetHeight; /* the last screen is where the page rises over it */
       var p = Math.min(1, Math.max(0, -r.top / (run || 1)));
-      want = Math.round(Math.min(1, p / .86) * (n - 1)); draw(false);
+      if (tall) still.style.transform = 'translate3d(0,0,0) scale(' + (1 + .16 * Math.min(1, p / .86)).toFixed(4) + ')'; /* compositor only */
+      else { want = Math.round(Math.min(1, p / .86) * (n - 1)); draw(false); }
       var tp = Math.min(1, p / .22); /* the words lift away first */
       txt.style.opacity = 1 - tp; txt.style.transform = 'translateY(' + (-40 * tp) + 'px)';
       if (cue) cue.style.opacity = 1 - Math.min(1, p / .06);
@@ -498,16 +499,16 @@
       ivory.style.opacity = Math.min(1, Math.max(0, (vh * .55 - ft) / (vh * .4)));
     }
     function onScroll() { if (!raf) raf = requestAnimationFrame(update); }
-    load(0);
+    if (!tall) load(0);
     /* the rest load once the invitation is open, nearest first */
     var started = false;
-    function loadAll() { if (started) return; started = true; var i = 1; (function next() { for (var k = 0; k < 6 && i < n; k++, i++) load(i); if (i < n) setTimeout(next, 120); })(); }
+    function loadAll() { if (started || tall) return; started = true; var i = 1; (function next() { for (var k = 0; k < 6 && i < n; k++, i++) load(i); if (i < n) setTimeout(next, 120); })(); }
     /* not during the intro (it would compete with the film): they load the moment the page is open */
     new MutationObserver(function () { if (document.body.classList.contains('is-open')) loadAll(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     if (params.has('open')) loadAll();
     addEventListener('scroll', function () { loadAll(); onScroll(); }, { passive: true });
-    addEventListener('resize', size);
-    size(); update();
+    if (!tall) { addEventListener('resize', size); size(); }
+    update();
   })();
 
   function intro() {
@@ -529,7 +530,7 @@
     G.from('.fin .fig--bride', { xPercent: 18, opacity: 0, duration: 1.6, ease: 'power4.out', scrollTrigger: { trigger: '.fin', start: 'top 80%' } });
   }
   function railFx() {
-    if (!G || !ST || reduce) { $$('.tl__evs').forEach(function (r) { r.style.setProperty('--p', 1); r.classList.add('is-drawn'); }); return; }
+    if (!G || !ST || reduce || matchMedia('(max-aspect-ratio: 1/1)').matches) { $$('.tl__evs').forEach(function (r) { r.style.setProperty('--p', 1); r.classList.add('is-drawn'); }); return; }
     if (!opened) return;
     railSts.forEach(function (t) { t.kill(); }); railSts = [];
     $$('.tl__evs').forEach(function (rail) {

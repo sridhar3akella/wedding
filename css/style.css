@@ -130,7 +130,9 @@ body.is-open .cover { display: none; }
 .page { position: relative; }
 .hero { position: relative; height: 320svh; text-align: center; } /* 2026-12-08: a tall track: one screen, 120svh of walking on into the courtyard, then one screen over which the page rises (see .invite-sec) */
 .hero__pin { position: sticky; top: 0; height: 100svh; overflow: hidden; isolation: isolate; display: grid; align-content: center; justify-items: center; padding: 0 18px 40px;
-  background: #d9c7a8 url("../assets/intro/walk-tall/01.webp") center / cover no-repeat; }
+  background: #d9c7a8; }
+/* 2026-12-08 phones: one still, well inside the courtyard, that the GPU zooms as you scroll (no frame-by-frame drawing on iPhone) */
+.hero__still { position: absolute; inset: 0; z-index: -3; background: url("../assets/intro/hero-tall-in.webp") center / cover no-repeat; transform-origin: 60% 55%; will-change: transform; }
 .hero__film { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
 /* a warm dusk over the courtyard, darkest behind the words, so ivory and gold read clearly */
 .hero__veil { position: absolute; inset: 0; z-index: -1; pointer-events: none;
@@ -138,7 +140,7 @@ body.is-open .cover { display: none; }
 .hero__ivory { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; background: var(--ivory) url("../assets/art/paper.png"); }
 .hero .blessing, .hero .eyebrow, .hero .names .nat, .hero .date .tx__s { color: #f3d9a0; }
 .hero .names, .hero .date { color: #fffaf0; }
-.hero__text { text-shadow: 0 2px 22px rgba(25, 12, 20, .55), 0 1px 2px rgba(25, 12, 20, .35); }
+.hero__text { text-shadow: 0 1px 3px rgba(25, 12, 20, .55); } /* a small shadow: big blurred shadows are costly to repaint on iPhone */
 .hero .cue { border-color: #fffaf0; }
 /* 2026-12-08: the two of you moved from the hero to the close of the page, seeing the guests off */
 .fin { position: relative; }
@@ -190,7 +192,8 @@ body.is-open .cover { display: none; }
   .hero__text { max-width: 520px; }
   .names .n { font-size: clamp(80px, min(12vw, 15svh), 180px); }
 }
-@media (min-aspect-ratio: 1/1) { .hero__pin { background-image: url("../assets/intro/walk-wide/01.webp"); } }
+@media (min-aspect-ratio: 1/1) { .hero__pin { background: #d9c7a8 url("../assets/intro/walk-wide/01.webp") center / cover no-repeat; } .hero__still { display: none; } }
+@media (max-aspect-ratio: 1/1) { .hero__film { display: none; } }
 
 /* ============================================================ the invitation */
 .invite-sec { position: relative; z-index: 1; margin-top: -136svh; padding: var(--sp) 18px var(--sp); } /* rises over the courtyard as it gives way */
