@@ -684,3 +684,7 @@ html[data-font="c"] .names .n { font-size: clamp(70px, min(20vw, 11.5svh), 160px
 .invite-sec { margin-top: -60svh; }
 @media (min-width: 900px) { .invite-sec { margin-top: -82svh; } }
 @media (prefers-reduced-motion: reduce) { .invite-sec { margin-top: 0 !important; } .hero__pin { height: 100svh; } }
+/* 2026-12-08: every part of the hero's words is invisible from the first paint until intro() reveals it (the rings flashed on desktop at the tap).
+   GSAP's inline opacity overrides this; the class is only added when motion is on, and is dropped if GSAP is missing. */
+html.hero-wait .hero__text > *:not(.names), html.hero-wait .names .ch, html.hero-wait .names--native .n, html.hero-wait .names .amp, html.hero-wait .names .nat, html.hero-wait .hero .cue, html.hero-wait .hero__veil { opacity: 0; }
+html.hero-wait .hero .cue { animation: none; visibility: hidden; } /* its pulse animates opacity, which would beat the hold above */

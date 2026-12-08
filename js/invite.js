@@ -439,6 +439,7 @@
       .add(function(){if(!wordsIn){wordsIn=true;intro();}},.9)
       .add(function(){document.body.classList.add('is-open');walkActive=true;updateWalk();},1.65);
   }
+  if(!G)document.documentElement.classList.remove('hero-wait');
   if(gate&&!reduce){
     if('scrollRestoration' in history)history.scrollRestoration='manual'; scrollTo(0,0); /* the cover sits at the top of the page */
     pin.classList.add('has-film');
@@ -511,7 +512,10 @@
     tl.to(veil,{opacity:1,duration:1.6,ease:'sine.inOut'},0)
       .to('.hero__text > *:not(.names)',{opacity:1,y:0,duration:1.6,stagger:.18},.2)
       .to('.names .ch, .names--native .n',{yPercent:0,opacity:1,duration:1.6,stagger:.05,ease:'power3.out',clearProps:'transform'},.35)
-      .to(cue,{opacity:.7,duration:1.2},1.6);
+      .fromTo('.names .amp',{opacity:0,scale:.6},{opacity:1,scale:1,duration:1.3,ease:'back.out(1.6)'},.9)
+      .fromTo('.names .nat',{opacity:0,y:8},{opacity:1,y:0,duration:1.2,stagger:.12},1.1)
+      .add(function(){document.documentElement.classList.remove('hero-wait');},1.6) /* the words hold their own opacity now; the cue may pulse */
+      .fromTo(cue,{opacity:0},{opacity:.7,duration:1.2},1.6);
     bindReveals();scrollFx();railFx();afterOpen();
   }
 
