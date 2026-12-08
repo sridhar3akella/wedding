@@ -385,11 +385,12 @@
   var hero=$('.hero'), pin=$('.hero__pin'), txt=$('.hero__text'), ivory=$('.hero__ivory'), veil=$('.hero__veil'), cue=$('.hero .cue'), paint=$('.together'), pan=$('.hero__pan');
   var cover=$('.cover'), knot=$('.tie__knot'), bow=$('.tie__bow'), tag=$('.tag');
   var tall=matchMedia('(max-aspect-ratio: 1/1)').matches, cut=tall?'tall':'wide';
-  var F=.95; /* the last frame with the doors shut: the poster, the blurred cover and where the film waits */
+  var F=tall?.95:1.42; /* the last frame with the doors shut: the poster, the blurred cover and where the film waits */
   /* the door handles in each film at F, in video pixels; stop = where the film holds as the hero */
   /* 2026-12-08: from Sridhar's cropped clip (1040x720, no logo). Phones: a full-height 336x720 window (no zoom) that follows the walk, encoded at 2x; it stops at 1.58s, where both doors frame the courtyard equally */
-  var FILM={ tall:{ w:672, h:1440, x:324, y:710, door:430, stop:1.58 }, wide:{ w:1040, h:720, x:550, y:355, door:215, stop:2.35 } }[cut];
-  var END=3.96, CROP=688; /* the phone film's last frame is the source cropped from x=688, at twice the size */
+  var FILM={ tall:{ w:672, h:1440, x:324, y:710, door:430, stop:1.58 }, wide:{ w:1680, h:1080, x:825, y:525, door:330, stop:2.58 } }[cut];
+  /* desktop (2026-12-08): Sridhar's two 1080p clips (doors, then the pillared passage) cropped to 1680x1080 to drop the logo and crossfaded into one 7.5s film; stops at 2.58s with both doors framing the way in */
+  var END=tall?3.96:7.50, CROP=688; /* the phone film's last frame is the source cropped from x=688, at twice the size */
   var walkActive=false, target=FILM.stop, scrollFrame=0, openingTimer=0, loadTimer=0, chasing=0;
   /* Safari tints its bars from the page colour: match the film while it is on screen, then the cream */
   var barsNow='';
@@ -479,8 +480,8 @@
   if(gate&&!reduce){
     if('scrollRestoration' in history)history.scrollRestoration='manual'; scrollTo(0,0); /* the cover sits at the top of the page */
     pin.classList.add('has-film');
-    gate.poster='assets/intro/poster2-'+cut+'.jpg';
-    gate.src='assets/intro/film2-'+cut+'.mp4';
+    gate.poster=tall?'assets/intro/poster2-tall.jpg':'assets/intro/poster3-wide.jpg';
+    gate.src=tall?'assets/intro/film2-tall.mp4':'assets/intro/film3-wide.mp4';
     gate.addEventListener('loadeddata',function(){try{gate.currentTime=F;}catch(e){}cover.classList.add('has-gate');},{once:true});
     gate.load();
     bars(tall?'#b09d86':'#a99a83');
@@ -494,7 +495,7 @@
     chasing=0; if(!filmReady)return;
     var d=target-gate.currentTime;
     if(d>.03){
-      var r=Math.min(2,.5+d*1.6); if(Math.abs(gate.playbackRate-r)>.1)gate.playbackRate=r;
+      var r=Math.min(tall?2:1.6,.5+d*1.6); if(Math.abs(gate.playbackRate-r)>.1)gate.playbackRate=r; /* the 1080p desktop film decodes more per frame: a gentler top speed */
       if(gate.paused){var pr=gate.play();if(pr&&pr.catch)pr.catch(function(){});}
     } else if(d<-.1){ if(!gate.paused)gate.pause(); if(!gate.seeking){try{gate.currentTime=target;}catch(e){}} }
     else { if(!gate.paused)gate.pause(); return; }

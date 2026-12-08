@@ -700,3 +700,4 @@ html.hero-wait .hero .cue { animation: none; visibility: hidden; } /* its pulse 
 /* 2026-12-08: the blurred cover from Sridhar's cropped clip */
 .cover .gate__blur, .cover.has-gate .gate__blur { background-image: linear-gradient(rgba(251,246,238,.22), rgba(251,246,238,.22)), url("../assets/intro/blur2-tall.jpg"); }
 @media (min-aspect-ratio: 1/1) { .cover .gate__blur, .cover.has-gate .gate__blur { background-image: linear-gradient(rgba(251,246,238,.22), rgba(251,246,238,.22)), url("../assets/intro/blur2-wide.jpg"); } }
+@media (min-aspect-ratio: 1/1) { .cover .gate__blur, .cover.has-gate .gate__blur { background-image: linear-gradient(rgba(251,246,238,.22), rgba(251,246,238,.22)), url("../assets/intro/blur3-wide.jpg"); } } /* the 1080p desktop film */
