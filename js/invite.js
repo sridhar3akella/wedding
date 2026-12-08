@@ -22,6 +22,7 @@
   $$('img[data-optional]').forEach(function (im) {
     var host = im.closest('.wreath, .night');
     var ok = function () { if (host) host.classList.add('has-art'); }, bad = function () { im.remove(); };
+    if (im.hasAttribute('data-src')) { im.addEventListener('load', ok); im.addEventListener('error', bad); return; }
     if (im.complete) { if (im.naturalWidth) ok(); else bad(); } else { im.addEventListener('load', ok); im.addEventListener('error', bad); }
   });
 
@@ -126,7 +127,7 @@
           var v = venueOf(ev);
           if (ev.id === 'wedding') return '<div class="tl__item tl__item--star" data-rv><span class="tl__dot" aria-hidden="true"></span><div class="tl__star">' +
             '<p class="tl__badge" lang="' + P + '">' + T.star[P] + '</p>' +
-            '<div class="tl__vis"><img src="assets/art/v-wedding.webp" alt="" loading="lazy"></div>' +
+            '<div class="tl__vis"><img data-src="assets/art/v-wedding.webp" alt="" loading="lazy"></div>' +
             '<h3 class="tl__name">' + tx(ev.id) + '</h3>' +
             '<p class="tl__time" lang="' + P + '">' + fmtTime(ev, P) + '</p>' +
             '<p class="tl__where">' + each(function (l) { return v[l] || v.en; }) + '</p>' +
@@ -134,7 +135,7 @@
             '<div class="tl__acts">' + (v.map ? '<a class="pill" lang="' + P + '" href="' + v.map + '" target="_blank" rel="noopener">' + PIN + T.directions[P] + '</a>' : '') +
             '<button class="pill" lang="' + P + '" type="button" data-ics="wedding">' + CAL + T.calendar[P] + '</button></div></div></div>';
           return '<div class="tl__item" data-rv>' +
-            '<div class="tl__vis"><img src="assets/art/v-' + ev.id + '.webp" alt="" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;tl__glyph&quot; lang=&quot;' + script + '&quot;>' + T[ev.id][script] + '</span>\'"></div>' +
+            '<div class="tl__vis"><img data-src="assets/art/v-' + ev.id + '.webp" alt="" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;tl__glyph&quot; lang=&quot;' + script + '&quot;>' + T[ev.id][script] + '</span>\'"></div>' +
             '<span class="tl__dot" aria-hidden="true"></span>' +
             '<div class="tl__txt"><h3 class="tl__name">' + tx(ev.id) + '</h3>' +
               '<p class="tl__time" lang="' + P + '">' + fmtTime(ev, P) + '</p>' +
@@ -144,7 +145,7 @@
               '<button class="pill" lang="' + P + '" type="button" data-ics="' + ev.id + '">' + CAL + T.calendar[P] + '</button></div></div></div>';
         }).join('') + '</div></div>';
     }).join('') + (myEvents().length > 1 ? '<div class="tl__all" data-rv><button class="pill pill--gold" lang="' + P + '" type="button" data-ics="all">' + CAL + T.calAll[P] + '</button></div>' : '');
-    railFx();
+    railFx(); if (awake) wake();
     if (opened) bindReveals();
   }
   function two() { return L().length > 1; }
@@ -362,7 +363,7 @@
   /* 2026-12-08: on the tap the ribbon flies onto the gate and ties the two door handles together; it unties (the bow tugs, springs open,
      the ribbon parts and its halves swing down from the handles), then the doors open and we walk in */
   var F = .95; /* the last frame with the doors shut */
-  var HANDLES = { tall: { w: 540, h: 930, x: 256, y: 473, door: 287, stop: 1.75 }, wide: { w: 1280, h: 720, x: 568, y: 366, door: 222, stop: 2.35 } };
+  var HANDLES = { tall: { w: 810, h: 1396, x: 384, y: 710, door: 430, stop: 1.75 }, wide: { w: 1280, h: 720, x: 550, y: 355, door: 215, stop: 2.35 } };
   function handleSpot() {
     var k = gate.dataset.cut, m = HANDLES[k], W = innerWidth, H = innerHeight, sc = Math.max(W / m.w, H / m.h);
     return { x: (W - m.w * sc) / 2 + m.x * sc, y: (H - m.h * sc) / 2 + m.y * sc, door: m.door * sc };
@@ -370,25 +371,29 @@
   function walkIn() {
     var band = $('.tie__band'), knot = $('.tie__knot'), bow = $('.tie__bow'), tag = $('.tag'), at = handleSpot();
     var bandW = at.door * 1.08, bandH = Math.max(14, at.door * .085), knotW = Math.max(70, at.door * .42);
-    /* hand the ribbon's centring over to GSAP so it can move and turn it */
+    /* smooth on phones: everything below moves with transforms and opacity only (no layout, no filters, no live blur over the film) */
+    band.style.backdropFilter = 'none'; band.style.webkitBackdropFilter = 'none';
+    var br = band.getBoundingClientRect(), kr = knot.getBoundingClientRect();
+    var bc = { x: br.left + br.width / 2, y: br.top + br.height / 2 }, W0 = band.offsetWidth, H0 = band.offsetHeight, K0 = knot.offsetWidth;
+    var kc = { x: kr.left + kr.width / 2, y: kr.top + kr.height * .32 };
     [band, knot].forEach(function (n) { n.style.translate = 'none'; n.style.rotate = 'none'; });
-    G.set(band, { xPercent: -50, yPercent: -50, rotation: -28 });
-    G.set(knot, { xPercent: -50, yPercent: -32 });
+    G.set(band, { xPercent: -50, yPercent: -50, rotation: -28, transformOrigin: '50% 50%', force3D: true });
+    G.set(knot, { xPercent: -50, yPercent: -32, transformOrigin: '50% 32%', force3D: true });
+    walkIn.band = { x: at.x - bc.x, y: at.y - bc.y, w: bandW, h: bandH };
     gate.pause(); try { gate.currentTime = F; } catch (e) {}
     var tl = openTl = G.timeline();
     tl.to('.cover__tap', { opacity: 0, duration: .3 }, 0)
       .to(tag, { y: 30, rotation: 8, opacity: 0, duration: .5, ease: 'power2.in' }, 0)
       .to(gate, { opacity: 1, duration: .9, ease: 'power2.out' }, .05)
       /* the ribbon flies onto the doors and ties the handles together */
-      .to(band, { left: at.x, top: at.y, width: bandW, height: bandH, rotation: 0, duration: 1.05, ease: 'power3.inOut' }, .1)
-      .to(knot, { left: at.x, top: at.y, width: knotW, duration: 1.05, ease: 'power3.inOut' }, .1)
+      .to(band, { x: at.x - bc.x, y: at.y - bc.y, scaleX: bandW / W0, scaleY: bandH / H0, rotation: 0, duration: 1.05, ease: 'power3.inOut' }, .1)
+      .to(knot, { x: at.x - kc.x, y: at.y - kc.y, scale: knotW / K0, duration: 1.05, ease: 'power3.inOut' }, .1)
       .to(bow, { rotation: -6, duration: .5, ease: 'sine.inOut', yoyo: true, repeat: 1 }, .5)
       /* a breath, then the bow is tugged */
-      .to(bow, { scaleX: .9, scaleY: 1.1, rotation: -5, duration: .28, ease: 'power2.in' }, 1.6)
-      .to(knot, { y: 4, duration: .28, ease: 'power2.in' }, 1.6)
+      .to(bow, { scaleX: .9, scaleY: 1.1, rotation: -5, y: 3, duration: .28, ease: 'power2.in' }, 1.6)
       /* it springs open and flutters away */
       .add(function () { var r = bow.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height * .32, 34); }, 1.9)
-      .to(bow, { scale: 1.45, rotation: 24, y: -18, opacity: 0, filter: 'blur(5px)', duration: .7, ease: 'power3.out' }, 1.88)
+      .to(bow, { scale: 1.45, rotation: 24, y: -18, opacity: 0, duration: .7, ease: 'power3.out' }, 1.88)
       /* the ribbon parts in the middle; each half swings down from its handle */
       .add(function () { split(band); }, 1.95)
       /* and the doors open */
@@ -397,14 +402,19 @@
     setTimeout(finish, 14000); /* never stay on the cover */
   }
   function split(band) {
+    var b = walkIn.band;
     var halves = ['l', 'r'].map(function (side) {
       var h = band.cloneNode(false); h.className = 'tie__band tie__band--' + side;
-      h.style.cssText = band.style.cssText; h.style.clipPath = side === 'l' ? 'inset(-50% 50% -50% 0)' : 'inset(-50% 0 -50% 50%)';
-      band.parentNode.insertBefore(h, band); return h;
+      h.style.cssText = ''; h.style.translate = 'none'; h.style.rotate = 'none'; h.style.backdropFilter = 'none'; h.style.webkitBackdropFilter = 'none';
+      h.style.width = b.w + 'px'; h.style.height = b.h + 'px'; /* one layout, once, before they swing */
+      h.style.clipPath = side === 'l' ? 'inset(-50% 50% -50% 0)' : 'inset(-50% 0 -50% 50%)';
+      band.parentNode.insertBefore(h, band);
+      G.set(h, { xPercent: -50, yPercent: -50, x: b.x, y: b.y, rotation: 0, transformOrigin: side === 'l' ? '0% 50%' : '100% 50%', force3D: true });
+      return h;
     });
     band.style.visibility = 'hidden';
-    G.to(halves[0], { transformOrigin: '0% 50%', rotation: 70, x: -4, duration: .75, ease: 'power2.in' });
-    G.to(halves[1], { transformOrigin: '100% 50%', rotation: -70, x: 4, duration: .75, ease: 'power2.in' });
+    G.to(halves[0], { rotation: 70, duration: .75, ease: 'power2.in' });
+    G.to(halves[1], { rotation: -70, duration: .75, ease: 'power2.in' });
     G.to(halves, { opacity: 0, duration: .35, delay: .4, ease: 'power1.in' }); /* gone before the doors move */
   }
   /* the film's pace: an unhurried approach, the doors in slow motion, then an easy glide into the courtyard */
@@ -425,6 +435,7 @@
       .add(function () { document.body.classList.add('is-open'); if (gate) gate.pause(); }, 1.0);
   }
   function paintingOpen() {
+    $('.cover').classList.add('is-painting');
     var tl = openTl = G.timeline();
     tl.to('.cover__tap', { opacity: 0, duration: .4 }, 0)
       /* the ribbon melts away like chiffon slipping off */
@@ -453,18 +464,26 @@
 
   /* ================================================================ the walk: scrolling carries you on into the courtyard */
   (function () {
-    var hero = $('.hero'), pin = $('.hero__pin'), cv = $('.hero__film'), txt = $('.hero__text'), ivory = $('.hero__ivory'), cue = $('.hero .cue');
+    var paint = $('.together'), hero = $('.hero'), pin = $('.hero__pin'), cv = $('.hero__film'), txt = $('.hero__text'), ivory = $('.hero__ivory'), cue = $('.hero .cue');
     if (!cv || reduce) return;
-    var tall = matchMedia('(max-aspect-ratio: 1/1)').matches, n = tall ? 36 : 26, dir = 'assets/intro/walk-' + (tall ? 'tall' : 'wide') + '/';
+    var tall = matchMedia('(max-aspect-ratio: 1/1)').matches, n = tall ? 54 : 40, dir = 'assets/intro/walk-' + (tall ? 'tall' : 'wide') + '/';
     var frames = [], ctx = cv.getContext('2d'), shown = -1, want = 0, raf = 0;
     function pad2(i) { return (i < 10 ? '0' : '') + i; }
-    function load(i) { if (frames[i]) return; var im = new Image(); im.decoding = 'async'; im.onload = function () { im.ok = true; if (i === want) draw(true); }; im.src = dir + pad2(i + 1) + '.webp'; frames[i] = im; }
-    function size() { var r = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(cv.clientWidth * r); cv.height = Math.round(cv.clientHeight * r); shown = -1; draw(true); }
+    /* each frame is fetched and decoded off the main thread (createImageBitmap from the file), so scrolling never waits on a decode */
+    function load(i) {
+      if (frames[i]) return; var f = frames[i] = {}, url = dir + pad2(i + 1) + '.webp';
+      var done = function (src, w, h) { f.src = src; f.w = w; f.h = h; f.ok = true; if (i === want) draw(true); };
+      var viaImg = function () { var im = new Image(); im.decoding = 'async'; im.src = url; (im.decode ? im.decode() : Promise.reject()).then(function () { done(im, im.naturalWidth, im.naturalHeight); }, function () { im.onload = function () { done(im, im.naturalWidth, im.naturalHeight); }; }); };
+      if (window.createImageBitmap && window.fetch) fetch(url).then(function (r) { return r.blob(); }).then(function (b) { return createImageBitmap(b); }).then(function (bm) { done(bm, bm.width, bm.height); }, viaImg);
+      else viaImg();
+    }
+    /* the canvas keeps the frames' own size and the GPU scales it to the screen (CSS object-fit), so each step is a plain 1:1 copy */
+    function size() { shown = -1; draw(true); }
     function draw(force) {
       var i = want; while (i > 0 && !(frames[i] && frames[i].ok)) i--; /* nearest loaded frame at or before */
       var im = frames[i]; if (!im || !im.ok || (i === shown && !force)) return;
-      var W = cv.width, H = cv.height, s = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s;
-      ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); shown = i;
+      if (cv.width !== im.w) { cv.width = im.w; cv.height = im.h; }
+      ctx.drawImage(im.src, 0, 0); shown = i;
     }
     function update() {
       raf = 0;
@@ -474,14 +493,17 @@
       var tp = Math.min(1, p / .22); /* the words lift away first */
       txt.style.opacity = 1 - tp; txt.style.transform = 'translateY(' + (-40 * tp) + 'px)';
       if (cue) cue.style.opacity = 1 - Math.min(1, p / .06);
-      ivory.style.opacity = Math.max(0, (p - .8) / .2); /* and at the end, the courtyard gives way to the page */
+      /* the courtyard stays until the painting of the two of you has nearly risen into place, then dissolves under it */
+      var ft = paint.getBoundingClientRect().top, vh = innerHeight;
+      ivory.style.opacity = Math.min(1, Math.max(0, (vh * .55 - ft) / (vh * .4)));
     }
     function onScroll() { if (!raf) raf = requestAnimationFrame(update); }
     load(0);
     /* the rest load once the invitation is open, nearest first */
     var started = false;
-    function loadAll() { if (started) return; started = true; for (var i = 1; i < n; i++) load(i); }
-    document.querySelector('.cover__open').addEventListener('click', function () { setTimeout(loadAll, 600); });
+    function loadAll() { if (started) return; started = true; var i = 1; (function next() { for (var k = 0; k < 6 && i < n; k++, i++) load(i); if (i < n) setTimeout(next, 120); })(); }
+    /* not during the intro (it would compete with the film): they load the moment the page is open */
+    new MutationObserver(function () { if (document.body.classList.contains('is-open')) loadAll(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     if (params.has('open')) loadAll();
     addEventListener('scroll', function () { loadAll(); onScroll(); }, { passive: true });
     addEventListener('resize', size);
@@ -562,7 +584,15 @@
     $$('.lang__menu button').forEach(function (b) { b.classList.toggle('is-on', b.dataset.l === P); });
     renderNudge();
   }
-  function afterOpen() { watchScroll(); }
+  /* below-the-fold art waits until the invitation is open, so the first download is only the intro */
+  var awake = false;
+  function wake() {
+    awake = true;
+    $$('[data-srcset]').forEach(function (n) { n.srcset = n.dataset.srcset; n.removeAttribute('data-srcset'); });
+    $$('[data-src]').forEach(function (n) { n.src = n.dataset.src; n.removeAttribute('data-src'); });
+    $$('[data-poster]').forEach(function (n) { n.poster = n.dataset.poster; n.removeAttribute('data-poster'); });
+  }
+  function afterOpen() { wake(); watchScroll(); }
   function inView(n) { var r = n.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; }
   var langTimer;
   function closeLang() { langBox.classList.remove('is-open'); langCur.setAttribute('aria-expanded', 'false'); }

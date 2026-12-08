@@ -15,9 +15,9 @@
   <link rel="preload" href="assets/intro/gate-tall.jpg" as="image" media="(max-aspect-ratio: 1/1)">
   <link rel="preload" href="assets/intro/gate-wide.jpg" as="image" media="(min-aspect-ratio: 1/1)">
   <link rel="preload" href="assets/art/ribbon.webp" as="image">
-  <link rel="preload" href="assets/intro/hero-tall.webp" as="image" media="(max-aspect-ratio: 1/1)">
-  <link rel="preload" href="assets/intro/hero-wide.webp" as="image" media="(min-aspect-ratio: 1/1)">
-  <link rel="stylesheet" href="css/style.css?v=2612082300">
+  <link rel="preload" href="assets/intro/walk-tall/01.webp" as="image" media="(max-aspect-ratio: 1/1)">
+  <link rel="preload" href="assets/intro/walk-wide/01.webp" as="image" media="(min-aspect-ratio: 1/1)">
+  <link rel="stylesheet" href="css/style.css?v=2612090100">
 </head>
 <body class="is-closed">
 
@@ -60,8 +60,8 @@
     <section class="invite-sec">
       <div class="together">
         <div class="together__frame">
-          <img decoding="async" class="together__art" src="assets/art/together.webp" srcset="assets/art/together-sm.webp 760w, assets/art/together.webp 1358w" sizes="(max-width: 760px) 100vw, 720px" alt="An illustration of Manasa and Sridhar lighting a lamp together" width="1358" height="1004" loading="lazy">
-          <video class="together__vid" muted loop playsinline preload="none" poster="assets/art/us-poster.jpg" aria-label="Manasa and Sridhar, smiling">
+          <img decoding="async" class="together__art" data-src="assets/art/together.webp" data-srcset="assets/art/together-sm.webp 760w, assets/art/together.webp 1358w" sizes="(max-width: 760px) 100vw, 720px" alt="An illustration of Manasa and Sridhar lighting a lamp together" width="1358" height="1004" loading="lazy">
+          <video class="together__vid" muted loop playsinline preload="none" data-poster="assets/art/us-poster.jpg" aria-label="Manasa and Sridhar, smiling">
             <source src="assets/art/us.mp4" type="video/mp4">
           </video>
         </div>
@@ -83,7 +83,7 @@
     <!-- ================= countdown in a wreath ================= -->
     <section class="countdown">
       <div class="wreath">
-        <picture><source media="(min-width: 900px)" srcset="assets/art/wreath-wide.webp"><img decoding="async" class="wreath__img" src="assets/art/wreath.webp" alt="" data-optional></picture>
+        <picture><source media="(min-width: 900px)" data-srcset="assets/art/wreath-wide.webp"><img decoding="async" class="wreath__img" data-src="assets/art/wreath.webp" alt="" data-optional></picture>
         <div class="wreath__in">
           <p class="eyebrow" data-t="cdH"></p>
           <div class="cd" aria-live="off">
@@ -100,7 +100,7 @@
     <section class="night">
       <div class="night__stars" aria-hidden="true"></div>
       <h2 class="night__h" data-t="venueH"></h2>
-      <img decoding="async" class="night__art" src="assets/art/night.webp" alt="Tivoli Gardens, Secunderabad" data-optional>
+      <img decoding="async" class="night__art" data-src="assets/art/night.webp" alt="Tivoli Gardens, Secunderabad" data-optional>
       <div class="night__info">
         <p class="night__date" data-t="when"></p>
         <p class="night__note" data-venue-note></p>
@@ -168,8 +168,8 @@
       <p class="sign" data-sign></p>
       <!-- the two of you, now at the close of the letter, seeing the guests off -->
       <div class="stage" aria-hidden="true">
-        <figure class="fig fig--groom"><img decoding="async" loading="lazy" src="assets/art/groom.webp?v=2612072325" alt="" width="425" height="1512"></figure>
-        <figure class="fig fig--bride"><img decoding="async" loading="lazy" src="assets/art/bride.webp" alt="" width="608" height="1502"></figure>
+        <figure class="fig fig--groom"><img decoding="async" loading="lazy" data-src="assets/art/groom.webp?v=2612072325" alt="" width="425" height="1512"></figure>
+        <figure class="fig fig--bride"><img decoding="async" loading="lazy" data-src="assets/art/bride.webp" alt="" width="608" height="1502"></figure>
       </div>
     </footer>
   </main>
@@ -183,10 +183,10 @@
   </div>
   <a class="nudge" href="#rsvp" aria-label="Reply to the invitation"><span class="nudge__q" data-nudge-q></span><span class="nudge__go" data-nudge-go></span></a>
 
-  <script src="js/config.js?v=2612082300"></script>
-  <script src="js/i18n.js?v=2612082300"></script>
-  <script src="js/vendor/gsap.min.js?v=2612082300" defer></script>
-  <script src="js/vendor/ScrollTrigger.min.js?v=2612082300" defer></script>
-  <script src="js/invite.js?v=2612082300" defer></script>
+  <script src="js/config.js?v=2612090100"></script>
+  <script src="js/i18n.js?v=2612090100"></script>
+  <script src="js/vendor/gsap.min.js?v=2612090100" defer></script>
+  <script src="js/vendor/ScrollTrigger.min.js?v=2612090100" defer></script>
+  <script src="js/invite.js?v=2612090100" defer></script>
 </body>
 </html>
