@@ -344,20 +344,25 @@
     G.set('.names .ch, .names--native .n', { yPercent: 110, opacity: 0 });
     G.set('.hero__text > *:not(.names)', { opacity: 0, y: 14 });
     var tl = openTl = G.timeline();
-    tl.to('.cover__tap', { opacity: 0, duration: .4 }, 0)
-      /* the ribbon melts away like chiffon slipping off */
-      .to('.tie__bow', { scale: 1.06, y: -8, duration: .5, ease: 'sine.out' }, 0)
-      .to('.tie', { opacity: 0, filter: 'blur(10px)', scale: 1.04, duration: 1, ease: 'power2.inOut' }, .15)
-      /* the courtyard appears, drifting gently closer */
-      .to('.threshold__door--left', { rotationY: 100, duration: 1.85, ease: 'power2.inOut' }, .25)
-      .to('.threshold__door--right', { rotationY: -100, duration: 1.85, ease: 'power2.inOut' }, .25)
-      .fromTo('.house', { opacity: 1, scale: 1 }, { opacity: 1, scale: 1.22, duration: 3, ease: 'power2.inOut' }, .55)
-      .add(function () { shower(46); }, 1.1)
-      /* and dissolves into the page */
-      .add(function () { document.body.classList.remove('is-closed'); }, 1.9)
-      .to('.cover', { opacity: 0, duration: 1.5, ease: 'power2.inOut' }, 2.2) /* the painting itself melts into the page beneath */
-      .add(intro, 2.45)
-      .add(function () { document.body.classList.add('is-open'); openTl = null; }, 3.7);
+    var arrival = $('.heritage-arrival'), passage = $('.heritage-passage'), courtyard = $('.heritage-courtyard');
+    var loaded = function (im) { return im && im.complete && im.naturalWidth > 0; };
+    tl.to('.cover__tap', { opacity: 0, duration: .35 }, 0)
+      .to('.tie', { opacity: 0, y: 10, duration: .5, ease: 'power2.out' }, 0);
+    if (loaded(arrival)) {
+      tl.to(arrival, { scale: 1.24, duration: 1.55, ease: 'sine.inOut' }, 0);
+    } else {
+      tl.to('.house', { scale: 1.13, duration: 1.55, ease: 'sine.inOut' }, 0);
+    }
+    if (loaded(passage)) {
+      tl.fromTo(passage, { opacity: 0, scale: 1.02 }, { opacity: 1, scale: 1.14, duration: 1.45, ease: 'sine.inOut' }, .95);
+    }
+    if (loaded(courtyard)) {
+      tl.fromTo(courtyard, { opacity: 0, scale: 1.01 }, { opacity: 1, scale: 1.07, duration: 1.35, ease: 'sine.inOut' }, 2.05);
+    }
+    tl.add(function () { document.body.classList.remove('is-closed'); }, 3.2)
+      .to('.cover', { opacity: 0, duration: 1.1, ease: 'sine.inOut' }, 3.2)
+      .add(intro, 3.3)
+      .add(function () { document.body.classList.add('is-open'); openTl = null; }, 4.3);
   }
   $('.cover__open').addEventListener('click', open);
 
@@ -379,7 +384,7 @@
     var hero = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
     /* the figures never move down (that clipped their feet); the names lift away a touch faster */
     G.to('.hero__text', { y: -50, opacity: .2, ease: 'none', scrollTrigger: hero });
-    G.to('.hero__wash', { scale: 1.12, opacity: .5, ease: 'none', scrollTrigger: hero });
+    G.to('.hero__wash', { scale: 1.035, ease: 'none', scrollTrigger: hero });
   }
   var revealsBound = false;
   function bindReveals() {
