@@ -421,7 +421,9 @@
     if(gate.readyState>=2&&!gate.error)walkIn();
     else{
       loadTimer=setTimeout(fallback,6500);
-      gate.addEventListener('loadeddata',walkIn,{once:true});
+      /* loadeddata may have fired already: on a slow line the seek to the shut-door frame drops readyState back to 1, so also wait for that seek or any playable data */
+      var go=function(){if(gate.readyState>=2)walkIn();};
+      ['loadeddata','canplay','seeked'].forEach(function(e){gate.addEventListener(e,go);});
       gate.addEventListener('error',fallback,{once:true});
     }
   }
@@ -484,7 +486,7 @@
     pin.classList.add('has-film');
     gate.poster=tall?'assets/intro/poster4-tall.jpg':'assets/intro/poster3-wide.jpg';
     if(endEl)endEl.style.backgroundImage='url(assets/intro/end-blur-'+(tall?'tall':'wide')+'.jpg)';
-    gate.src=tall?'assets/intro/film8-tall.mp4':'assets/intro/film8-wide.mp4';
+    gate.src=tall?'assets/intro/film9-tall.mp4':'assets/intro/film8-wide.mp4';
     gate.addEventListener('loadeddata',function(){try{gate.currentTime=F;}catch(e){}cover.classList.add('has-gate');},{once:true});
     gate.load();
     bars(tall?'#b09d86':'#a99a83');
