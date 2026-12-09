@@ -389,7 +389,8 @@
   /* the door handles in each film at F, in video pixels; stop = where the film holds as the hero */
   /* 2026-12-08: from Sridhar's cropped clip (1040x720, no logo). Phones: a full-height 336x720 window (no zoom) that follows the walk, encoded at 2x; it stops at 1.58s, where both doors frame the courtyard equally */
   /* phones (2026-12-08): Sridhar's two 1080p vertical clips (doors to the passage, then the courtyard), cropped to 784x1698 to drop the logo, crossfaded; stops at 2.38s with a door on each side */
-  var FILM={ tall:{ w:784, h:1698, x:248, y:925, door:500, stop:3.25 }, wide:{ w:1680, h:1080, x:825, y:525, door:330, stop:2.58 } }[cut];
+  /* 2026-12-09: the bow sits a little lower, centred between the two handles (Sridhar) */
+  var FILM={ tall:{ w:784, h:1698, x:251, y:960, door:500, stop:3.25 }, wide:{ w:1680, h:1080, x:824, y:540, door:330, stop:2.58 } }[cut];
   /* desktop (2026-12-08): Sridhar's two 1080p clips (doors, then the pillared passage) cropped to 1680x1080 to drop the logo and crossfaded into one 7.5s film; stops at 2.58s with both doors framing the way in */
   var END=tall?6.40:7.43, CROP=0; /* phones (2026-12-09): film6-tall.mp4 plays at its own speed from start to end: the slow-down into the stop (3.25s, through the doors) and the start of the walk are built into the file, and the two clips meet in one long dissolve. iPhone Safari stuttered on playbackRate changes. */ /* film5: 48fps (motion-interpolated from the 24fps clips) so the slow-motion doors show 29 frames a second, not 14 */ /* CROP: the old phone film's pan over the last frame; the new vertical film needs none */ /* the phone film's last frame is the source cropped from x=688, at twice the size */
   var walkActive=false, target=FILM.stop, scrollFrame=0, openingTimer=0, loadTimer=0, chasing=0;
@@ -483,7 +484,7 @@
     pin.classList.add('has-film');
     gate.poster=tall?'assets/intro/poster4-tall.jpg':'assets/intro/poster3-wide.jpg';
     if(endEl)endEl.style.backgroundImage='url(assets/intro/end-blur-'+(tall?'tall':'wide')+'.jpg)';
-    gate.src=tall?'assets/intro/film7-tall.mp4':'assets/intro/film5-wide.mp4';
+    gate.src=tall?'assets/intro/film8-tall.mp4':'assets/intro/film8-wide.mp4';
     gate.addEventListener('loadeddata',function(){try{gate.currentTime=F;}catch(e){}cover.classList.add('has-gate');},{once:true});
     gate.load();
     bars(tall?'#b09d86':'#a99a83');
