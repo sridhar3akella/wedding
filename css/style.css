@@ -874,3 +874,52 @@ html.hero-wait .hero .cue { animation: none; visibility: hidden; } /* its pulse 
 @media (max-width: 899px) { .countdown { margin-top: 0; } }
 /* the warm wash under the letter is now short (on laptops only ~120px), so its stops in svh ran past its end and left a hard edge above the garland: fade it in percentages */
 .invite-sec::before { background: linear-gradient(180deg, transparent 0, var(--end) 40%, transparent 100%); }
+
+/* ============================================================ 2026-12-15: the language toggle is a zari coin (Sridhar: "a better pill")
+   Ivory with a double gold hairline ring, the current script in plum; opened, the chosen language sits on gold. It steps aside (.is-aside, js: langAside)
+   whenever words, a picture or a button are under it, so it never covers the page. */
+.lang { background: radial-gradient(circle at 34% 28%, #fffcf4, #f2e4c6 78%);
+  box-shadow: inset 0 0 0 1px #c49a4c, inset 0 0 0 3px #fffaf0, inset 0 0 0 3.6px rgba(196, 154, 76, .55), 0 6px 16px -6px rgba(36, 18, 10, .6);
+  transition: opacity .35s, translate .6s var(--ease), background .3s; }
+body.is-open .lang { opacity: 1; }
+body.is-open .lang.is-aside:not(.is-open) { opacity: 0; pointer-events: none; }
+.lang__cur { width: 40px; height: 40px; color: #6d2347; font: 500 19px/1 var(--display); }
+.lang__cur :lang(en) { font-size: 20px; }
+.lang.is-open { background: linear-gradient(180deg, #fffcf4, #f4e8cf); }
+.lang__menu button { color: #5b2a3f; }
+.lang__menu button.is-on { color: #fffaf0; background: linear-gradient(180deg, #d4ae62, #a87b32); box-shadow: 0 3px 8px -3px rgba(120, 80, 20, .6); }
+
+/* 2026-12-15 (later, Sridhar on his iPhone: "still all in the centre", a tall stretched column): the words are one compact unit,
+   anchored in the lower third over the floor. Smaller names and rings, tighter rhythm on the ink: 10px between the small lines,
+   8px around the rings, 18px between groups. The block's bottom sits 11% of the visible screen above its bottom edge. */
+.hero__pin { align-content: end; padding-top: 0; padding-bottom: calc(100lvh - 100svh + 11svh); }
+html[data-font="c"] .hero .names .n { font-size: clamp(50px, min(15vw, 8.6svh), 70px); }
+.hero .names .amp { width: clamp(36px, 11vw, 46px); }
+@media (min-aspect-ratio: 1/1) {
+  .hero__pin { padding-top: 0; padding-bottom: calc(100lvh - 100svh + 10svh); }
+  html[data-font="c"] .hero .names .n { font-size: clamp(64px, min(6.4vw, 10svh), 110px); }
+  .hero .names .amp { width: clamp(40px, 3.4vw, 60px); }
+}
+.hero .blessing { margin-bottom: -1px; }
+.hero .names { margin-top: 19px; }
+.hero .names .n:first-child { margin-bottom: -.16em; }
+.hero .names .amp + .n { margin-top: .165em; }
+.hero .date { margin-top: 4px; }
+@media (min-aspect-ratio: 1/1) { .hero .names { margin-top: 22px; } .hero .date { margin-top: -1px; } .hero .names .n:first-child { margin-bottom: -.175em; } .hero .names .amp + .n { margin-top: .15em; } }
+.hero__pin.has-film .hero__veil, .hero__veil {
+  background: radial-gradient(ellipse 120% 30% at 50% 74%, rgba(26, 14, 12, .56), rgba(26, 14, 12, .24) 62%, transparent 94%),
+              linear-gradient(180deg, rgba(26, 14, 12, .16), transparent 20%, transparent 46%, rgba(26, 14, 12, .26) 70%, rgba(26, 14, 12, .3) 100%); }
+@media (min-aspect-ratio: 1/1) { .hero__pin.has-film .hero__veil, .hero__veil {
+  background: radial-gradient(ellipse 46% 32% at 50% 74%, rgba(26, 14, 12, .56), rgba(26, 14, 12, .22) 62%, transparent 94%),
+              linear-gradient(180deg, rgba(26, 14, 12, .14), transparent 22%, transparent 50%, rgba(26, 14, 12, .2) 74%, rgba(26, 14, 12, .24) 100%); } }
+/* Sridhar picked C (the three scripts in one slim pill) but closed until tapped, behind the universal languages mark */
+[data-lang-cur] { display: grid; place-items: center; }
+.lang__ico { display: block; width: 19px; height: 19px; fill: #6d2347; }
+.lang.is-open { padding: 3px; background: rgba(255, 250, 240, .94); box-shadow: inset 0 0 0 1px rgba(196, 154, 76, .75), 0 6px 16px -8px rgba(36, 18, 10, .55); }
+.lang.is-open .lang__cur { width: 34px; height: 34px; }
+.lang.is-open .lang__menu { padding-left: 0; gap: 0; }
+.lang__menu button { padding: 7px 10px; color: #6b4b58; font-size: 13.5px; }
+.lang__menu button[lang="en"] { font-size: 10px; padding-top: 9px; padding-bottom: 9px; }
+.lang__menu button.is-on { color: #fffaf0; background: linear-gradient(180deg, #8c2f5b, #6d2347); box-shadow: inset 0 0 0 1px #d4ae62; }
+/* the warm wash under the letter still read as a soft band on laptops; it belonged to the old courtyard-to-night ending: gone, the page is one paper */
+.invite-sec::before { display: none; }

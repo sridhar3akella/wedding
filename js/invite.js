@@ -717,7 +717,8 @@
   function modeFor(l) { return MODES[homeMode][0] === l ? homeMode : l === 'en' ? 'en' : l + '-en'; }
   function renderLang() {
     var P = L()[0];
-    $('[data-lang-cur]').innerHTML = '<span lang="' + P + '">' + (P === 'te' ? 'అ' : P === 'hi' ? 'अ' : 'A') + '</span>';
+    /* 2026-12-15 (Sridhar): the universal languages mark, not a letter */
+    $('[data-lang-cur]').innerHTML = '<svg class="lang__ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>';
     $$('.lang__menu button').forEach(function (b) { b.classList.toggle('is-on', b.dataset.l === P); });
     renderNudge();
   }
@@ -785,7 +786,30 @@
     var zone = innerHeight - 96, under = $$('.page .pill, .page .flip, .night__map').some(function (b) { var q = b.getBoundingClientRect(); return q.bottom > zone && q.top < innerHeight && q.width > 0; });
     nudge.classList.toggle('is-on', past && !nearReply && !atEnd && !under && !(replied() && y > lastY + 2));
     if (Math.abs(y - lastY) > 6) langBox.classList.toggle('is-tucked', y > lastY && y > 120);
+    langAside();
     lastY = y; ticking = false;
+  }
+  /* 2026-12-15: the language coin steps aside whenever words, a picture or a button sit under it, so it never covers the page.
+     Five points over the coin (and a margin round it) are tested with elementsFromPoint: cheap enough for every scroll frame. */
+  var LANG_HIT = 'p, h1, h2, h3, blockquote, button, a, img, label, input, textarea, select, .pill, .flip, .names-sm, .cd, .hq__l';
+  function langAside() {
+    if (langBox.classList.contains('is-open') || scrollY < hero.offsetHeight - innerHeight) { langBox.classList.remove('is-aside'); return; } /* the film and the poem keep the corner clear */
+    var r = langCur.getBoundingClientRect(); if (!r.width) return;
+    var m = 8, pts = [[r.left - m, r.top - m], [r.right + m, r.top - m], [r.left - m, r.bottom + m], [r.right + m, r.bottom + m], [r.left + r.width / 2, r.top + r.height / 2]];
+    var hit = pts.some(function (q) {
+      var x = Math.min(innerWidth - 1, Math.max(0, q[0])), y = Math.min(innerHeight - 1, Math.max(0, q[1]));
+      return document.elementsFromPoint(x, y).some(function (e) {
+        if (e.closest('.lang, .nudge, .cover')) return false;
+        if (e.closest('.hero__pin') && !e.closest('.hero__text, .hq')) return false;
+        if (!e.matches(LANG_HIT) && !e.closest('.hq__l')) return false;
+        var c = getComputedStyle(e); return c.visibility !== 'hidden' && +c.opacity > .05;
+      });
+    });
+    /* pictures that ignore the pointer (the garland, the art) are not found by elementsFromPoint: test their boxes */
+    if (!hit) hit = $$('.page .wreath__img, .page .together__frame, .page .tl__vis, .page .fig').some(function (e) {
+      var q = e.getBoundingClientRect(); return q.width && q.right > r.left - m && q.left < r.right + m && q.bottom > r.top - m && q.top < r.bottom + m;
+    });
+    langBox.classList.toggle('is-aside', hit);
   }
   function watchScroll() { addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true }); onScroll(); }
   nudge.addEventListener('click', function (e) {
