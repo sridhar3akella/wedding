@@ -88,8 +88,8 @@
   /* the poem that crawls over the film (T.quotes, picked by W.quote): its lines in the guest's script, and where it is from */
   function renderQuote() {
     var Q = T.quotes && T.quotes[W.quote || 0], el = $('[data-quote]'); if (!Q || !el) return;
-    var P = L()[0], M = L().length > 1 || P === 'en' ? 'en' : P, lines = Q.lines[P] || Q.lines.en;
-    $('[data-quote-text]').innerHTML = lines.map(function (x) { return x ? '<span class="hq__l" lang="' + P + '">' + x + '</span>' : '<span class="hq__gap"></span>'; }).join('');
+    var P = L()[0], te = P === 'te' && Q.lines.te, lang = te ? 'te' : 'en', lines = te ? Q.lines.te : Q.lines.en;
+    $('[data-quote-text]').innerHTML = (!te && Q.label ? '<span class="hq__lbl" lang="en">' + Q.label + '</span>' : '') + lines.map(function (x) { return x ? '<span class="hq__l" lang="' + lang + '">' + x + '</span>' : '<span class="hq__gap"></span>'; }).join('');
     var cp = Q.cap && (Q.cap[P] || Q.cap.en); $('[data-quote-cap]').innerHTML = cp ? '<span lang="' + (Q.cap[P] ? P : 'en') + '">' + cp + '</span>' : '';
     crawlH = 0; lastQ = -1; if (typeof queueWalk === 'function') queueWalk();
   }
@@ -485,7 +485,7 @@
   }
   function settle(){
     if(finishing)return;finishing=true;clearTimeout(openingTimer);openTl=null;
-    filmReady=true;target=gate.currentTime;
+    filmReady=true;target=gate.currentTime;shown=target;
     if(!wordsIn){wordsIn=true;intro();}
     document.body.classList.remove('is-closed');document.body.classList.add('is-open');
     walkActive=true;updateWalk();
@@ -507,7 +507,7 @@
     if('scrollRestoration' in history)history.scrollRestoration='manual'; scrollTo(0,0); /* the cover sits at the top of the page */
     pin.classList.add('has-film');
     gate.poster=tall?'assets/intro/poster10-tall.jpg':'assets/intro/poster10-wide.jpg';
-    gate.src=tall?'assets/intro/film11-tall.mp4':'assets/intro/film11-wide.mp4';
+    gate.src=tall?'assets/intro/film11-tall.mp4':'assets/intro/film12-wide.mp4';
     gate.addEventListener('loadeddata',function(){cover.classList.add('has-gate');},{once:true});
     gate.load();
     bars(tall?'#a58c6c':'#a58c6c');
@@ -517,20 +517,16 @@
 
   /* ================================================================ the walk: scrolling carries you on through the courtyard to the passage, then to ivory */
   /* the film plays forward at a pace that chases the scroll (a native decode, smooth on iPhone); scrolling back seeks. Phones: playback is always 1x, only play/pause (no rate changes). */
+  /* the film is a paused frame that follows the finger exactly: every position is a seek, in both directions, and nothing plays on by itself after the finger stops */
+  var shown=FILM.stop; /* the film time of the frame actually on screen: the poem follows this, never the seek target */
   function chase(){
     chasing=0; if(!filmReady||!walkActive)return;
-    var d=target-gate.currentTime, keep=false;
-    if(d>.05&&!gate.ended){
-      var r=tall?1:Math.min(2,.7+d*1.3); if(Math.abs(gate.playbackRate-r)>.15)gate.playbackRate=r;
-      if(gate.paused){var pr=gate.play();if(pr&&pr.catch)pr.catch(function(){});}
-      keep=true;
-    } else if(d<-.06){ if(!gate.paused)gate.pause(); if(!gate.seeking){try{gate.currentTime=target;}catch(e){}} keep=true; }
-    else if(!gate.paused&&!gate.ended){ gate.pause(); }
-    if(keep||gate.seeking)chasing=requestAnimationFrame(chase);
+    if(!gate.paused)gate.pause();
+    if(!gate.seeking&&Math.abs(target-gate.currentTime)>.006){ try{gate.currentTime=target;}catch(e){} }
   }
   function smooth(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);}
   function clamp01(x){return Math.max(0,Math.min(1,x));}
-  var WALK0=.03, WALK1=.62; /* hero scroll progress: the film's walk runs from WALK0 to WALK1 (its last frame); the page fades to ivory from IV0 to IV1 */
+  var WALK0=0, WALK1=.62; /* hero scroll progress: the film's walk runs from WALK0 to WALK1 (its last frame); the page fades to ivory from IV0 to IV1 */
   var IV0=.66, IV1=.78;
   var hqEl=$('.hq'), crawl=$('.hq__crawl'), shade=$('.hq__shade'), vhC=0, travelC=0, hero0=0, pNow=0, ivNow=0;
   /* the layout is read once per size, never on every scroll frame */
@@ -540,7 +536,7 @@
   function paintCrawl(){
     if(!walkActive||!crawl)return;
     if(!vhC)measureHero();
-    var ft=filmReady?gate.currentTime:FILM.stop+clamp01((pNow-WALK0)/(WALK1-WALK0))*(END-FILM.stop);
+    var ft=filmReady?shown:FILM.stop+clamp01((pNow-WALK0)/(WALK1-WALK0))*(END-FILM.stop);
     var c=clamp01((ft-FILM.stop)/(END-.07-FILM.stop)); /* the chase stops within .05s of its target */
     if(!crawlH)crawlH=crawl.offsetHeight;
     var key=c.toFixed(4)+'|'+ivNow.toFixed(3);
@@ -554,23 +550,38 @@
     scrollFrame=0;if(!walkActive)return;
     if(!vhC)measureHero();
     var y=Math.max(0,scrollY-hero0), p=Math.min(1,y/travelC); pNow=p;
-    if(filmReady){ target=FILM.stop+clamp01((p-WALK0)/(WALK1-WALK0))*(END-FILM.stop); if(!chasing)chasing=requestAnimationFrame(chase); }
+    if(filmReady){ target=FILM.stop+clamp01((p-WALK0)/(WALK1-WALK0))*(END-FILM.stop); chase(); }
     var fade=Math.min(1,p/.09);
     txt.style.opacity=1-fade;veil.style.opacity=1-fade*.8;txt.style.transform='translateY('+(-24*fade)+'px)';
     if(cue)cue.style.opacity=(1-Math.min(1,p/.05))*.7;
     /* then the page fades to ivory for a moment: by the scroll, and never ahead of the film itself */
-    var a=smooth((p-IV0)/(IV1-IV0)), f=filmReady&&!gate.ended&&gate.currentTime<END-.1?smooth((gate.currentTime-6.2)/(END-.1-6.2)):1; ivNow=Math.min(a,f);
+    var a=smooth((p-IV0)/(IV1-IV0)), f=filmReady&&shown<END-.1?smooth((shown-6.2)/(END-.1-6.2)):1; ivNow=Math.min(a,f);
     ivory.style.opacity=ivNow;
     paintCrawl();
     bars(ivNow>=.99||scrollY>=hero0+travelC+vhC?'':'#a58c6c');
   }
-  ['pause','seeked','ended','timeupdate'].forEach(function(e){ gate.addEventListener(e,function(){ if(walkActive&&filmReady)paintCrawl(); }); }); /* the poem always lands where the frame on screen says */
+  gate.addEventListener('seeked',function(){ if(!walkActive||!filmReady)return; shown=gate.currentTime; paintCrawl(); queueWalk(); chase(); }); /* land on the newest target at once */ /* the poem always lands where the frame on screen says */
   if(window.ResizeObserver&&crawl)new ResizeObserver(function(){ crawlH=0; lastQ=-1; queueWalk(); }).observe(crawl); /* fonts arriving or a language switch change its height */
   function queueWalk(){if(!scrollFrame)scrollFrame=requestAnimationFrame(updateWalk);}
   addEventListener('scroll',queueWalk,{passive:true});
+  /* finger-exact scroll through the hero: while a gesture that starts inside the hero is down, the page moves only by the finger (1:1 with a small gain),
+     and when the finger lifts everything stops where it is: no momentum, no drift. Past the hero, native scrolling again. */
+  var GAIN=1.25, tY=0, sY=0, virt=false, touching=false;
+  function heroEnd(){ if(!vhC)measureHero(); return hero0+travelC; }
+  function drive(y){ scrollTo(0,Math.max(0,y)); updateWalk(); }
+  addEventListener('touchstart',function(e){ touching=true; if(!walkActive||e.touches.length!==1){virt=false;return;} tY=e.touches[0].clientY; sY=scrollY; virt=sY<heroEnd()-2; },{passive:true});
+  addEventListener('touchmove',function(e){ if(!virt||!walkActive)return; if(e.cancelable)e.preventDefault(); drive(sY+(tY-e.touches[0].clientY)*GAIN); },{passive:false});
+  function lift(){ touching=false; virt=false; }
+  addEventListener('touchend',lift,{passive:true}); addEventListener('touchcancel',lift,{passive:true});
+  addEventListener('wheel',function(e){
+    if(!walkActive||e.ctrlKey)return; var he=heroEnd();
+    if((e.deltaY>0&&scrollY<he-2)||(e.deltaY<0&&scrollY<=he+1&&scrollY>0)){ e.preventDefault(); drive(scrollY+e.deltaY*(e.deltaMode===1?16:1)); }
+  },{passive:false});
+  /* a native fling back up from the page must not carry on into the film */
+  var lastY=0; addEventListener('scroll',function(){ var he=vhC?hero0+travelC:0; if(walkActive&&!touching&&he&&lastY>=he&&scrollY<he-3&&scrollY<lastY-40)scrollTo(0,he); lastY=scrollY; },{passive:true});
   addEventListener('resize',function(){alignRibbon();measureHero();queueWalk();});
   /* the film's own frames also move the ivory (a flick of the thumb must not outrun it) */
-  if(gate&&gate.requestVideoFrameCallback){ (function vf(){ gate.requestVideoFrameCallback(function(){ if(walkActive&&filmReady){ paintCrawl(); if(gate.currentTime>6)queueWalk(); } vf(); }); })(); }
+  if(gate&&gate.requestVideoFrameCallback){ (function vf(){ gate.requestVideoFrameCallback(function(now,md){ if(walkActive&&filmReady){ if(md&&md.mediaTime!=null)shown=md.mediaTime; paintCrawl(); if(shown>6)queueWalk(); } vf(); }); })(); }
   /* the words come in slowly, while the film is still gliding to its stop */
   function intro(){
     var tl=G.timeline({defaults:{ease:'power2.out'}});

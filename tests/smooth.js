@@ -51,6 +51,11 @@ const stats = (m, label, note) => {
           const c = Math.max(0, Math.min(1, (v.currentTime - 2.5) / (6.9 - .07 - 2.5))), y = +/translate3d\(0px, (-?[\d.]+)px/.exec(cr.style.transform)[1], exp = vh * .98 + (-(cr.offsetHeight + vh * .04) - vh * .98) * c; return Math.abs(y - exp); });
         if (d > 2) fails++; console.log(`${label.padEnd(34)} poem vs film clock after settling: ${d.toFixed(2)}px off ${d > 2 ? 'FAIL' : 'PASS'}`);
       }
+      /* finger-exact: after the scroll stops (the end of every phase) nothing may move on by itself: not the page, not the film, and the film sits at the time its scroll position says */
+      { await p.waitForTimeout(150); const a = await p.evaluate(() => { const v = document.querySelector('video.gate'); return { y: scrollY, t: v.currentTime }; }); await p.waitForTimeout(900);
+        const b = await p.evaluate(([travel]) => { const v = document.querySelector('video.gate'), hero = document.querySelector('.hero'); const pp = Math.min(1, Math.max(0, (scrollY - hero.offsetTop) / travel)); return { y: scrollY, t: v.currentTime, paused: v.paused, want: 2.5 + Math.max(0, Math.min(1, pp / .62)) * (6.9 - 2.5) }; }, [travel]);
+        const drift = Math.abs(b.t - a.t) + Math.abs(b.y - a.y) / 1000, off = Math.abs(b.t - b.want); const bad2 = drift > .001 || !b.paused || off > .05; if (bad2) fails++;
+        console.log(`${label.padEnd(34)} ${name.slice(0, 2)} after the finger stops: moved ${(b.t - a.t).toFixed(3)}s / ${(b.y - a.y).toFixed(1)}px in 0.9s, film ${off.toFixed(3)}s from its scroll position ${bad2 ? 'FAIL' : 'PASS'}`); }
       /* only gaps that landed while the film had to move matter for the video; the rAF figure covers the whole run */
       const dropPct = r.total ? 100 * r.dropped / r.total : 0; const bad = dropPct > 2 && r.dropped >= 3; /* one frame of a 30-frame run is noise */ if (bad) fails++;
       stats(r, label + ' ' + name, `| dropped video frames ${r.dropped}/${r.total} (${dropPct.toFixed(1)}%)${bad ? ' FAIL' : ''}`);

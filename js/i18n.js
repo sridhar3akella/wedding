@@ -93,7 +93,10 @@ window.T = {
   /* 2026-12-15 round 3: Sridhar's own Telugu lines, written as he gave them (Latin letters, the same in every language), crawling over the film.
      An empty string is the pause between the two lines. W.quote in config.js picks an entry of T.quotes. The earlier poem (Kuruntokai 40) is in T.quotesKuruntokai. */
   quotes: [
-    { lines: (function () { var l = ['Parichayame..', 'paravasamai..', 'ninu naato kalipindi', '', 'Raasunde..', 'jarigindee..', 'ayinaa kalalaa undi']; return { en: l, te: l, hi: l }; })(), cap: null }
+    { lines: { en: ['Parichayame..', 'paravasamai..', 'ninu naato kalipindi', '', 'Raasunde..', 'jarigindee..', 'ayinaa kalalaa undi'],
+               te: ['పరిచయమే..', 'పరవశమై..', 'నిను నాతో కలిపింది', '', 'రాసుందే..', 'జరిగిందీ..', 'అయినా కలలా ఉంది'] },
+      /* 2026-12-15 round 4: English and Hindi show the lines in Latin letters under a "Telugu:" line; Telugu shows the same lines in Telugu script, no label */
+      label: 'Telugu:', cap: null }
   ],
   quotesKuruntokai: [
     { lines: {

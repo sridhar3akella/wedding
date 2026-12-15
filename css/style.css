@@ -816,3 +816,8 @@ html.hero-wait .hero .cue { animation: none; visibility: hidden; } /* its pulse 
 .hq__l, .hq__cap { text-shadow: none; }
 .hq__plane { transform-style: flat; }
 .hq__crawl { will-change: auto; }
+
+/* 2026-12-15 round 4: "Telugu:" label above the Latin lines (English, Hindi); Telugu script lines in the display face (the signature face has no Telugu glyphs) */
+.hq__lbl { display: block; margin: 0 0 .6em; font: italic 400 clamp(20px, 5.4vw, 26px)/1.2 var(--display); letter-spacing: .04em; color: #e6c98a; }
+.hq__l:lang(te) { font-family: var(--display); font-size: clamp(32px, 8.8vw, 44px); line-height: 1.45; margin: 0 0 .3em; }
+@media (min-width: 900px) { .hq__lbl { font-size: 28px; } .hq__l:lang(te) { font-size: clamp(34px, 3.2vw, 50px); } }
