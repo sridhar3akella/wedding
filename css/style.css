@@ -956,3 +956,49 @@ html[data-font="c"] .hero .names .n { font-size: clamp(70px, min(20vw, 11.5svh),
 .hq__l:lang(te) { text-shadow: 0 0 10px rgba(22, 11, 7, .72), 0 0 3px rgba(22, 11, 7, .55), 0 1px 1px rgba(22, 11, 7, .5); }
 .hq__lbl { font-weight: 400; text-shadow: 0 0 10px rgba(22, 11, 7, .72), 0 0 3px rgba(22, 11, 7, .55), 0 1px 1px rgba(22, 11, 7, .5); }
 @media (min-width: 900px) { .hq__l, .hq__l:lang(en) { font-size: clamp(44px, 4.2vw, 66px); } }
+/* the names in the chosen script: one line under both English names, in gold, with a small gold diamond between them */
+.hero .names .nat--line { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 14px; font: 400 clamp(20px, 5.6vw, 26px)/1.3 var(--display); letter-spacing: .02em; }
+.nat__sep { display: block; width: 5px; height: 5px; rotate: 45deg; background: #e6c98a; opacity: .85; }
+.hero .names .amp + .n:has(+ .nat--line) { margin-bottom: 0; }
+.hero .names .nat--line { margin-top: -4px; }
+html:lang(te) .hero .blessing { margin-bottom: 11px; }
+html:lang(te) .hero .names { margin-top: 41px; }
+html:lang(te) .hero .date { margin-top: 22px; }
+@media (min-aspect-ratio: 1/1) { .hero .names .nat--line { margin-top: -11px; } .hero .names:has(.nat--line) + .date { margin-top: 21px; } html:lang(te) .hero .names:has(.nat--line) + .date { margin-top: 26px; } }
+
+/* 2026-12-15 (Sridhar: "a lil more modern and way more beautiful"): the painting / real-us switch is a segmented capsule.
+   Both choices sit inside one slim ivory pill with a gold hairline; a plum thumb with a gold edge glides (with a soft spring) behind the chosen one. */
+.flip { position: relative; display: grid; width: max-content; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: stretch; gap: 0; padding: 4px; margin: 20px auto 0;
+  border: 0; border-radius: 999px; background: linear-gradient(180deg, rgba(255, 252, 245, .96), rgba(246, 237, 222, .96));
+  box-shadow: inset 0 0 0 1px rgba(196, 154, 76, .55), inset 0 1px 0 rgba(255, 255, 255, .9), 0 10px 24px -16px rgba(70, 30, 40, .55); }
+.flip__track { position: absolute; inset: 4px; width: auto; height: auto; border: 0; border-radius: 999px; background: none !important; pointer-events: none; }
+.flip__knob { top: 0; left: 0; width: 50%; height: 100%; border-radius: 999px;
+  background: linear-gradient(180deg, #93365f, #6f2448); box-shadow: inset 0 0 0 1px rgba(226, 194, 128, .9), inset 0 1px 0 rgba(255, 220, 235, .35), 0 6px 14px -6px rgba(90, 25, 55, .6);
+  transition: translate .6s cubic-bezier(.34, 1.36, .5, 1); }
+.flip[aria-checked="true"] .flip__knob { translate: 100% 0; }
+.flip__lab, .invite-sec .flip__lab { position: relative; z-index: 1; display: grid; place-items: center; padding: 9px 18px; white-space: nowrap;
+  font: italic 400 15px/1 var(--display); letter-spacing: .01em; text-transform: none; color: #7a6458; transition: color .45s var(--ease); }
+.flip__lab :lang(te), .flip__lab :lang(hi) { font: 400 14px/1.1 var(--text); }
+.flip__lab--a, .flip[aria-checked="true"] .flip__lab--b { color: #fff6e6; }
+.flip[aria-checked="true"] .flip__lab--a { color: #7a6458; }
+.flip:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.flip:focus-visible .flip__track { outline: 0; }
+@media (min-width: 900px) { .flip__lab, .invite-sec .flip__lab { font-size: 16px; padding: 10px 22px; } }
+.invite-sec .flip:not([aria-checked="true"]) .flip__lab--a, .invite-sec .flip[aria-checked="true"] .flip__lab--b { color: #fff6e6; }
+
+
+/* 2026-12-16: the painting / real us switch as a modern segmented pill: a frosted ivory capsule with a hairline gold edge, and one berry thumb that glides under the active word */
+.flip { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; gap: 0; width: max-content; max-width: 100%; margin: 20px auto 0; padding: 4px; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 252, 245, .86), rgba(250, 243, 230, .74)); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  box-shadow: 0 0 0 1px rgba(176, 133, 58, .42), inset 0 1px 0 rgba(255, 255, 255, .9), 0 10px 26px -12px rgba(92, 67, 57, .45); }
+.flip::before { content: ""; position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px;
+  background: linear-gradient(135deg, #a24d78 0%, #7d3358 55%, #67294a 100%); box-shadow: inset 0 0 0 1px rgba(224, 192, 120, .75), inset 0 1px 0 rgba(255, 255, 255, .28), 0 8px 16px -8px rgba(125, 51, 88, .7);
+  transition: translate .55s cubic-bezier(.5, 1.25, .35, 1); }
+.flip[aria-checked="true"]::before { translate: 100% 0; }
+.flip__track { display: none; }
+.flip .flip__lab { position: relative; z-index: 1; display: block; padding: 11px 20px; border-radius: 999px; text-align: center; white-space: nowrap; font: 500 10.5px/1.2 var(--label); letter-spacing: .22em; text-transform: uppercase; color: #8a7466; transition: color .4s; }
+.invite-sec .flip .flip__lab { color: #8a7466; }
+.invite-sec .flip .flip__lab--a, .invite-sec .flip[aria-checked="true"] .flip__lab--b { color: #fff8ea; }
+.invite-sec .flip[aria-checked="true"] .flip__lab--a { color: #8a7466; }
+.flip:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+.flip:focus-visible .flip__track { outline: 0; }
