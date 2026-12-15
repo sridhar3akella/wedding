@@ -8,6 +8,8 @@ window.WED = {
   /* which backend to use, decided by the address the site is opened on */
   env: /github\.io$/.test(location.hostname) || /^(localhost|127\.)/.test(location.hostname) ? 'staging' : 'live',
 
+  quote: 0, /* the verse written on the ivory after the film: 0 Mangalyam (the sacred thread), 1 Rigveda (one heart), 2 Saptapadi (seven steps) */
+
   muhurtham: '2027-02-21T00:00:00+05:30', /* countdown target; set the exact time once fixed */
 
   venues: {

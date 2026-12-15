@@ -12,13 +12,11 @@
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/bodoni-moda-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/intro/poster4-tall.jpg" as="image" media="(max-aspect-ratio: 1/1)">
-  <link rel="preload" href="assets/intro/poster3-wide.jpg" as="image" media="(min-aspect-ratio: 1/1)">
-  <link rel="preload" href="assets/art/ribbon.webp" as="image">
-  <link rel="preload" href="assets/intro/blur4-tall.jpg" as="image" media="(max-aspect-ratio: 1/1)">
-  <link rel="preload" href="assets/intro/blur3-wide.jpg" as="image" media="(min-aspect-ratio: 1/1)">
+  <link rel="preload" href="assets/intro/poster10-tall.jpg" as="image" media="(max-aspect-ratio: 1/1)">
+  <link rel="preload" href="assets/intro/poster10-wide.jpg" as="image" media="(min-aspect-ratio: 1/1)">
+  <link rel="preload" href="assets/art/ribbon/bow-1.webp" as="image">
   <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("hero-wait");</script>
-  <link rel="stylesheet" href="css/style.css?v=2612100170">
+  <link rel="stylesheet" href="css/style.css?v=2612151100">
 </head>
 <body class="is-closed">
 
@@ -26,10 +24,17 @@
   <div class="cover">
     <div class="house" aria-hidden="true"></div>
     <div class="gate__blur" aria-hidden="true"></div>
+    <!-- 2026-12-15: the ribbon sits small and faded on the doors, between the handles; on the tap it unties (bow, loosened, strand, tails) and falls away -->
     <div class="tie" aria-hidden="true">
-      <span class="tie__band"></span>
       <span class="tie__knot">
-        <img decoding="async" class="tie__bow" src="assets/art/ribbon.webp" alt="">
+        <span class="rb">
+          <img decoding="async" class="rb__s rb__bow1" src="assets/art/ribbon/bow-1.webp" alt="">
+          <img decoding="async" class="rb__s rb__bow2" src="assets/art/ribbon/bow-2.webp" alt="">
+          <img decoding="async" class="rb__s rb__bow3" src="assets/art/ribbon/bow-3.webp" alt="">
+          <img decoding="async" class="rb__s rb__loose" src="assets/art/ribbon/loose.webp" alt="">
+          <img decoding="async" class="rb__s rb__tail rb__tail--l" src="assets/art/ribbon/tail-l.webp" alt="">
+          <img decoding="async" class="rb__s rb__tail rb__tail--r" src="assets/art/ribbon/tail-r.webp" alt="">
+        </span>
         <span class="tag"><span class="tag__in" data-gate-for></span></span>
       </span>
     </div>
@@ -47,8 +52,6 @@
       <div class="hero__still" aria-hidden="true"></div>
       <!-- 2026-12-08 rev 4: the one film lives here from the start; the cover above is see-through, so nothing is swapped at the handoff -->
       <video class="gate gate--hero" muted playsinline preload="auto" aria-hidden="true"></video>
-      <div class="hero__end" aria-hidden="true"></div><!-- 2026-12-09: the last frame, softly blurred: the painting rises over it, not over cream -->
-      <img class="hero__pan" data-pan="assets/intro/end2-wide.webp" alt="" aria-hidden="true" decoding="async">
       
       <div class="hero__veil" aria-hidden="true"></div>
       <div class="hero__text">
@@ -58,7 +61,13 @@
         <p class="date" data-t="when"></p>
       </div>
       <span class="cue" aria-hidden="true"></span>
+      <!-- 2026-12-15: the film dissolves into warm ivory as you scroll; a blessing is written on it, line by line, before the painting -->
       <div class="hero__ivory" aria-hidden="true"></div>
+      <figure class="hq" data-quote>
+        <span class="hq__orn" aria-hidden="true"></span>
+        <blockquote class="hq__text" data-quote-text></blockquote>
+        <figcaption class="hq__cap" data-quote-cap></figcaption>
+      </figure>
      </div>
     </section>
 
@@ -191,10 +200,10 @@
   </div>
   <a class="nudge" href="#rsvp" aria-label="Reply to the invitation"><span class="nudge__q" data-nudge-q></span><span class="nudge__go" data-nudge-go></span></a>
 
-  <script src="js/config.js?v=2612090300"></script>
-  <script src="js/i18n.js?v=2612100170"></script>
+  <script src="js/config.js?v=2612151100"></script>
+  <script src="js/i18n.js?v=2612151100"></script>
   <script src="js/vendor/gsap.min.js?v=2612090300" defer></script>
   <script src="js/vendor/ScrollTrigger.min.js?v=2612090300" defer></script>
-  <script src="js/invite.js?v=2612100170" defer></script>
+  <script src="js/invite.js?v=2612151100" defer></script>
 </body>
 </html>
