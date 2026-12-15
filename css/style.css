@@ -965,3 +965,23 @@ html:lang(te) .hero .blessing { margin-bottom: 11px; }
 html:lang(te) .hero .names { margin-top: 41px; }
 html:lang(te) .hero .date { margin-top: 22px; }
 @media (min-aspect-ratio: 1/1) { .hero .names .nat--line { margin-top: -11px; } .hero .names:has(.nat--line) + .date { margin-top: 21px; } html:lang(te) .hero .names:has(.nat--line) + .date { margin-top: 26px; } }
+
+/* 2026-12-15 (Sridhar: "a lil more modern and way more beautiful"): the painting / real-us switch is a segmented capsule.
+   Both choices sit inside one slim ivory pill with a gold hairline; a plum thumb with a gold edge glides (with a soft spring) behind the chosen one. */
+.flip { position: relative; display: grid; width: max-content; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: stretch; gap: 0; padding: 4px; margin: 20px auto 0;
+  border: 0; border-radius: 999px; background: linear-gradient(180deg, rgba(255, 252, 245, .96), rgba(246, 237, 222, .96));
+  box-shadow: inset 0 0 0 1px rgba(196, 154, 76, .55), inset 0 1px 0 rgba(255, 255, 255, .9), 0 10px 24px -16px rgba(70, 30, 40, .55); }
+.flip__track { position: absolute; inset: 4px; width: auto; height: auto; border: 0; border-radius: 999px; background: none !important; pointer-events: none; }
+.flip__knob { top: 0; left: 0; width: 50%; height: 100%; border-radius: 999px;
+  background: linear-gradient(180deg, #93365f, #6f2448); box-shadow: inset 0 0 0 1px rgba(226, 194, 128, .9), inset 0 1px 0 rgba(255, 220, 235, .35), 0 6px 14px -6px rgba(90, 25, 55, .6);
+  transition: translate .6s cubic-bezier(.34, 1.36, .5, 1); }
+.flip[aria-checked="true"] .flip__knob { translate: 100% 0; }
+.flip__lab, .invite-sec .flip__lab { position: relative; z-index: 1; display: grid; place-items: center; padding: 9px 18px; white-space: nowrap;
+  font: italic 400 15px/1 var(--display); letter-spacing: .01em; text-transform: none; color: #7a6458; transition: color .45s var(--ease); }
+.flip__lab :lang(te), .flip__lab :lang(hi) { font: 400 14px/1.1 var(--text); }
+.flip__lab--a, .flip[aria-checked="true"] .flip__lab--b { color: #fff6e6; }
+.flip[aria-checked="true"] .flip__lab--a { color: #7a6458; }
+.flip:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.flip:focus-visible .flip__track { outline: 0; }
+@media (min-width: 900px) { .flip__lab, .invite-sec .flip__lab { font-size: 16px; padding: 10px 22px; } }
+.invite-sec .flip:not([aria-checked="true"]) .flip__lab--a, .invite-sec .flip[aria-checked="true"] .flip__lab--b { color: #fff6e6; }
