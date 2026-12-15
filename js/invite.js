@@ -613,7 +613,7 @@
     var y=Math.max(0,scrollY-hero0), p=Math.min(1,y/travelC); pNow=p;
     if(filmReady){ var wu=clamp01((p-WALK0)/(WALK1-WALK0)); target=FILM.stop+wu*(END-FILM.stop); if(seq.cv&&seqDraw(wu)){shown=target;} else chase(); }
     var fade=smooth(p/.055); /* the names are fully gone by film ~3.35s, before the first lyric */
-    put(txt,'opacity',(1-fade).toFixed(3));put(veil,'opacity',(1-fade*.8).toFixed(3));put(txt,'transform','translateY('+(-24*fade).toFixed(1)+'px)');
+    put(txt,'opacity',(1-fade).toFixed(3));put(veil,'opacity',(1-fade).toFixed(3));put(txt,'transform','translateY('+(-24*fade).toFixed(1)+'px)');
     if(cue)put(cue,'opacity',((1-Math.min(1,p/.0625))*.7).toFixed(3));
     /* then the page fades to ivory for a moment: by the scroll, and never ahead of the film itself */
     var a=smooth((p-IV0)/(IV1-IV0)), f=filmReady&&shown<END-.02?smooth((shown-7.55)/(END-.02-7.55)):1; ivNow=Math.min(a,f);
@@ -630,9 +630,14 @@
   var GAIN=1.25, tY=0, sY=0, virt=false, touching=false;
   function heroEnd(){ if(!vhC)measureHero(); return hero0+travelC; }
   function drive(y){ scrollTo(0,Math.max(0,y)); updateWalk(); }
-  addEventListener('touchstart',function(e){ touching=true; if(!walkActive||e.touches.length!==1){virt=false;return;} tY=e.touches[0].clientY; sY=scrollY; virt=sY<heroEnd()-2; },{passive:true});
-  addEventListener('touchmove',function(e){ if(!virt||!walkActive)return; if(e.cancelable)e.preventDefault(); drive(sY+(tY-e.touches[0].clientY)*GAIN); },{passive:false});
-  function lift(){ touching=false; virt=false; }
+  addEventListener('touchstart',function(e){ touching=true; cancelAnimationFrame(glideRaf); vel=[]; if(!walkActive||e.touches.length!==1){virt=false;return;} tY=e.touches[0].clientY; sY=scrollY; virt=sY<heroEnd()-2; },{passive:true});
+  addEventListener('touchmove',function(e){ if(!virt||!walkActive)return; if(e.cancelable)e.preventDefault(); var ny=sY+(tY-e.touches[0].clientY)*GAIN; drive(ny); var tn=performance.now(); vel.push({t:tn,y:ny}); while(vel.length>1&&tn-vel[0].t>80)vel.shift(); },{passive:false});
+  /* a small, quick glide after the finger lifts (about 5% looseness): the last velocity decays with a ~90ms time constant, a few dozen pixels at most, then it is still. Never drift. */
+  var vel=[], glideRaf=0;
+  function glide(v0){ cancelAnimationFrame(glideRaf); var t0=performance.now(), last=t0, y=scrollY, vmax=Math.min(Math.abs(v0),1400)*(v0<0?-1:1), end=heroEnd();
+    (function step(now){ var dt=Math.min(40,now-last)/1000; last=now; var v=vmax*Math.exp(-(now-t0)/90); if(Math.abs(v)<18||touching){ return; } y=Math.max(0,Math.min(end,y+v*dt)); drive(y); glideRaf=requestAnimationFrame(step); })(t0); }
+  function lift(){ var wasVirt=virt; touching=false; virt=false;
+    if(wasVirt&&vel.length>1){ var a=vel[0], b=vel[vel.length-1], dt=b.t-a.t; if(dt>10&&performance.now()-b.t<60)glide((b.y-a.y)/dt*1000); } vel=[]; }
   addEventListener('touchend',lift,{passive:true}); addEventListener('touchcancel',lift,{passive:true});
   addEventListener('wheel',function(e){
     if(!walkActive||e.ctrlKey)return; var he=heroEnd();
