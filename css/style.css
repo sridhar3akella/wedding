@@ -804,3 +804,15 @@ html.hero-wait .hero .cue { animation: none; visibility: hidden; } /* its pulse 
 }
 /* no mask on the crawl layer: a masked layer over the playing video cost the laptop video a third of its frames at 4x CPU */
 .hq { -webkit-mask-image: none !important; mask-image: none !important; }
+
+/* 2026-12-15 round 3: the poem is Sridhar's own Telugu lines, in the names' script (Latin letters), crawling in lockstep with the film */
+.hero { height: 320svh; }
+.hq__gap { display: block; height: 1.1em; }
+.hq__l, .hq__l:lang(te), .hq__l:lang(hi) { font: 400 clamp(36px, 10.4vw, 50px)/1.3 var(--sig); margin: 0 0 .25em; }
+.hq__orn { display: none; }
+.hq__cap:empty { display: none; }
+@media (min-width: 900px) { .hq__l, .hq__l:lang(te), .hq__l:lang(hi) { font-size: clamp(50px, 4.8vw, 76px); } }
+/* cheaper to composite over the playing video: no blurred shadow on the crawl (the dark shade carries legibility), flat plane */
+.hq__l, .hq__cap { text-shadow: none; }
+.hq__plane { transform-style: flat; }
+.hq__crawl { will-change: auto; }

@@ -113,7 +113,6 @@ function measurePage(scope) {
     const still3 = await p.addStyleTag({ content: STILL }); await p.waitForTimeout(50);
     const verse = await p.evaluate(measurePage, '.hq');
     verse.forEach(x => add(W, 'verse', x.el, x.off));
-    add(W, 'verse', '.hq orn vs screen', await p.evaluate(() => { const r = document.querySelector('.hq__orn').getBoundingClientRect(); return r.left + r.width / 2 - innerWidth / 2; }));
     add(W, 'verse', '.hq text block vs screen', await p.evaluate(() => { const r = document.querySelector('.hq__text').getBoundingClientRect(); return r.left + r.width / 2 - innerWidth / 2; }));
     await still3.evaluate(s => s.remove());
     /* ---- the rest of the page: scroll through so every reveal has played, then measure at rest */

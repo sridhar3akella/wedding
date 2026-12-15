@@ -90,11 +90,12 @@ window.T = {
      sk = the verse in each script (two lines, "|" breaks them); en = its sound in Latin letters; mean = what it says; cap = where it is from.
      Telugu and Hindi meanings are drafts: have a family elder read them once. */
 
-  /* 2026-12-15 round 2 (Sridhar: "something else profound", and it crawls like the Star Wars opening over the film, in the names' script).
-     Kuruntokai 40, a Sangam-era Tamil love poem, some 2,000 years old: two strangers whose families are nothing to each other, and whose hearts
-     mingle like rain falling on red earth. English is a plain rendering of the poem; Telugu and Hindi are drafts: have a family elder read them once.
-     W.quote in config.js picks an entry of T.quotes. */
+  /* 2026-12-15 round 3: Sridhar's own Telugu lines, written as he gave them (Latin letters, the same in every language), crawling over the film.
+     An empty string is the pause between the two lines. W.quote in config.js picks an entry of T.quotes. The earlier poem (Kuruntokai 40) is in T.quotesKuruntokai. */
   quotes: [
+    { lines: (function () { var l = ['Parichayame..', 'paravasamai..', 'ninu naato kalipindi', '', 'Raasunde..', 'jarigindee..', 'ayinaa kalalaa undi']; return { en: l, te: l, hi: l }; })(), cap: null }
+  ],
+  quotesKuruntokai: [
     { lines: {
         en: ['What is my mother to yours?', 'What is my father to yours?', 'How did you and I ever meet?', 'And yet, in love,', 'our hearts have mingled', 'like rain on red earth.'],
         te: ['నా తల్లి నీకేమవుతుంది?', 'నా తండ్రి నీకేమవుతాడు?', 'మనం ఎలా కలిశామో?', 'అయినా ప్రేమలో', 'మన హృదయాలు కలిసిపోయాయి,', 'ఎర్రమట్టిపై వాన నీళ్లలా.'],
