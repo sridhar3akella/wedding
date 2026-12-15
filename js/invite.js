@@ -397,7 +397,7 @@
   var tall=matchMedia('(max-aspect-ratio: 1/1)').matches, cut=tall?'tall':'wide';
   /* the doors' handles in each cut, in video pixels (the cuts are centred on the doors); stop = where the film holds as the hero */
   var FILM={ tall:{ w:720, h:1440, x:360, y:800, door:250, stop:3.0 }, wide:{ w:1416, h:1080, x:708, y:600, door:185, stop:3.0 } }[cut];
-  var END=7.416; /* film14: 24fps; the walk is film 3.0s to 7.416s (107 frames) */
+  var END=7.958, PEND=7.25; /* film14/15: 24fps, 8.0s; the walk is film 3.0s to the last frame 7.958s (120 frames), so the film's own bloom to ivory (7.25s on) plays in full. The poem is done by PEND. */
   var walkActive=false, target=FILM.stop, scrollFrame=0, openingTimer=0, loadTimer=0, chasing=0, lastQ=-1, crawlH=0, G0=null;
   /* Safari tints its bars from the page colour: match the film while it is on screen, then the cream */
   var barsNow='';
@@ -509,7 +509,7 @@
     if('scrollRestoration' in history)history.scrollRestoration='manual'; scrollTo(0,0); /* the cover sits at the top of the page */
     pin.classList.add('has-film');
     gate.poster=tall?'assets/intro/poster14-tall.jpg':'assets/intro/poster14-wide.jpg';
-    gate.src=tall?'assets/intro/film14-tall.mp4':'assets/intro/film14-wide.mp4';
+    gate.src=tall?'assets/intro/film14-tall.mp4':'assets/intro/film15-wide.mp4';
     gate.addEventListener('loadeddata',function(){cover.classList.add('has-gate');seqLoad();},{once:true});
     gate.load();
     bars(tall?'#a58c6c':'#a58c6c');
@@ -521,7 +521,7 @@
   /* the film plays forward at a pace that chases the scroll (a native decode, smooth on iPhone); scrolling back seeks. Phones: playback is always 1x, only play/pause (no rate changes). */
   /* PHONES: the walk (film 2.5s to the end) is a preloaded frame sequence of small WebP frames, decoded to ImageBitmaps and drawn to a canvas straight from the scroll
      position: no video seeking at all (iOS Safari cannot scrub an mp4 smoothly). Neighbouring frames are cross-faded, so 24 source frames read as a continuous 60fps move. */
-  var seq={ n:107, dir:'assets/intro/walk2-tall/', bm:[], loaded:0, on:false, cv:null, cx:null, started:false, key:'', cw:0, ch:0 };
+  var seq={ n:120, dir:'assets/intro/walk2-tall/', bm:[], loaded:0, on:false, cv:null, cx:null, started:false, key:'', cw:0, ch:0 };
   function loadOne(u){ return fetch(u).then(function(r){return r.blob();}).then(function(b){return createImageBitmap(b);}).catch(function(){ return new Promise(function(res,rej){ var im=new Image(); im.onload=function(){ createImageBitmap(im).then(res,rej); }; im.onerror=rej; im.src=u; }); }); }
   function seqLoad(){
     if(!tall||W.seqWalk===false||seq.started||!window.createImageBitmap||!window.fetch)return; seq.started=true;
@@ -580,8 +580,8 @@
   function smooth(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);}
   function clamp01(x){return Math.max(0,Math.min(1,x));}
   var WALK0=0, WALK1=.773; /* hero scroll progress: the film's walk runs from WALK0 to WALK1 (its last frame); the page fades to ivory from IV0 to IV1 */
-  var IV0=.824, IV1=.977; /* hero is 276svh: walk ends at 136svh, ivory full at 172svh, and the next section follows straight away */
-  var hqEl=$('.hq'), crawl=$('.hq__crawl'), shade=$('.hq__shade'), vhC=0, vwC=0, travelC=0, hero0=0, pNow=0, ivNow=0;
+  var IV0=.80, IV1=.965; /* hero is 276svh: walk ends at 136svh, ivory full at 172svh, and the next section follows straight away */
+  var hqEl=$('.hq'), plane=$('.hq__plane'), crawl=$('.hq__crawl'), shade=$('.hq__shade'), vhC=0, vwC=0, travelC=0, hero0=0, pNow=0, ivNow=0;
   /* the layout is read once per size, never on every scroll frame */
   function measureHero(){ vwC=pin.offsetWidth||innerWidth; vhC=pin.offsetHeight||innerHeight; travelC=Math.max(1,hero.offsetHeight-vhC); hero0=hero.offsetTop; crawlH=0; lastQ=-1; }
   /* the poem is driven by the film's own clock (the frame on screen), never by the scroll or a timer of its own: it enters as the film starts to walk and
@@ -590,14 +590,21 @@
     if(!walkActive||!crawl)return;
     if(!vhC)measureHero();
     var ft=filmReady?shown:FILM.stop+clamp01((pNow-WALK0)/(WALK1-WALK0))*(END-FILM.stop);
-    var c=clamp01((ft-FILM.stop)/(END-.07-FILM.stop)); /* the chase stops within .05s of its target */
+    var c=clamp01((ft-FILM.stop)/(PEND-FILM.stop)); /* the poem runs from the stop to PEND; the film's own bloom follows */
     if(!crawlH)crawlH=crawl.offsetHeight;
-    var key=c.toFixed(4)+'|'+ivNow.toFixed(3);
+    var key=c.toFixed(4)+'|'+ft.toFixed(2)+'|'+ivNow.toFixed(3);
     if(key===lastQ)return; lastQ=key;
-    var start=vhC*.98, end=-(crawlH+vhC*.04);
-    crawl.style.transform='translate3d(0,'+(start+(end-start)*c).toFixed(1)+'px,0)';
-    put(hqEl,'visibility',(c<=0||c>=1)?'hidden':'visible');
-    put(shade,'opacity',(smooth(c/.12)*(1-ivNow)).toFixed(3)); /* a dark shade under it keeps it readable over the bright passage */
+    /* it rises from the floor, DWELLS in the dark roof band (where it reads best, clear of the doorway), then drifts out through the top. Three eased legs. */
+    var y0=vhC*.98, yR=vhC*.06, yD=vhC*.0, yE=-(crawlH+vhC*.04), y, tilt;
+    if(c<.46){ var u=smooth(c/.46); y=y0+(yR-y0)*(1-Math.pow(1-u,1.6)); tilt=40-26*u; }  /* up from the floor, easing in as it arrives */
+    else if(c<.80){ var v=(c-.46)/.34; y=yR+(yD-yR)*v; tilt=14-2*v; }                    /* the dwell: nearly still, a slow drift */
+    else { var w=(c-.80)/.20; y=yD+(yE-yD)*w*w; tilt=12+10*w; }                             /* away through the top, gathering pace */
+    crawl.style.transform='translate3d(0,'+y.toFixed(1)+'px,0)';
+    plane.style.transform='rotateX('+tilt.toFixed(1)+'deg)';
+    /* the dark shade under it follows the FILM, not the poem: it arrives with the poem and lifts as the film blooms, so the picture brightens once, smoothly */
+    var sh=smooth(c/.12)*(1-smooth((ft-7.0)/(7.8-7.0)));
+    put(shade,'opacity',sh.toFixed(3));
+    put(hqEl,'visibility',(c<=0||(c>=1&&sh<.004))?'hidden':'visible');
   }
   function updateWalk(){
     scrollFrame=0;if(!walkActive)return;
@@ -608,7 +615,7 @@
     put(txt,'opacity',(1-fade).toFixed(3));put(veil,'opacity',(1-fade*.8).toFixed(3));put(txt,'transform','translateY('+(-24*fade).toFixed(1)+'px)');
     if(cue)put(cue,'opacity',((1-Math.min(1,p/.0625))*.7).toFixed(3));
     /* then the page fades to ivory for a moment: by the scroll, and never ahead of the film itself */
-    var a=smooth((p-IV0)/(IV1-IV0)), f=filmReady&&shown<END-.1?smooth((shown-6.6)/(END-.1-6.6)):1; ivNow=Math.min(a,f);
+    var a=smooth((p-IV0)/(IV1-IV0)), f=filmReady&&shown<END-.02?smooth((shown-7.55)/(END-.02-7.55)):1; ivNow=Math.min(a,f);
     put(ivory,'opacity',ivNow.toFixed(3));
     paintCrawl();
     bars(ivNow>=.99||scrollY>=hero0+travelC+vhC?'':'#a58c6c');

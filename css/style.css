@@ -800,7 +800,7 @@ html.hero-wait .hero .cue { animation: none; visibility: hidden; } /* its pulse 
 @media (prefers-reduced-motion: reduce) {
   .hero { height: auto; }
   .hq { position: relative; inset: auto; display: block; visibility: visible; perspective: none; width: calc(100% + 36px); margin: 40px -18px 0; padding: 56px 28px; overflow: visible; -webkit-mask-image: none; mask-image: none; background: #2a1a16; }
-  .hq__shade { display: none; } .hq__plane { position: static; transform: none; } .hq__crawl { position: static; width: auto; margin: 0 auto; max-width: 560px; transform: none !important; }
+  .hq__shade { display: none; } .hq__plane { position: static; transform: none !important; } .hq__crawl { position: static; width: auto; margin: 0 auto; max-width: 560px; transform: none !important; }
 }
 /* no mask on the crawl layer: a masked layer over the playing video cost the laptop video a third of its frames at 4x CPU */
 .hq { -webkit-mask-image: none !important; mask-image: none !important; }
@@ -828,3 +828,10 @@ html.hero-wait .hero .cue { animation: none; visibility: hidden; } /* its pulse 
 /* round 7: the phone walk is a stack of pre-decoded frames; only the one or two in view are visible */
 .walkimgs { overflow: hidden; }
 .walkf { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; visibility: hidden; opacity: 0; pointer-events: none; }
+
+/* round 8: heavier script (faux-bold plus a hairline stroke, so it holds up over the wood), and the "(Telugu)" line set apart with a gold hairline */
+.hq__l, .hq__l:lang(en) { font-weight: 700; -webkit-text-stroke: .45px currentColor; paint-order: stroke fill; }
+.hq__l:lang(te) { font-weight: 600; -webkit-text-stroke: 0; }
+.hq__lbl { position: relative; margin: 1.3em 0 0; padding-top: 1em; font: italic 500 clamp(21px, 5.8vw, 27px)/1.2 var(--display); letter-spacing: .06em; color: #f1dca4; }
+.hq__lbl::before { content: ""; position: absolute; left: 50%; top: 0; width: 34px; height: 1px; margin-left: -17px; background: linear-gradient(90deg, transparent, #e6c98a, transparent); }
+@media (min-width: 900px) { .hq__lbl { font-size: 30px; } .hq__lbl::before { width: 48px; margin-left: -24px; } }
