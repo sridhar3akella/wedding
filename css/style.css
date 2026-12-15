@@ -985,3 +985,22 @@ html:lang(te) .hero .date { margin-top: 22px; }
 .flip:focus-visible .flip__track { outline: 0; }
 @media (min-width: 900px) { .flip__lab, .invite-sec .flip__lab { font-size: 16px; padding: 10px 22px; } }
 .invite-sec .flip:not([aria-checked="true"]) .flip__lab--a, .invite-sec .flip[aria-checked="true"] .flip__lab--b { color: #fff6e6; }
+
+/* 2026-12-16 (Sridhar: "a touch higher, all of it, and the gaps a tad more"): ink rhythm 20 / 42 / 22 / 22 / 42px; block bottom 15% of the visible height above the edge (12% landscape) */
+.hero__pin { padding-bottom: calc(100lvh - 100svh + 15svh); }
+.hero .blessing { margin-bottom: 9px; }
+.hero .names { margin-top: 45px; }
+.hero .names .n:first-child { margin-bottom: -.023em; }
+.hero .names .amp + .n { margin-top: .301em; }
+.hero .date { margin-top: 25px; }
+.hero .names .nat--line { margin-top: 0; }
+html:lang(te) .hero .blessing { margin-bottom: 15px; }
+html:lang(te) .hero .names { margin-top: 49px; }
+html:lang(te) .hero .date { margin-top: 30px; }
+@media (min-aspect-ratio: 1/1) {
+  .hero__pin { padding-bottom: calc(100lvh - 100svh + 12svh); }
+  .hero .names { margin-top: 48px; } .hero .names .n:first-child { margin-bottom: -.11em; } .hero .names .amp + .n { margin-top: .226em; } .hero .date { margin-top: 20px; }
+  .hero .names .nat--line { margin-top: -7px; } .hero .names:has(.nat--line) + .date { margin-top: 29px; } html:lang(te) .hero .names:has(.nat--line) + .date { margin-top: 34px; }
+}
+.hero .names:has(.nat--line) + .date { margin-top: 31px; }
+html:lang(te) .hero .names:has(.nat--line) + .date { margin-top: 36px; }
