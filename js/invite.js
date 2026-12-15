@@ -397,7 +397,7 @@
   var tall=matchMedia('(max-aspect-ratio: 1/1)').matches, cut=tall?'tall':'wide';
   /* the doors' handles in each cut, in video pixels (the cuts are centred on the doors); stop = where the film holds as the hero */
   var FILM={ tall:{ w:720, h:1440, x:360, y:800, door:250, stop:3.0 }, wide:{ w:1416, h:1080, x:708, y:600, door:185, stop:3.0 } }[cut];
-  var END=7.958, PEND=7.25; /* film14/15: 24fps, 8.0s; the walk is film 3.0s to the last frame 7.958s (120 frames), so the film's own bloom to ivory (7.25s on) plays in full. The poem is done by PEND. */
+  var END=7.958, PEND=7.25, POEM0=3.6; /* film14/15: 24fps, 8.0s; the walk is film 3.0s to the last frame 7.958s (120 frames), so the film's own bloom to ivory (7.25s on) plays in full. The poem is done by PEND. */
   var walkActive=false, target=FILM.stop, scrollFrame=0, openingTimer=0, loadTimer=0, chasing=0, lastQ=-1, crawlH=0, G0=null;
   /* Safari tints its bars from the page colour: match the film while it is on screen, then the cream */
   var barsNow='';
@@ -521,7 +521,7 @@
   /* the film plays forward at a pace that chases the scroll (a native decode, smooth on iPhone); scrolling back seeks. Phones: playback is always 1x, only play/pause (no rate changes). */
   /* PHONES: the walk (film 2.5s to the end) is a preloaded frame sequence of small WebP frames, decoded to ImageBitmaps and drawn to a canvas straight from the scroll
      position: no video seeking at all (iOS Safari cannot scrub an mp4 smoothly). Neighbouring frames are cross-faded, so 24 source frames read as a continuous 60fps move. */
-  var seq={ n:120, dir:'assets/intro/walk2-tall/', bm:[], loaded:0, on:false, cv:null, cx:null, started:false, key:'', cw:0, ch:0 };
+  var seq={ n:120, dir:'assets/intro/walk3-tall/', bm:[], loaded:0, on:false, cv:null, cx:null, started:false, key:'', cw:0, ch:0 };
   function loadOne(u){ return fetch(u).then(function(r){return r.blob();}).then(function(b){return createImageBitmap(b);}).catch(function(){ return new Promise(function(res,rej){ var im=new Image(); im.onload=function(){ createImageBitmap(im).then(res,rej); }; im.onerror=rej; im.src=u; }); }); }
   function seqLoad(){
     if(!tall||W.seqWalk===false||seq.started||!window.createImageBitmap||!window.fetch)return; seq.started=true;
@@ -545,7 +545,7 @@
   function seqShow(u){
     var bm=seq.bm; if(!bm[0])return false;
     var x=clamp01(u)*(seq.n-1), i=Math.floor(x), f=x-i; if(i>=seq.n-1){i=seq.n-1;f=0;}
-    var a=bm[i]; for(var k=i;!a&&k>0;)a=bm[--k]; var b=f>.02&&!window.__nb?bm[i+1]:null;
+    var a=bm[i]; for(var k=i;!a&&k>0;)a=bm[--k]; var b=null; /* no cross-fade: blending two frames double-exposes the leaves in motion, which read as grain */
     var key=i+'|'+(b?f.toFixed(2):0)+'|'+(a===bm[i]?1:0); if(key===seq.key&&seq.loaded>=seq.n)return true; seq.key=key;
     if(seq.ca&&seq.ca!==a&&seq.ca!==b){ seq.ca.style.visibility='hidden'; } if(seq.cb&&seq.cb!==a&&seq.cb!==b){ seq.cb.style.visibility='hidden'; seq.cb.style.opacity=0; }
     a.style.opacity=1; a.style.visibility='visible'; seq.ca=a;
@@ -590,7 +590,7 @@
     if(!walkActive||!crawl)return;
     if(!vhC)measureHero();
     var ft=filmReady?shown:FILM.stop+clamp01((pNow-WALK0)/(WALK1-WALK0))*(END-FILM.stop);
-    var c=clamp01((ft-FILM.stop)/(PEND-FILM.stop)); /* the poem runs from the stop to PEND; the film's own bloom follows */
+    var c=clamp01((ft-POEM0)/(PEND-POEM0)); /* the poem runs from POEM0 (the names are gone) to PEND; the film's own bloom follows */
     if(!crawlH)crawlH=crawl.offsetHeight;
     var key=c.toFixed(4)+'|'+ft.toFixed(2)+'|'+ivNow.toFixed(3);
     if(key===lastQ)return; lastQ=key;
@@ -599,6 +599,7 @@
     if(c<.46){ var u=smooth(c/.46); y=y0+(yR-y0)*(1-Math.pow(1-u,1.6)); tilt=40-26*u; }  /* up from the floor, easing in as it arrives */
     else if(c<.80){ var v=(c-.46)/.34; y=yR+(yD-yR)*v; tilt=14-2*v; }                    /* the dwell: nearly still, a slow drift */
     else { var w=(c-.80)/.20; y=yD+(yE-yD)*w*w; tilt=12+10*w; }                             /* away through the top, gathering pace */
+    put(crawl,'opacity',smooth(c/.1).toFixed(3)); /* it fades in as it rises, never popping up through the names */
     crawl.style.transform='translate3d(0,'+y.toFixed(1)+'px,0)';
     plane.style.transform='rotateX('+tilt.toFixed(1)+'deg)';
     /* the dark shade under it follows the FILM, not the poem: it arrives with the poem and lifts as the film blooms, so the picture brightens once, smoothly */
@@ -611,7 +612,7 @@
     if(!vhC)measureHero();
     var y=Math.max(0,scrollY-hero0), p=Math.min(1,y/travelC); pNow=p;
     if(filmReady){ var wu=clamp01((p-WALK0)/(WALK1-WALK0)); target=FILM.stop+wu*(END-FILM.stop); if(seq.cv&&seqDraw(wu)){shown=target;} else chase(); }
-    var fade=Math.min(1,p/.1125);
+    var fade=smooth(p/.055); /* the names are fully gone by film ~3.35s, before the first lyric */
     put(txt,'opacity',(1-fade).toFixed(3));put(veil,'opacity',(1-fade*.8).toFixed(3));put(txt,'transform','translateY('+(-24*fade).toFixed(1)+'px)');
     if(cue)put(cue,'opacity',((1-Math.min(1,p/.0625))*.7).toFixed(3));
     /* then the page fades to ivory for a moment: by the scroll, and never ahead of the film itself */
