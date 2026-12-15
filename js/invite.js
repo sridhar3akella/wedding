@@ -347,11 +347,14 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, innerWidth, innerHeight);
     var ko = keepOut(); ctx.save();
     if (ko.length) { ctx.beginPath(); ctx.rect(0, 0, innerWidth, innerHeight); for (var j = 0; j < ko.length; j++) ctx.rect(ko[j].left - 6, ko[j].top - 4, ko[j].width + 12, ko[j].height + 8); ctx.clip('evenodd'); }
+    /* 2026-12-16: petals feel the scroll. They are carried part of the way with the page, a fast flick gives them a sideways gust and a spin, and when the finger stops they simply fall again */
+    var sd = scrollPend; scrollPend = 0; var gust = Math.max(-6, Math.min(6, sd * .05));
     for (var i = parts.length - 1; i >= 0; i--) {
       var p = parts[i];
       p.vy = Math.min(p.vy + .09, 1.8 + p.s * 1.2); p.vx *= .985; p.w += .05;
+      if (sd) { p.y -= sd * (.35 + p.s * .25); p.vx += gust * (p.w % 2 < 1 ? .05 : -.05) * p.s; p.r += gust * .02; p.w += Math.abs(gust) * .04; }
       p.x += p.vx + Math.sin(p.w) * .7; p.y += p.vy; p.r += p.vr;
-      if (p.y > innerHeight + 30) { parts.splice(i, 1); continue; }
+      if (p.y > innerHeight + 30 || p.y < -innerHeight * 1.6) { parts.splice(i, 1); continue; }
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.scale(p.s, p.s * (.65 + .35 * Math.cos(p.w * 1.6))); ctx.fillStyle = p.c;
       if (p.k === 0) {
         for (var q = 0; q < 5; q++) { ctx.rotate(1.2566); ctx.beginPath(); ctx.ellipse(0, -3.6, 1.9, 3.4, 0, 0, 6.29); ctx.fill(); }
@@ -364,6 +367,37 @@
     raf = parts.length ? requestAnimationFrame(tick) : 0;
     if (!raf) ctx.clearRect(0, 0, innerWidth, innerHeight);
   }
+
+  /* scroll petals: below the hero, scrolling lets a few petals lift in from the edge the page is moving towards (and fall back once the finger stops), more for a faster scroll, never when still (capped, so the page never gets busy) */
+  var scrollPend = 0, lastSY = scrollY, scrollPetals = 0, heroEl = document.querySelector('.hero'), fxHeroEnd = 1e9;
+  function fxHeroEndAt() { fxHeroEnd = heroEl ? heroEl.offsetTop + heroEl.offsetHeight : 0; } /* read once, not on every scroll tick: the walk must stay cheap */
+  addEventListener('load', fxHeroEndAt); addEventListener('resize', fxHeroEndAt); setTimeout(fxHeroEndAt, 3000);
+  addEventListener('scroll', function () {
+    var y = scrollY, d = y - lastSY; lastSY = y; if (!d || reduce) return;
+    if (parts.length) { scrollPend += d; go(); }
+    if (!heroEl || document.body.classList.contains('is-closed')) return;
+    if (y + innerHeight * .2 < fxHeroEnd) return;
+    scrollPetals += Math.abs(d);
+    var gap = matchMedia('(max-aspect-ratio: 1/1)').matches ? 300 : 420, live = 0;
+    for (var i = 0; i < parts.length; i++) if (parts[i].sc) live++;
+    while (scrollPetals > gap) { scrollPetals -= gap; if (live >= 9) continue; live++;
+      var q = d > 0 ? make(Math.random() * innerWidth, innerHeight + 12, (Math.random() - .5) * .8, -1.6 - Math.random()) : make(Math.random() * innerWidth, -14, (Math.random() - .5) * .6, .6 + Math.random() * .8); q.sc = 1; q.s *= .85; parts.push(q); go(); }
+  }, { passive: true });
+
+  /* ================================================================ soft depth: the painting, the garland and the night scene drift a little slower than the words as the page scrolls (only on the y axis, at rest when centred on screen) */
+  (function () {
+    if (reduce) return;
+    var D = [['.together__frame', .07, 18], ['.wreath__img', .06, 14], ['.night__art', .05, 12]].map(function (a) { return { e: $(a[0]), k: a[1], m: a[2], v: '' }; }).filter(function (o) { return o.e; });
+    var on = false;
+    function step() {
+      on = false; var h = innerHeight;
+      for (var i = 0; i < D.length; i++) { var o = D[i], r = o.e.getBoundingClientRect(), v = '0px';
+        if (r.bottom > -100 && r.top < h + 100) { var d = (r.top - (o.e.style.translate ? parseFloat(o.e.style.translate.split(' ')[1]) || 0 : 0)) + r.height / 2 - h / 2; v = Math.max(-o.m, Math.min(o.m, -d * o.k)).toFixed(1) + 'px'; }
+        if (v !== o.v) { o.v = v; o.e.style.translate = '0 ' + v; } }
+    }
+    addEventListener('scroll', function () { if (!on && scrollY + innerHeight + 100 > fxHeroEnd) { on = true; requestAnimationFrame(step); } }, { passive: true }); /* nothing is read while the entrance walk plays */
+    addEventListener('resize', step); step();
+  })();
 
   /* ================================================================ centred letter-spaced text */
   /* letter-spacing adds space after every letter, the last one on each line too, so centred spaced capitals sit left of centre by half a letter-space.
