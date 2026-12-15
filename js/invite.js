@@ -62,9 +62,11 @@
     var names = $('[data-names]');
     names.classList.toggle('names--native', P !== 'en' && !two);
     names.innerHTML = (P === 'en' || two)
-      ? '<span class="n" lang="en">' + chars('Sridhar') + (two ? '<span class="nat" lang="' + P + '">' + T.groom[P] + '</span>' : '') + '</span>' +
+      ? '<span class="n" lang="en">' + chars('Sridhar') + '</span>' +
         '<span class="amp" aria-hidden="true"><img class=\"rings\" src=\"assets/art/rings.svg\" alt=\"\" aria-hidden=\"true\"></span>' +
-        '<span class="n" lang="en">' + chars('Manasa') + (two ? '<span class="nat" lang="' + P + '">' + T.bride[P] + '</span>' : '') + '</span>'
+        '<span class="n" lang="en">' + chars('Manasa') + '</span>' +
+        /* 2026-12-15 (Sridhar): the names in the chosen script were wedged under each English name; now one quiet line under both */
+        (two ? '<span class="nat nat--line" lang="' + P + '">' + T.groom[P] + '<span class="nat__sep" aria-hidden="true"></span>' + T.bride[P] + '</span>' : '')
       : '<span class="n" lang="' + P + '">' + T.groom[P] + '</span><span class="amp" aria-hidden="true"><img class=\"rings\" src=\"assets/art/rings.svg\" alt=\"\" aria-hidden=\"true\"></span><span class="n" lang="' + P + '">' + T.bride[P] + '</span>';
     $('[data-names-sm]').innerHTML = '<span class="tx"><span class="tx__p" lang="en">Sridhar <img class="rings" src="assets/art/rings.svg" alt="" aria-hidden="true"> Manasa</span></span>';
     var sign = $('[data-sign]'), latin = P === 'en' || two;

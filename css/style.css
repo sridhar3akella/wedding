@@ -950,3 +950,12 @@ html[data-font="c"] .hero .names .n { font-size: clamp(70px, min(20vw, 11.5svh),
 @media (min-aspect-ratio: 1/1) { .hero__pin.has-film .hero__veil, .hero__veil {
   background: radial-gradient(ellipse 50% 42% at 50% 66%, rgba(26, 14, 12, .56), rgba(26, 14, 12, .22) 62%, transparent 94%),
               linear-gradient(180deg, rgba(26, 14, 12, .14), transparent 22%, transparent 44%, rgba(26, 14, 12, .2) 70%, rgba(26, 14, 12, .24) 100%); } }
+/* the names in the chosen script: one line under both English names, in gold, with a small gold diamond between them */
+.hero .names .nat--line { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 14px; font: 400 clamp(20px, 5.6vw, 26px)/1.3 var(--display); letter-spacing: .02em; }
+.nat__sep { display: block; width: 5px; height: 5px; rotate: 45deg; background: #e6c98a; opacity: .85; }
+.hero .names .amp + .n:has(+ .nat--line) { margin-bottom: 0; }
+.hero .names .nat--line { margin-top: -4px; }
+html:lang(te) .hero .blessing { margin-bottom: 11px; }
+html:lang(te) .hero .names { margin-top: 41px; }
+html:lang(te) .hero .date { margin-top: 22px; }
+@media (min-aspect-ratio: 1/1) { .hero .names .nat--line { margin-top: -11px; } .hero .names:has(.nat--line) + .date { margin-top: 21px; } html:lang(te) .hero .names:has(.nat--line) + .date { margin-top: 26px; } }
