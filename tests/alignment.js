@@ -123,6 +123,10 @@ function measurePage(scope) {
     const page = await p.evaluate(measurePage, 'main > :not(.hero)');
     const all = await p.evaluate(fn => { const f = new Function('return ' + fn)(); const o = []; for (const s of document.querySelectorAll('main > :not(.hero)')) { s.id = s.id || ('s' + Math.random().toString(36).slice(2)); o.push(...f('#' + s.id)); } return o; }, measurePage.toString());
     all.forEach(x => add(W, 'page', x.el, x.off));
+    /* the little piano under the signature: its keys and its caption's letters on the screen centre */
+    (await p.evaluate(() => { const c = document.querySelector('.piano__case'); if (!c) return []; const r = c.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(document.querySelector('.piano__cap')); const q = [...g.getClientRects()].filter(x => x.width > .5);
+      const ls = parseFloat(getComputedStyle(document.querySelector('.piano__cap')).letterSpacing) || 0;
+      return [['.piano__case keys vs screen', r.left + r.width / 2 - innerWidth / 2], ['.piano caption letters vs screen', (Math.min(...q.map(x => x.left)) + Math.max(...q.map(x => x.right)) - ls) / 2 - innerWidth / 2]]; })).forEach(([e, o]) => add(W, 'page', e, o));
     await ctx.close();
   }
   await b.close();
