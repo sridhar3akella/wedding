@@ -824,3 +824,7 @@ html.hero-wait .hero .cue { animation: none; visibility: hidden; } /* its pulse 
 
 /* round 5: phones draw the walk to a canvas from preloaded frames (no video seeking); it sits exactly where the film sits */
 .walkcv { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; display: block; opacity: 0; pointer-events: none; }
+
+/* round 7: the phone walk is a stack of pre-decoded frames; only the one or two in view are visible */
+.walkimgs { overflow: hidden; }
+.walkf { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; visibility: hidden; opacity: 0; pointer-events: none; }

@@ -525,6 +525,12 @@
   function loadOne(u){ return fetch(u).then(function(r){return r.blob();}).then(function(b){return createImageBitmap(b);}).catch(function(){ return new Promise(function(res,rej){ var im=new Image(); im.onload=function(){ createImageBitmap(im).then(res,rej); }; im.onerror=rej; im.src=u; }); }); }
   function seqLoad(){
     if(!tall||W.seqWalk===false||seq.started||!window.createImageBitmap||!window.fetch)return; seq.started=true;
+    if(W.seqWalk!=='canvas'){ /* stacked, pre-decoded <img> frames: the browser composites whichever are visible; no per-frame raster on the main thread */
+      var wrap=seq.cv=document.createElement('div'); wrap.className='walkcv walkimgs'; wrap.setAttribute('aria-hidden','true'); gate.parentNode.insertBefore(wrap,gate.nextSibling); seq.img=true;
+      for(var k=0;k<seq.n;k++)(function(k){ var im=new Image(); im.decoding='async'; im.className='walkf'; im.alt=''; im.src=seq.dir+('00'+(k+1)).slice(-3)+'.webp'; wrap.appendChild(im);
+        (im.decode?im.decode():Promise.resolve()).then(function(){ seq.bm[k]=im; seq.loaded++; seq.key=''; if(seq.loaded===seq.n)seqWarm(); }).catch(function(){}); })(k);
+      return;
+    }
     var cv=seq.cv=document.createElement('canvas'); cv.className='walkcv'; cv.setAttribute('aria-hidden','true'); gate.parentNode.insertBefore(cv,gate.nextSibling); seq.cx=cv.getContext('2d',{alpha:false,desynchronized:true});
     var i=0, active=0;
     (function next(){ while(active<4&&i<seq.n){ (function(k){ active++;
@@ -532,7 +538,23 @@
         .then(function(bmp){ seq.bm[k]=bmp; seq.loaded++; }).catch(function(){}).then(function(){ active--; seq.key=''; next(); });
     })(i++); } })();
   }
+  /* once every frame is decoded, show each one invisibly (almost transparent) a pair at a time before the first scroll, so the browser has painted every frame and the walk's first pass is as cheap as its second */
+  function seqWarm(){ var k=0, prev=[]; (function step(){ if(seq.on||k>=seq.n){ prev.forEach(function(im){im.style.visibility='hidden';im.style.opacity=0;}); return; }
+    prev.forEach(function(im){im.style.visibility='hidden';im.style.opacity=0;}); prev=[]; for(var j=0;j<3&&k<seq.n;j++,k++){ var im=seq.bm[k]; if(!im)continue; im.style.opacity=.01; im.style.visibility='visible'; prev.push(im); }
+    requestAnimationFrame(step); })(); }
+  function seqShow(u){
+    var bm=seq.bm; if(!bm[0])return false;
+    var x=clamp01(u)*(seq.n-1), i=Math.floor(x), f=x-i; if(i>=seq.n-1){i=seq.n-1;f=0;}
+    var a=bm[i]; for(var k=i;!a&&k>0;)a=bm[--k]; var b=f>.02&&!window.__nb?bm[i+1]:null;
+    var key=i+'|'+(b?f.toFixed(2):0)+'|'+(a===bm[i]?1:0); if(key===seq.key&&seq.loaded>=seq.n)return true; seq.key=key;
+    if(seq.ca&&seq.ca!==a&&seq.ca!==b){ seq.ca.style.visibility='hidden'; } if(seq.cb&&seq.cb!==a&&seq.cb!==b){ seq.cb.style.visibility='hidden'; seq.cb.style.opacity=0; }
+    a.style.opacity=1; a.style.visibility='visible'; seq.ca=a;
+    if(b){ b.style.opacity=f.toFixed(3); b.style.visibility='visible'; seq.cb=b; } else if(seq.cb){ seq.cb.style.visibility='hidden'; seq.cb.style.opacity=0; seq.cb=null; }
+    window.__walkx=x; if(!seq.on){ seq.on=true; seq.cv.style.opacity=1; }
+    return true;
+  }
   function seqDraw(u){
+    if(seq.img)return seqShow(u);
     var cx=seq.cx, bm=seq.bm; if(!cx||!bm[0])return false; var T0=performance.now(); try{return seqDraw2(u);}finally{  (window.__sd=window.__sd||[]).push(performance.now()-T0); }
   }
   function seqDraw2(u){ var cx=seq.cx, bm=seq.bm;
@@ -543,7 +565,7 @@
     var key=i+'|'+(b?f.toFixed(2):0)+'|'+(a===bm[i]?1:0)+'|'+(seq.loaded<seq.n?seq.loaded:0)+'|'+cw; if(key===seq.key)return true; seq.key=key;
     function cover(im){ var sc=Math.max(cw/im.width,ch/im.height), w=im.width*sc, h=im.height*sc; cx.drawImage(im,(cw-w)/2,(ch-h)/2,w,h); }
     cx.globalAlpha=1; cover(a); if(b){ cx.globalAlpha=f; cover(b); cx.globalAlpha=1; }
-    seq.cv.dataset.x=x.toFixed(3); if(!seq.on){ seq.on=true; seq.cv.style.opacity=1; }
+    window.__walkx=x; if(!seq.on){ seq.on=true; seq.cv.style.opacity=1; }
     return true;
   }
   /* the film is a paused frame that follows the finger exactly: every position is a seek, in both directions, and nothing plays on by itself after the finger stops */
@@ -553,6 +575,8 @@
     if(!gate.paused)gate.pause();
     if(!gate.seeking&&Math.abs(target-gate.currentTime)>.006){ try{gate.currentTime=target;}catch(e){} }
   }
+  /* a style is written only when its value changed: no needless style recalculation on every scroll tick */
+  function put(el,prop,v){ var c=el.__c||(el.__c={}); if(c[prop]===v)return; c[prop]=v; el.style[prop]=v; }
   function smooth(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);}
   function clamp01(x){return Math.max(0,Math.min(1,x));}
   var WALK0=0, WALK1=.773; /* hero scroll progress: the film's walk runs from WALK0 to WALK1 (its last frame); the page fades to ivory from IV0 to IV1 */
@@ -572,8 +596,8 @@
     if(key===lastQ)return; lastQ=key;
     var start=vhC*.98, end=-(crawlH+vhC*.04);
     crawl.style.transform='translate3d(0,'+(start+(end-start)*c).toFixed(1)+'px,0)';
-    hqEl.style.visibility=(c<=0||c>=1)?'hidden':'visible';
-    shade.style.opacity=(smooth(c/.12)*(1-ivNow)).toFixed(3); /* a dark shade under it keeps it readable over the bright passage */
+    put(hqEl,'visibility',(c<=0||c>=1)?'hidden':'visible');
+    put(shade,'opacity',(smooth(c/.12)*(1-ivNow)).toFixed(3)); /* a dark shade under it keeps it readable over the bright passage */
   }
   function updateWalk(){
     scrollFrame=0;if(!walkActive)return;
@@ -581,11 +605,11 @@
     var y=Math.max(0,scrollY-hero0), p=Math.min(1,y/travelC); pNow=p;
     if(filmReady){ var wu=clamp01((p-WALK0)/(WALK1-WALK0)); target=FILM.stop+wu*(END-FILM.stop); if(seq.cv&&seqDraw(wu)){shown=target;} else chase(); }
     var fade=Math.min(1,p/.1125);
-    txt.style.opacity=1-fade;veil.style.opacity=1-fade*.8;txt.style.transform='translateY('+(-24*fade)+'px)';
-    if(cue)cue.style.opacity=(1-Math.min(1,p/.0625))*.7;
+    put(txt,'opacity',(1-fade).toFixed(3));put(veil,'opacity',(1-fade*.8).toFixed(3));put(txt,'transform','translateY('+(-24*fade).toFixed(1)+'px)');
+    if(cue)put(cue,'opacity',((1-Math.min(1,p/.0625))*.7).toFixed(3));
     /* then the page fades to ivory for a moment: by the scroll, and never ahead of the film itself */
     var a=smooth((p-IV0)/(IV1-IV0)), f=filmReady&&shown<END-.1?smooth((shown-6.6)/(END-.1-6.6)):1; ivNow=Math.min(a,f);
-    ivory.style.opacity=ivNow;
+    put(ivory,'opacity',ivNow.toFixed(3));
     paintCrawl();
     bars(ivNow>=.99||scrollY>=hero0+travelC+vhC?'':'#a58c6c');
   }
