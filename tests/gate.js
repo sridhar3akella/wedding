@@ -61,6 +61,10 @@ const log = s => console.log(s);
     await ctx.close();
   }
   await b.close();
+  /* 5. smoothness (tests/smooth.js): rAF gaps, distinct video frames and dropped frames at 4x CPU, the tap and the walk, phone and laptop */
+  log('\n== 5. SMOOTHNESS (tests/smooth.js, CPU 4x, Chromium: not an iPhone)');
+  if (process.argv.includes('--skip-smooth')) log('skipped (--skip-smooth)'); else try { log(execFileSync('node', [path.join(__dirname, 'smooth.js')], { encoding: 'utf8', maxBuffer: 1 << 24 }).trim()); }
+  catch (e) { log((e.stdout || '').trim()); failed++; }
   log(failed ? `\nGATE FAILED (${failed})` : process.argv.includes('--skip-align') ? '\nGATE PASSED WITHOUT ALIGNMENT: not valid for a push' : '\nGATE PASSED');
   process.exit(failed ? 1 : 0);
 })();

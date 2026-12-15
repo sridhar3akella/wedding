@@ -730,3 +730,52 @@ html.hero-wait .hero .cue { animation: none; visibility: hidden; } /* its pulse 
 .invite-sec { padding-bottom: calc(var(--sp) + 14svh); }
 .invite-sec::before { background: linear-gradient(180deg, transparent 0, var(--end) 20svh, var(--end) calc(100% - 34svh), var(--ivory) 100%); }
 .invite-sec::before { background: linear-gradient(180deg, transparent 0, var(--end) 20svh, var(--end) calc(100% - 40svh), rgba(198, 185, 172, 0) 100%); } /* ends see-through, so the paper texture of the page carries on without a line */
+
+/* ============================================================ 2026-12-15: the new entrance (Sridhar's 7s film + the silk ribbon)
+   Supersedes the flying-bow cover above. The ribbon sits small and faded on the doors between the handles; on the tap it unties and falls away
+   (js: untie). The film holds in the courtyard as the hero; scrolling walks on to the passage, the light rises into ivory, a verse is written on it
+   (.hq), and then the painting. */
+.cover { --rw: 90px; }
+.cover .gate__blur, .cover.has-gate .gate__blur, .cover:not(.has-gate) .gate__blur { opacity: 1; transition: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: linear-gradient(180deg, rgba(251, 246, 238, .16), rgba(251, 246, 238, .04) 34%, rgba(251, 246, 238, .04) 66%, rgba(251, 246, 238, .55)) !important; }
+.tie__knot { left: var(--knot-x, 50%); top: var(--ky, 48%); width: var(--rw); translate: -50% -27%; }
+.rb { position: relative; display: block; width: 100%; aspect-ratio: 1; opacity: .8; transform-origin: 50% 27%; filter: drop-shadow(0 4px 6px rgba(30, 12, 8, .5)); animation: sway 4.4s ease-in-out infinite; }
+.rb__s { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; opacity: 0; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.rb__bow1 { opacity: 1; }
+.rb__tail { height: auto; }
+.rb__tail--l { left: 0; width: 49.04%; }
+.rb__tail--r { left: 50.24%; width: 49.68%; }
+.tag { top: 27%; padding-top: calc(var(--rw) * .98); }
+.tag::before { height: calc(var(--rw) * .98 + 9px); }
+.tag__in { font-size: clamp(17px, 4.8vw, 21px); }
+.cover.is-going .rb { animation: none; }
+.cover__tap { color: var(--berry-d); text-shadow: 0 0 14px rgba(251, 246, 238, .95), 0 0 4px rgba(251, 246, 238, .9); }
+.hero { height: 380svh; }
+.hero__still { background-image: url("../assets/intro/stop10-tall.jpg"); background-position: center; }
+@media (min-aspect-ratio: 1/1) { .hero__still { display: block; background-image: url("../assets/intro/stop10-wide.jpg"); } }
+.hero__ivory { z-index: 3; background-color: var(--ivory); }
+.invite-sec { margin-top: 0 !important; --end: rgb(241, 231, 214); }
+@media (min-width: 900px) { .invite-sec { margin-top: 0 !important; } }
+.hq { position: absolute; inset: 0; z-index: 4; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 28px 4svh; text-align: center; pointer-events: none; }
+.hq [data-hq] { opacity: 0; will-change: opacity, transform; }
+.hq__orn { display: block; width: 150px; height: 14px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 14'%3E%3Cdefs%3E%3ClinearGradient id='l' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23c29a52' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23c29a52'/%3E%3C/linearGradient%3E%3ClinearGradient id='r' x1='1' x2='0'%3E%3Cstop offset='0' stop-color='%23c29a52' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23c29a52'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 7 H64' stroke='url(%23l)' stroke-width='1'/%3E%3Cpath d='M96 7 H160' stroke='url(%23r)' stroke-width='1'/%3E%3Cpath d='M80 1.5 L85.5 7 L80 12.5 L74.5 7 Z' fill='none' stroke='%23c29a52' stroke-width='1.2'/%3E%3Ccircle cx='80' cy='7' r='1.6' fill='%23c29a52'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.hq__text { margin: 26px 0 0; max-width: 31ch; }
+.hq__l { display: block; font: 400 clamp(21px, 6vw, 32px)/1.55 var(--display); color: var(--plum); text-wrap: balance; }
+.hq__l:lang(en) { font-style: italic; font-size: clamp(18px, 5vw, 27px); }
+.hq__m { display: block; margin: 22px auto 0; max-width: 29ch; font: 400 clamp(16px, 4.4vw, 19px)/1.7 var(--text); color: var(--muted); text-wrap: balance; }
+.hq__cap { margin-top: 24px; font: 500 10.5px/1.6 var(--label); letter-spacing: .3em; text-transform: uppercase; color: var(--gold-d); }
+.hq__cap :lang(te), .hq__cap :lang(hi) { font: 400 15px/1.5 var(--text); letter-spacing: .03em; text-transform: none; }
+@media (min-width: 900px) { .hq__text { max-width: 40ch; } .hq__l { font-size: clamp(28px, 2.6vw, 40px); } .hq__l:lang(en) { font-size: clamp(24px, 2.2vw, 34px); } .hq__m { max-width: 40ch; font-size: 20px; } }
+@media (prefers-reduced-motion: reduce) {
+  .hero { height: auto; } .hero__pin { height: auto; min-height: 100svh; } .hero__ivory { display: none; }
+  .hq { position: relative; inset: auto; width: calc(100% + 36px); margin: 40px -18px 0; padding: 56px 28px; background: var(--ivory) url("../assets/art/paper.png"); }
+  .hq [data-hq] { opacity: 1; transform: none; }
+}
+/* the words on the courtyard: a little more shade behind them (the blessing sat on bright sky) */
+.hero__pin.has-film .hero__veil, .hero__veil { background: radial-gradient(ellipse 100% 56% at 50% 46%, rgba(26, 14, 12, .54), rgba(26, 14, 12, .22) 64%, transparent 88%), linear-gradient(180deg, rgba(26, 14, 12, .26), transparent 40%); }
+.hero__text { text-shadow: 0 1px 2px rgba(20, 10, 8, .7), 0 0 16px rgba(20, 10, 8, .5); }
+/* the painting rises under the verse as the hero lets go, so no bare ivory is left between them */
+.hq { padding-bottom: 20svh; }
+.invite-sec { margin-top: -34svh !important; }
+@media (min-width: 900px) { .invite-sec { margin-top: -30svh !important; } .hq { padding-bottom: 14svh; } }
+@media (prefers-reduced-motion: reduce) { .invite-sec { margin-top: 0 !important; } .hq { padding-bottom: 56px; } }

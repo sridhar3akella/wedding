@@ -1,0 +1,55 @@
+/* Smoothness of the entrance, measured the way a phone feels it (2026-12-15). Run:  node tests/smooth.js
+   For phone (390x844) and laptop (1440x900), with the CPU throttled 4x (CDP Emulation.setCPUThrottlingRate):
+     A. the tap: from the tap to the film's stop in the courtyard (the film plays on its own, the ribbon falls over it)
+     B. the walk: scrolling through the hero at 500 px/s, then 1500 px/s (a flick), and back up
+   Numbers, not adjectives: requestAnimationFrame gaps (share over 33 ms, worst), and for the VIDEO itself, requestVideoFrameCallback: how many DISTINCT
+   frames reached the screen per second of playing, and the longest wait between two distinct frames; getVideoPlaybackQuality dropped frames.
+   Chromium emulation is not an iPhone: say so in the report. Exits non-zero past the bars: >5% of rAF gaps over 33 ms, any gap over 100 ms, dropped frames over 2%,
+   a wait between distinct video frames over 150 ms while the film is meant to be moving. */
+const { chromium } = require('playwright');
+const path = require('path');
+const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
+let fails = 0;
+const probe = () => {
+  window.__m = { raf: [], vf: [], on: false, last: 0 };
+  const v = document.querySelector('video.gate');
+  (function r(t) { if (window.__m.on && window.__m.last) window.__m.raf.push(t - window.__m.last); window.__m.last = t; requestAnimationFrame(r); })(performance.now());
+  (function f() { v.requestVideoFrameCallback((now, md) => { if (window.__m.on) window.__m.vf.push([now, md.mediaTime]); f(); }); })();
+};
+const stats = (m, label, note) => {
+  const g = m.raf, over = g.filter(x => x > 33.4).length, worst = Math.max(0, ...g);
+  const d = []; for (let i = 1; i < m.vf.length; i++) if (m.vf[i][1] !== m.vf[i - 1][1]) d.push(m.vf[i][0] - m.vf[i - 1][0]);
+  const dur = m.vf.length ? (m.vf[m.vf.length - 1][0] - m.vf[0][0]) / 1000 : 0, fps = dur ? d.length / dur : 0, wait = Math.max(0, ...d);
+  const ok = over / Math.max(1, g.length) <= .05 && worst <= 100 && wait <= 150 + 1;
+  if (!ok) fails++;
+  console.log(`${label.padEnd(34)} rAF >33ms ${(100 * over / Math.max(1, g.length)).toFixed(1)}% of ${g.length} | worst ${worst.toFixed(0)}ms | video ${fps.toFixed(1)} distinct frames/s | longest wait between frames ${wait.toFixed(0)}ms | ${ok ? 'PASS' : 'FAIL'} ${note || ''}`);
+};
+(async () => {
+  const b = await chromium.launch();
+  for (const [label, W, H, mobile] of [['phone 390', 390, 844, true], ['laptop 1440', 1440, 900, false]]) {
+    const ctx = await b.newContext({ viewport: { width: W, height: H }, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1 });
+    const p = await ctx.newPage(); const cdp = await ctx.newCDPSession(p);
+    await p.goto(URL); await p.waitForSelector('.cover.has-gate', { state: 'attached', timeout: 20000 });
+    await p.evaluate(probe); await p.waitForTimeout(600);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    /* A. the tap */
+    await p.evaluate(() => { window.__m.on = true; window.__t0 = performance.now(); document.querySelector('.cover__open').click(); });
+    const started = await p.evaluate(() => new Promise(res => { const v = document.querySelector('video.gate'); const c = setInterval(() => { if (!v.paused && v.currentTime > 0) { clearInterval(c); res(performance.now() - window.__t0); } }, 20); setTimeout(() => res(-1), 15000); }));
+    await p.waitForFunction(() => document.body.classList.contains('is-open'), null, { timeout: 30000 });
+    await p.waitForTimeout(500);
+    const m1 = await p.evaluate(() => { window.__m.on = false; return window.__m; });
+    stats(m1, label + ' A tap to the courtyard', `(film started ${started.toFixed(0)}ms after the tap)`);
+    /* B. the walk */
+    const travel = await p.evaluate(() => document.querySelector('.hero').offsetHeight - document.querySelector('.hero__pin').offsetHeight);
+    for (const [name, speed, from, to] of [['B1 walk down 500px/s', 500, 0, .62], ['B2 back up 800px/s', -800, .62, .3], ['B3 flick down 1500px/s', 1500, .3, .62], ['B4 on to the verse 500px/s', 500, .62, 1]]) {
+      await p.evaluate(([speed, a, b]) => new Promise(res => { window.__m = { raf: [], vf: [], on: true, last: 0 }; const v = document.querySelector('video.gate'); window.__q0 = v.getVideoPlaybackQuality();
+        window.__m.raf = []; let y = a, last = performance.now(); (function s(t) { const dt = Math.min(50, t - last) / 1000; last = t; y += speed * dt; if ((speed > 0 && y >= b) || (speed < 0 && y <= b)) { scrollTo(0, b); setTimeout(res, 400); return; } scrollTo(0, y); window.__m.raf.push(dt * 1000); requestAnimationFrame(s); })(performance.now()); }), [speed, from * travel, to * travel]);
+      const r = await p.evaluate(() => { const v = document.querySelector('video.gate'), q = v.getVideoPlaybackQuality(); const m = window.__m; m.on = false; m.dropped = q.droppedVideoFrames - window.__q0.droppedVideoFrames; m.total = q.totalVideoFrames - window.__q0.totalVideoFrames; return m; });
+      /* only gaps that landed while the film had to move matter for the video; the rAF figure covers the whole run */
+      const dropPct = r.total ? 100 * r.dropped / r.total : 0; if (dropPct > 2) fails++;
+      stats(r, label + ' ' + name, `| dropped video frames ${r.dropped}/${r.total} (${dropPct.toFixed(1)}%)${dropPct > 2 ? ' FAIL' : ''}`);
+    }
+    await ctx.close();
+  }
+  await b.close(); console.log(fails ? '\nSMOOTHNESS FAILED (' + fails + ')' : '\nSMOOTHNESS PASSED (Chromium, CPU 4x; not an iPhone)'); process.exit(fails ? 1 : 0);
+})();

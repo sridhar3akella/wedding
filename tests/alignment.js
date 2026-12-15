@@ -2,9 +2,10 @@
    Loads the page at seven widths and, at each intro stage, measures the centre of everything meant to be centred.
    Text is measured by its ink (letters only, trailing letter-spacing removed), not its box. Fails on any offset over 2px.
 
-   Stages:  cover  — bow, knot, string, tag, tag hole and "Tap to open" against the screen centre (the bow only flies to the handles on the tap)
-            doors  — the bow settled on the handles, against the handle spot in the film
+   Stages:  cover  — ribbon, knot, string, tag, tag hole and "Tap to open" against the handle spot (the film is cut centred on the doors, so that is the screen centre)
+            doors  — 1.45s after the tap: the ribbon still on the handles (it unties in place and falls; it no longer flies)
             hero   — every hero line, the rings and the scroll arrow, against the screen centre
+            verse  — scrolled to the end of the hero: the ivory page with the verse written on it, every line against the screen centre
             page   — every centred line of text in every section against its own box, every section title against its parent,
                      and every flex row/column that centres its children */
 const { chromium } = require('playwright');
@@ -89,7 +90,7 @@ function measurePage(scope) {
       const hole = tg.left + parseFloat(hb.left) + parseFloat(hb.marginLeft) + parseFloat(hb.width) / 2;
       const tagEl = document.querySelector('.tag').getBoundingClientRect(), sb = getComputedStyle(document.querySelector('.tag'), '::before');
       const string = tagEl.left + parseFloat(sb.left) + parseFloat(sb.marginLeft) + parseFloat(sb.width) / 2;
-      return [['bow anchor vs screen centre', kx - innerWidth / 2], ['bow image', ctr('.tie__bow') - kx], ['knot', ctr('.tie__knot') - kx], ['tag string', string - kx], ['tag card', tg.left + tg.width / 2 - kx], ['tag hole', hole - kx], ['tag text', (() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('.tag__in')); const x = [...r.getClientRects()].filter(q => q.width > .5); return (Math.min(...x.map(q => q.left)) + Math.max(...x.map(q => q.right))) / 2 - kx; })()], ['"Tap to open" letters', ink - kx]];
+      return [['bow anchor vs screen centre', kx - innerWidth / 2], ['ribbon image', ctr('.rb') - kx], ['knot', ctr('.tie__knot') - kx], ['tag string', string - kx], ['tag card', tg.left + tg.width / 2 - kx], ['tag hole', hole - kx], ['tag text', (() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('.tag__in')); const x = [...r.getClientRects()].filter(q => q.width > .5); return (Math.min(...x.map(q => q.left)) + Math.max(...x.map(q => q.right))) / 2 - kx; })()], ['"Tap to open" letters', ink - kx]];
     });
     cover.forEach(([el, off]) => add(W, 'cover', el, off));
     await still.evaluate(s => s.remove());
@@ -97,7 +98,7 @@ function measurePage(scope) {
     await p.evaluate(() => document.querySelector('.cover__open').click());
     await p.waitForTimeout(1450);
     const doors = await p.evaluate(() => { const hx = +document.querySelector('.cover').dataset.hx; const r = document.querySelector('.tie__knot').getBoundingClientRect(); return r.left + r.width / 2 - hx; });
-    add(W, 'doors', 'knot on the handles', doors);
+    add(W, 'doors', 'ribbon on the handles', doors);
     /* ---- hero */
     await p.waitForFunction(() => document.body.classList.contains('is-open'), null, { timeout: 20000 });
     await p.waitForTimeout(3200);
@@ -106,6 +107,15 @@ function measurePage(scope) {
     const heroBox = await p.evaluate(() => ['.hero__text', '.names .amp', '.hero .cue', '.names'].map(s => { const e = document.querySelector(s); const r = e.getBoundingClientRect(); return [s + ' box', r.left + r.width / 2 - innerWidth / 2]; }));
     hero.forEach(x => add(W, 'hero', x.el, x.off)); heroBox.forEach(([el, off]) => add(W, 'hero', el + ' vs screen', off));
     await still2.evaluate(s => s.remove());
+    /* ---- the verse: scroll to where the film has dissolved into ivory and the verse is written */
+    await p.evaluate(() => { const h = document.querySelector('.hero'); scrollTo(0, (h.offsetHeight - document.querySelector('.hero__pin').offsetHeight) * .93); });
+    await p.waitForFunction(() => +document.querySelector('.hero__ivory').style.opacity >= .99 && [...document.querySelectorAll('.hq [data-hq]')].every(e => +e.style.opacity >= .99), null, { timeout: 30000 });
+    const still3 = await p.addStyleTag({ content: STILL }); await p.waitForTimeout(50);
+    const verse = await p.evaluate(measurePage, '.hq');
+    verse.forEach(x => add(W, 'verse', x.el, x.off));
+    add(W, 'verse', '.hq orn vs screen', await p.evaluate(() => { const r = document.querySelector('.hq__orn').getBoundingClientRect(); return r.left + r.width / 2 - innerWidth / 2; }));
+    add(W, 'verse', '.hq text block vs screen', await p.evaluate(() => { const r = document.querySelector('.hq__text').getBoundingClientRect(); return r.left + r.width / 2 - innerWidth / 2; }));
+    await still3.evaluate(s => s.remove());
     /* ---- the rest of the page: scroll through so every reveal has played, then measure at rest */
     const total = await p.evaluate(() => document.documentElement.scrollHeight);
     for (let y = 0; y < total; y += Math.round(H * .7)) { await p.evaluate(y => scrollTo(0, y), y); await p.waitForTimeout(260); }
@@ -123,8 +133,8 @@ function measurePage(scope) {
   console.log('\nOFFSETS OVER ' + TOL + 'px (' + bad.length + ')');
   for (const r of bad) console.log(String(r.w).padStart(5), r.stage.padEnd(6), fmt(r.off).padStart(7), ' ', r.el);
   console.log('\nWORST OFFSET PER WIDTH AND STAGE (checks counted)');
-  console.log('width  ' + ['cover', 'doors', 'hero', 'page'].map(s => s.padStart(14)).join(''));
-  for (const [W] of SIZES) console.log(String(W).padStart(5) + '  ' + ['cover', 'doors', 'hero', 'page'].map(s => { const r = rows.filter(x => x.w === W && x.stage === s); const m = r.reduce((a, x) => Math.abs(x.off) > Math.abs(a) ? x.off : a, 0); return (fmt(m) + 'px/' + r.length).padStart(14); }).join(''));
+  console.log('width  ' + ['cover', 'doors', 'hero', 'verse', 'page'].map(s => s.padStart(14)).join(''));
+  for (const [W] of SIZES) console.log(String(W).padStart(5) + '  ' + ['cover', 'doors', 'hero', 'verse', 'page'].map(s => { const r = rows.filter(x => x.w === W && x.stage === s); const m = r.reduce((a, x) => Math.abs(x.off) > Math.abs(a) ? x.off : a, 0); return (fmt(m) + 'px/' + r.length).padStart(14); }).join(''));
   if (process.argv.includes('--all')) { console.log('\nALL CHECKS'); for (const r of rows) console.log(String(r.w).padStart(5), r.stage.padEnd(6), fmt(r.off).padStart(7), r.bad ? 'FAIL' : ' ok ', r.el); }
   console.log(fails ? '\nFAIL: ' + fails + ' checks over ' + TOL + 'px' : '\nPASS: every check within ' + TOL + 'px');
   process.exit(fails ? 1 : 0);

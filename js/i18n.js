@@ -84,5 +84,20 @@ window.T = {
   change:    { en: 'Change my response', te: 'జవాబు మార్చండి', hi: 'जवाब बदलें' },
   failed:    { en: 'That didn’t go through. Please try again.', te: 'పంపడం కుదరలేదు. ఇంకోసారి ప్రయత్నించండి.', hi: 'भेजा नहीं जा सका। एक बार फिर कोशिश करें।' },
   presence:  { en: 'Your presence is our blessing', te: 'మీరు రావడమే మాకు ఆశీర్వాదం', hi: 'आपका आना ही हमारे लिए आशीर्वाद है' },
-  withLove:  { en: 'With love, from both our families', te: 'ప్రేమతో, మా ఇరు కుటుంబాలు', hi: 'प्यार के साथ, दोनों परिवारों की ओर से' }
+  withLove:  { en: 'With love, from both our families', te: 'ప్రేమతో, మా ఇరు కుటుంబాలు', hi: 'प्यार के साथ, दोनों परिवारों की ओर से' },
+
+  /* 2026-12-15: the line written on the ivory between the film and the painting. Three options; W.quote in config.js picks one (0, 1 or 2).
+     sk = the verse in each script (two lines, "|" breaks them); en = its sound in Latin letters; mean = what it says; cap = where it is from.
+     Telugu and Hindi meanings are drafts: have a family elder read them once. */
+  quotes: [
+    { sk: { en: 'Māṅgalyaṁ tantunānena mama jīvana-hetunā |\u00a0kaṇṭhe badhnāmi subhage tvaṁ jīva śaradāṁ śatam', te: 'మాంగల్యం తంతునానేన మమ జీవన హేతునా | కంఠే బధ్నామి సుభగే త్వం జీవ శరదాం శతమ్', hi: 'माङ्गल्यं तन्तुनानेन मम जीवनहेतुना । कण्ठे बध्नामि सुभगे त्वं जीव शरदां शतम्' },
+      mean: { en: 'With this sacred thread, on which my life depends, I tie my life to yours. May we live a hundred autumns together.', te: 'నా జీవితానికి ఆధారమైన ఈ మంగళసూత్రంతో మన జీవితాలను ముడివేస్తున్నాను. నూరేళ్లు కలిసి సుఖంగా జీవిద్దాం.', hi: 'मेरे जीवन के आधार इस मंगलसूत्र से मैं हमारे जीवन बाँधता हूँ। हम सौ शरद ऋतुएँ साथ जिएँ।' },
+      cap: { en: 'The tying of the sacred thread', te: 'మాంగల్యధారణ మంత్రం', hi: 'मंगलसूत्र धारण मंत्र' } },
+    { sk: { en: 'Samānī va ākūtiḥ samānā hṛdayāni vaḥ |\u00a0samānam astu vo mano yathā vaḥ susahāsati', te: 'సమానీ వ ఆకూతిః సమానా హృదయాని వః | సమానమస్తు వో మనో యథా వః సుసహాసతి', hi: 'समानी व आकूतिः समाना हृदयानि वः । समानमस्तु वो मनो यथा वः सुसहासति' },
+      mean: { en: 'May our purpose be one, our hearts in tune, our minds in harmony, so that we may live well together.', te: 'మన సంకల్పం ఒక్కటై, హృదయాలు ఒక్కటై, మనసులు కలిసి, మనం సుఖంగా కలిసి జీవిద్దాం.', hi: 'हमारे संकल्प एक हों, हृदय एक हों, मन एक हों, ताकि हम सुखपूर्वक साथ रहें।' },
+      cap: { en: 'Rigveda 10.191', te: 'ఋగ్వేదం 10.191', hi: 'ऋग्वेद 10.191' } },
+    { sk: { en: 'Sakhā saptapadā bhava |\u00a0sakhyaṁ te gameyaṁ, sakhyāt te mā yoṣam', te: 'సఖా సప్తపదా భవ | సఖ్యం తే గమేయం, సఖ్యాత్తే మా యోషమ్', hi: 'सखा सप्तपदा भव । सख्यं ते गमेयं, सख्यात्ते मा योषम्' },
+      mean: { en: 'Take these seven steps with me, my friend. May I always have your friendship, and may I never lose it.', te: 'నా నేస్తమా, ఈ ఏడడుగులు నాతో వేయి. నీ స్నేహం నాకు ఎప్పటికీ ఉండాలి, ఎన్నటికీ దూరం కాకూడదు.', hi: 'मेरे मित्र, मेरे साथ ये सात पग चलो। तुम्हारी मित्रता मुझे सदा मिले, कभी न छूटे।' },
+      cap: { en: 'The Saptapadi, the seven steps', te: 'సప్తపది', hi: 'सप्तपदी' } }
+  ]
 };

@@ -82,7 +82,17 @@
       });
     }
     var vm = $('[data-venue-map]'); vm.href = tv.map; vm.lang = P; vm.innerHTML = PIN + T.directions[P];
-    tickCount(); renderDays(); renderRsvp(); renderLang(); balanceSpacing();
+    renderQuote(); tickCount(); renderDays(); renderRsvp(); renderLang(); balanceSpacing();
+  }
+
+  /* the verse written on the ivory after the film (T.quotes, picked by W.quote): the verse in the guest's script, what it says beneath, and where it is from */
+  function renderQuote() {
+    var Q = T.quotes && T.quotes[W.quote || 0], el = $('[data-quote]'); if (!Q || !el) return;
+    var P = L()[0], two = L().length > 1, M = two ? 'en' : P, lines = (Q.sk[P] || Q.sk.en).split('|').map(function (x) { return x.trim(); });
+    $('[data-quote-text]').innerHTML = lines.map(function (x) { return '<span class="hq__l" data-hq lang="' + P + '">' + x + '</span>'; }).join('') + '<span class="hq__m" data-hq lang="' + M + '">' + (Q.mean[M] || Q.mean.en) + '</span>';
+    $('[data-quote-cap]').innerHTML = '<span lang="' + M + '">' + (Q.cap[M] || Q.cap.en) + '</span>';
+    el.querySelector('.hq__orn').setAttribute('data-hq', ''); $('[data-quote-cap]').setAttribute('data-hq', '');
+    hqParts = null; lastQ = -1; if (typeof queueWalk === 'function') queueWalk();
   }
 
   /* ================================================================ dates */
@@ -374,39 +384,37 @@
     }
   }
 
-  /* ================================================================ opening: untie the ribbon, the courtyard appears, then dissolves into the page */
-  /* 2026-12-08 rev 4 (Sridhar on his iPhone: laggy, band too fat, bow too big on the door, cream bars, words popping in, courtyard cut short):
-     - one film (film-tall on phones, film-wide on desktop) sits in the hero from the start. The cover above it is see-through, so the blur simply
-       clears to reveal it: nothing is swapped or moved at the handoff (moving a <video> made iPhone flash a stale frame).
-     - no band; only the bow, which settles small onto the handles and unties as the doors open.
-     - the film eases down into the stop while the words fade in, so it never looks stuck.
-     - scrolling plays the rest of the film to its very last frame; on phones the camera then pans across the whole courtyard; then the painting rises. */
+  /* ================================================================ opening: untie the ribbon, the film plays, then scrolling walks on */
+  /* 2026-12-15 (Sridhar's new 7s film, supersedes the flying-bow intro):
+     - the cover is see-through over the hero's own film (first frame = the carved doors). The ribbon sits small and faded on the doors between the handles.
+     - on the tap it shows it was tied there, unties (bow, loosened, a strand, then the two tails) and falls away; the film plays from the doorway, pans to the courtyard and holds
+       there (STOP), where the names arrive.
+     - scrolling plays the rest: left to the pillared passage, the light rising into ivory. The film chases the scroll (native playback forward, a seek backward; every 4th/6th frame is a
+       keyframe so a seek costs almost nothing). When it is ivory a blessing is written on it, then the painting rises.
+     - the whole scrub is driven by one function, updateWalk(), and the film can never run ahead of the scroll; the ivory and the verse wait for the film as well as the scroll. */
   var openTl=null, gate=$('.gate'), finishing=false, filmStarted=false, filmReady=false, wordsIn=false;
-  var hero=$('.hero'), pin=$('.hero__pin'), txt=$('.hero__text'), ivory=$('.hero__ivory'), veil=$('.hero__veil'), cue=$('.hero .cue'), paint=$('.together'), pan=$('.hero__pan'), endEl=$('.hero__end');
-  var cover=$('.cover'), knot=$('.tie__knot'), bow=$('.tie__bow'), tag=$('.tag');
+  var hero=$('.hero'), pin=$('.hero__pin'), txt=$('.hero__text'), ivory=$('.hero__ivory'), veil=$('.hero__veil'), cue=$('.hero .cue'), paint=$('.together');
+  var cover=$('.cover'), knot=$('.tie__knot'), rb=$('.rb'), tag=$('.tag');
   var tall=matchMedia('(max-aspect-ratio: 1/1)').matches, cut=tall?'tall':'wide';
-  var F=tall?1.5:1.42; /* the last frame with the doors shut: the poster, the blurred cover and where the film waits */
-  /* the door handles in each film at F, in video pixels; stop = where the film holds as the hero */
-  /* 2026-12-08: from Sridhar's cropped clip (1040x720, no logo). Phones: a full-height 336x720 window (no zoom) that follows the walk, encoded at 2x; it stops at 1.58s, where both doors frame the courtyard equally */
-  /* phones (2026-12-08): Sridhar's two 1080p vertical clips (doors to the passage, then the courtyard), cropped to 784x1698 to drop the logo, crossfaded; stops at 2.38s with a door on each side */
-  /* 2026-12-09: the bow sits a little lower, centred between the two handles (Sridhar) */
-  var FILM={ tall:{ w:784, h:1698, x:251, y:960, door:500, stop:3.25 }, wide:{ w:1680, h:1080, x:824, y:540, door:330, stop:2.58 } }[cut];
-  /* desktop (2026-12-08): Sridhar's two 1080p clips (doors, then the pillared passage) cropped to 1680x1080 to drop the logo and crossfaded into one 7.5s film; stops at 2.58s with both doors framing the way in */
-  var END=tall?6.40:7.43, CROP=0; /* phones (2026-12-09): film6-tall.mp4 plays at its own speed from start to end: the slow-down into the stop (3.25s, through the doors) and the start of the walk are built into the file, and the two clips meet in one long dissolve. iPhone Safari stuttered on playbackRate changes. */ /* film5: 48fps (motion-interpolated from the 24fps clips) so the slow-motion doors show 29 frames a second, not 14 */ /* CROP: the old phone film's pan over the last frame; the new vertical film needs none */ /* the phone film's last frame is the source cropped from x=688, at twice the size */
-  var walkActive=false, target=FILM.stop, scrollFrame=0, openingTimer=0, loadTimer=0, chasing=0;
+  /* the doors' handles in each cut, in video pixels (the cuts are centred on the doors); stop = where the film holds as the hero */
+  var FILM={ tall:{ w:720, h:1440, x:360, y:800, door:240, stop:2.5 }, wide:{ w:1880, h:1080, x:940, y:600, door:180, stop:2.5 } }[cut];
+  var END=6.95;
+  var walkActive=false, target=FILM.stop, scrollFrame=0, openingTimer=0, loadTimer=0, chasing=0, hqParts=null, lastQ=-1;
   /* Safari tints its bars from the page colour: match the film while it is on screen, then the cream */
   var barsNow='';
   function bars(c){ if(c===barsNow)return; barsNow=c; document.documentElement.style.backgroundColor=c; document.body.style.backgroundColor=c; }
   function geometry(){
-    var W=innerWidth, H=innerHeight, sc=Math.max(W/FILM.w,H/FILM.h);
+    var W=innerWidth, H=Math.max(innerHeight,cover.offsetHeight), sc=Math.max(W/FILM.w,H/FILM.h);
     return { x:(W-FILM.w*sc)/2+FILM.x*sc, y:(H-FILM.h*sc)/2+FILM.y*sc, door:FILM.door*sc };
   }
+  /* the ribbon sits between the handles; its tag, and "Tap to open", hang from it on the same centre line */
   function alignRibbon(){
     if(opened)return;
     var at=geometry();
-    /* on the cover the bow, its tag and "Tap to open" stand centred together; only the height matches the handles, and the bow flies across to them on the tap */
-    cover.style.setProperty('--knot-x','50%');
+    cover.style.setProperty('--knot-x',at.x+'px');
     cover.style.setProperty('--ky',at.y+'px');
+    cover.style.setProperty('--rw',Math.max(66,Math.min(150,at.door*.72))+'px');
+    cover.dataset.hx=at.x; cover.dataset.hy=at.y; /* the handle spot, read by tests/alignment.js */
   }
   function open(){
     if(!ready){wantOpen=true;return;}
@@ -418,46 +426,62 @@
     G.set('.names .ch, .names--native .n',{yPercent:60,opacity:0});
     G.set('.hero__text > *:not(.names)',{opacity:0,y:10});
     G.set([cue,veil],{opacity:0});
-    if(gate.readyState>=2&&!gate.error)walkIn();
-    else{
-      loadTimer=setTimeout(fallback,6500);
-      /* loadeddata may have fired already: on a slow line the seek to the shut-door frame drops readyState back to 1, so also wait for that seek or any playable data */
-      var go=function(){if(gate.readyState>=2)walkIn();};
-      ['loadeddata','canplay','seeked'].forEach(function(e){gate.addEventListener(e,go);});
-      gate.addEventListener('error',fallback,{once:true});
-    }
+    untie();
+    loadTimer=setTimeout(function(){ if(!filmStarted)fallback(); },9000);
   }
-  function walkIn(){
-    if(finishing||filmStarted)return;
-    clearTimeout(loadTimer);filmStarted=true;
-    var at=geometry(), r=knot.getBoundingClientRect(); cover.dataset.hx=at.x; cover.dataset.hy=at.y; /* the handle spot, read by tests/alignment.js */
-    gate.pause();try{gate.currentTime=F;}catch(e){}
-    /* GSAP folds the CSS translate into x/y, so hand the centring to xPercent/yPercent first, or the bow drifts off the handles */
-    knot.style.translate='none';G.set(knot,{xPercent:-50,yPercent:-32,transformOrigin:'50% 32%',force3D:true});
-    var s=Math.max(40,at.door*.26)/knot.offsetWidth; /* small, as a bow on a real door would be */
+  /* the ribbon: pressed, tugged, loosened, one strand slips, and the two tails fall */
+  function untie(){
+    var at=geometry(), rw=rb.offsetWidth, drop=innerHeight-at.y+rw*1.4, bow1='.rb__bow1', bow2='.rb__bow2', bow3='.rb__bow3', loose='.rb__loose', tl_='.rb__tail--l', tr_='.rb__tail--r';
+    G.set(rb,{transformOrigin:'50% 27%'});
+    G.set([tl_,tr_],{transformOrigin:'50% 0%',y:rw*.27,scale:.8});
+    function swap(a,b,t,d){ tl.to(a,{opacity:0,duration:d,ease:'none'},t).to(b,{opacity:1,duration:d,ease:'none'},t); }
     var tl=openTl=G.timeline();
-    tl.to('.cover__tap',{opacity:0,duration:.4},0)
-      .to(tag,{opacity:0,y:14,duration:.5,ease:'power2.in'},0)
-      .to('.gate__blur',{opacity:0,duration:1.2,ease:'power2.inOut'},.05)
-      /* the bow flies to the handles and settles */
-      .to(knot,{x:at.x-(r.left+r.width/2),y:at.y-(r.top+r.height*.32),scale:s,duration:1.15,ease:'power3.inOut'},.1)
-      .to(bow,{rotation:-5,duration:.32,ease:'sine.inOut',yoyo:true,repeat:1},1.1)
-      /* a tug: it gives, and the doors begin to open as it unties */
-      .to(bow,{scaleX:.88,scaleY:1.1,y:2,duration:.2,ease:'power2.in'},1.6)
-      .add(function(){gate.playbackRate=tall?1:.6;var p=gate.play();if(p&&p.catch)p.catch(fallback);watchGate();},1.76)
-      .add(function(){var b=bow.getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height*.32,22);},1.8)
-      .to(bow,{scale:1.6,rotation:18,y:-14,opacity:0,duration:.8,ease:'power3.out'},1.8);
-    openingTimer=setTimeout(function(){if(!finishing)fallback();},15000);
+    tl.to('.cover__tap',{opacity:0,duration:.35},0)
+      .to(tag,{y:rw*1.2,rotation:10,opacity:0,duration:.6,ease:'power2.in'},0)
+      .to('.gate__blur',{opacity:.5,duration:.6},0)
+      /* it was tied there: it brightens and stands proud */
+      .to(rb,{opacity:1,scale:1.14,duration:.38,ease:'back.out(2.4)'},.05)
+      /* a gentle tug, twice */
+      .to(rb,{rotation:-7,scaleX:1.1,duration:.15,yoyo:true,repeat:3,ease:'sine.inOut'},.5)
+      .to(rb,{scale:1.06,duration:.2},1.1);
+    swap(bow1,bow2,.62,.16); swap(bow2,bow3,1.0,.18); swap(bow3,loose,1.38,.18);
+    tl.to(rb,{rotation:-9,y:rw*.06,duration:.5,ease:'sine.inOut'},1.0)
+      .to(rb,{rotation:4,y:rw*.1,duration:.35,ease:'sine.inOut'},1.5)
+      /* the strand slips free: two tails let go and flutter down over the doors */
+      .set(loose,{opacity:0},1.86).set([tl_,tr_],{opacity:1},1.86)
+      .add(function(){var b=rb.getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height*.35,24);},1.86)
+      .to(tl_,{y:drop,x:-rw*.4,rotation:-26,duration:1.5,ease:'power2.in'},1.86)
+      .to(tr_,{y:drop*1.05,x:rw*.45,rotation:32,duration:1.6,ease:'power2.in'},1.92)
+      .to(tl_,{skewX:10,duration:.32,yoyo:true,repeat:4,ease:'sine.inOut'},1.86)
+      .to(tr_,{skewX:-12,duration:.36,yoyo:true,repeat:4,ease:'sine.inOut'},1.92)
+      /* the film begins while the tails are still falling */
+      .to('.gate__blur',{opacity:0,duration:1,ease:'power2.inOut'},2.0)
+      .add(startFilm,2.05);
+    tl.eventCallback('onComplete',function(){ if(rb)G.set(rb,{display:'none'}); });
   }
-  /* the doors in slow motion, then an easy glide through that slows to a halt as the words arrive */
+  function startFilm(){
+    if(finishing||filmStarted)return;
+    if(!(gate.readyState>=2)&&!gate.error){
+      /* a slow line: wait for the first frames (the fallback timer stands behind this) */
+      var go=function(){ if(gate.readyState>=2){ ['loadeddata','canplay','seeked'].forEach(function(e){gate.removeEventListener(e,go);}); startFilm(); } };
+      ['loadeddata','canplay','seeked'].forEach(function(e){gate.addEventListener(e,go);}); gate.addEventListener('error',fallback,{once:true});
+      return;
+    }
+    if(gate.error){fallback();return;}
+    clearTimeout(loadTimer);filmStarted=true;
+    try{gate.currentTime=0;}catch(e){}
+    gate.playbackRate=1;var p=gate.play();if(p&&p.catch)p.catch(fallback);
+    watchGate();
+    openingTimer=setTimeout(function(){if(!finishing)fallback();},20000);
+  }
+  /* the doorway, the pan, and an easy halt in the courtyard as the words arrive */
   function watchGate(){
     if(finishing)return;
-    var t=gate.currentTime, left=FILM.stop-t, rate=t<F+.6?.6:.85;
-    if(left<.45)rate=Math.max(.5,.85*left/.45);
-    if(!tall&&Math.abs(gate.playbackRate-rate)>.04)gate.playbackRate=rate; /* phones: never touch the rate, the film slows itself */
-    if(t>F+.3&&!watchGate.petals){watchGate.petals=true;shower(24);}
-    if(left<Math.min(.6,FILM.stop-1.26)&&!wordsIn){wordsIn=true;intro();} /* as the doors clear, never while they are still shut */
-    if(left<=.02){gate.pause();settle();return;}
+    var t=gate.currentTime, left=FILM.stop-t;
+    if(!tall){ var r=left<.5?Math.max(.45,left/.5):1; if(Math.abs(gate.playbackRate-r)>.04)gate.playbackRate=r; } /* phones: never touch the rate */
+    if(t>.5&&!watchGate.petals){watchGate.petals=true;shower(18);}
+    if(left<.95&&!wordsIn){wordsIn=true;intro();}
+    if(left<=.02||gate.ended){gate.pause();settle();return;}
     requestAnimationFrame(watchGate);
   }
   function settle(){
@@ -467,7 +491,6 @@
     document.body.classList.remove('is-closed');document.body.classList.add('is-open');
     walkActive=true;updateWalk();
     setTimeout(wirePage,350);
-    if(tall&&pan&&CROP&&!pan.src)setTimeout(function(){pan.src=pan.dataset.pan;},600); /* ready well before the walk reaches it */
   }
   function fallback(){
     if(finishing)return;finishing=true;clearTimeout(openingTimer);clearTimeout(loadTimer);
@@ -484,71 +507,57 @@
   if(gate&&!reduce){
     if('scrollRestoration' in history)history.scrollRestoration='manual'; scrollTo(0,0); /* the cover sits at the top of the page */
     pin.classList.add('has-film');
-    gate.poster=tall?'assets/intro/poster4-tall.jpg':'assets/intro/poster3-wide.jpg';
-    if(endEl)endEl.style.backgroundImage='url(assets/intro/end-blur-'+(tall?'tall':'wide')+'.jpg)';
-    gate.src=tall?'assets/intro/film9-tall.mp4':'assets/intro/film8-wide.mp4';
-    gate.addEventListener('loadeddata',function(){try{gate.currentTime=F;}catch(e){}cover.classList.add('has-gate');},{once:true});
+    gate.poster=tall?'assets/intro/poster10-tall.jpg':'assets/intro/poster10-wide.jpg';
+    gate.src=tall?'assets/intro/film10-tall.mp4':'assets/intro/film10-wide.mp4';
+    gate.addEventListener('loadeddata',function(){cover.classList.add('has-gate');},{once:true});
     gate.load();
-    bars(tall?'#b09d86':'#a99a83');
+    bars(tall?'#a58c6c':'#a58c6c');
   }
   alignRibbon();
   $('.cover__open').addEventListener('click',open);
 
-  /* ================================================================ the walk: scrolling carries you on through the courtyard to its last frame */
-  /* the film plays forward at a pace that chases the scroll (a native decode, smooth on iPhone); scrolling back seeks, kept cheap by a keyframe every 6 frames */
+  /* ================================================================ the walk: scrolling carries you on through the courtyard to the passage, then to ivory */
+  /* the film plays forward at a pace that chases the scroll (a native decode, smooth on iPhone); scrolling back seeks. Phones: playback is always 1x, only play/pause (no rate changes). */
   function chase(){
-    chasing=0; if(!filmReady)return;
-    if(tall){ if(gate.paused&&target>gate.currentTime+.03&&!gate.ended){gate.playbackRate=1;var tp=gate.play();if(tp&&tp.catch)tp.catch(function(){});} return; } /* phones: the walk plays through once at its own speed, untouched */
-    var d=target-gate.currentTime;
-    if(d>.03){
-      var r=Math.min(tall?2:1.6,.5+d*1.6); if(Math.abs(gate.playbackRate-r)>.1)gate.playbackRate=r; /* the 1080p desktop film decodes more per frame: a gentler top speed */
+    chasing=0; if(!filmReady||!walkActive)return;
+    var d=target-gate.currentTime, keep=false;
+    if(d>.05&&!gate.ended){
+      var r=tall?1:Math.min(2,.7+d*1.3); if(Math.abs(gate.playbackRate-r)>.15)gate.playbackRate=r;
       if(gate.paused){var pr=gate.play();if(pr&&pr.catch)pr.catch(function(){});}
-    } else if(d<-.1){ if(!gate.paused)gate.pause(); if(!gate.seeking){try{gate.currentTime=target;}catch(e){}} }
-    else { if(!gate.paused)gate.pause(); return; }
-    chasing=requestAnimationFrame(chase);
+      keep=true;
+    } else if(d<-.06){ if(!gate.paused)gate.pause(); if(!gate.seeking){try{gate.currentTime=target;}catch(e){}} keep=true; }
+    else if(!gate.paused&&!gate.ended){ gate.pause(); }
+    if(keep||gate.seeking)chasing=requestAnimationFrame(chase);
   }
-  /* phones: the last frame, uncropped, lined up exactly over the film's last (cropped) frame, then panned across */
-  var panBox=null;
-  function sizePan(){
-    if(!tall||!pan||!CROP)return;
-    var W=pin.offsetWidth, H=pin.offsetHeight, sc=Math.max(W/672,H/1440), k=2*sc;
-    panBox={ k:k, x0:(W-672*sc)/2-CROP*k, x1:(W-672*sc)/2-150*k }; /* from where the film ends, across the lawn to the lamp by the wall */
-    pan.style.width=(1040*k)+'px'; pan.style.height=(720*k)+'px'; pan.style.top=((H-1440*sc)/2)+'px';
-  }
-  var rest=null; /* the other parts of the invitation section fade in with the cream */
   function smooth(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);}
+  function clamp01(x){return Math.max(0,Math.min(1,x));}
+  var WALK0=.03, WALK1=.60; /* hero scroll progress: the film's walk runs from WALK0 to WALK1, then the ivory, then the verse */
   function updateWalk(){
     scrollFrame=0;if(!walkActive)return;
     var vh=pin.offsetHeight||innerHeight, travel=Math.max(1,hero.offsetHeight-vh), y=Math.max(0,-hero.getBoundingClientRect().top);
-    var p=Math.min(1,y/travel), filmEnd=CROP?.5:.62;
-    if(filmReady){ target=tall?(p>.01?END:FILM.stop):FILM.stop+Math.min(1,p/filmEnd)*(END-FILM.stop); if(!chasing)chasing=requestAnimationFrame(chase); }
-    var fade=Math.min(1,p/.14);
+    var p=Math.min(1,y/travel);
+    if(filmReady){ target=FILM.stop+clamp01((p-WALK0)/(WALK1-WALK0))*(END-FILM.stop); if(!chasing)chasing=requestAnimationFrame(chase); }
+    var fade=Math.min(1,p/.09);
     txt.style.opacity=1-fade;veil.style.opacity=1-fade*.8;txt.style.transform='translateY('+(-24*fade)+'px)';
-    if(cue)cue.style.opacity=(1-Math.min(1,p/.06))*.7;
-    if(tall&&pan&&panBox){
-      var q=smooth((p-filmEnd)/.25), on=filmReady&&p>filmEnd&&gate.currentTime>=END-.06;
-      if(on&&!pan.src)pan.src=pan.dataset.pan;
-      pan.style.opacity=on?1:0;
-      pan.style.transform='translate3d('+(panBox.x0+(panBox.x1-panBox.x0)*q)+'px,0,0)';
-    }
-    /* the painting rises in from below just as the walk ends; the cream comes in around it and is whole once it has risen */
-    var pt=paint.getBoundingClientRect().top, start=vh*.92, endAt=paint.dataset.rest?+paint.dataset.rest:vh*.3;
-    var k=smooth((start-pt)/Math.max(1,start-endAt));
-    ivory.style.opacity=k*.38; if(endEl)endEl.style.opacity=k; /* 2026-12-09: the last frame stays, blurred under a light cream wash, and the painting sits on it */
-    if(!rest)rest=[].slice.call(document.querySelectorAll('.invite-sec > :not(.together)'));
-    for(var i=0;i<rest.length;i++)rest[i].style.opacity=k;
-    bars(k>=.99||hero.getBoundingClientRect().bottom<=0?'':(tall?'#b09d86':'#a99a83'));
+    if(cue)cue.style.opacity=(1-Math.min(1,p/.05))*.7;
+    /* the light rises into ivory: by the scroll, and never ahead of the film itself */
+    var a=smooth((p-.5)/.18), f=filmReady&&!gate.ended&&gate.currentTime<END-.1?smooth((gate.currentTime-6.2)/(END-.1-6.2)):1, iv=Math.min(a,f);
+    ivory.style.opacity=iv;
+    /* the verse: written on the ivory, part by part */
+    var q=iv>.97?clamp01((p-.62)/.26):0;
+    if(q!==lastQ){ lastQ=q; setQuote(q); }
+    bars(iv>=.99||hero.getBoundingClientRect().bottom<=0?'':'#a58c6c');
   }
-  /* where the painting sits once the hero is done: measured from the layout so the cream finishes exactly then */
-  function measureRest(){
-    var vh=pin.offsetHeight||innerHeight, travel=Math.max(1,hero.offsetHeight-vh);
-    var top=paint.getBoundingClientRect().top+scrollY; paint.dataset.rest=top-(hero.offsetTop+travel);
-    sizePan();
+  function setQuote(q){
+    if(!hqParts)hqParts=[].slice.call(document.querySelectorAll('.hq [data-hq]'));
+    var n=hqParts.length;
+    for(var i=0;i<n;i++){ var k=clamp01(q*(n+1.2)-i*.9); hqParts[i].style.opacity=k.toFixed(3); hqParts[i].style.transform='translate3d(0,'+((1-k)*14).toFixed(1)+'px,0)'; }
   }
   function queueWalk(){if(!scrollFrame)scrollFrame=requestAnimationFrame(updateWalk);}
   addEventListener('scroll',queueWalk,{passive:true});
-  addEventListener('resize',function(){alignRibbon();measureRest();queueWalk();});
-  addEventListener('load',measureRest); measureRest();
+  addEventListener('resize',function(){alignRibbon();queueWalk();});
+  /* the film's own frames also move the ivory (a flick of the thumb must not outrun it) */
+  if(gate&&gate.requestVideoFrameCallback){ (function vf(){ gate.requestVideoFrameCallback(function(){ if(walkActive&&filmReady&&gate.currentTime>6)queueWalk(); vf(); }); })(); }
   /* the words come in slowly, while the film is still gliding to its stop */
   function intro(){
     var tl=G.timeline({defaults:{ease:'power2.out'}});
@@ -687,7 +696,7 @@
   var lastY = 0, ticking = false;
   function onScroll() {
     var y = scrollY, r = replySec.getBoundingClientRect(), nearReply = r.top < innerHeight * .9 && r.bottom > 0;
-    var past = y > innerHeight * .85, atEnd = innerHeight + y > document.documentElement.scrollHeight - 40;
+    var past = y > Math.max(innerHeight * .85, hero.offsetHeight - innerHeight + 40), atEnd = innerHeight + y > document.documentElement.scrollHeight - 40;
     /* the pill steps aside while a button sits underneath it, so it never covers something a guest might tap */
     var zone = innerHeight - 96, under = $$('.page .pill, .page .flip, .night__map').some(function (b) { var q = b.getBoundingClientRect(); return q.bottom > zone && q.top < innerHeight && q.width > 0; });
     nudge.classList.toggle('is-on', past && !nearReply && !atEnd && !under && !(replied() && y > lastY + 2));
