@@ -5,7 +5,7 @@
    Stages:  cover  — ribbon, knot, string, tag, tag hole and "Tap to open" against the handle spot (the film is cut centred on the doors, so that is the screen centre)
             doors  — 1.45s after the tap: the ribbon still on the handles (it unties in place and falls; it no longer flies)
             hero   — every hero line, the rings and the scroll arrow, against the screen centre
-            verse  — scrolled to the end of the hero: the ivory page with the verse written on it, every line against the screen centre
+            verse  — mid-crawl: the poem over the film, every line against the screen centre
             page   — every centred line of text in every section against its own box, every section title against its parent,
                      and every flex row/column that centres its children */
 const { chromium } = require('playwright');
@@ -107,9 +107,9 @@ function measurePage(scope) {
     const heroBox = await p.evaluate(() => ['.hero__text', '.names .amp', '.hero .cue', '.names'].map(s => { const e = document.querySelector(s); const r = e.getBoundingClientRect(); return [s + ' box', r.left + r.width / 2 - innerWidth / 2]; }));
     hero.forEach(x => add(W, 'hero', x.el, x.off)); heroBox.forEach(([el, off]) => add(W, 'hero', el + ' vs screen', off));
     await still2.evaluate(s => s.remove());
-    /* ---- the verse: scroll to where the film has dissolved into ivory and the verse is written */
-    await p.evaluate(() => { const h = document.querySelector('.hero'); scrollTo(0, (h.offsetHeight - document.querySelector('.hero__pin').offsetHeight) * .93); });
-    await p.waitForFunction(() => +document.querySelector('.hero__ivory').style.opacity >= .99 && [...document.querySelectorAll('.hq [data-hq]')].every(e => +e.style.opacity >= .99), null, { timeout: 30000 });
+    /* ---- the poem: scroll to where it crawls over the film (tilted, so measured by the ink's centre like everything else) */
+    await p.evaluate(() => { const h = document.querySelector('.hero'); scrollTo(0, (h.offsetHeight - document.querySelector('.hero__pin').offsetHeight) * .5); });
+    await p.waitForFunction(() => getComputedStyle(document.querySelector('.hq')).visibility === 'visible', null, { timeout: 30000 }); await p.waitForTimeout(800);
     const still3 = await p.addStyleTag({ content: STILL }); await p.waitForTimeout(50);
     const verse = await p.evaluate(measurePage, '.hq');
     verse.forEach(x => add(W, 'verse', x.el, x.off));

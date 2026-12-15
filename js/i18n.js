@@ -89,7 +89,20 @@ window.T = {
   /* 2026-12-15: the line written on the ivory between the film and the painting. Three options; W.quote in config.js picks one (0, 1 or 2).
      sk = the verse in each script (two lines, "|" breaks them); en = its sound in Latin letters; mean = what it says; cap = where it is from.
      Telugu and Hindi meanings are drafts: have a family elder read them once. */
+
+  /* 2026-12-15 round 2 (Sridhar: "something else profound", and it crawls like the Star Wars opening over the film, in the names' script).
+     Kuruntokai 40, a Sangam-era Tamil love poem, some 2,000 years old: two strangers whose families are nothing to each other, and whose hearts
+     mingle like rain falling on red earth. English is a plain rendering of the poem; Telugu and Hindi are drafts: have a family elder read them once.
+     W.quote in config.js picks an entry of T.quotes. */
   quotes: [
+    { lines: {
+        en: ['What is my mother to yours?', 'What is my father to yours?', 'How did you and I ever meet?', 'And yet, in love,', 'our hearts have mingled', 'like rain on red earth.'],
+        te: ['నా తల్లి నీకేమవుతుంది?', 'నా తండ్రి నీకేమవుతాడు?', 'మనం ఎలా కలిశామో?', 'అయినా ప్రేమలో', 'మన హృదయాలు కలిసిపోయాయి,', 'ఎర్రమట్టిపై వాన నీళ్లలా.'],
+        hi: ['मेरी माँ तुम्हारी क्या लगती हैं?', 'मेरे पिता तुम्हारे क्या लगते हैं?', 'हम कैसे मिले थे?', 'फिर भी प्रेम में', 'हमारे हृदय यों मिल गए', 'जैसे लाल मिट्टी पर बरसा पानी।'] },
+      cap: { en: 'Kuruntokai 40 · Sangam Tamil', te: 'కురుంతొకై 40 · రెండు వేల ఏళ్ల తమిళ కవిత', hi: 'कुरुन्तोकै 40 · दो हज़ार साल पुरानी तमिल कविता' } }
+  ],
+
+  quotesOld: [
     { sk: { en: 'Māṅgalyaṁ tantunānena mama jīvana-hetunā |\u00a0kaṇṭhe badhnāmi subhage tvaṁ jīva śaradāṁ śatam', te: 'మాంగల్యం తంతునానేన మమ జీవన హేతునా | కంఠే బధ్నామి సుభగే త్వం జీవ శరదాం శతమ్', hi: 'माङ्गल्यं तन्तुनानेन मम जीवनहेतुना । कण्ठे बध्नामि सुभगे त्वं जीव शरदां शतम्' },
       mean: { en: 'With this sacred thread, on which my life depends, I tie my life to yours. May we live a hundred autumns together.', te: 'నా జీవితానికి ఆధారమైన ఈ మంగళసూత్రంతో మన జీవితాలను ముడివేస్తున్నాను. నూరేళ్లు కలిసి సుఖంగా జీవిద్దాం.', hi: 'मेरे जीवन के आधार इस मंगलसूत्र से मैं हमारे जीवन बाँधता हूँ। हम सौ शरद ऋतुएँ साथ जिएँ।' },
       cap: { en: 'The tying of the sacred thread', te: 'మాంగల్యధారణ మంత్రం', hi: 'मंगलसूत्र धारण मंत्र' } },
