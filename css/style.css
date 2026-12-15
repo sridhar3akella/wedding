@@ -776,8 +776,8 @@ html.hero-wait .hero .cue { animation: none; visibility: hidden; } /* its pulse 
 .hero__text { text-shadow: 0 1px 2px rgba(20, 10, 8, .7), 0 0 16px rgba(20, 10, 8, .5); }
 /* the painting rises under the verse as the hero lets go, so no bare ivory is left between them */
 .hq { padding-bottom: 20svh; }
-.invite-sec { margin-top: -34svh !important; }
-@media (min-width: 900px) { .invite-sec { margin-top: -30svh !important; } .hq { padding-bottom: 14svh; } }
+.invite-sec { margin-top: -40svh !important; } /* 2026-12-16: 6svh less blank ivory before the painting (was -34svh) */
+@media (min-width: 900px) { .invite-sec { margin-top: -36svh !important; } .hq { padding-bottom: 14svh; } }
 @media (prefers-reduced-motion: reduce) { .invite-sec { margin-top: 0 !important; } .hq { padding-bottom: 56px; } }
 
 /* ============================================================ 2026-12-15 round 2: the poem crawls up over the film (Star Wars style), in the names' script, in ivory and gold with the same shadow
