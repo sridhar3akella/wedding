@@ -926,3 +926,27 @@ html[data-font="c"] .hero .names .n { font-size: clamp(50px, min(15vw, 8.6svh), 
 .lang__menu button.is-on { color: #fffaf0; background: linear-gradient(180deg, #8c2f5b, #6d2347); box-shadow: inset 0 0 0 1px #d4ae62; }
 /* the warm wash under the letter still read as a soft band on laptops; it belonged to the old courtyard-to-night ending: gone, the page is one paper */
 .invite-sec::before { display: none; }
+
+/* 2026-12-15 (night, Sridhar: "less and bad spacing", the compact block was the wrong way): full-size names and rings with real air.
+   Ink rhythm: 16px between the small lines, 34px from them to "Sridhar", 18px around the rings, 34px down to the date.
+   The block spreads over the lower part of the screen: the small lines near the pillar capitals, the date on the floor, its bottom 10% of the visible height above the bottom edge. */
+html[data-font="c"] .hero .names .n { font-size: clamp(70px, min(20vw, 11.5svh), 160px); }
+.hero .names .amp { width: clamp(58px, 16vw, 96px); }
+.hero__pin { padding-bottom: calc(100lvh - 100svh + 10svh); }
+.hero .blessing { margin-bottom: 5px; }
+.hero .names { margin-top: 37px; }
+.hero .names .n:first-child { margin-bottom: -.074em; }
+.hero .names .amp + .n { margin-top: .25em; }
+.hero .date { margin-top: 17px; }
+@media (min-aspect-ratio: 1/1) {
+  html[data-font="c"] .hero .names .n { font-size: clamp(70px, min(20vw, 11.5svh), 160px); }
+  .hero .names .amp { width: clamp(58px, 16vw, 96px); }
+  .hero__pin { padding-bottom: calc(100lvh - 100svh + 8svh); }
+  .hero .names { margin-top: 40px; } .hero .names .n:first-child { margin-bottom: -.148em; } .hero .names .amp + .n { margin-top: .187em; } .hero .date { margin-top: 12px; }
+}
+.hero__pin.has-film .hero__veil, .hero__veil {
+  background: radial-gradient(ellipse 130% 40% at 50% 68%, rgba(26, 14, 12, .56), rgba(26, 14, 12, .24) 62%, transparent 94%),
+              linear-gradient(180deg, rgba(26, 14, 12, .16), transparent 20%, transparent 38%, rgba(26, 14, 12, .26) 62%, rgba(26, 14, 12, .3) 100%); }
+@media (min-aspect-ratio: 1/1) { .hero__pin.has-film .hero__veil, .hero__veil {
+  background: radial-gradient(ellipse 50% 42% at 50% 66%, rgba(26, 14, 12, .56), rgba(26, 14, 12, .22) 62%, transparent 94%),
+              linear-gradient(180deg, rgba(26, 14, 12, .14), transparent 22%, transparent 44%, rgba(26, 14, 12, .2) 70%, rgba(26, 14, 12, .24) 100%); } }
