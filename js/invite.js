@@ -85,14 +85,13 @@
     renderQuote(); tickCount(); renderDays(); renderRsvp(); renderLang(); balanceSpacing();
   }
 
-  /* the verse written on the ivory after the film (T.quotes, picked by W.quote): the verse in the guest's script, what it says beneath, and where it is from */
+  /* the poem that crawls over the film (T.quotes, picked by W.quote): its lines in the guest's script, and where it is from */
   function renderQuote() {
     var Q = T.quotes && T.quotes[W.quote || 0], el = $('[data-quote]'); if (!Q || !el) return;
-    var P = L()[0], two = L().length > 1, M = two ? 'en' : P, lines = (Q.sk[P] || Q.sk.en).split('|').map(function (x) { return x.trim(); });
-    $('[data-quote-text]').innerHTML = lines.map(function (x) { return '<span class="hq__l" data-hq lang="' + P + '">' + x + '</span>'; }).join('') + '<span class="hq__m" data-hq lang="' + M + '">' + (Q.mean[M] || Q.mean.en) + '</span>';
-    $('[data-quote-cap]').innerHTML = '<span lang="' + M + '">' + (Q.cap[M] || Q.cap.en) + '</span>';
-    el.querySelector('.hq__orn').setAttribute('data-hq', ''); $('[data-quote-cap]').setAttribute('data-hq', '');
-    hqParts = null; lastQ = -1; if (typeof queueWalk === 'function') queueWalk();
+    var P = L()[0], M = L().length > 1 || P === 'en' ? 'en' : P, lines = Q.lines[P] || Q.lines.en;
+    $('[data-quote-text]').innerHTML = lines.map(function (x) { return '<span class="hq__l" lang="' + P + '">' + x + '</span>'; }).join('');
+    $('[data-quote-cap]').innerHTML = '<span lang="' + (Q.cap[P] ? P : 'en') + '">' + (Q.cap[P] || Q.cap.en) + '</span>';
+    crawlH = 0; lastQ = -1; if (typeof queueWalk === 'function') queueWalk();
   }
 
   /* ================================================================ dates */
@@ -398,8 +397,8 @@
   var tall=matchMedia('(max-aspect-ratio: 1/1)').matches, cut=tall?'tall':'wide';
   /* the doors' handles in each cut, in video pixels (the cuts are centred on the doors); stop = where the film holds as the hero */
   var FILM={ tall:{ w:720, h:1440, x:360, y:800, door:240, stop:2.5 }, wide:{ w:1880, h:1080, x:940, y:600, door:180, stop:2.5 } }[cut];
-  var END=6.95;
-  var walkActive=false, target=FILM.stop, scrollFrame=0, openingTimer=0, loadTimer=0, chasing=0, hqParts=null, lastQ=-1;
+  var END=6.9; /* film11: 48fps, 6.94s, last frame at 6.917 */
+  var walkActive=false, target=FILM.stop, scrollFrame=0, openingTimer=0, loadTimer=0, chasing=0, lastQ=-1, crawlH=0, G0=null;
   /* Safari tints its bars from the page colour: match the film while it is on screen, then the cream */
   var barsNow='';
   function bars(c){ if(c===barsNow)return; barsNow=c; document.documentElement.style.backgroundColor=c; document.body.style.backgroundColor=c; }
@@ -508,7 +507,7 @@
     if('scrollRestoration' in history)history.scrollRestoration='manual'; scrollTo(0,0); /* the cover sits at the top of the page */
     pin.classList.add('has-film');
     gate.poster=tall?'assets/intro/poster10-tall.jpg':'assets/intro/poster10-wide.jpg';
-    gate.src=tall?'assets/intro/film10-tall.mp4':'assets/intro/film10-wide.mp4';
+    gate.src=tall?'assets/intro/film11-tall.mp4':'assets/intro/film11-wide.mp4';
     gate.addEventListener('loadeddata',function(){cover.classList.add('has-gate');},{once:true});
     gate.load();
     bars(tall?'#a58c6c':'#a58c6c');
@@ -531,31 +530,39 @@
   }
   function smooth(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);}
   function clamp01(x){return Math.max(0,Math.min(1,x));}
-  var WALK0=.03, WALK1=.60; /* hero scroll progress: the film's walk runs from WALK0 to WALK1, then the ivory, then the verse */
+  var WALK0=.03, WALK1=.42; /* hero scroll progress: the film's walk runs from WALK0 to WALK1 (its last frame); the poem crawls from CR0 to CR1 over it; the ivory comes in at IV0 */
+  var CR0=.27, CR1=.80, IV0=.80, IV1=.90;
+  var hqEl=$('.hq'), crawl=$('.hq__crawl'), shade=$('.hq__shade'), vhC=0, travelC=0, hero0=0;
+  /* the layout is read once per size, never on every scroll frame */
+  function measureHero(){ vhC=pin.offsetHeight||innerHeight; travelC=Math.max(1,hero.offsetHeight-vhC); hero0=hero.offsetTop; crawlH=0; lastQ=-1; }
   function updateWalk(){
     scrollFrame=0;if(!walkActive)return;
-    var vh=pin.offsetHeight||innerHeight, travel=Math.max(1,hero.offsetHeight-vh), y=Math.max(0,-hero.getBoundingClientRect().top);
-    var p=Math.min(1,y/travel);
+    if(!vhC)measureHero();
+    var y=Math.max(0,scrollY-hero0), p=Math.min(1,y/travelC);
     if(filmReady){ target=FILM.stop+clamp01((p-WALK0)/(WALK1-WALK0))*(END-FILM.stop); if(!chasing)chasing=requestAnimationFrame(chase); }
     var fade=Math.min(1,p/.09);
     txt.style.opacity=1-fade;veil.style.opacity=1-fade*.8;txt.style.transform='translateY('+(-24*fade)+'px)';
     if(cue)cue.style.opacity=(1-Math.min(1,p/.05))*.7;
-    /* the light rises into ivory: by the scroll, and never ahead of the film itself */
-    var a=smooth((p-.5)/.18), f=filmReady&&!gate.ended&&gate.currentTime<END-.1?smooth((gate.currentTime-6.2)/(END-.1-6.2)):1, iv=Math.min(a,f);
+    /* the poem crawls up the film, tilted away like the Star Wars opening; a dark shade under it keeps it readable over the bright passage */
+    var c=clamp01((p-CR0)/(CR1-CR0));
+    if(!crawlH)crawlH=crawl.offsetHeight;
+    var iv=0;
+    /* then the page fades to ivory for a moment: by the scroll, and never ahead of the film itself */
+    var a=smooth((p-IV0)/(IV1-IV0)), f=filmReady&&!gate.ended&&gate.currentTime<END-.1?smooth((gate.currentTime-6.2)/(END-.1-6.2)):1; iv=Math.min(a,f);
     ivory.style.opacity=iv;
-    /* the verse: written on the ivory, part by part */
-    var q=iv>.97?clamp01((p-.62)/.26):0;
-    if(q!==lastQ){ lastQ=q; setQuote(q); }
-    bars(iv>=.99||hero.getBoundingClientRect().bottom<=0?'':'#a58c6c');
-  }
-  function setQuote(q){
-    if(!hqParts)hqParts=[].slice.call(document.querySelectorAll('.hq [data-hq]'));
-    var n=hqParts.length;
-    for(var i=0;i<n;i++){ var k=clamp01(q*(n+1.2)-i*.9); hqParts[i].style.opacity=k.toFixed(3); hqParts[i].style.transform='translate3d(0,'+((1-k)*14).toFixed(1)+'px,0)'; }
+    var key=c.toFixed(4)+'|'+iv.toFixed(3);
+    if(key!==lastQ){
+      lastQ=key;
+      var start=vhC*.98, end=-(crawlH+vhC*.04);
+      crawl.style.transform='translate3d(0,'+(start+(end-start)*c).toFixed(1)+'px,0)';
+      hqEl.style.visibility=(c<=0||c>=1)?'hidden':'visible';
+      shade.style.opacity=(smooth((p-(CR0-.06))/.08)*(1-iv)).toFixed(3);
+    }
+    bars(iv>=.99||scrollY>=hero0+travelC+vhC?'':'#a58c6c');
   }
   function queueWalk(){if(!scrollFrame)scrollFrame=requestAnimationFrame(updateWalk);}
   addEventListener('scroll',queueWalk,{passive:true});
-  addEventListener('resize',function(){alignRibbon();queueWalk();});
+  addEventListener('resize',function(){alignRibbon();measureHero();queueWalk();});
   /* the film's own frames also move the ivory (a flick of the thumb must not outrun it) */
   if(gate&&gate.requestVideoFrameCallback){ (function vf(){ gate.requestVideoFrameCallback(function(){ if(walkActive&&filmReady&&gate.currentTime>6)queueWalk(); vf(); }); })(); }
   /* the words come in slowly, while the film is still gliding to its stop */

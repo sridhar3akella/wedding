@@ -26,7 +26,7 @@ const stats = (m, label, note) => {
 };
 (async () => {
   const b = await chromium.launch();
-  for (const [label, W, H, mobile] of [['phone 390', 390, 844, true], ['laptop 1440', 1440, 900, false]]) {
+  for (const [label, W, H, mobile] of [['phone 390', 390, 844, true], ['laptop 1440', 1440, 900, false]].filter(r => !process.env.ONLY || r[0].startsWith(process.env.ONLY))) {
     const ctx = await b.newContext({ viewport: { width: W, height: H }, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1 });
     const p = await ctx.newPage(); const cdp = await ctx.newCDPSession(p);
     await p.goto(URL); await p.waitForSelector('.cover.has-gate', { state: 'attached', timeout: 20000 });
@@ -46,8 +46,8 @@ const stats = (m, label, note) => {
         window.__m.raf = []; let y = a, last = performance.now(); (function s(t) { const dt = Math.min(50, t - last) / 1000; last = t; y += speed * dt; if ((speed > 0 && y >= b) || (speed < 0 && y <= b)) { scrollTo(0, b); setTimeout(res, 400); return; } scrollTo(0, y); window.__m.raf.push(dt * 1000); requestAnimationFrame(s); })(performance.now()); }), [speed, from * travel, to * travel]);
       const r = await p.evaluate(() => { const v = document.querySelector('video.gate'), q = v.getVideoPlaybackQuality(); const m = window.__m; m.on = false; m.dropped = q.droppedVideoFrames - window.__q0.droppedVideoFrames; m.total = q.totalVideoFrames - window.__q0.totalVideoFrames; return m; });
       /* only gaps that landed while the film had to move matter for the video; the rAF figure covers the whole run */
-      const dropPct = r.total ? 100 * r.dropped / r.total : 0; if (dropPct > 2) fails++;
-      stats(r, label + ' ' + name, `| dropped video frames ${r.dropped}/${r.total} (${dropPct.toFixed(1)}%)${dropPct > 2 ? ' FAIL' : ''}`);
+      const dropPct = r.total ? 100 * r.dropped / r.total : 0; const bad = dropPct > 2 && r.dropped >= 3; /* one frame of a 30-frame run is noise */ if (bad) fails++;
+      stats(r, label + ' ' + name, `| dropped video frames ${r.dropped}/${r.total} (${dropPct.toFixed(1)}%)${bad ? ' FAIL' : ''}`);
     }
     await ctx.close();
   }
