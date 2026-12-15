@@ -874,3 +874,7 @@ html.hero-wait .hero .cue { animation: none; visibility: hidden; } /* its pulse 
 @media (max-width: 899px) { .countdown { margin-top: 0; } }
 /* the warm wash under the letter is now short (on laptops only ~120px), so its stops in svh ran past its end and left a hard edge above the garland: fade it in percentages */
 .invite-sec::before { background: linear-gradient(180deg, transparent 0, var(--end) 40%, transparent 100%); }
+
+/* round 9: the script goes back to its light weight; legibility comes from the shade (darker in the roof band where the poem dwells) */
+.hq__l, .hq__l:lang(en), .hq__l:lang(te) { font-weight: 400; -webkit-text-stroke: 0; }
+.hq__shade { background: linear-gradient(180deg, rgba(22, 11, 9, .66) 0, rgba(22, 11, 9, .6) 42%, rgba(22, 11, 9, .4) 72%, rgba(22, 11, 9, .34) 100%); }
