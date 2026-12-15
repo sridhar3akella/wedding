@@ -95,8 +95,8 @@ window.T = {
   quotes: [
     { lines: { en: ['Parichayame..', 'paravasamai..', 'ninu naato kalipindi', '', 'Raasunde..', 'jarigindee..', 'ayinaa kalalaa undi'],
                te: ['పరిచయమే..', 'పరవశమై..', 'నిను నాతో కలిపింది', '', 'రాసుందే..', 'జరిగిందీ..', 'అయినా కలలా ఉంది'] },
-      /* 2026-12-15 round 4: English and Hindi show the lines in Latin letters under a "Telugu:" line; Telugu shows the same lines in Telugu script, no label */
-      label: 'Telugu:', cap: null }
+      /* 2026-12-15 round 4: English and Hindi show the lines in Latin letters followed by "(Telugu)"; Telugu shows the same lines in Telugu script, no label */
+      label: '(Telugu)', cap: null }
   ],
   quotesKuruntokai: [
     { lines: {

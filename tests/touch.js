@@ -7,9 +7,9 @@ const { chromium } = require('playwright'); const path = require('path');
   const tp = (type, y) => cd.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 195, y }] });
   let fails = 0; const log = (n, ok, t) => { if (!ok) fails++; console.log(n.padEnd(46), t, ok ? 'PASS' : 'FAIL'); };
   async function swipe(y0, y1, steps, dwell) { await tp('touchStart', y0); for (let i = 1; i <= steps; i++) { await tp('touchMove', y0 + (y1 - y0) * i / steps); if (dwell) await p.waitForTimeout(dwell); } await tp('touchEnd'); }
-  const st = () => p.evaluate(() => ({ y: scrollY, t: document.querySelector('video.gate').currentTime }));
+  const st = () => p.evaluate(() => { const c = document.querySelector('.walkcv'); return { y: scrollY, t: c && c.dataset.x ? +c.dataset.x : document.querySelector('video.gate').currentTime }; });
   await swipe(700, 500, 10, 16); const a = await st(); await p.waitForTimeout(1200); const a2 = await st();
-  log('drag 200px up, then lift', Math.abs(a.y - 250) < 8 && a2.y === a.y && Math.abs(a2.t - a.t) < .002, `scrollY ${a.y.toFixed(0)} (want 250), after 1.2s ${a2.y.toFixed(0)}, film ${a.t.toFixed(3)} -> ${a2.t.toFixed(3)}`);
+  log('drag 200px up, then lift', Math.abs(a.y - 250) < 8 && a.t > 0 && a2.y === a.y && Math.abs(a2.t - a.t) < .002, `scrollY ${a.y.toFixed(0)} (want 250), after 1.2s ${a2.y.toFixed(0)}, film ${a.t.toFixed(3)} -> ${a2.t.toFixed(3)}`);
   await swipe(500, 700, 8, 16); const r = await st(); await p.waitForTimeout(1200); const r2 = await st();
   log('reverse 200px down, then lift', Math.abs(r.y) < 8 && r2.y === r.y && Math.abs(r2.t - r.t) < .002, `scrollY ${r.y.toFixed(0)} (want 0), after 1.2s ${r2.y.toFixed(0)}, film ${r.t.toFixed(3)} -> ${r2.t.toFixed(3)}`);
   await swipe(750, 150, 5, 4); const f = await st(); await p.waitForTimeout(1500); const f2 = await st();
