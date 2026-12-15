@@ -62,14 +62,14 @@
     var names = $('[data-names]');
     names.classList.toggle('names--native', P !== 'en' && !two);
     names.innerHTML = (P === 'en' || two)
-      ? '<span class="n" lang="en">' + chars('Manasa') + (two ? '<span class="nat" lang="' + P + '">' + T.bride[P] + '</span>' : '') + '</span>' +
+      ? '<span class="n" lang="en">' + chars('Sridhar') + (two ? '<span class="nat" lang="' + P + '">' + T.groom[P] + '</span>' : '') + '</span>' +
         '<span class="amp" aria-hidden="true"><img class=\"rings\" src=\"assets/art/rings.svg\" alt=\"\" aria-hidden=\"true\"></span>' +
-        '<span class="n" lang="en">' + chars('Sridhar') + (two ? '<span class="nat" lang="' + P + '">' + T.groom[P] + '</span>' : '') + '</span>'
-      : '<span class="n" lang="' + P + '">' + T.bride[P] + '</span><span class="amp" aria-hidden="true"><img class=\"rings\" src=\"assets/art/rings.svg\" alt=\"\" aria-hidden=\"true\"></span><span class="n" lang="' + P + '">' + T.groom[P] + '</span>';
-    $('[data-names-sm]').innerHTML = '<span class="tx"><span class="tx__p" lang="en">Manasa <img class="rings" src="assets/art/rings.svg" alt="" aria-hidden="true"> Sridhar</span></span>';
+        '<span class="n" lang="en">' + chars('Manasa') + (two ? '<span class="nat" lang="' + P + '">' + T.bride[P] + '</span>' : '') + '</span>'
+      : '<span class="n" lang="' + P + '">' + T.groom[P] + '</span><span class="amp" aria-hidden="true"><img class=\"rings\" src=\"assets/art/rings.svg\" alt=\"\" aria-hidden=\"true\"></span><span class="n" lang="' + P + '">' + T.bride[P] + '</span>';
+    $('[data-names-sm]').innerHTML = '<span class="tx"><span class="tx__p" lang="en">Sridhar <img class="rings" src="assets/art/rings.svg" alt="" aria-hidden="true"> Manasa</span></span>';
     var sign = $('[data-sign]'), latin = P === 'en' || two;
     sign.lang = latin ? 'en' : P;
-    sign.innerHTML = latin ? 'Manasa <img class="rings" src="assets/art/rings.svg" alt="" aria-hidden="true"> Sridhar' : T.bride[P] + ' &amp; ' + T.groom[P];
+    sign.innerHTML = latin ? 'Sridhar <img class="rings" src="assets/art/rings.svg" alt="" aria-hidden="true"> Manasa' : T.groom[P] + ' &amp; ' + T.bride[P];
     var tv = W.venues.tivoli, here = myEvents().filter(function (e) { return e.venue === 'tivoli'; });
     $('.night').hidden = !here.length;
     if (here.length) {
@@ -168,7 +168,7 @@
         ? 'DTSTART;TZID=Asia/Kolkata:' + d + 'T' + ev.time.replace(':', '') + '00\r\nDTEND;TZID=Asia/Kolkata:' + d + 'T' + (ev.end || ev.time).replace(':', '') + '00'
         : 'DTSTART;VALUE=DATE:' + d + '\r\nDTEND;VALUE=DATE:' + String(+d + 1);
       return ['BEGIN:VEVENT', 'UID:' + ev.id + '-2027@manasa-sridhar', 'DTSTAMP:' + stamp, when,
-        'SUMMARY:' + T[ev.id].en + ' · Manasa & Sridhar', 'LOCATION:' + v.en.replace(/,/g, '\\,'), 'DESCRIPTION:' + location.href, 'END:VEVENT'].join('\r\n');
+        'SUMMARY:' + T[ev.id].en + ' · Sridhar & Manasa', 'LOCATION:' + v.en.replace(/,/g, '\\,'), 'DESCRIPTION:' + location.href, 'END:VEVENT'].join('\r\n');
     };
     var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//manasa-sridhar//invite//EN'].concat(evs.map(vevent), ['END:VCALENDAR']).join('\r\n');
     var a = document.createElement('a');
@@ -396,8 +396,8 @@
   var cover=$('.cover'), knot=$('.tie__knot'), rb=$('.rb'), tag=$('.tag');
   var tall=matchMedia('(max-aspect-ratio: 1/1)').matches, cut=tall?'tall':'wide';
   /* the doors' handles in each cut, in video pixels (the cuts are centred on the doors); stop = where the film holds as the hero */
-  var FILM={ tall:{ w:720, h:1440, x:360, y:800, door:240, stop:2.5 }, wide:{ w:1880, h:1080, x:940, y:600, door:180, stop:2.5 } }[cut];
-  var END=6.9; /* film11: 48fps, 6.94s, last frame at 6.917 */
+  var FILM={ tall:{ w:720, h:1440, x:360, y:800, door:250, stop:3.0 }, wide:{ w:1416, h:1080, x:708, y:600, door:185, stop:3.0 } }[cut];
+  var END=7.416; /* film14: 24fps; the walk is film 3.0s to 7.416s (107 frames) */
   var walkActive=false, target=FILM.stop, scrollFrame=0, openingTimer=0, loadTimer=0, chasing=0, lastQ=-1, crawlH=0, G0=null;
   /* Safari tints its bars from the page colour: match the film while it is on screen, then the cream */
   var barsNow='';
@@ -443,19 +443,21 @@
       /* a gentle tug, twice */
       .to(rb,{rotation:-7,scaleX:1.1,duration:.15,yoyo:true,repeat:3,ease:'sine.inOut'},.5)
       .to(rb,{scale:1.06,duration:.2},1.1);
-    swap(bow1,bow2,.62,.16); swap(bow2,bow3,1.0,.18); swap(bow3,loose,1.38,.18);
-    tl.to(rb,{rotation:-9,y:rw*.06,duration:.5,ease:'sine.inOut'},1.0)
-      .to(rb,{rotation:4,y:rw*.1,duration:.35,ease:'sine.inOut'},1.5)
-      /* the strand slips free: two tails let go and flutter down over the doors */
-      .set(loose,{opacity:0},1.86).set([tl_,tr_],{opacity:1},1.86)
-      .add(function(){var b=rb.getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height*.35,24);},1.86)
-      .to(tl_,{y:drop,x:-rw*.4,rotation:-26,duration:1.5,ease:'power2.in'},1.86)
-      .to(tr_,{y:drop*1.05,x:rw*.45,rotation:32,duration:1.6,ease:'power2.in'},1.92)
-      .to(tl_,{skewX:10,duration:.32,yoyo:true,repeat:4,ease:'sine.inOut'},1.86)
-      .to(tr_,{skewX:-12,duration:.36,yoyo:true,repeat:4,ease:'sine.inOut'},1.92)
+    /* four poses, no more: tied -> knot pulled loose -> open ribbon -> the two ends slip away */
+    swap(bow1,bow2,.6,.14); swap(bow2,loose,1.0,.16);
+    tl.to(rb,{rotation:-9,scaleX:.9,y:rw*.05,duration:.4,ease:'sine.inOut'},.85)         /* the knot is pulled */
+      .to(loose,{scale:1.12,rotation:-5,duration:.4,ease:'back.out(2.2)'},1.0)          /* and the ribbon springs open */
+      .add(function(){var b=rb.getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height*.4,26);},1.02)
+      .to(rb,{rotation:3,scaleX:1,y:rw*.1,duration:.35,ease:'sine.inOut'},1.35)
+      /* the strand slides through: two ends let go and glide down over the doors */
+      .set(loose,{opacity:0},1.72).set([tl_,tr_],{opacity:1},1.72)
+      .to(tl_,{y:drop,x:-rw*.4,rotation:-26,duration:1.5,ease:'power2.in'},1.72)
+      .to(tr_,{y:drop*1.05,x:rw*.45,rotation:32,duration:1.6,ease:'power2.in'},1.78)
+      .to(tl_,{skewX:10,duration:.32,yoyo:true,repeat:4,ease:'sine.inOut'},1.72)
+      .to(tr_,{skewX:-12,duration:.36,yoyo:true,repeat:4,ease:'sine.inOut'},1.78)
       /* the film begins while the tails are still falling */
-      .to('.gate__blur',{opacity:0,duration:1,ease:'power2.inOut'},2.0)
-      .add(startFilm,2.05);
+      .to('.gate__blur',{opacity:0,duration:1,ease:'power2.inOut'},1.9)
+      .add(startFilm,1.95);
     tl.eventCallback('onComplete',function(){ if(rb)G.set(rb,{display:'none'}); });
   }
   function startFilm(){
@@ -479,7 +481,7 @@
     var t=gate.currentTime, left=FILM.stop-t;
     if(!tall){ var r=left<.5?Math.max(.45,left/.5):1; if(Math.abs(gate.playbackRate-r)>.04)gate.playbackRate=r; } /* phones: never touch the rate */
     if(t>.5&&!watchGate.petals){watchGate.petals=true;shower(18);}
-    if(left<1.3&&!wordsIn){wordsIn=true;intro();}
+    if(left<.8&&!wordsIn){wordsIn=true;intro();}
     if(left<=.02||gate.ended){gate.pause();settle();return;}
     requestAnimationFrame(watchGate);
   }
@@ -506,8 +508,8 @@
   if(gate&&!reduce){
     if('scrollRestoration' in history)history.scrollRestoration='manual'; scrollTo(0,0); /* the cover sits at the top of the page */
     pin.classList.add('has-film');
-    gate.poster=tall?'assets/intro/poster10-tall.jpg':'assets/intro/poster10-wide.jpg';
-    gate.src=tall?'assets/intro/film13-tall.mp4':'assets/intro/film12-wide.mp4';
+    gate.poster=tall?'assets/intro/poster14-tall.jpg':'assets/intro/poster14-wide.jpg';
+    gate.src=tall?'assets/intro/film14-tall.mp4':'assets/intro/film14-wide.mp4';
     gate.addEventListener('loadeddata',function(){cover.classList.add('has-gate');seqLoad();},{once:true});
     gate.load();
     bars(tall?'#a58c6c':'#a58c6c');
@@ -519,7 +521,7 @@
   /* the film plays forward at a pace that chases the scroll (a native decode, smooth on iPhone); scrolling back seeks. Phones: playback is always 1x, only play/pause (no rate changes). */
   /* PHONES: the walk (film 2.5s to the end) is a preloaded frame sequence of small WebP frames, decoded to ImageBitmaps and drawn to a canvas straight from the scroll
      position: no video seeking at all (iOS Safari cannot scrub an mp4 smoothly). Neighbouring frames are cross-faded, so 24 source frames read as a continuous 60fps move. */
-  var seq={ n:107, dir:'assets/intro/walk-tall/', bm:[], loaded:0, on:false, cv:null, cx:null, started:false, key:'', cw:0, ch:0 };
+  var seq={ n:107, dir:'assets/intro/walk2-tall/', bm:[], loaded:0, on:false, cv:null, cx:null, started:false, key:'', cw:0, ch:0 };
   function loadOne(u){ return fetch(u).then(function(r){return r.blob();}).then(function(b){return createImageBitmap(b);}).catch(function(){ return new Promise(function(res,rej){ var im=new Image(); im.onload=function(){ createImageBitmap(im).then(res,rej); }; im.onerror=rej; im.src=u; }); }); }
   function seqLoad(){
     if(!tall||W.seqWalk===false||seq.started||!window.createImageBitmap||!window.fetch)return; seq.started=true;
@@ -582,7 +584,7 @@
     txt.style.opacity=1-fade;veil.style.opacity=1-fade*.8;txt.style.transform='translateY('+(-24*fade)+'px)';
     if(cue)cue.style.opacity=(1-Math.min(1,p/.0625))*.7;
     /* then the page fades to ivory for a moment: by the scroll, and never ahead of the film itself */
-    var a=smooth((p-IV0)/(IV1-IV0)), f=filmReady&&shown<END-.1?smooth((shown-6.2)/(END-.1-6.2)):1; ivNow=Math.min(a,f);
+    var a=smooth((p-IV0)/(IV1-IV0)), f=filmReady&&shown<END-.1?smooth((shown-6.6)/(END-.1-6.6)):1; ivNow=Math.min(a,f);
     ivory.style.opacity=ivNow;
     paintCrawl();
     bars(ivNow>=.99||scrollY>=hero0+travelC+vhC?'':'#a58c6c');
