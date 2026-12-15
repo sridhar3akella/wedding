@@ -828,3 +828,43 @@ html.hero-wait .hero .cue { animation: none; visibility: hidden; } /* its pulse 
 /* round 7: the phone walk is a stack of pre-decoded frames; only the one or two in view are visible */
 .walkimgs { overflow: hidden; }
 .walkf { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; visibility: hidden; opacity: 0; pointer-events: none; }
+
+/* 2026-12-15 hero layout (Sridhar's iPhone screenshot: uneven gaps, the rings tucked into the M, the block sat on the pillars):
+   one rhythm, measured on the letters' ink: 14px between the two small lines and around the rings, 28px between the groups;
+   the block's centre sits at about 62% of the visible screen (58% on wide screens), over the calm marble floor, with a soft shade under it.
+   The pin is 100lvh tall: the bottom padding takes off what Safari's bars hide, so the centre is measured on what is seen. */
+.hero__pin { align-content: center; padding-top: 24svh; padding-bottom: calc(100lvh - 100svh); }
+@media (min-aspect-ratio: 1/1) { .hero__pin { padding-top: 16svh; } }
+.hero .blessing { margin-bottom: 3px; }
+.hero .names { margin-top: 31px; }
+.hero .names .amp { margin: 0 auto; }
+.hero .names .n:first-child { margin-bottom: -.1em; }
+.hero .names .amp + .n { margin-top: .1em; }
+.hero .date { margin-top: 11px; }
+.hero__pin.has-film .hero__veil, .hero__veil {
+  background: radial-gradient(ellipse 110% 42% at 50% 62%, rgba(26, 14, 12, .5), rgba(26, 14, 12, .22) 62%, transparent 92%),
+              linear-gradient(180deg, rgba(26, 14, 12, .18), transparent 22%, transparent 36%, rgba(26, 14, 12, .3) 62%, rgba(26, 14, 12, .26) 100%); }
+@media (min-aspect-ratio: 1/1) { .hero__pin.has-film .hero__veil, .hero__veil {
+  background: radial-gradient(ellipse 52% 46% at 50% 58%, rgba(26, 14, 12, .5), rgba(26, 14, 12, .2) 62%, transparent 92%),
+              linear-gradient(180deg, rgba(26, 14, 12, .16), transparent 24%, transparent 40%, rgba(26, 14, 12, .22) 70%, rgba(26, 14, 12, .18) 100%); } }
+.hero .names .n:first-child { margin-bottom: -.125em; }
+.hero .names .amp + .n { margin-top: .2em; }
+@media (min-aspect-ratio: 1/1) {
+  .hero .names { margin-top: 34px; }
+  .hero .names .n:first-child { margin-bottom: -.187em; }
+  .hero .names .amp + .n { margin-top: .148em; }
+  .hero .date { margin-top: 6px; }
+}
+.hero__pin.has-film .hero__veil, .hero__veil {
+  background: radial-gradient(ellipse 120% 46% at 50% 60%, rgba(26, 14, 12, .58), rgba(26, 14, 12, .26) 62%, transparent 94%),
+              linear-gradient(180deg, rgba(26, 14, 12, .18), transparent 22%, transparent 36%, rgba(26, 14, 12, .28) 62%, rgba(26, 14, 12, .24) 100%); }
+@media (min-aspect-ratio: 1/1) { .hero__pin.has-film .hero__veil, .hero__veil {
+  background: radial-gradient(ellipse 50% 50% at 50% 57%, rgba(26, 14, 12, .58), rgba(26, 14, 12, .24) 62%, transparent 94%),
+              linear-gradient(180deg, rgba(26, 14, 12, .16), transparent 24%, transparent 40%, rgba(26, 14, 12, .2) 70%, rgba(26, 14, 12, .16) 100%); } }
+
+/* 2026-12-15: no dead space above the countdown garland. The extra 14svh under the letter was left from the old dark gradient (2026-12-09);
+   the garland now starts one section gap below the names. wreath2*.webp: the same garland with the faint glow at the image's edges faded out (it drew a box edge). */
+.invite-sec { padding-bottom: var(--sp); }
+@media (max-width: 899px) { .countdown { margin-top: 0; } }
+/* the warm wash under the letter is now short (on laptops only ~120px), so its stops in svh ran past its end and left a hard edge above the garland: fade it in percentages */
+.invite-sec::before { background: linear-gradient(180deg, transparent 0, var(--end) 40%, transparent 100%); }
