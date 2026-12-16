@@ -332,6 +332,8 @@ body.is-open .cover { display: none; }
 .tl__where { margin: 2px 0 0; font: 400 15.5px/1.4 var(--text); color: var(--ink); }
 .tl__where .tx { display: inline; }
 .tl__where .tx__p { display: inline; }
+.tl__loc { color: inherit; text-decoration: none; }
+.tl__loc:hover .tx__p, .tl__loc:focus-visible .tx__p { text-decoration: underline; text-decoration-color: rgba(155, 88, 119, .45); text-underline-offset: 3px; }
 .tl__pin { display: inline-flex; vertical-align: -3px; margin-left: 6px; padding: 6px; margin-block: -6px; color: var(--berry); }
 .tl__pin svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; }
 .tl__where .tx__s { font-size: .85em; font-style: italic; color: var(--muted); }
