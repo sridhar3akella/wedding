@@ -135,8 +135,7 @@
             '<p class="tl__time" lang="' + P + '">' + fmtTime(ev, P) + '</p>' +
             '<p class="tl__where">' + each(function (l) { return v[l] || v.en; }) + '</p>' +
             '<p class="tl__desc" lang="' + P + '">' + (T.weddingD[P] || T.weddingD.en) + '</p>' +
-            '<div class="tl__acts">' + (v.map ? '<a class="pill" lang="' + P + '" href="' + v.map + '" target="_blank" rel="noopener">' + PIN + T.directions[P] + '</a>' : '') +
-            (many ? '' : '<button class="pill" lang="' + P + '" type="button" data-ics="wedding">' + CAL + T.calendar[P] + '</button>') + '</div></div></div>';
+            (many ? '' : '<div class="tl__acts">') + (many ? '' : '<button class="pill" lang="' + P + '" type="button" data-ics="wedding">' + CAL + T.calendar[P] + '</button></div>') + '</div></div>';
           return '<div class="tl__item" data-rv>' +
             '<div class="tl__vis"><img data-src="assets/art/v-' + ev.id + '.webp" alt="" width="720" height="' + ({ puja: 659, sangeet: 494, haldi: 472 }[ev.id] || 480) + '" onerror="this.outerHTML=\'<span class=&quot;tl__glyph&quot; lang=&quot;' + script + '&quot;>' + T[ev.id][script] + '</span>\'"></div>' +
             '<span class="tl__dot" aria-hidden="true"></span>' +
@@ -144,8 +143,7 @@
               '<p class="tl__time" lang="' + P + '">' + fmtTime(ev, P) + '</p>' +
               '<p class="tl__where">' + each(function (l) { return v[l] || v.en; }) + '</p>' +
               '<p class="tl__desc" lang="' + P + '">' + (T[ev.id + 'D'][P] || T[ev.id + 'D'].en) + '</p>' +
-              '<div class="tl__acts">' + (v.map ? '<a class="pill" lang="' + P + '" href="' + v.map + '" target="_blank" rel="noopener">' + PIN + T.directions[P] + '</a>' : '') +
-              (many ? '' : '<button class="pill" lang="' + P + '" type="button" data-ics="' + ev.id + '">' + CAL + T.calendar[P] + '</button>') + '</div></div></div>';
+              (many ? '' : '<div class="tl__acts">') + (many ? '' : '<button class="pill" lang="' + P + '" type="button" data-ics="' + ev.id + '">' + CAL + T.calendar[P] + '</button></div>') + '</div></div>';
         }).join('') + '</div></div>';
     }).join('') + (myEvents().length > 1 ? '<div class="tl__all" data-rv><button class="pill pill--gold" lang="' + P + '" type="button" data-ics="all">' + CAL + T.calAll[P] + '</button></div>' : '');
     railFx(); if (awake) wake();
