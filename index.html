@@ -171,16 +171,6 @@
       </div>
     </section>
 
-    <!-- ================= share your photos (link lives in js/config.js: WED.photos) ================= -->
-    <section class="photos" aria-labelledby="ph-h">
-      <div class="photos__card">
-        <svg class="photos__ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 17h8l3-4h10l3 4h8a2 2 0 0 1 2 2v17a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V19a2 2 0 0 1 2-2z"/><circle cx="24" cy="26.5" r="7"/><path class="heart" d="M24 30.2c-3-1.9-4.4-3.2-4.4-4.8 0-1.2.9-2 2-2 .9 0 1.7.5 2.4 1.4.7-.9 1.5-1.4 2.4-1.4 1.1 0 2 .8 2 2 0 1.6-1.4 2.9-4.4 4.8z"/></svg>
-        <h2 class="photos__h" id="ph-h" data-t="photosH"></h2>
-        <p class="photos__sub" data-t="photosSub"></p>
-        <a class="btn photos__btn" data-photos-link target="_blank" rel="noopener"><span data-t="photosBtn"></span></a>
-      </div>
-    </section>
-
     <!-- ================= fin ================= -->
     <footer class="fin">
       <p class="presence" data-t="presence"></p>
@@ -199,6 +189,17 @@
         <a class="venue__map" data-venue-map target="_blank" rel="noopener"></a>
       </div>
     </footer>
+    <!-- ================= share your photos: the very last thing on the page (link lives in js/config.js: WED.photos) ================= -->
+    <section class="photos" id="photos" aria-labelledby="ph-h">
+      <div class="photos__card">
+        <span class="photos__orn" aria-hidden="true"></span>
+        <span class="photos__ico" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><path d="M8 17h8l3-4h10l3 4h8a2 2 0 0 1 2 2v17a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V19a2 2 0 0 1 2-2z"/><circle cx="24" cy="26.5" r="7"/><path class="heart" d="M24 30.2c-3-1.9-4.4-3.2-4.4-4.8 0-1.2.9-2 2-2 .9 0 1.7.5 2.4 1.4.7-.9 1.5-1.4 2.4-1.4 1.1 0 2 .8 2 2 0 1.6-1.4 2.9-4.4 4.8z"/></svg>
+        </span>
+        <h2 class="photos__h" id="ph-h" data-t="photosH"></h2>
+        <a class="btn photos__btn" data-photos-link target="_blank" rel="noopener"><span data-t="photosBtn"></span></a>
+      </div>
+    </section>
   </main>
 
   <!-- flip the coin to change script -->
@@ -207,6 +208,9 @@
     <div class="lang__menu">
       <button type="button" data-l="te" lang="te">తెలుగు</button><button type="button" data-l="hi" lang="hi">हिन्दी</button><button type="button" data-l="en" lang="en">English</button>
     </div>
+  </div>
+  <div class="fab" data-fab>
+    <button class="fab__b fab__b--cam" type="button" data-fab-cam aria-label="Photos"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 17h8l3-4h10l3 4h8a2 2 0 0 1 2 2v17a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V19a2 2 0 0 1 2-2z"/><circle cx="24" cy="26.5" r="7"/></svg></button>
   </div>
   <a class="nudge" href="#rsvp" aria-label="Reply to the invitation"><span class="nudge__q" data-nudge-q></span><span class="nudge__go" data-nudge-go></span></a>
 
