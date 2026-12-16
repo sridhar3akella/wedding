@@ -1,34 +1,12 @@
-/* 2026-12-16: the sargam piano under the signature (js/piano.js). Kept in its own file.
-   A small plum-lacquer instrument with a gold inlay line, eight ivory keys (Sa to the high Sa)
-   and a round gold button on the right that plays the wedding tune through the keys. */
-.piano { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; margin: 34px auto 0; width: 100%; }
-
-/* the small header: quiet, a hairline of gold either side of a few soft words */
+/* 2026-12-15: the tiny five-key piano under the signature (js/piano.js). Kept in its own file. */
+.piano { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; margin: 34px auto 0; }
 .piano__head { margin: 0 0 16px; text-align: center; }
-.piano__head-t { font: italic 400 16px/1.3 var(--text); letter-spacing: .02em; color: var(--plum-2); white-space: nowrap; }
-.piano__head-t::before, .piano__head-t::after { content: "\266A"; font-style: normal; font-size: 13px; color: var(--gold); margin: 0 8px; opacity: .9; }
-.piano__head-t:lang(te), .piano__head-t:lang(hi) { font-style: normal; font-size: 15.5px; }
-
-/* no box round the keys: eight ivory keys stand free on the page, the gold play button beside them */
-.piano__case { position: relative; display: flex; align-items: center; gap: 12px; width: min(100%, 350px); box-sizing: border-box; padding: 0 2px; }
-.piano__keys { position: relative; flex: 1 1 auto; display: flex; gap: 4px; padding: 0 0 4px; }
-.piano__key { position: relative; flex: 1 1 0; min-width: 0; height: 92px; margin: 0; padding: 0 0 8px; border: 1px solid rgba(194, 154, 82, .55); border-radius: 3px 3px 9px 9px;
-  display: flex; align-items: flex-end; justify-content: center; cursor: pointer;
-  background: linear-gradient(180deg, #fffefb 0%, #fcf6ea 65%, #f1e4cb 100%);
-  box-shadow: 0 3px 0 rgba(194, 154, 82, .4), 0 6px 10px -4px rgba(92, 67, 57, .35), 0 1px 0 #fff inset;
-  transition: transform .09s ease-out, box-shadow .09s ease-out, background .3s;
-  touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
-.piano__key:focus-visible { outline: 1.5px solid var(--gold); outline-offset: 2px; z-index: 1; }
-.piano__sw { font: 500 8.5px/1 var(--label); letter-spacing: .02em; color: var(--gold-d); pointer-events: none; white-space: nowrap; }
-.piano__sw:lang(te), .piano__sw:lang(hi) { font: 400 11.5px/1 var(--text); letter-spacing: 0; }
-/* the sweetest notes (Sa, Ga, Pa, high Sa) carry a small gold bead */
-.piano__key--tune::before { content: ""; position: absolute; left: 50%; top: 13px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff6d6, var(--gold-l) 45%, var(--gold)); box-shadow: 0 0 0 1px rgba(155, 105, 40, .25), 0 1px 2px rgba(92, 67, 57, .35); }
-.piano__key.is-down { transform: translateY(2px); background: linear-gradient(180deg, #fdf0d4 0%, #f5dfae 100%);
-  box-shadow: 0 1px 0 rgba(194, 154, 82, .4), 0 0 16px 1px rgba(242, 193, 78, .8), inset 0 2px 5px rgba(155, 88, 119, .14); }
-
-/* the round gold play button on the right */
-.piano__play { position: relative; flex: 0 0 auto; display: grid; place-items: center; width: 42px; height: 42px; margin: 0; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+.piano__cap { font: italic 400 16px/1.3 var(--text); letter-spacing: .02em; color: var(--plum-2); white-space: nowrap; }
+.piano__cap::before, .piano__cap::after { content: "\266A"; font-style: normal; font-size: 13px; color: var(--gold); margin: 0 8px; opacity: .9; }
+.piano__cap:lang(te), .piano__cap:lang(hi) { font-style: normal; font-size: 15.5px; }
+.piano__row { display: flex; align-items: center; justify-content: center; gap: 14px; }
+/* the round gold play button on the right of the keys */
+.piano__play { position: relative; flex: 0 0 auto; display: grid; place-items: center; width: 42px; height: 42px; margin: 0 0 4px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
   background: radial-gradient(circle at 35% 28%, #fff1c4, var(--gold-l) 40%, var(--gold) 100%);
   box-shadow: 0 0 0 1px rgba(155, 105, 40, .4), 0 4px 10px -2px rgba(92, 67, 57, .45), 0 1px 0 rgba(255, 255, 255, .7) inset;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .12s; }
@@ -40,16 +18,54 @@
 .piano__play.is-playing .piano__tri { width: 11px; height: 14px; margin-left: 0; border: 0; border-left: 4px solid var(--plum); border-right: 4px solid var(--plum); box-sizing: border-box; }
 @keyframes piano-ring { 0% { transform: scale(.9); opacity: .9; } 70%, 100% { transform: scale(1.35); opacity: 0; } }
 
+.piano__case { position: relative; display: flex; gap: 4px; margin-bottom: 4px; padding: 7px 7px 8px; border-radius: 14px;
+  background: linear-gradient(180deg, #fffdf8, #f4ead9); border: 1px solid rgba(194, 154, 82, .55);
+  box-shadow: 0 1px 0 #fff inset, 0 6px 18px -8px rgba(92, 67, 57, .35); }
+.piano__key { position: relative; width: 44px; height: 86px; margin: 0; padding: 0 0 9px; border: 1px solid rgba(194, 154, 82, .5); border-radius: 3px 3px 9px 9px;
+  display: flex; align-items: flex-end; justify-content: center; cursor: pointer;
+  background: linear-gradient(180deg, #fffefb 0%, #fdf8ef 70%, #f3e7d2 100%);
+  box-shadow: 0 2px 0 rgba(194, 154, 82, .35), 0 3px 6px -3px rgba(92, 67, 57, .3);
+  transition: transform .09s ease-out, box-shadow .09s ease-out, background .3s;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+.piano__key:focus-visible { outline: 1.5px solid var(--gold); outline-offset: 2px; }
+.piano__sw { font: 500 10px/1 var(--label); letter-spacing: .08em; color: var(--gold-d); pointer-events: none; }
+.piano__sw:lang(te), .piano__sw:lang(hi) { font: 400 13px/1 var(--text); letter-spacing: 0; }
+/* the three notes of the tune carry a small gold bead, so a guest can find it */
+.piano__key--tune::before { content: ""; position: absolute; left: 50%; top: 16px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff1c4, var(--gold-l) 50%, var(--gold)); opacity: .9; }
+.piano__key.is-down { transform: translateY(2px); background: linear-gradient(180deg, #fbf1dc 0%, #f6e6c6 100%);
+  box-shadow: 0 0 0 rgba(194, 154, 82, .35), 0 0 14px -2px rgba(230, 207, 156, .9), inset 0 2px 4px rgba(155, 88, 119, .12); }
+.piano.is-bloom .piano__case { box-shadow: 0 1px 0 #fff inset, 0 0 26px -4px rgba(230, 207, 156, .95), 0 6px 18px -8px rgba(92, 67, 57, .35); transition: box-shadow .5s; }
+
 /* a tiny gold note that floats up from the key */
 .piano__note { position: absolute; bottom: 70%; z-index: 3; margin-left: -.3em; pointer-events: none;
   font: 400 17px/1 Georgia, serif; color: var(--gold); text-shadow: 0 0 6px rgba(255, 241, 196, .9);
   animation: piano-float 1.5s cubic-bezier(.2, .7, .3, 1) forwards; }
-.piano__note--big { font-size: 22px; color: var(--rose); }
+.piano__note--big { font-size: 22px; color: var(--berry-l); }
 @keyframes piano-float {
   0% { transform: translate(0, 0) scale(.7); opacity: 0; }
   15% { opacity: 1; }
   100% { transform: translate(var(--dx, 0), -58px) scale(1); opacity: 0; }
 }
 
+@media (max-width: 359px) { .piano__key { width: 40px; } }
+
+/* mystical touches: a ring of light under every tap, tiny stars, and the bloom when the three gold keys unlock the high Sa */
+.piano__halo { position: absolute; z-index: 2; bottom: 28px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 241, 196, .9), rgba(230, 207, 156, .45) 45%, rgba(230, 207, 156, 0) 70%); animation: piano-halo 1.1s ease-out forwards; }
+@keyframes piano-halo { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(5.5); opacity: 0; } }
+.piano__note--star { font-size: 13px; color: var(--gold-l); text-shadow: 0 0 8px rgba(255, 233, 160, 1); animation-duration: 1.8s; }
+.piano__note { animation-name: piano-float; transform: translate(0, 0); }
+.piano__note--big { font-size: 24px; color: var(--berry-l); text-shadow: 0 0 10px rgba(255, 241, 196, 1); animation-duration: 2s; }
+@keyframes piano-float {
+  0% { transform: translate(0, 0) scale(.6) rotate(-8deg); opacity: 0; }
+  15% { opacity: 1; }
+  60% { opacity: 1; }
+  100% { transform: translate(var(--dx, 0), var(--dy, -58px)) scale(1.1) rotate(8deg); opacity: 0; }
+}
+.piano__burst { position: absolute; z-index: 1; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; pointer-events: none;
+  border: 1.5px solid rgba(230, 207, 156, .9); box-shadow: 0 0 22px rgba(242, 193, 78, .6), inset 0 0 18px rgba(242, 193, 78, .35); animation: piano-burst 2.2s ease-out .35s both; }
+@keyframes piano-burst { 0% { transform: scale(.4); opacity: 0; } 15% { opacity: 1; } 100% { transform: scale(9); opacity: 0; } }
+.piano.is-bloom .piano__case { box-shadow: 0 1px 0 #fff inset, 0 0 34px 2px rgba(242, 193, 78, .7), 0 0 70px 6px rgba(230, 207, 156, .45), 0 6px 18px -8px rgba(92, 67, 57, .35); border-color: var(--gold); transition: box-shadow .6s, border-color .6s; }
+.piano.is-bloom .piano__key--tune::before { box-shadow: 0 0 10px 3px rgba(242, 193, 78, .85); }
 @media (prefers-reduced-motion: reduce) { .piano__play::after { animation: none; opacity: 0; } }
-@media (max-width: 359px) { .piano__head-t { font-size: 13.5px; } .piano__case { gap: 6px; padding-right: 7px; } .piano__play { width: 36px; height: 36px; } }
