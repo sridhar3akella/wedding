@@ -444,7 +444,7 @@
   }
   /* the ribbon: pressed, tugged, loosened, one strand slips, and the two tails fall */
   function untie(){
-    var at=geometry(), rw=rb.offsetWidth, drop=innerHeight-at.y+rw*1.4, bow1='.rb__bow1', bow2='.rb__bow2', bow3='.rb__bow3', loose='.rb__loose', tl_='.rb__tail--l', tr_='.rb__tail--r';
+    var at=geometry(), rw=rb.offsetWidth, drop=innerHeight-at.y+rw*1.4, bow1='.rb__bow1', bow2='.rb__bow2', bow3='.rb__bow3', tl_='.rb__tail--l', tr_='.rb__tail--r';
     G.set(rb,{transformOrigin:'50% 27%'});
     G.set([tl_,tr_],{transformOrigin:'50% 0%',y:rw*.27,scale:.8});
     function swap(a,b,t,d){ tl.to(a,{opacity:0,duration:d,ease:'none'},t).to(b,{opacity:1,duration:d,ease:'none'},t); }
@@ -457,14 +457,14 @@
       /* a gentle tug, twice */
       .to(rb,{rotation:-7,scaleX:1.1,duration:.15,yoyo:true,repeat:3,ease:'sine.inOut'},.5)
       .to(rb,{scale:1.06,duration:.2},1.1);
-    /* four poses, no more: tied -> knot pulled loose -> open ribbon -> the two ends slip away */
-    swap(bow1,bow2,.6,.14); swap(bow2,loose,1.0,.16);
+    /* three poses (Sridhar, 16 Dec: the crumpled open-ribbon pose is gone): tied -> knot pulled loose -> the two ends slip away */
+    swap(bow1,bow2,.6,.14);
     tl.to(rb,{rotation:-9,scaleX:.9,y:rw*.05,duration:.4,ease:'sine.inOut'},.85)         /* the knot is pulled */
-      .to(loose,{scale:1.12,rotation:-5,duration:.4,ease:'back.out(2.2)'},1.0)          /* and the ribbon springs open */
+      .to(bow2,{scale:1.08,rotation:-4,duration:.4,ease:'back.out(2.2)'},1.0)          /* and the bow springs loose */
       .add(function(){var b=rb.getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height*.4,26);},1.02)
       .to(rb,{rotation:3,scaleX:1,y:rw*.1,duration:.35,ease:'sine.inOut'},1.35)
       /* the strand slides through: two ends let go and glide down over the doors */
-      .set(loose,{opacity:0},1.72).set([tl_,tr_],{opacity:1},1.72)
+      .to(bow2,{opacity:0,duration:.16,ease:'none'},1.66).set([tl_,tr_],{opacity:1},1.72)
       .to(tl_,{y:drop,x:-rw*.4,rotation:-26,duration:1.5,ease:'power2.in'},1.72)
       .to(tr_,{y:drop*1.05,x:rw*.45,rotation:32,duration:1.6,ease:'power2.in'},1.78)
       .to(tl_,{skewX:10,duration:.32,yoyo:true,repeat:4,ease:'sine.inOut'},1.72)
