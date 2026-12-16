@@ -1104,3 +1104,16 @@ body.is-open .lang.is-beyond:not(.is-open) { opacity: 0; translate: 0 -12px; poi
 
 /* 2026-12-16 (Sridhar): the teal diamond separator just before the photo card (same ornament as the other dividers) */
 .photos::before { content: ""; display: block; width: min(300px, 74vw); height: 22px; margin: clamp(10px, 3vw, 22px) auto clamp(26px, 6vw, 38px); background: var(--orn-teal) center / contain no-repeat; }
+
+/* ============================================================ 2026-12-16 laptop polish (Sridhar: same care on laptop as on the phone) */
+/* Sridhar: slightly too much air between the last "Directions" link and the diamond above the photo card */
+.fin { padding-bottom: calc(var(--sp) * .45); }
+.photos::before { margin-top: 0; }
+@media (min-width: 900px) {
+  .fin { padding-bottom: 28px; }
+  /* RSVP card: the message box fills its column, the crew card sits level with the counter, the counter centres beside it: no dead patches */
+  .reply__form > .msg { align-self: stretch; display: flex; flex-direction: column; }
+  .reply__form > .msg textarea { flex: 1 1 auto; min-height: 150px; resize: none; }
+  .reply__form > .crew { grid-row: 3; }
+  .reply__form > .field--count { align-self: center; }
+}

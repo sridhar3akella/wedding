@@ -79,3 +79,9 @@
   filter: drop-shadow(0 0 5px rgba(248, 163, 186, .8)); }
 .piano.is-hint .piano__case::after { animation: piano-run 1.7s cubic-bezier(.5, 0, .3, 1) 2 both; }
 @media (prefers-reduced-motion: reduce) { .piano.is-hint .piano__case::after { animation: none; } }
+
+/* 2026-12-16 laptop: the play button hangs off the right of the keys so the five keys (not keys + button) sit on the page centre */
+@media (min-width: 900px) {
+  .piano__row { position: relative; }
+  .piano__play { position: absolute; left: 100%; top: 50%; margin: -25px 0 0 18px; }
+}
