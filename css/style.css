@@ -1003,3 +1003,15 @@ html:lang(te) .hero .date { margin-top: 30px; }
 }
 .hero .names:has(.nat--line) + .date { margin-top: 31px; }
 html:lang(te) .hero .names:has(.nat--line) + .date { margin-top: 36px; }
+
+/* 2026-12-16 soft depth, now on the compositor: the painting, the garland and the night scene drift a touch slower than the words, scroll-driven, so there is no frame of lag when scrolling back up. Browsers without scroll-driven animation keep them still. */
+@keyframes drift-a { from { translate: 0 -18px; } to { translate: 0 18px; } }
+@keyframes drift-b { from { translate: 0 -14px; } to { translate: 0 14px; } }
+@keyframes drift-c { from { translate: 0 -12px; } to { translate: 0 12px; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .together__frame { animation: drift-a linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+    .wreath__img { animation: drift-b linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+    .night__art { animation: drift-c linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+  }
+}

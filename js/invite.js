@@ -138,7 +138,7 @@
           var v = venueOf(ev);
           if (ev.id === 'wedding') return '<div class="tl__item tl__item--star" data-rv><span class="tl__dot" aria-hidden="true"></span><div class="tl__star">' +
             '<p class="tl__badge" lang="' + P + '">' + T.star[P] + '</p>' +
-            '<div class="tl__vis"><img data-src="assets/art/v-wedding.webp" alt="" loading="lazy"></div>' +
+            '<div class="tl__vis"><img data-src="assets/art/v-wedding.webp" alt="" width="720" height="429"></div>' +
             '<h3 class="tl__name">' + tx(ev.id) + '</h3>' +
             '<p class="tl__time" lang="' + P + '">' + fmtTime(ev, P) + '</p>' +
             '<p class="tl__where">' + each(function (l) { return v[l] || v.en; }) + '</p>' +
@@ -146,7 +146,7 @@
             '<div class="tl__acts">' + (v.map ? '<a class="pill" lang="' + P + '" href="' + v.map + '" target="_blank" rel="noopener">' + PIN + T.directions[P] + '</a>' : '') +
             '<button class="pill" lang="' + P + '" type="button" data-ics="wedding">' + CAL + T.calendar[P] + '</button></div></div></div>';
           return '<div class="tl__item" data-rv>' +
-            '<div class="tl__vis"><img data-src="assets/art/v-' + ev.id + '.webp" alt="" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;tl__glyph&quot; lang=&quot;' + script + '&quot;>' + T[ev.id][script] + '</span>\'"></div>' +
+            '<div class="tl__vis"><img data-src="assets/art/v-' + ev.id + '.webp" alt="" width="720" height="' + ({ puja: 659, sangeet: 494, haldi: 472 }[ev.id] || 480) + '" onerror="this.outerHTML=\'<span class=&quot;tl__glyph&quot; lang=&quot;' + script + '&quot;>' + T[ev.id][script] + '</span>\'"></div>' +
             '<span class="tl__dot" aria-hidden="true"></span>' +
             '<div class="tl__txt"><h3 class="tl__name">' + tx(ev.id) + '</h3>' +
               '<p class="tl__time" lang="' + P + '">' + fmtTime(ev, P) + '</p>' +
@@ -386,20 +386,7 @@
       var q = d > 0 ? make(Math.random() * innerWidth, innerHeight + 12, (Math.random() - .5) * .8, -1.6 - Math.random()) : make(Math.random() * innerWidth, -14, (Math.random() - .5) * .6, .6 + Math.random() * .8); q.sc = 1; q.s *= .85; parts.push(q); go(); }
   }, { passive: true });
 
-  /* ================================================================ soft depth: the painting, the garland and the night scene drift a little slower than the words as the page scrolls (only on the y axis, at rest when centred on screen) */
-  (function () {
-    if (reduce) return;
-    var D = [['.together__frame', .07, 18], ['.wreath__img', .06, 14], ['.night__art', .05, 12]].map(function (a) { return { e: $(a[0]), k: a[1], m: a[2], v: '' }; }).filter(function (o) { return o.e; });
-    var on = false;
-    function step() {
-      on = false; var h = innerHeight;
-      for (var i = 0; i < D.length; i++) { var o = D[i], r = o.e.getBoundingClientRect(), v = '0px';
-        if (r.bottom > -100 && r.top < h + 100) { var d = (r.top - (o.e.style.translate ? parseFloat(o.e.style.translate.split(' ')[1]) || 0 : 0)) + r.height / 2 - h / 2; v = Math.max(-o.m, Math.min(o.m, -d * o.k)).toFixed(1) + 'px'; }
-        if (v !== o.v) { o.v = v; o.e.style.translate = '0 ' + v; } }
-    }
-    addEventListener('scroll', function () { if (!on && scrollY + innerHeight + 100 > fxHeroEnd) { on = true; requestAnimationFrame(step); } }, { passive: true }); /* nothing is read while the entrance walk plays */
-    addEventListener('resize', step); step();
-  })();
+  /* ================================================================ soft depth: now pure CSS (scroll-driven animation on the compositor, see style.css). The old JS version wrote a style a frame behind the scroll, which shimmered when scrolling back up. Browsers without it just show the art still. */
 
   /* ================================================================ centred letter-spaced text */
   /* letter-spacing adds space after every letter, the last one on each line too, so centred spaced capitals sit left of centre by half a letter-space.
@@ -679,8 +666,11 @@
     if(!walkActive||e.ctrlKey)return; var he=heroEnd();
     if((e.deltaY>0&&scrollY<he-2)||(e.deltaY<0&&scrollY<=he+1&&scrollY>0)){ e.preventDefault(); drive(scrollY+e.deltaY*(e.deltaMode===1?16:1)); }
   },{passive:false});
-  /* a native fling back up from the page must not carry on into the film */
-  var lastY=0; addEventListener('scroll',function(){ var he=vhC?hero0+travelC:0; if(walkActive&&!touching&&he&&lastY>=he&&scrollY<he-3&&scrollY<lastY-40)scrollTo(0,he); lastY=scrollY; },{passive:true});
+  /* a native fling back up from the page must not carry on into the film: when it reaches the hero's end it is eased to a stop there (a quick ~140ms ease, never a teleport) */
+  var lastY=0, stopRaf=0;
+  function easeTo(to){ cancelAnimationFrame(stopRaf); var from=scrollY, t0=performance.now(), D=Math.min(180,60+Math.abs(from-to)*.25);
+    (function s(now){ if(touching)return; var u=Math.min(1,(now-t0)/D); u=1-Math.pow(1-u,3); scrollTo(0,from+(to-from)*u); if(u<1)stopRaf=requestAnimationFrame(s); })(t0); }
+  addEventListener('scroll',function(){ var he=vhC?hero0+travelC:0; if(walkActive&&!touching&&he&&lastY>=he&&scrollY<he-3&&scrollY<lastY-40&&scrollY>he-1200)easeTo(he); lastY=scrollY; },{passive:true});
   addEventListener('resize',function(){alignRibbon();measureHero();queueWalk();});
   /* the film's own frames also move the ivory (a flick of the thumb must not outrun it) */
   if(gate&&gate.requestVideoFrameCallback){ (function vf(){ gate.requestVideoFrameCallback(function(now,md){ if(walkActive&&filmReady&&!seq.on){ if(md&&md.mediaTime!=null)shown=md.mediaTime; paintCrawl(); if(shown>6)queueWalk(); } vf(); }); })(); }
