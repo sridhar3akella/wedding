@@ -37,6 +37,8 @@ window.T = {
   mins:      { en: 'minutes', te: 'నిమిషాలు', hi: 'मिनट' },
   secs:      { en: 'seconds', te: 'సెకన్లు', hi: 'सेकंड' },
   cdH:       { en: 'Counting down to the Muhurtham', te: 'శుభ ముహూర్తానికి ఇంకా', hi: 'शुभ मुहूर्त में बस इतना समय' },
+  venueLead: { en: 'See you under the lights', te: 'దీపాల వెలుగులో కలుద్దాం', hi: 'रोशनियों तले मिलेंगे' },
+  venueTag:  { en: 'Tivoli Gardens, Hyderabad', te: 'టివోలి గార్డెన్స్, హైదరాబాద్', hi: 'टिवोली गार्डन्स, हैदराबाद' },
   venueH:    { en: 'The celebration', te: 'వేడుక ఇక్కడే', hi: 'जश्न यहीं होगा' },
   venueCity: { en: 'Secunderabad, Hyderabad', te: 'సికింద్రాబాద్, హైదరాబాద్', hi: 'सिकंदराबाद, हैदराबाद' },
   venueNote: { en: '{list}, right here under the lights.', te: '{list}, అన్నీ ఇక్కడే, ఈ దీపాల వెలుగులో.', hi: '{list}, सब यहीं, इन रोशनियों तले।' },

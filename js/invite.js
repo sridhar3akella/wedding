@@ -20,7 +20,7 @@
   /* ================================================================ art: paintings drop in as they're added */
   $$('img[data-fallback]').forEach(function (im) { im.addEventListener('error', function () { if (im.dataset.fallback) { var f = im.dataset.fallback; im.dataset.fallback = ''; im.src = f; } }, { once: false }); if (im.complete && !im.naturalWidth && im.dataset.fallback) { var f = im.dataset.fallback; im.dataset.fallback = ''; im.src = f; } });
   $$('img[data-optional]').forEach(function (im) {
-    var host = im.closest('.wreath, .night');
+    var host = im.closest('.wreath, .fig--venue');
     var ok = function () { if (host) host.classList.add('has-art'); }, bad = function () { im.remove(); };
     if (im.hasAttribute('data-src')) { im.addEventListener('load', ok); im.addEventListener('error', bad); return; }
     if (im.complete) { if (im.naturalWidth) ok(); else bad(); } else { im.addEventListener('load', ok); im.addEventListener('error', bad); }
@@ -73,16 +73,7 @@
     sign.lang = latin ? 'en' : P;
     sign.innerHTML = latin ? 'Sridhar <img class="rings" src="assets/art/rings.svg" alt="" aria-hidden="true"> Manasa' : T.groom[P] + ' &amp; ' + T.bride[P];
     var tv = W.venues.tivoli, here = myEvents().filter(function (e) { return e.venue === 'tivoli'; });
-    $('.night').hidden = !here.length;
-    if (here.length) {
-      var NM = { en: { puja: 'the Puja', sangeet: 'the Sangeet', wedding: 'the Wedding' }, te: { puja: 'పూజ', sangeet: 'సంగీత్', wedding: 'పెళ్లి' }, hi: { puja: 'पूजा', sangeet: 'संगीत', wedding: 'शादी' } };
-      $('[data-venue-note]').innerHTML = each(function (l) {
-        var n = here.map(function (e) { return NM[l][e.id]; }), last = n.pop();
-        var list = n.length ? n.join(', ') + (l === 'en' ? ' and ' : l === 'hi' ? ' और ' : ', ') + last : last;
-        if (l === 'en') list = list.charAt(0).toUpperCase() + list.slice(1);
-        return T[here.length > 1 ? 'venueNote' : 'venueNote1'][l].replace('{list}', list);
-      });
-    }
+    $$('[data-venue-bit]').forEach(function (n) { n.hidden = !here.length; });
     var vm = $('[data-venue-map]'); vm.href = tv.map; vm.lang = P; vm.innerHTML = PIN + T.directions[P];
     renderQuote(); tickCount(); renderDays(); renderRsvp(); renderLang(); balanceSpacing();
   }
@@ -389,7 +380,7 @@
   /* ================================================================ soft depth: the painting, the garland and the night scene drift a little slower than the words as the page scrolls (only on the y axis, at rest when centred on screen) */
   (function () {
     if (reduce) return;
-    var D = [['.together__frame', .07, 18], ['.wreath__img', .06, 14], ['.night__art', .05, 12]].map(function (a) { return { e: $(a[0]), k: a[1], m: a[2], v: '' }; }).filter(function (o) { return o.e; });
+    var D = [['.together__frame', .07, 18], ['.wreath__img', .06, 14]].map(function (a) { return { e: $(a[0]), k: a[1], m: a[2], v: '' }; }).filter(function (o) { return o.e; });
     var on = false;
     function step() {
       on = false; var h = innerHeight;
@@ -736,8 +727,7 @@
     $$('.letter > *').forEach(function (n) { G.from(n, { opacity: 0, y: 22, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: n, start: 'top 92%' } }); });
     G.from('.wreath', { opacity: 0, scale: .92, duration: 1.3, ease: 'power3.out', scrollTrigger: { trigger: '.countdown', start: 'top 85%' } });
     G.from('.cd > div', { opacity: 0, y: 16, duration: .9, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: '.cd', start: 'top 90%' } });
-    G.from('.night__h', { opacity: 0, y: 24, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: '.night', start: 'top 80%' } });
-    G.from('.night__info > *', { opacity: 0, y: 20, duration: 1, stagger: .12, ease: 'power3.out', scrollTrigger: { trigger: '.night__info', start: 'top 90%' } });
+    G.from('.venue > *', { opacity: 0, y: 12, duration: 1, stagger: .12, ease: 'power3.out', scrollTrigger: { trigger: '.venue', start: 'top 95%' } });
     G.from('.reply__card', { opacity: 0, y: 40, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '.reply', start: 'top 88%' } });
     ['.days > .h2', '.presence', '.love', '.sign'].forEach(function (s) { G.from(s, { opacity: 0, y: 20, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: s, start: 'top 92%' } }); });
   }
@@ -825,7 +815,7 @@
     var y = scrollY, r = replySec.getBoundingClientRect(), nearReply = r.top < innerHeight * .9 && r.bottom > 0;
     var past = y > Math.max(innerHeight * .85, hero.offsetHeight - innerHeight + 40), atEnd = innerHeight + y > document.documentElement.scrollHeight - 40;
     /* the pill steps aside while a button sits underneath it, so it never covers something a guest might tap */
-    var zone = innerHeight - 96, under = $$('.page .pill, .page .flip, .night__map').some(function (b) { var q = b.getBoundingClientRect(); return q.bottom > zone && q.top < innerHeight && q.width > 0; });
+    var zone = innerHeight - 96, under = $$('.page .pill, .page .flip, .venue__map').some(function (b) { var q = b.getBoundingClientRect(); return q.bottom > zone && q.top < innerHeight && q.width > 0; });
     nudge.classList.toggle('is-on', past && !nearReply && !atEnd && !under && !(replied() && y > lastY + 2));
     /* 2026-12-16: the language coin stays put all the way down to the timeline, then hides (and returns above it) */
     var dsec = document.querySelector('.days'); langBox.classList.toggle('is-beyond', !!dsec && dsec.getBoundingClientRect().top < innerHeight * .55 && !langBox.classList.contains('is-open'));

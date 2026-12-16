@@ -120,18 +120,6 @@
 
 
     <!-- ================= the days: a timeline ================= -->
-    <!-- ================= the celebration: a night page ================= -->
-    <section class="night">
-      <div class="night__stars" aria-hidden="true"></div>
-      <h2 class="night__h" data-t="venueH"></h2>
-      <img decoding="async" class="night__art" data-src="assets/art/night.webp" alt="Tivoli Gardens, Secunderabad" data-optional>
-      <div class="night__info">
-        <p class="night__date" data-t="when"></p>
-        <p class="night__note" data-venue-note></p>
-        <a class="night__map" data-venue-map target="_blank" rel="noopener"></a>
-      </div>
-    </section>
-
     <section class="days" aria-labelledby="ev-h">
       <h2 class="h2" id="ev-h" data-t="joinUs"></h2>
       <div class="tl" data-days-list></div>
@@ -193,6 +181,13 @@
       <div class="stage" aria-hidden="true">
         <figure class="fig fig--groom"><img decoding="async" loading="lazy" data-src="assets/art/groom.webp?v=2612072325" alt="" width="425" height="1512"></figure>
         <figure class="fig fig--bride"><img decoding="async" loading="lazy" data-src="assets/art/bride.webp" alt="" width="608" height="1502"></figure>
+        <!-- 2026-12-16: the venue, a tiny third character standing between the two of you (was the big dark "celebration" page) -->
+        <figure class="fig fig--venue" data-venue-bit><img decoding="async" loading="lazy" data-src="assets/art/night.webp" alt="" width="2172" height="724" data-optional></figure>
+      </div>
+      <div class="venue" data-venue-bit>
+        <p class="venue__lead" data-t="venueLead"></p>
+        <p class="venue__name" data-t="venueTag"></p>
+        <a class="venue__map" data-venue-map target="_blank" rel="noopener"></a>
       </div>
     </footer>
   </main>

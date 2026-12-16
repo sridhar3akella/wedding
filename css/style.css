@@ -1011,3 +1011,28 @@ html:lang(te) .hero .names:has(.nat--line) + .date { margin-top: 36px; }
 .lang, .lang.is-aside:not(.is-open), .lang.is-tucked:not(.is-open) { transition: opacity .35s, translate .6s var(--ease), background .3s; }
 body.is-open .lang.is-aside:not(.is-open), body.is-open .lang.is-tucked:not(.is-open) { opacity: 1; translate: 0 0; pointer-events: auto; }
 body.is-open .lang.is-beyond:not(.is-open) { opacity: 0; translate: 0 -12px; pointer-events: none; }
+
+/* ============================================================ 2026-12-16: the venue, a tiny third character at the close
+   Supersedes the big dark "celebration" night page (its rules above are kept but nothing uses them now). A little arched window onto the
+   Tivoli painting stands between the two of you; a quiet line and the directions sit under their feet. No dates, no repeated title. */
+.fig--venue { left: 50%; translate: -50% 0; width: 62px; height: 84px; bottom: 6px; border-radius: 31px 31px 6px 6px; overflow: hidden; z-index: 0;
+  border: 1px solid rgba(194, 154, 82, .7); box-shadow: 0 0 0 3px rgba(255, 250, 240, .8), 0 0 0 4px rgba(194, 154, 82, .35), 0 8px 16px -8px rgba(60, 40, 50, .45); background: #1c1833; }
+.fig--venue img { width: 100%; height: 100%; object-fit: cover; object-position: 27% 50%; }
+.fig--venue::after { display: none; }
+.venue { position: relative; margin: 30px auto 0; text-align: center; }
+.venue[hidden], .fig--venue[hidden] { display: none; }
+.venue__lead { margin: 0; font: italic 400 16px/1.4 var(--text); color: var(--muted); }
+.venue__name { margin: 6px 0 0; font: 500 10.5px/1.5 var(--label); letter-spacing: .26em; text-transform: uppercase; color: var(--gold-d); }
+.venue__lead .tx__p:lang(te), .venue__lead .tx__p:lang(hi), .venue__name .tx__p:lang(te), .venue__name .tx__p:lang(hi) { font: 400 15px/1.45 var(--text); letter-spacing: .02em; text-transform: none; }
+.venue__name .tx__s, .venue__lead .tx__s { display: none; }
+.venue__map { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 8px 2px; font: 500 10px/1 var(--label); letter-spacing: .24em; text-transform: uppercase;
+  color: var(--berry); text-decoration: none; border-bottom: 1px solid rgba(155, 88, 119, .35); }
+.venue__map:lang(te), .venue__map:lang(hi) { font: 400 14px/1 var(--text); letter-spacing: .02em; text-transform: none; }
+.venue__map svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+@media (min-width: 900px) {
+  .fin { padding-bottom: 170px; min-height: 720px; }
+  .fig--venue { display: none; }
+  .venue { position: absolute; left: 0; right: 0; bottom: 36px; margin: 0; }
+  .venue::before { content: ""; display: block; width: 46px; height: 62px; margin: 0 auto 14px; border-radius: 23px 23px 5px 5px; border: 1px solid rgba(194, 154, 82, .7);
+    box-shadow: 0 0 0 3px rgba(255, 250, 240, .8), 0 0 0 4px rgba(194, 154, 82, .35); background: #1c1833 url("../assets/art/night.webp") 27% 50% / auto 100% no-repeat; }
+}

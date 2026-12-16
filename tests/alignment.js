@@ -127,6 +127,14 @@ function measurePage(scope) {
     (await p.evaluate(() => { const c = document.querySelector('.piano__case'); if (!c) return []; const r = c.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(document.querySelector('.piano__cap')); const q = [...g.getClientRects()].filter(x => x.width > .5);
       const ls = parseFloat(getComputedStyle(document.querySelector('.piano__cap')).letterSpacing) || 0;
       return [['.piano__case keys vs screen', r.left + r.width / 2 - innerWidth / 2], ['.piano caption letters vs screen', (Math.min(...q.map(x => x.left)) + Math.max(...q.map(x => x.right)) - ls) / 2 - innerWidth / 2]]; })).forEach(([e, o]) => add(W, 'page', e, o));
+    /* the venue note at the close (2026-12-16): the little arch (phones), the line and the directions link on the screen centre */
+    (await p.evaluate(() => { const o = [], c = e => { const r = e.getBoundingClientRect(); return r.left + r.width / 2 - innerWidth / 2; };
+      const a = document.querySelector('.fig--venue'), n = document.querySelector('.venue'); if (!n || n.hidden) return o;
+      if (a && a.offsetWidth) o.push(['.fig--venue arch vs screen', c(a)]);
+      const l = document.querySelector('.venue__lead'), m = document.querySelector('.venue__map');
+      if (l) { const g = document.createRange(); g.selectNodeContents(l); const q = [...g.getClientRects()].filter(x => x.width > .5); o.push(['.venue__lead letters vs screen', (Math.min(...q.map(x => x.left)) + Math.max(...q.map(x => x.right))) / 2 - innerWidth / 2]); }
+      if (m) o.push(['.venue__map vs screen', c(m)]);
+      return o; })).forEach(([e, o]) => add(W, 'page', e, o));
     await ctx.close();
   }
   await b.close();
