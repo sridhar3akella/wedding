@@ -1065,6 +1065,15 @@ body.is-open .lang.is-beyond:not(.is-open) { opacity: 0; translate: 0 -12px; poi
     box-shadow: 0 0 0 5px rgba(255, 250, 240, .85), 0 0 0 6.5px rgba(194, 154, 82, .4), 0 18px 30px -16px rgba(60, 40, 50, .5); }
 }
 
+/* 2026-12-16 (Sridhar: upright was too straight): a gentle lyrical italic (Cormorant, far less slant than the old script), gold-warm letters with a soft glow, a small gold diamond between the stanzas */
+.hq__l, .hq__l:lang(en), .hq__l:lang(hi) { font-family: "Cormorant", "Fraunces", serif; font-style: italic; font-weight: 500; letter-spacing: .015em; line-height: 1.28; font-size: clamp(33px, 9.2vw, 42px); color: #fff6dc;
+  text-shadow: 0 0 12px rgba(255, 214, 130, .6), 0 0 28px rgba(255, 190, 90, .28), 0 1px 2px rgba(60, 30, 10, .35); }
+.hq__l:lang(te) { text-shadow: 0 0 12px rgba(255, 214, 130, .55), 0 0 26px rgba(255, 190, 90, .25); }
+@media (min-width: 900px) { .hq__l, .hq__l:lang(en), .hq__l:lang(hi) { font-size: clamp(46px, 4.4vw, 68px); } }
+.hq__gap { position: relative; }
+.hq__gap::before { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; transform: rotate(45deg); background: #f1d48c; box-shadow: 0 0 10px 2px rgba(255, 210, 120, .6); }
+.hq__gap::after { content: ""; position: absolute; left: 50%; top: 50%; width: 70px; height: 1px; margin: 0 0 0 -35px; background: linear-gradient(90deg, transparent, rgba(241, 212, 140, .8) 30%, transparent 46%, transparent 54%, rgba(241, 212, 140, .8) 70%, transparent); }
+
 /* 2026-12-16 (Sridhar, phone: "Tivoli" was cut off behind the two of you): on phones the arch is nearly full width and the figures stand out at the edges,
    so the banner and the lit tables show in the gap between them. */
 @media (max-width: 899px) {
@@ -1100,3 +1109,4 @@ body.is-open .lang.is-beyond:not(.is-open) { opacity: 0; translate: 0 -12px; poi
 .reply__card::after { --c: var(--teal); }
 /* small teal accents on the section labels' rules and the garland's frame */
 .tl__day .eyebrow, .letter .eyebrow { color: var(--teal); }
+.fin { overflow-x: clip; } /* nothing at the close may widen the phone's layout viewport (it shifted the hero 7px at 375-430) */
