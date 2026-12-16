@@ -1,7 +1,8 @@
 /* The gate: run before every push (the pre-push hook in .githooks runs it; enable with  git config core.hooksPath .githooks ).
      node tests/gate.js          alignment + early paint + intro capture + page errors
    Exits non-zero if anything fails. Paste its output into your report. Needs Playwright with Chromium. */
-const { execFileSync } = require('child_process');
+const { execFile, execFileSync } = require('child_process');
+const crypto = require('crypto');
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
 const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
@@ -9,15 +10,33 @@ const OUT = path.resolve(__dirname, 'out'); fs.rmSync(OUT, { recursive: true, fo
 let failed = 0;
 const log = s => console.log(s);
 
+/* PASS CACHE. The gate result depends only on what the page is made of: index.html, css, js, fonts, assets and the tests themselves.
+   If those files are byte-for-byte what already passed the gate in this clone, the gate is not run again (a re-push, or a pull/rebase/merge that
+   only brought in docs, backend or other files the page does not load). Any change to a page file changes the hash and the whole gate runs.
+   Force a full run with  node tests/gate.js --force  (or GATE_FORCE=1). The stamp list lives in .git/gate-pass (never committed). */
+function inputHash() {
+  const root = path.resolve(__dirname, '..'), h = crypto.createHash('sha1');
+  const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '--', 'index.html', 'css', 'js', 'fonts', 'assets', 'tests/gate.js', 'tests/alignment.js'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean).sort();
+  for (const f of files) { try { h.update(f + '\0'); h.update(fs.readFileSync(path.join(root, f))); } catch (e) { h.update('missing'); } }
+  return h.digest('hex');
+}
+const STAMP = (() => { try { return path.join(execFileSync('git', ['rev-parse', '--git-dir'], { cwd: path.resolve(__dirname, '..'), encoding: 'utf8' }).trim().replace(/^(?!\/)/, path.resolve(__dirname, '..') + '/'), 'gate-pass'); } catch (e) { return null; } })();
+const HASH = STAMP ? inputHash() : null;
+const FORCE = process.argv.includes('--force') || process.env.GATE_FORCE || process.argv.includes('--skip-align');
+if (STAMP && !FORCE && fs.existsSync(STAMP) && fs.readFileSync(STAMP, 'utf8').split('\n').some(l => l.split(' ')[0] === HASH)) {
+  log('GATE PASSED (cached): the page files are identical to a version that already passed the gate here (' + HASH.slice(0, 10) + '). Nothing to re-run. Use --force to run it anyway.');
+  process.exit(0);
+}
+const T0 = Date.now();
+
 (async () => {
-  /* 1. alignment */
-  log('== 1. ALIGNMENT (tests/alignment.js)');
-  if (process.argv.includes('--skip-align')) log('skipped (--skip-align)'); else try { log(execFileSync('node', [path.join(__dirname, 'alignment.js')], { encoding: 'utf8', maxBuffer: 1 << 24 }).trim()); }
-  catch (e) { log((e.stdout || '').trim()); failed++; }
+  /* 1. alignment: starts now and runs alongside everything below; its table is printed first */
+  const alignP = process.argv.includes('--skip-align') ? Promise.resolve({ skipped: true }) : new Promise(res => execFile('node', [path.join(__dirname, 'alignment.js')], { encoding: 'utf8', maxBuffer: 1 << 24, env: { ...process.env, ALIGN_JOBS: process.env.ALIGN_JOBS || '3' } }, (err, out) => res({ out: (out || '').trim(), err })));
 
   /* 2. early paint: nothing of the hero may be visible from first paint until the film slows into the hero.
         3. intro capture: a frame every ~120ms for 4.5s after the tap, saved to tests/out for a human look */
-  log('\n== 2. EARLY PAINT and 3. INTRO CAPTURE');
+  const rep = [];
+  rep.push('\n== 2. EARLY PAINT and 3. INTRO CAPTURE');
   const b = await chromium.launch();
   const HERO = ['.hero .names .amp', '.hero .names .ch', '.hero .names .nat', '.hero .blessing', '.hero .eyebrow', '.hero .date', '.hero .cue', '.hero__veil'];
   for (const [label, W, H, mobile] of [['phone', 390, 844, true], ['laptop', 1440, 900, false]]) {
@@ -38,12 +57,12 @@ const log = s => console.log(s);
     }
     const ok = first === 0 && before === 0 && worstEarly === 0 && earliest && earliest.vt > 1.2 && !errs.length;
     if (!ok) failed++;
-    log(`${label.padEnd(6)} first paint ${first.toFixed(2)} | before tap ${before.toFixed(2)} | max in first 2s after tap ${worstEarly.toFixed(2)} | words first seen ${earliest ? earliest.t + 'ms after tap, film at ' + earliest.vt.toFixed(2) + 's' : 'never'} | page errors ${errs.length} | ${frames.length} frames in tests/out  ${ok ? 'PASS' : 'FAIL'}`);
-    errs.forEach(e => log('   error: ' + e));
+    rep.push(`${label.padEnd(6)} first paint ${first.toFixed(2)} | before tap ${before.toFixed(2)} | max in first 2s after tap ${worstEarly.toFixed(2)} | words first seen ${earliest ? earliest.t + 'ms after tap, film at ' + earliest.vt.toFixed(2) + 's' : 'never'} | page errors ${errs.length} | ${frames.length} frames in tests/out  ${ok ? 'PASS' : 'FAIL'}`);
+    errs.forEach(e => rep.push('   error: ' + e));
     await ctx.close();
   }
   /* 4. hero text fit on phones: the date on one line with 28px clear each side; no line of the blessing starts or ends with a dot */
-  log('\n== 4. HERO TEXT FIT (phones)');
+  rep.push('\n== 4. HERO TEXT FIT (phones)');
   for (const W of [360, 375, 390, 430]) {
     const ctx = await b.newContext({ viewport: { width: W, height: 800 }, isMobile: true, hasTouch: true }); const p = await ctx.newPage();
     await p.goto(URL); await p.waitForSelector('.cover.has-gate', { state: 'attached', timeout: 20000 }); await p.evaluate(() => document.fonts.ready);
@@ -57,11 +76,17 @@ const log = s => console.log(s);
     const dots = r.bless.filter(l => /^[·•]|[·•]$/.test(l));
     const ok = r.dateLines === 1 && r.left >= 28 && r.right >= 28 && !dots.length;
     if (!ok) failed++;
-    log(`${String(W).padStart(4)}  date lines ${r.dateLines}, clear ${r.left.toFixed(0)}px / ${r.right.toFixed(0)}px | blessing: ${r.bless.map(l => '"' + l + '"').join(' / ')}  ${ok ? 'PASS' : 'FAIL'}`);
+    rep.push(`${String(W).padStart(4)}  date lines ${r.dateLines}, clear ${r.left.toFixed(0)}px / ${r.right.toFixed(0)}px | blessing: ${r.bless.map(l => '"' + l + '"').join(' / ')}  ${ok ? 'PASS' : 'FAIL'}`);
     await ctx.close();
   }
   await b.close();
+  const al = await alignP;
+  log('== 1. ALIGNMENT (tests/alignment.js)');
+  if (al.skipped) log('skipped (--skip-align)'); else { log(al.out); if (al.err) failed++; }
+  rep.forEach(l => log(l));
   /* smoothness: NOT part of the gate (Sridhar, 2026-12-16). tests/smooth.js is a sandbox 4x CPU Chromium check that swings between runs; run it by hand: node tests/smooth.js */
   log(failed ? `\nGATE FAILED (${failed})` : process.argv.includes('--skip-align') ? '\nGATE PASSED WITHOUT ALIGNMENT: not valid for a push' : '\nGATE PASSED');
+  log('gate time ' + ((Date.now() - T0) / 1000).toFixed(0) + 's');
+  if (!failed && STAMP && !FORCE) { let old = []; try { old = fs.readFileSync(STAMP, 'utf8').split('\n').filter(Boolean); } catch (e) {} fs.writeFileSync(STAMP, [HASH + ' ' + new Date().toISOString(), ...old].slice(0, 20).join('\n') + '\n'); }
   process.exit(failed ? 1 : 0);
 })();

@@ -71,7 +71,8 @@ function measurePage(scope) {
   const b = await chromium.launch();
   const rows = []; let fails = 0;
   const add = (w, stage, el, off) => { const bad = Math.abs(off) > TOL; if (bad) fails++; rows.push({ w, stage, el, off, bad }); };
-  for (const [W, H, mobile] of SIZES) {
+  /* the widths are independent pages, so they run side by side (4 at a time; ALIGN_JOBS=n to change). Rows are sorted back into width order below. */
+  const one = async ([W, H, mobile]) => {
     const ctx = await b.newContext({ viewport: { width: W, height: H }, isMobile: mobile && W < 700, hasTouch: mobile, deviceScaleFactor: 1 });
     const p = await ctx.newPage(); p.on('pageerror', e => console.log('PAGE ERROR', W, e.message));
     await p.goto(URL);
@@ -136,7 +137,10 @@ function measurePage(scope) {
       if (m) o.push(['.venue__map vs screen', c(m)]);
       return o; })).forEach(([e, o]) => add(W, 'page', e, o));
     await ctx.close();
-  }
+  };
+  const queue = SIZES.slice(), jobs = Math.max(1, +process.env.ALIGN_JOBS || 4);
+  await Promise.all(Array.from({ length: jobs }, async () => { while (queue.length) await one(queue.shift()); }));
+  rows.sort((p, q) => SIZES.findIndex(z => z[0] === p.w) - SIZES.findIndex(z => z[0] === q.w));
   await b.close();
   /* the table: every failure, then a summary per width and stage */
   const fmt = x => (x >= 0 ? '+' : '') + x.toFixed(1);

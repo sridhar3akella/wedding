@@ -30,3 +30,10 @@ Put the gate's output tables in the commit message body and in your report, not 
 ## 2026-12-16: smoothness is NOT part of the gate (Sridhar)
 The 4x CPU smoothness check (tests/smooth.js) is a sandbox-Chromium measure that swings from run to run and failed even on untouched releases, so it is out of `tests/gate.js` and the pre-push hook. Run it by hand if you want its numbers: `node tests/smooth.js`. The gate that blocks a push is alignment, early paint, intro capture and phone text fit.
 NO thread ever asks Sridhar about a push: no decision cards, no "may I push". Push to main through the hook, never `--no-verify`. If the hook fails, fix the cause (it is alignment, early paint or text fit) and push again.
+
+## Parallel threads (2026-12-16): never wait on another thread
+- Start at once, whatever else is running. Build, screenshot (390 and 1440) and run `node tests/gate.js` in your own thread while the others do the same. Do not queue behind another thread's work.
+- Only the final push is serial and it is short: pull (merge or rebase) and push. If someone pushed first, pull again and push again.
+- The gate is fast (about 45s, was about 2m15s): alignment widths run side by side and alongside the intro capture, text fit runs in the same pass. Use `ALIGN_JOBS=n` to change the width concurrency.
+- The gate remembers what passed. It hashes index.html, css, js, fonts, assets and the tests; if those files are byte-identical to a version that already passed in this clone (a re-push, or a pull that only brought in docs or backend), it prints `GATE PASSED (cached)` and returns in about a second. Any change to a page file, including one pulled in from another thread, changes the hash and the full gate runs, so the merged result is still checked. `node tests/gate.js --force` runs it anyway. The stamp is in `.git/gate-pass`, never committed.
+- Keep threads off each other's files: split by section or file, as the project's multitasking rule says.
