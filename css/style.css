@@ -330,6 +330,10 @@ body.is-open .cover { display: none; }
 .tl__time { margin: 8px 0 0; font: 500 10.5px/1.5 var(--label); letter-spacing: .2em; text-transform: uppercase; color: var(--gold-d); }
 .tl__time:lang(te), .tl__time:lang(hi) { font: 400 15px/1.4 var(--text); letter-spacing: 0; text-transform: none; }
 .tl__where { margin: 2px 0 0; font: 400 15.5px/1.4 var(--text); color: var(--ink); }
+.tl__where .tx { display: inline; }
+.tl__where .tx__p { display: inline; }
+.tl__pin { display: inline-flex; vertical-align: -3px; margin-left: 6px; padding: 6px; margin-block: -6px; color: var(--berry); }
+.tl__pin svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; }
 .tl__where .tx__s { font-size: .85em; font-style: italic; color: var(--muted); }
 .tl__desc { margin: 6px 0 0; font: italic 400 15px/1.5 var(--text); color: var(--muted); }
 .tl__item--star { display: block; margin: 10px auto clamp(30px, 6vw, 50px); max-width: 520px; }
