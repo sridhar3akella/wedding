@@ -1097,3 +1097,6 @@ body.is-open .lang.is-beyond:not(.is-open) { opacity: 0; translate: 0 -12px; poi
 .photos__h .tx__s { display: none; }
 .photos__btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; min-width: 200px; padding: 15px 28px; }
 .photos__btn:active { transform: scale(.98); }
+
+/* 2026-12-16 (Sridhar): the teal diamond separator just before the photo card (same ornament as the other dividers) */
+.photos::before { content: ""; display: block; width: min(300px, 74vw); height: 22px; margin: clamp(10px, 3vw, 22px) auto clamp(26px, 6vw, 38px); background: var(--orn-teal) center / contain no-repeat; }

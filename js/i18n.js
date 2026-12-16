@@ -75,7 +75,7 @@ window.T = {
   msgFam:    { en: 'Our families', te: 'మా కుటుంబాలకు', hi: 'हमारे परिवारों के लिए' },
   msgPh:     { en: 'Blessings, a memory of us, or just hello…', te: 'ఆశీస్సులు, ఒక జ్ఞాపకం, లేదా ఒక పలకరింపు…', hi: 'आशीर्वाद, कोई याद, या बस नमस्ते…' },
   helpH:     { en: 'Want to be part of the crew?', te: 'మా పెళ్ళి సైన్యంలో చేరతారా?', hi: 'हमारी टीम में आएँगे?' },
-  helpD:     { en: 'A wedding takes a village. Stringing jasmine, minding little cousins, feeding the elders, getting the dance floor going: come join ours.', te: 'పెళ్లికి ఊరంతా కలవాలి. మల్లెపూలు కట్టడం, పిల్లల్ని చూసుకోవడం, పెద్దలకు వడ్డించడం, డాన్స్ మొదలుపెట్టడం… మాతో చేరండి.', hi: 'शादी पूरे गाँव से सजती है। गजरे पिरोना, छोटे भाई-बहनों को सँभालना, बड़ों को खिलाना, डांस शुरू करना… हमारे साथ जुड़िए।' },
+  helpD:     { en: 'A wedding takes a village. Stringing jasmine, feeding the elders, getting the dance floor going: come join ours.', te: 'పెళ్లికి ఊరంతా కలవాలి. మల్లెపూలు కట్టడం, పెద్దలకు వడ్డించడం, డాన్స్ మొదలుపెట్టడం… మాతో చేరండి.', hi: 'शादी पूरे गाँव से सजती है। गजरे पिरोना, बड़ों को खिलाना, डांस शुरू करना… हमारे साथ जुड़िए।' },
   helpYes:   { en: 'Count me in!', te: 'నేను ఉన్నాను!', hi: 'मैं हूँ ना!' },
   thanksMaybe: { en: 'Thank you! We’ll keep a seat warm for you.', te: 'థాంక్యూ! మీ కోసం ఒక సీటు ఉంచుతాం.', hi: 'शुक्रिया! आपके लिए एक जगह बचाकर रखेंगे।' },
   howMany:   { en: 'How many of you?', te: 'ఎంత మంది వస్తున్నారు?', hi: 'कितने लोग आएँगे?' },
