@@ -661,10 +661,10 @@
   function lift(){ var wasVirt=virt; touching=false; virt=false;
     if(wasVirt&&vel.length>1){ var a=vel[0], b=vel[vel.length-1], dt=b.t-a.t; if(dt>10&&performance.now()-b.t<60)glide((b.y-a.y)/dt*1000); } vel=[]; }
   addEventListener('touchend',lift,{passive:true}); addEventListener('touchcancel',lift,{passive:true});
-  var lastWheel=0;
+  var lastWheel=0, wy=null, wRaf=0;
   addEventListener('wheel',function(e){
-    if(!walkActive||e.ctrlKey)return; var he=heroEnd(); lastWheel=performance.now();
-    if((e.deltaY>0&&scrollY<he-2)||(e.deltaY<0&&scrollY<=he+700&&scrollY>0)){ e.preventDefault(); drive(scrollY+e.deltaY*(e.deltaMode===1?16:1)); } /* 2026-12-16: going back up, the wheel owns the last 700px before the hero too, so the browser's own smooth-scroll animation can't fight it at the hero's end (it looped there forever) */
+    if(!walkActive||e.ctrlKey)return; var he=heroEnd(); lastWheel=performance.now(); var cur=wy==null?scrollY:wy;
+    if((e.deltaY>0&&cur<he-2)||(e.deltaY<0&&cur<=he+700&&cur>0)){ e.preventDefault(); wy=Math.max(0,cur+e.deltaY*(e.deltaMode===1?16:1)); if(!wRaf)wRaf=requestAnimationFrame(function(){ wRaf=0; var y=wy; wy=null; if(y!=null)drive(y); }); } /* 2026-12-16 laptop lag: a trackpad fires 100+ wheel events a second; each used to scroll, seek the film and repaint the poem on its own. Now they add up and the page moves once per frame (same finger-exact distance). */ /* 2026-12-16: going back up, the wheel owns the last 700px before the hero too, so the browser's own smooth-scroll animation can't fight it at the hero's end (it looped there forever) */
   },{passive:false});
   /* a native fling back up from the page into the film: 2026-12-16 it used to be pinned dead at the hero's end (a hard stop on the blank ivory, then a second swipe).
      Now, when the fling reaches the hero's end, our own short glide takes over with the speed it arrived with (about 90ms to settle, the same as after a lifted finger):

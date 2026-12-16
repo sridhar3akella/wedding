@@ -1104,3 +1104,13 @@ body.is-open .lang.is-beyond:not(.is-open) { opacity: 0; translate: 0 -12px; poi
 
 /* 2026-12-16 (Sridhar): the teal diamond separator just before the photo card (same ornament as the other dividers) */
 .photos::before { content: ""; display: block; width: min(300px, 74vw); height: 22px; margin: clamp(10px, 3vw, 22px) auto clamp(26px, 6vw, 38px); background: var(--orn-teal) center / contain no-repeat; }
+
+/* 2026-12-16 (Sridhar: laptop lyrics "so zoomed in", and the scroll laggy): on laptops the lyrics were 46-68px with a perspective that enlarges the near lines again, so a few words filled the screen.
+   Now about 2.9vw (42px at 1440, 56px at 1920), the stage a little narrower, and the glow lighter: two big blurred shadows on every line, repainted each frame over the playing video, cost the laptop its frames.
+   Phones are untouched (this block is wide screens only). */
+@media (min-width: 900px) {
+  .hq__l, .hq__l:lang(en), .hq__l:lang(hi) { font-size: clamp(34px, 2.9vw, 56px); line-height: 1.3; text-shadow: 0 0 8px rgba(255, 214, 130, .5), 0 1px 2px rgba(60, 30, 10, .4); }
+  .hq__l:lang(te) { font-size: clamp(28px, 2.4vw, 44px); text-shadow: 0 0 8px rgba(255, 214, 130, .45); }
+  .hq__lbl { font-size: clamp(20px, 1.8vw, 28px); }
+  .hq__crawl { width: min(60vw, 700px); margin-left: calc(min(60vw, 700px) / -2); }
+}
