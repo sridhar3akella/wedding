@@ -1003,3 +1003,11 @@ html:lang(te) .hero .date { margin-top: 30px; }
 }
 .hero .names:has(.nat--line) + .date { margin-top: 31px; }
 html:lang(te) .hero .names:has(.nat--line) + .date { margin-top: 36px; }
+
+/* 2026-12-16: poem in an upright, light serif (Sridhar: the slanted script was far too italic); glow on the letters only, no overlay change */
+.hq__l, .hq__l:lang(en), .hq__l:lang(te), .hq__l:lang(hi) { font-family: "Fraunces", "Bodoni", serif; font-style: normal; font-weight: 300; letter-spacing: .01em; line-height: 1.32; font-size: clamp(28px, 7.8vw, 36px); text-shadow: 0 0 10px rgba(255, 226, 160, .45), 0 0 2px rgba(255, 244, 214, .5); }
+.hq__l:lang(te) { font-family: var(--display); font-weight: 400; font-size: clamp(30px, 8.2vw, 40px); }
+@media (min-width: 900px) { .hq__l, .hq__l:lang(en), .hq__l:lang(hi) { font-size: clamp(40px, 3.8vw, 58px); } .hq__l:lang(te) { font-size: clamp(34px, 3.2vw, 50px); } }
+.lang, .lang.is-aside:not(.is-open), .lang.is-tucked:not(.is-open) { transition: opacity .35s, translate .6s var(--ease), background .3s; }
+body.is-open .lang.is-aside:not(.is-open), body.is-open .lang.is-tucked:not(.is-open) { opacity: 1; translate: 0 0; pointer-events: auto; }
+body.is-open .lang.is-beyond:not(.is-open) { opacity: 0; translate: 0 -12px; pointer-events: none; }
