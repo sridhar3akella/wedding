@@ -661,15 +661,21 @@
   function lift(){ var wasVirt=virt; touching=false; virt=false;
     if(wasVirt&&vel.length>1){ var a=vel[0], b=vel[vel.length-1], dt=b.t-a.t; if(dt>10&&performance.now()-b.t<60)glide((b.y-a.y)/dt*1000); } vel=[]; }
   addEventListener('touchend',lift,{passive:true}); addEventListener('touchcancel',lift,{passive:true});
+  var lastWheel=0;
   addEventListener('wheel',function(e){
-    if(!walkActive||e.ctrlKey)return; var he=heroEnd();
-    if((e.deltaY>0&&scrollY<he-2)||(e.deltaY<0&&scrollY<=he+1&&scrollY>0)){ e.preventDefault(); drive(scrollY+e.deltaY*(e.deltaMode===1?16:1)); }
+    if(!walkActive||e.ctrlKey)return; var he=heroEnd(); lastWheel=performance.now();
+    if((e.deltaY>0&&scrollY<he-2)||(e.deltaY<0&&scrollY<=he+700&&scrollY>0)){ e.preventDefault(); drive(scrollY+e.deltaY*(e.deltaMode===1?16:1)); } /* 2026-12-16: going back up, the wheel owns the last 700px before the hero too, so the browser's own smooth-scroll animation can't fight it at the hero's end (it looped there forever) */
   },{passive:false});
-  /* a native fling back up from the page must not carry on into the film: when it reaches the hero's end it is eased to a stop there (a quick ~140ms ease, never a teleport) */
-  var lastY=0, stopRaf=0;
-  function easeTo(to){ cancelAnimationFrame(stopRaf); var from=scrollY, t0=performance.now(), D=Math.min(180,60+Math.abs(from-to)*.25);
-    (function s(now){ if(touching)return; var u=Math.min(1,(now-t0)/D); u=1-Math.pow(1-u,3); scrollTo(0,from+(to-from)*u); if(u<1)stopRaf=requestAnimationFrame(s); })(t0); }
-  addEventListener('scroll',function(){ var he=vhC?hero0+travelC:0; if(walkActive&&!touching&&he&&lastY>=he&&scrollY<he-3&&scrollY<lastY-40&&scrollY>he-1200)easeTo(he); lastY=scrollY; },{passive:true});
+  /* a native fling back up from the page into the film: 2026-12-16 it used to be pinned dead at the hero's end (a hard stop on the blank ivory, then a second swipe).
+     Now, when the fling reaches the hero's end, our own short glide takes over with the speed it arrived with (about 90ms to settle, the same as after a lifted finger):
+     it carries on smoothly into the song, drives the film and the poem as it goes, and is still within a few dozen px. Never a stop on the ivory, never a teleport. */
+  var lastY=0, lastT=0, flyV=0, ownGlide=false;
+  addEventListener('scroll',function(){
+    var now=performance.now(), dt=now-lastT; if(dt>0&&dt<120)flyV=(scrollY-lastY)/dt*1000; else flyV=0; /* px/s, negative = going up */
+    var he=vhC?hero0+travelC:0;
+    if(walkActive&&!touching&&!ownGlide&&performance.now()-lastWheel>400&&he&&lastY>=he-1&&scrollY<he&&flyV<-250){ ownGlide=true; var v=Math.max(flyV,-1800); glide(v); setTimeout(function(){ownGlide=false;},400); }
+    lastY=scrollY; lastT=now;
+  },{passive:true});
   addEventListener('resize',function(){alignRibbon();measureHero();queueWalk();});
   /* the film's own frames also move the ivory (a flick of the thumb must not outrun it) */
   if(gate&&gate.requestVideoFrameCallback){ (function vf(){ gate.requestVideoFrameCallback(function(now,md){ if(walkActive&&filmReady&&!seq.on){ if(md&&md.mediaTime!=null)shown=md.mediaTime; paintCrawl(); if(shown>6)queueWalk(); } vf(); }); })(); }
