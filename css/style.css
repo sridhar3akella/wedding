@@ -1095,7 +1095,7 @@ body.is-open .lang.is-beyond:not(.is-open) { opacity: 0; translate: 0 -12px; poi
 .photos__card.is-run::after { animation: photo-run 1.7s cubic-bezier(.5, 0, .3, 1) 2 both; }
 @media (prefers-reduced-motion: reduce) { .photos__card.is-run::after { animation: none; } }
 /* teal corner tag, top right */
-.photos__ico { position: absolute; top: 0; right: 13px; display: grid; place-items: center; width: 34px; height: 40px; margin: 0; border-radius: 0 0 17px 17px; background: linear-gradient(180deg, #1d6a86, #14516a); box-shadow: 0 6px 12px -6px rgba(15, 63, 85, .7); }
+.photos__ico { position: absolute; top: 0; right: 3px; display: grid; place-items: center; width: 34px; height: 40px; margin: 0; border-radius: 0 0 17px 17px; background: linear-gradient(180deg, #1d6a86, #14516a); box-shadow: 0 6px 12px -6px rgba(15, 63, 85, .7); }
 .photos__ico svg { width: 20px; height: 20px; fill: none; stroke: #fff3ea; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .photos__ico .heart { fill: #f8a3ba; stroke: none; }
 .photos__h { position: relative; margin: 4px 0 20px; padding-bottom: 12px; font: italic 400 clamp(28px, 7.4vw, 34px)/1.1 var(--display); color: var(--plum); }
