@@ -427,7 +427,7 @@
     var at=geometry();
     cover.style.setProperty('--knot-x',at.x+'px');
     cover.style.setProperty('--ky',at.y+'px');
-    cover.style.setProperty('--rw',Math.max(66,Math.min(150,at.door*.72))+'px');
+    cover.style.setProperty('--rw',Math.max(56,Math.min(124,at.door*.6))+'px');
     cover.dataset.hx=at.x; cover.dataset.hy=at.y; /* the handle spot, read by tests/alignment.js */
   }
   function open(){
