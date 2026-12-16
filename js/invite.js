@@ -600,13 +600,22 @@
   function measureHero(){ vwC=pin.offsetWidth||innerWidth; vhC=pin.offsetHeight||innerHeight; travelC=Math.max(1,hero.offsetHeight-vhC); hero0=hero.offsetTop; crawlH=0; lastQ=-1; }
   /* the poem is driven by the film's own clock (the frame on screen), never by the scroll or a timer of its own: it enters as the film starts to walk and
      leaves as the film reaches its last frame, in lockstep. Called by every presented video frame, and by the scroll. */
+  var poemT=null, poemAt=0, poemRaf=0;
   function paintCrawl(){
     if(!walkActive||!crawl)return;
     if(!vhC)measureHero();
     var ft=filmReady?shown:FILM.stop+clamp01((pNow-WALK0)/(WALK1-WALK0))*(END-FILM.stop);
+    /* 2026-12-16 smoother crawl: the film's frame time arrives in steps (24fps, and only after each seek lands), so the text eased between them.
+       The poem follows the scroll's film time (continuous, finger-exact) but is never more than .12s away from the frame on screen, and it glides (time-based, 55ms) instead of stepping. */
+    if(filmReady){
+      var goal=Math.max(shown-.12,Math.min(shown+.12,target)), now=performance.now(), dt=poemAt?Math.min(100,now-poemAt):16; poemAt=now;
+      if(poemT==null||Math.abs(goal-poemT)>1)poemT=goal; else if(dt>1)poemT+=(goal-poemT)*(1-Math.exp(-dt/55));
+      if(Math.abs(goal-poemT)<.0006)poemT=goal; else if(!poemRaf)poemRaf=requestAnimationFrame(function(){ poemRaf=0; lastQ=-1; paintCrawl(); });
+      ft=poemT;
+    }
     var c=clamp01((ft-POEM0)/(PEND-POEM0)); /* the poem runs from POEM0 (the names are gone) to PEND; the film's own bloom follows */
     if(!crawlH)crawlH=crawl.offsetHeight;
-    var key=c.toFixed(4)+'|'+ft.toFixed(2)+'|'+ivNow.toFixed(3);
+    var key=c.toFixed(5)+'|'+ft.toFixed(4)+'|'+ivNow.toFixed(3);
     if(key===lastQ)return; lastQ=key;
     /* it rises from the floor, DWELLS in the dark roof band (where it reads best, clear of the doorway), then drifts out through the top. Three eased legs. */
     var y0=vhC*.98, yR=vhC*.06, yD=vhC*.0, yE=-(crawlH+vhC*.04), y, tilt;
