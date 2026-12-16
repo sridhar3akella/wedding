@@ -1116,6 +1116,10 @@ body.is-open .lang.is-beyond:not(.is-open) { opacity: 0; translate: 0 -12px; poi
   /* RSVP card: the message box fills its column, the crew card sits level with the counter, the counter centres beside it: no dead patches */
   .reply__form > .msg { align-self: stretch; display: flex; flex-direction: column; }
   .reply__form > .msg textarea { flex: 1 1 auto; min-height: 150px; resize: none; }
-  .reply__form > .crew { grid-row: 3; }
-  .reply__form > .field--count { align-self: center; }
+  /* 2026-12-16 v2 (Sridhar: no blank patches): left = name, counter, events; right = message (top two rows) and the crew card level with the events, stretched to match */
+  .reply__form > .field--count { grid-row: 2; align-self: center; }
+  .reply__form > .reply__events { grid-row: 3; }
+  .reply__form > .crew { grid-row: 3; display: flex; align-self: stretch; }
+  .reply__form > .crew .crew__card { flex: 1 1 auto; align-content: center; gap: 12px; }
+  .reply__form > .msg textarea { min-height: 120px; }
 }
