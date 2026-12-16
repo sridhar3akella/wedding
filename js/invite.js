@@ -826,6 +826,9 @@
     var ph = document.getElementById('photos'), rb = replySec.getBoundingClientRect();
     function inView(e) { if (!e) return true; var q = e.getBoundingClientRect(); return q.top < innerHeight * .9 && q.bottom > 0; }
     fabCam.classList.toggle('is-on', rb.bottom < innerHeight * .6 && !inView(ph) && !(ph && ph.hidden));
+    /* 2026-12-16: the first time the little piano comes into view its keys twinkle once, Sa to Dha, to say "touch me" */
+    var pn = document.querySelector('.piano');
+    if (pn && !pn.dataset.hint) { var pq = pn.getBoundingClientRect(); if (pq.top < innerHeight * .75 && pq.bottom > innerHeight * .25) { pn.dataset.hint = '1'; pn.classList.add('is-hint'); setTimeout(function () { pn.classList.remove('is-hint'); }, 3200); } }
     lastY = y; ticking = false;
   }
   /* 2026-12-15: the language coin steps aside whenever words, a picture or a button sit under it, so it never covers the page.
