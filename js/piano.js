@@ -1,9 +1,7 @@
-/* 2026-12-15: a tiny five-key piano at the close of the letter (Sridhar: no background audio,
-   but a tiiiny piano that plays a beautiful note, with a cute three-note tune).
-   The five keys are Sa Re Ga Pa Dha: raga Mohanam, the same five notes as the major pentatonic,
-   so any order a guest taps sounds sweet. Sound only ever starts from a tap (iOS needs the gesture).
-   The tune is Sa, Ga, Pa: tapping the caption under the keys plays it, and a guest who plays it themselves
-   gets a soft high Sa that rings on after it, with a few gold notes floating up.
+/* 2026-12-16: the tiny piano under the signature, now a full sargam octave: Sa Re Ga Ma Pa Dha Ni Sa'.
+   Sound only ever starts from a tap (iOS needs the gesture); no background audio (Sridhar's rule).
+   Keys: gold beads mark Sa, Ga, Pa and the high Sa (the sweetest notes). The round gold button on the
+   right of the piano plays one wedding-feel melody through the keys, and the keys light as it plays.
    Everything lives in this file and css/piano.css. */
 (function () {
   'use strict';
@@ -11,41 +9,50 @@
   if (!fin || !sign) return;
 
   var LABELS = {
-    en: ['Sa', 'Re', 'Ga', 'Pa', 'Dha'],
-    te: ['స', 'రి', 'గ', 'ప', 'ద'],
-    hi: ['सा', 'रे', 'ग', 'प', 'ध']
+    en: ['Sa', 'Re', 'Ga', 'Ma', 'Pa', 'Dha', 'Ni', 'Sa'],
+    te: ['స', 'రి', 'గ', 'మ', 'ప', 'ద', 'ని', 'స'],
+    hi: ['सा', 'रे', 'ग', 'म', 'प', 'ध', 'नि', 'सा']
   };
-  var CAPTION = { en: 'play us a little tune', te: 'మా కోసం ఒక చిన్న రాగం', hi: 'हमारे लिए एक छोटी धुन' };
-  var PLAY = { en: 'Play the tune', te: 'రాగం వినండి', hi: 'धुन सुनिए' };
-  /* C5 D5 E5 G5 A5, and the high Sa (C6) that answers the tune */
-  var FREQ = [523.25, 587.33, 659.26, 783.99, 880.0], HIGH_SA = 1046.5;
-  var TUNE = [0, 2, 3]; /* Sa, Ga, Pa */
+  var HEAD = { en: 'a little music for you', te: 'మీ కోసం చిన్న సంగీతం', hi: 'आपके लिए थोड़ा संगीत' };
+  var PLAY = { en: 'Play the wedding tune', te: 'పెళ్లి రాగం వినండి', hi: 'विवाह की धुन सुनिए' };
+  /* C major, the sargam octave: C5 D5 E5 F5 G5 A5 B5 C6 */
+  var FREQ = [523.25, 587.33, 659.26, 698.46, 783.99, 880.0, 987.77, 1046.5];
+  var BEAD = [0, 2, 4, 7]; /* Sa, Ga, Pa, Sa': the sweetest notes carry a gold bead */
+  /* the wedding tune: [key, beats]. A rising bridal phrase, a gentle answer, and home to Sa. */
+  var TUNE = [[0, 1], [2, 1], [4, 1], [7, 2],
+              [6, .5], [5, .5], [4, 1], [2, 1], [4, 2],
+              [5, 1], [7, 1], [6, .5], [5, .5], [4, 1], [2, 1],
+              [4, .5], [2, .5], [1, 1], [0, 3]];
+  var BPM = 78;
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var box = document.createElement('div');
   box.className = 'piano';
   box.innerHTML =
+      '<p class="piano__head"><span class="piano__head-t"></span></p>' +
       '<div class="piano__case" role="group">' +
+        '<div class="piano__keys">' +
         FREQ.map(function (f, i) {
-          return '<button type="button" class="piano__key' + (TUNE.indexOf(i) > -1 ? ' piano__key--tune' : '') + '" data-k="' + i + '"><span class="piano__sw"></span></button>';
+          return '<button type="button" class="piano__key' + (BEAD.indexOf(i) > -1 ? ' piano__key--tune' : '') + '" data-k="' + i + '"><span class="piano__sw"></span></button>';
         }).join('') +
-      '</div>' +
-    '<button type="button" class="piano__play"><span class="piano__tri" aria-hidden="true"></span><span class="piano__cap"></span></button>';
+        '</div>' +
+        '<button type="button" class="piano__play"><span class="piano__tri" aria-hidden="true"></span></button>' +
+      '</div>';
   sign.insertAdjacentElement('afterend', box);
-  var keys = [].slice.call(box.querySelectorAll('.piano__key')), play = box.querySelector('.piano__play'), cap = box.querySelector('.piano__cap');
+  var keys = [].slice.call(box.querySelectorAll('.piano__key')), play = box.querySelector('.piano__play'), head = box.querySelector('.piano__head-t'), kb = box.querySelector('.piano__keys');
 
   function lang() { var l = document.documentElement.lang; return LABELS[l] ? l : 'en'; }
   function label() {
     var l = lang();
-    cap.textContent = CAPTION[l]; cap.lang = l;
+    head.textContent = HEAD[l]; head.lang = l;
     play.setAttribute('aria-label', PLAY[l]);
-    box.querySelector('.piano__case').setAttribute('aria-label', CAPTION[l]);
+    box.querySelector('.piano__case').setAttribute('aria-label', HEAD[l]);
     keys.forEach(function (k, i) { var s = k.firstChild; s.textContent = LABELS[l][i]; s.lang = l; k.setAttribute('aria-label', LABELS.en[i]); });
   }
   label();
   new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
-  /* ---------- sound: a warm, soft-hammered tone, synthesised (no files to load) ---------- */
+  /* ---------- sound: a soft-hammered grand, synthesised (no files to load) ---------- */
   var ctx, out, wet;
   function audio() {
     if (ctx) { if (ctx.state !== 'running') ctx.resume(); return ctx; }
@@ -53,51 +60,72 @@
     if (!AC) return null;
     ctx = new AC();
     var comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -14; comp.ratio.value = 3; comp.attack.value = .004; comp.release.value = .25;
-    out = ctx.createGain(); out.gain.value = .55;
-    var tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 4200; tone.Q.value = .4;
+    comp.threshold.value = -16; comp.ratio.value = 3; comp.attack.value = .005; comp.release.value = .3;
+    out = ctx.createGain(); out.gain.value = .6;
+    var tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 7000; tone.Q.value = .3;
     out.connect(tone); tone.connect(comp); comp.connect(ctx.destination);
-    /* a small room: a short, dark, stereo tail made from decaying noise */
-    var len = Math.round(ctx.sampleRate * 2.4), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    /* a warm hall: a 3.4s stereo tail of dark decaying noise, with a little pre-delay */
+    var len = Math.round(ctx.sampleRate * 3.4), pre = Math.round(ctx.sampleRate * .018), ir = ctx.createBuffer(2, len, ctx.sampleRate);
     for (var c = 0; c < 2; c++) {
       var d = ir.getChannelData(c), lp = 0;
-      for (var n = 0; n < len; n++) { lp += ((Math.random() * 2 - 1) - lp) * .32; d[n] = lp * Math.pow(1 - n / len, 3.2); }
+      for (var n = pre; n < len; n++) { var x = (n - pre) / (len - pre); lp += ((Math.random() * 2 - 1) - lp) * (.5 - .4 * x); d[n] = lp * Math.pow(1 - x, 2.6) * 1.6; }
     }
     var verb = ctx.createConvolver(); verb.buffer = ir;
-    wet = ctx.createGain(); wet.gain.value = .34;
+    wet = ctx.createGain(); wet.gain.value = .5;
     wet.connect(verb); verb.connect(comp);
     if (ctx.state !== 'running') ctx.resume();
     return ctx;
   }
 
-  /* partial ratio, level, how fast it fades (s): a bell-ish piano, soft at the top */
-  var PARTIALS = [[1, 1, 2.6], [2, .32, 1.3], [3, .11, .8], [4.01, .05, .5], [5.03, .022, .35]];
-  function note(f, when, vel) {
+  /* partial ratio (slightly stretched, like real strings), level, fade seconds */
+  var PARTIALS = [[1, 1, 3.2], [2.003, .42, 2], [3.008, .2, 1.3], [4.016, .1, .9], [5.03, .05, .6], [6.05, .025, .4], [8.1, .01, .25]];
+  function note(f, when, vel, dur) {
     var a = audio(); if (!a) return;
-    var t = Math.max(a.currentTime, when || 0) + .005, v = (vel || 1) * .26 * Math.pow(523.25 / f, .35);
-    var bus = a.createGain(); bus.gain.value = v; bus.connect(out); bus.connect(wet);
+    var t = Math.max(a.currentTime, when || 0) + .005, v = (vel || 1) * .22 * Math.pow(523.25 / f, .3) * (.94 + Math.random() * .12);
+    var hold = dur || 0;
+    var bus = a.createGain(); bus.gain.value = v;
+    /* a pianist's touch: bright at the strike, mellowing as it rings */
+    var br = a.createBiquadFilter(); br.type = 'lowpass'; br.Q.value = .5;
+    br.frequency.setValueAtTime(Math.min(f * 9, 9000), t); br.frequency.setTargetAtTime(f * 2.4, t + .02, .45);
+    var pan = a.createStereoPanner ? a.createStereoPanner() : null;
+    if (pan) { pan.pan.value = Math.max(-.45, Math.min(.45, (Math.log(f / 740) / Math.LN2) * .6)); bus.connect(br); br.connect(pan); pan.connect(out); pan.connect(wet); }
+    else { bus.connect(br); br.connect(out); br.connect(wet); }
     PARTIALS.forEach(function (p, i) {
-      var o = a.createOscillator(), g = a.createGain();
+      var o = a.createOscillator(), g = a.createGain(), life = p[2] * (hold ? 1 + hold * .12 : 1);
       o.type = 'sine'; o.frequency.value = f * p[0];
-      if (i === 0) o.detune.value = 2;
+      o.detune.value = (Math.random() - .5) * 6;
       g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(p[1], t + .006 + i * .002);
-      g.gain.setTargetAtTime(p[1] * .55, t + .03, .05);
-      g.gain.setTargetAtTime(0, t + .09, p[2] / 3.2);
-      o.connect(g); g.connect(bus); o.start(t); o.stop(t + p[2] * 1.6 + .2);
+      g.gain.linearRampToValueAtTime(p[1], t + .005 + i * .0015);
+      g.gain.setTargetAtTime(p[1] * .5, t + .02, .06);
+      g.gain.setTargetAtTime(0, t + .1, life / 3.4);
+      o.connect(g); g.connect(bus); o.start(t); o.stop(t + life * 1.7 + .2);
     });
-    /* a second voice a few cents apart: the slow shimmer of two strings */
-    var o2 = a.createOscillator(), g2 = a.createGain();
-    o2.frequency.value = f; o2.detune.value = -4;
-    g2.gain.setValueAtTime(0, t); g2.gain.linearRampToValueAtTime(.38, t + .012); g2.gain.setTargetAtTime(0, t + .06, .75);
-    o2.connect(g2); g2.connect(bus); o2.start(t); o2.stop(t + 4.4);
-    /* the felt of the hammer: a tiny breath of filtered noise */
-    var nb = a.createBuffer(1, Math.round(a.sampleRate * .03), a.sampleRate), nd = nb.getChannelData(0);
+    /* the pair of strings, a few cents apart: the slow shimmer of a real piano */
+    [-5, 4].forEach(function (cents, j) {
+      var o = a.createOscillator(), g = a.createGain();
+      o.frequency.value = f; o.detune.value = cents;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.3, t + .01); g.gain.setTargetAtTime(0, t + .08, .9 + j * .25);
+      o.connect(g); g.connect(bus); o.start(t); o.stop(t + 5.5);
+    });
+    /* the felt of the hammer */
+    var nb = a.createBuffer(1, Math.round(a.sampleRate * .035), a.sampleRate), nd = nb.getChannelData(0);
     for (var k = 0; k < nd.length; k++) nd[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / nd.length, 2);
     var ns = a.createBufferSource(), nf = a.createBiquadFilter(), ng = a.createGain();
-    ns.buffer = nb; nf.type = 'bandpass'; nf.frequency.value = f * 2; nf.Q.value = 1.2; ng.gain.value = .09;
+    ns.buffer = nb; nf.type = 'bandpass'; nf.frequency.value = f * 2.2; nf.Q.value = 1; ng.gain.value = .1;
     ns.connect(nf); nf.connect(ng); ng.connect(bus); ns.start(t);
-    setTimeout(function () { bus.disconnect(); }, 5200);
+    setTimeout(function () { bus.disconnect(); }, 7000);
+  }
+  /* a soft low Sa, held under the tune like a tanpura */
+  function drone(when, secs) {
+    var a = audio(); if (!a) return;
+    var t = Math.max(a.currentTime, when || 0);
+    [[261.63, .05], [392.0, .028], [523.25, .016]].forEach(function (p) {
+      var o = a.createOscillator(), g = a.createGain();
+      o.type = 'triangle'; o.frequency.value = p[0];
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(p[1], t + 1.2);
+      g.gain.setValueAtTime(p[1], t + secs - .2); g.gain.linearRampToValueAtTime(0, t + secs + 2.2);
+      o.connect(g); g.connect(out); g.connect(wet); o.start(t); o.stop(t + secs + 2.4);
+    });
   }
 
   /* ---------- look ---------- */
@@ -112,39 +140,33 @@
     s.textContent = big ? '♫' : '♪';
     s.style.left = (k.offsetLeft + k.offsetWidth / 2) + 'px';
     s.style.setProperty('--dx', (Math.random() * 16 - 8).toFixed(1) + 'px');
-    box.querySelector('.piano__case').appendChild(s);
+    kb.appendChild(s);
     setTimeout(function () { s.remove(); }, 1700);
   }
 
   /* ---------- play ---------- */
-  var heard = [], demo = false;
-  function strike(i) {
-    note(FREQ[i]); press(i); floatNote(i);
-    if (demo) return;
-    heard.push(i); if (heard.length > 3) heard.shift();
-    if (heard.join() === TUNE.join()) { heard = []; bloom(); }
-  }
-  function bloom() { /* the guest played the tune: a high Sa answers, softly */
-    var a = audio(); if (!a) return;
-    note(HIGH_SA, a.currentTime + .42, .7);
-    note(FREQ[2], a.currentTime + .42, .25);
-    box.classList.add('is-bloom');
-    setTimeout(function () { [0, 2, 3, 4].forEach(function (i, n) { setTimeout(function () { floatNote(i, true); }, n * 90); }); }, 380);
-    setTimeout(function () { box.classList.remove('is-bloom'); }, 2200);
-  }
+  function strike(i) { note(FREQ[i]); press(i); floatNote(i); }
+
+  var playing = false;
+  play.addEventListener('click', function () {
+    var a = audio(); if (!a || playing) return;
+    playing = true; play.classList.add('is-playing'); box.classList.add('is-bloom');
+    var beat = 60 / BPM, t0 = a.currentTime + .15, at = 0, total = 0;
+    TUNE.forEach(function (n) { total += n[1] * beat; });
+    drone(t0, total);
+    TUNE.forEach(function (n, idx) {
+      var i = n[0], when = t0 + at, last = idx === TUNE.length - 1;
+      note(FREQ[i], when, last ? 1.1 : 1, n[1]);
+      if (last) { note(FREQ[0] / 2, when, .8); note(FREQ[2], when + .02, .35); }
+      setTimeout(function () { press(i, Math.max(260, n[1] * beat * 800)); floatNote(i, last); }, (when - a.currentTime) * 1000);
+      at += n[1] * beat;
+    });
+    setTimeout(function () { box.classList.remove('is-bloom'); }, (t0 - a.currentTime + total) * 1000 + 1400);
+    setTimeout(function () { playing = false; play.classList.remove('is-playing'); }, (t0 - a.currentTime + total) * 1000 + 300);
+  });
 
   keys.forEach(function (k, i) {
     k.addEventListener('pointerdown', function (e) { if (e.button > 0) return; e.preventDefault(); k._ptr = true; strike(i); });
     k.addEventListener('click', function () { if (k._ptr) { k._ptr = false; return; } strike(i); }); /* keyboard */
-  });
-  play.addEventListener('click', function () {
-    var a = audio(); if (!a || demo) return;
-    demo = true; heard = [];
-    var t0 = a.currentTime + .05, gap = .42;
-    TUNE.forEach(function (i, n) {
-      note(FREQ[i], t0 + n * gap);
-      setTimeout(function () { press(i, 260); floatNote(i); }, n * gap * 1000 + 50);
-    });
-    setTimeout(function () { demo = false; }, TUNE.length * gap * 1000 + 200);
   });
 })();
