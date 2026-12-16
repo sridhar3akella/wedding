@@ -1073,3 +1073,13 @@ body.is-open .lang.is-beyond:not(.is-open) { opacity: 0; translate: 0 -12px; poi
 .hq__gap { position: relative; }
 .hq__gap::before { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; transform: rotate(45deg); background: #f1d48c; box-shadow: 0 0 10px 2px rgba(255, 210, 120, .6); }
 .hq__gap::after { content: ""; position: absolute; left: 50%; top: 50%; width: 70px; height: 1px; margin: 0 0 0 -35px; background: linear-gradient(90deg, transparent, rgba(241, 212, 140, .8) 30%, transparent 46%, transparent 54%, rgba(241, 212, 140, .8) 70%, transparent); }
+
+/* 2026-12-16 (Sridhar, phone: "Tivoli" was cut off behind the two of you): on phones the arch is nearly full width and the figures stand out at the edges,
+   so the banner and the lit tables show in the gap between them. */
+@media (max-width: 899px) {
+  .stage { margin-left: -14px; margin-right: -14px; }
+  .fig--venue { width: min(340px, 90vw); }
+  .fig--venue img { object-position: 25% 50%; }
+  .fig--groom { left: 0; }
+  .fig--bride { right: 0; }
+}
