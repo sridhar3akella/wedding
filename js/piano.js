@@ -67,7 +67,7 @@
     var comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -14; comp.ratio.value = 3; comp.attack.value = .004; comp.release.value = .25;
     out = ctx.createGain(); out.gain.value = .55;
-    var tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 4200; tone.Q.value = .4;
+    var tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 5200; tone.Q.value = .4;
     out.connect(tone); tone.connect(comp); comp.connect(ctx.destination);
     /* a small room: a short, dark, stereo tail made from decaying noise */
     var len = Math.round(ctx.sampleRate * 2.4), ir = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -76,14 +76,15 @@
       for (var n = 0; n < len; n++) { lp += ((Math.random() * 2 - 1) - lp) * .32; d[n] = lp * Math.pow(1 - n / len, 3.2); }
     }
     var verb = ctx.createConvolver(); verb.buffer = ir;
-    wet = ctx.createGain(); wet.gain.value = .34;
+    wet = ctx.createGain(); wet.gain.value = .42;
     wet.connect(verb); verb.connect(comp);
     if (ctx.state !== 'running') ctx.resume();
     return ctx;
   }
 
   /* partial ratio, level, how fast it fades (s): a bell-ish piano, soft at the top */
-  var PARTIALS = [[1, 1, 2.6], [2, .32, 1.3], [3, .11, .8], [4.01, .05, .5], [5.03, .022, .35]];
+  /* a touch of bell and veena: a soft inharmonic partial (2.76) gives the temple-bell ring, a faint octave-below sine warms the body */
+  var PARTIALS = [[.5, .13, 2.2], [1, 1, 2.8], [2, .34, 1.5], [2.76, .045, .9], [3, .12, .85], [4.01, .055, .5], [5.03, .024, .35]];
   function note(f, when, vel, dest) {
     var a = audio(); if (!a) return;
     var t = Math.max(a.currentTime, when || 0) + .005, v = (vel || 1) * .26 * Math.pow(523.25 / f, .35);
