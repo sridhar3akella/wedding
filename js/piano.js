@@ -13,17 +13,16 @@
     te: ['స', 'రి', 'గ', 'మ', 'ప', 'ద', 'ని', 'స'],
     hi: ['सा', 'रे', 'ग', 'म', 'प', 'ध', 'नि', 'सा']
   };
-  var HEAD = { en: 'a little music for you', te: 'మీ కోసం చిన్న సంగీతం', hi: 'आपके लिए थोड़ा संगीत' };
-  var PLAY = { en: 'Play the wedding tune', te: 'పెళ్లి రాగం వినండి', hi: 'विवाह की धुन सुनिए' };
+  var HEAD = { en: 'add a note to our song', te: 'మా పాటకు ఒక స్వరం', hi: 'हमारे गीत में एक स्वर' };
+  var PLAY = { en: 'Play Muddugare Yashoda', te: 'ముద్దుగారే యశోద వినండి', hi: 'मुद्दुगारे यशोदा सुनिए' };
   /* C major, the sargam octave: C5 D5 E5 F5 G5 A5 B5 C6 */
   var FREQ = [523.25, 587.33, 659.26, 698.46, 783.99, 880.0, 987.77, 1046.5];
   var BEAD = [0, 2, 4, 7]; /* Sa, Ga, Pa, Sa': the sweetest notes carry a gold bead */
-  /* the wedding tune: [key, beats]. A rising bridal phrase, a gentle answer, and home to Sa. */
-  var TUNE = [[0, 1], [2, 1], [4, 1], [7, 2],
-              [6, .5], [5, .5], [4, 1], [2, 1], [4, 2],
-              [5, 1], [7, 1], [6, .5], [5, .5], [4, 1], [2, 1],
-              [4, .5], [2, .5], [1, 1], [0, 3]];
-  var BPM = 78;
+  /* Muddugare Yashoda, Annamacharya's kriti (15th century, public domain), raga Kurinji = the major scale.
+     The hook, "mud-du-ga-re ya-sho-da" = Ga Ga Ga Re Ga Re Sa, as written on karnatik.com; sung twice, then home to Sa'. [key, beats] */
+  var TUNE = [[2, .5], [2, .5], [2, .5], [1, .5], [2, 1], [1, 1], [0, 2],
+              [2, .5], [2, .5], [2, .5], [1, .5], [2, 1], [1, 1], [0, 1], [7, 3]];
+  var BPM = 84;
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var box = document.createElement('div');
@@ -79,17 +78,17 @@
 
   /* partial ratio (slightly stretched, like real strings), level, fade seconds */
   var PARTIALS = [[1, 1, 3.2], [2.003, .42, 2], [3.008, .2, 1.3], [4.016, .1, .9], [5.03, .05, .6], [6.05, .025, .4], [8.1, .01, .25]];
-  function note(f, when, vel, dur) {
+  function note(f, when, vel, dur, dest) {
     var a = audio(); if (!a) return;
     var t = Math.max(a.currentTime, when || 0) + .005, v = (vel || 1) * .22 * Math.pow(523.25 / f, .3) * (.94 + Math.random() * .12);
     var hold = dur || 0;
-    var bus = a.createGain(); bus.gain.value = v;
+    var bus = a.createGain(), sink = dest || out, wsink = dest || wet; bus.gain.value = v;
     /* a pianist's touch: bright at the strike, mellowing as it rings */
     var br = a.createBiquadFilter(); br.type = 'lowpass'; br.Q.value = .5;
     br.frequency.setValueAtTime(Math.min(f * 9, 9000), t); br.frequency.setTargetAtTime(f * 2.4, t + .02, .45);
     var pan = a.createStereoPanner ? a.createStereoPanner() : null;
-    if (pan) { pan.pan.value = Math.max(-.45, Math.min(.45, (Math.log(f / 740) / Math.LN2) * .6)); bus.connect(br); br.connect(pan); pan.connect(out); pan.connect(wet); }
-    else { bus.connect(br); br.connect(out); br.connect(wet); }
+    if (pan) { pan.pan.value = Math.max(-.45, Math.min(.45, (Math.log(f / 740) / Math.LN2) * .6)); bus.connect(br); br.connect(pan); pan.connect(sink); pan.connect(wsink); }
+    else { bus.connect(br); br.connect(sink); br.connect(wsink); }
     PARTIALS.forEach(function (p, i) {
       var o = a.createOscillator(), g = a.createGain(), life = p[2] * (hold ? 1 + hold * .12 : 1);
       o.type = 'sine'; o.frequency.value = f * p[0];
@@ -116,7 +115,7 @@
     setTimeout(function () { bus.disconnect(); }, 7000);
   }
   /* a soft low Sa, held under the tune like a tanpura */
-  function drone(when, secs) {
+  function drone(when, secs, dest) {
     var a = audio(); if (!a) return;
     var t = Math.max(a.currentTime, when || 0);
     [[261.63, .05], [392.0, .028], [523.25, .016]].forEach(function (p) {
@@ -124,7 +123,7 @@
       o.type = 'triangle'; o.frequency.value = p[0];
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(p[1], t + 1.2);
       g.gain.setValueAtTime(p[1], t + secs - .2); g.gain.linearRampToValueAtTime(0, t + secs + 2.2);
-      o.connect(g); g.connect(out); g.connect(wet); o.start(t); o.stop(t + secs + 2.4);
+      o.connect(g); g.connect(dest || out); o.start(t); o.stop(t + secs + 2.4);
     });
   }
 
@@ -153,16 +152,20 @@
     playing = true; play.classList.add('is-playing'); box.classList.add('is-bloom');
     var beat = 60 / BPM, t0 = a.currentTime + .15, at = 0, total = 0;
     TUNE.forEach(function (n) { total += n[1] * beat; });
-    drone(t0, total);
+    /* the whole tune goes through its own bus, so it can be faded out and cut cleanly when it ends */
+    var bus = a.createGain(); bus.gain.value = 1; bus.connect(out); bus.connect(wet);
+    drone(t0, total, bus);
     TUNE.forEach(function (n, idx) {
       var i = n[0], when = t0 + at, last = idx === TUNE.length - 1;
-      note(FREQ[i], when, last ? 1.1 : 1, n[1]);
-      if (last) { note(FREQ[0] / 2, when, .8); note(FREQ[2], when + .02, .35); }
-      setTimeout(function () { press(i, Math.max(260, n[1] * beat * 800)); floatNote(i, last); }, (when - a.currentTime) * 1000);
+      note(FREQ[i], when, last ? 1.05 : 1, n[1], bus);
+      if (last) note(FREQ[0] / 2, when, .7, 0, bus);
+      setTimeout(function () { press(i, Math.max(240, n[1] * beat * 700)); floatNote(i, last); }, Math.max(0, (when - a.currentTime) * 1000));
       at += n[1] * beat;
     });
-    setTimeout(function () { box.classList.remove('is-bloom'); }, (t0 - a.currentTime + total) * 1000 + 1400);
-    setTimeout(function () { playing = false; play.classList.remove('is-playing'); }, (t0 - a.currentTime + total) * 1000 + 300);
+    var end = t0 + total + 1.6; /* let the last Sa ring for a moment, then fade it to silence */
+    bus.gain.setValueAtTime(1, end); bus.gain.linearRampToValueAtTime(0, end + .5);
+    setTimeout(function () { try { bus.disconnect(); } catch (e) {} }, (end + .7 - a.currentTime) * 1000);
+    setTimeout(function () { playing = false; play.classList.remove('is-playing'); box.classList.remove('is-bloom'); keys.forEach(function (k) { k.classList.remove('is-down'); }); }, (end - a.currentTime) * 1000);
   });
 
   keys.forEach(function (k, i) {
