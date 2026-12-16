@@ -1074,3 +1074,29 @@ body.is-open .lang.is-beyond:not(.is-open) { opacity: 0; translate: 0 -12px; poi
   .fig--groom { left: 0; }
   .fig--bride { right: 0; }
 }
+
+/* ============================================================ 2026-12-16 deep-teal accent (Sridhar: page felt too white now the dark night block moved to the end).
+   One darker colour, the teal of his photo (--teal #1d6a86, a touch deeper than #1f6f8b so it holds on ivory), as fine rules + filigree through the ivory sections.
+   Supersedes the gold ornaments under headings. */
+:root { --teal: #1d6a86; --teal-d: #14516a; --orn-teal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 18'%3E%3Cdefs%3E%3ClinearGradient id='l' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%231d6a86' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%231d6a86'/%3E%3C/linearGradient%3E%3ClinearGradient id='r' x1='1' x2='0'%3E%3Cstop offset='0' stop-color='%231d6a86' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%231d6a86'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M2 9H92' stroke='url(%23l)' stroke-width='1.4'/%3E%3Cpath d='M148 9H238' stroke='url(%23r)' stroke-width='1.4'/%3E%3Cpath d='M30 12.5H90' stroke='url(%23l)' stroke-width='.8'/%3E%3Cpath d='M150 12.5H210' stroke='url(%23r)' stroke-width='.8'/%3E%3Cpath d='M30 5.5H90' stroke='url(%23l)' stroke-width='.8'/%3E%3Cpath d='M150 5.5H210' stroke='url(%23r)' stroke-width='.8'/%3E%3Ccircle cx='97' cy='9' r='2' fill='%231d6a86'/%3E%3Ccircle cx='143' cy='9' r='2' fill='%231d6a86'/%3E%3Cpath d='M120 1 L128 9 L120 17 L112 9 Z' fill='none' stroke='%231d6a86' stroke-width='1.4'/%3E%3Cpath d='M120 5 L124 9 L120 13 L116 9 Z' fill='%238c2f5b'/%3E%3Cpath d='M104 9 Q108 5 112 9 Q108 13 104 9Z M128 9 Q132 5 136 9 Q132 13 128 9Z' fill='none' stroke='%231d6a86' stroke-width='1'/%3E%3C/svg%3E"); }
+.h2::after { width: 210px; height: 16px; margin-top: 18px; background: var(--orn-teal) center / contain no-repeat; }
+.tl__orn { width: 170px; height: 13px; background: var(--orn-teal) center / contain no-repeat; }
+.hq__orn { background: var(--orn-teal) center / contain no-repeat; }
+/* the gap between the garland and "The celebrations": generous, with a teal divider sitting in the middle of it */
+.days { position: relative; padding-top: clamp(78px, 15vw, 132px); }
+.days::before { content: ""; position: absolute; left: 50%; top: clamp(30px, 6vw, 54px); width: min(300px, 74vw); height: 22px; translate: -50% 0; background: var(--orn-teal) center / contain no-repeat; }
+/* a fine teal double rule above the letter and above the close */
+.letter::before, .fin::before { content: ""; display: block; width: min(300px, 74vw); height: 22px; margin: 0 auto clamp(22px, 5vw, 34px); background: var(--orn-teal) center / contain no-repeat; }
+.fin::before { margin-bottom: 8px; }
+/* timeline: the drawn line and its dots take the teal, with the berry glow kept at the end of the draw */
+.tl__evs::before { background: linear-gradient(transparent, rgba(29, 106, 134, .3) 12%, rgba(29, 106, 134, .3) 88%, transparent); }
+.tl__evs::after { width: 1.5px; margin-left: -.75px; background: linear-gradient(rgba(29, 106, 134, 0), var(--teal) 10%, var(--teal) 70%, #8c2f5b 92%, rgba(140, 47, 91, 0)); }
+.tl__dot { box-shadow: inset 0 0 0 1.5px var(--teal), 0 0 0 5px var(--ivory); }
+.tl__dot.is-lit, .is-drawn .tl__dot { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5), 0 0 0 5px var(--ivory), 0 0 0 6px rgba(29, 106, 134, .5), 0 0 16px 4px rgba(255, 148, 120, .35); }
+.tl__star { box-shadow: 0 30px 60px -34px rgba(106, 33, 69, .45), inset 0 0 0 1px rgba(29, 106, 134, .55), inset 0 0 0 5px #fffaf5, inset 0 0 0 6px rgba(29, 106, 134, .22); }
+/* the reply card: teal frame and corners instead of gold */
+.reply__card { box-shadow: 0 40px 80px -50px rgba(43, 26, 39, .55), 0 0 0 1px rgba(29, 106, 134, .7); }
+.reply__card::before { border-color: rgba(29, 106, 134, .3); }
+.reply__card::after { --c: var(--teal); }
+/* small teal accents on the section labels' rules and the garland's frame */
+.tl__day .eyebrow, .letter .eyebrow { color: var(--teal); }
