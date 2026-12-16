@@ -1048,3 +1048,19 @@ body.is-open .lang.is-beyond:not(.is-open) { opacity: 0; translate: 0 -12px; poi
   .venue::before { content: ""; display: block; width: 46px; height: 62px; margin: 0 auto 14px; border-radius: 23px 23px 5px 5px; border: 1px solid rgba(194, 154, 82, .7);
     box-shadow: 0 0 0 3px rgba(255, 250, 240, .8), 0 0 0 4px rgba(194, 154, 82, .35); background: #1c1833 url("../assets/art/night.webp") 27% 50% / auto 100% no-repeat; }
 }
+
+/* 2026-12-16 (Sridhar: the little arch was "way too small"): the venue is the third character. On phones a tall arched window onto Tivoli stands
+   behind the two of you, as wide as the gap and its sides, so you stand together at the place; on laptops the arch is large, under the piano. Supersedes the small arch above. */
+.fig--venue { width: min(264px, 70vw); height: 112%; bottom: -4px; border-radius: 132px 132px 10px 10px; z-index: 0;
+  border: 1.5px solid rgba(194, 154, 82, .85); box-shadow: 0 0 0 5px rgba(255, 250, 240, .85), 0 0 0 6.5px rgba(194, 154, 82, .4), 0 18px 30px -16px rgba(60, 40, 50, .5); }
+.fig--venue img { object-position: 27% 50%; filter: saturate(.92) brightness(1.04); }
+.fig--venue::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(251, 246, 238, .0) 55%, rgba(251, 246, 238, .28)); }
+.fig--groom, .fig--bride { z-index: 1; }
+.stage { margin-top: 62px; }
+.venue { margin-top: 34px; }
+@media (min-width: 900px) {
+  .fin { min-height: 0; padding-bottom: 90px; padding-top: 90px; }
+  .venue { position: relative; left: auto; right: auto; bottom: auto; margin: 56px auto 0; }
+  .venue::before { width: 290px; height: 380px; margin: 0 auto 26px; border-radius: 145px 145px 10px 10px; border-width: 1.5px; background-position: 27% 50%;
+    box-shadow: 0 0 0 5px rgba(255, 250, 240, .85), 0 0 0 6.5px rgba(194, 154, 82, .4), 0 18px 30px -16px rgba(60, 40, 50, .5); }
+}
