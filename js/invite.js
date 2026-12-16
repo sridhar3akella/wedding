@@ -810,9 +810,6 @@
     $('[data-nudge-q]').lang = P;
     nudge.classList.toggle('is-done', done);
   }
-  var fabCam = $('[data-fab-cam]');
-  function fabGo(el) { if (!el) return; if (lenis) lenis.scrollTo(el, { offset: -40, duration: 1.8 }); else el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-  fabCam.addEventListener('click', function () { fabGo(document.getElementById('photos')); });
   var lastY = 0, ticking = false;
   function onScroll() {
     var y = scrollY, r = replySec.getBoundingClientRect(), nearReply = r.top < innerHeight * .9 && r.bottom > 0;
@@ -822,13 +819,12 @@
     nudge.classList.toggle('is-on', past && !nearReply && !atEnd && !under && !(replied() && y > lastY + 2));
     /* 2026-12-16: the language coin stays put all the way down to the timeline, then hides (and returns above it) */
     var dsec = document.querySelector('.days'); langBox.classList.toggle('is-beyond', !!dsec && dsec.getBoundingClientRect().top < innerHeight * .55 && !langBox.classList.contains('is-open'));
-    /* 2026-12-16: one small camera prompt, only after the reply card is behind you and until the photo card is on screen */
-    var ph = document.getElementById('photos'), rb = replySec.getBoundingClientRect();
-    function inView(e) { if (!e) return true; var q = e.getBoundingClientRect(); return q.top < innerHeight * .9 && q.bottom > 0; }
-    fabCam.classList.toggle('is-on', rb.bottom < innerHeight * .6 && !inView(ph) && !(ph && ph.hidden));
-    /* 2026-12-16: the first time the little piano comes into view its keys twinkle once, Sa to Dha, to say "touch me" */
-    var pn = document.querySelector('.piano');
-    if (pn && !pn.dataset.hint) { var pq = pn.getBoundingClientRect(); if (pq.top < innerHeight * .75 && pq.bottom > innerHeight * .25) { pn.dataset.hint = '1'; pn.classList.add('is-hint'); setTimeout(function () { pn.classList.remove('is-hint'); }, 3200); } }
+    /* 2026-12-16: the first time the piano / photo card comes into view, a quick light runs once round its edge
+       (piano: the confetti mix, pink to peach to gold; photo card: gold only) */
+    [['.piano', 'is-hint'], ['.photos__card', 'is-run']].forEach(function (h) {
+      var e = document.querySelector(h[0]);
+      if (e && !e.dataset.hint) { var q = e.getBoundingClientRect(); if (q.top < innerHeight * .75 && q.bottom > innerHeight * .25) { e.dataset.hint = '1'; e.classList.add(h[1]); setTimeout(function () { e.classList.remove(h[1]); }, 2600); } }
+    });
     lastY = y; ticking = false;
   }
   /* 2026-12-15: the language coin steps aside whenever words, a picture or a button sit under it, so it never covers the page.

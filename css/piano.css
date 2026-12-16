@@ -70,8 +70,12 @@
 .piano.is-bloom .piano__key--tune::before { box-shadow: 0 0 10px 3px rgba(242, 193, 78, .85); }
 @media (prefers-reduced-motion: reduce) { .piano__play::after { animation: none; opacity: 0; } }
 
-/* 2026-12-16: one-time twinkle across the keys when the piano first scrolls into view */
-@keyframes piano-hint { 0%, 100% { translate: 0 0; box-shadow: 0 2px 0 rgba(194, 154, 82, .35), 0 3px 6px -3px rgba(92, 67, 57, .3); } 35% { translate: 0 3px; box-shadow: 0 0 0 1px rgba(194, 154, 82, .9), 0 0 16px 2px rgba(230, 207, 156, .9); background: linear-gradient(180deg, #fffdf2, #f8e8bd); } }
-.piano.is-hint .piano__key { animation: piano-hint .7s ease-in-out both; }
-.piano.is-hint .piano__key:nth-child(2) { animation-delay: .2s; } .piano.is-hint .piano__key:nth-child(3) { animation-delay: .4s; } .piano.is-hint .piano__key:nth-child(4) { animation-delay: .6s; } .piano.is-hint .piano__key:nth-child(5) { animation-delay: .8s; }
-@media (prefers-reduced-motion: reduce) { .piano.is-hint .piano__key { animation: none; } }
+/* 2026-12-16: one quick colour runs once round the piano's case when it first scrolls into view: the confetti mix (pink, peach, gold, rose) */
+@property --run { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes piano-run { from { --run: 0deg; opacity: 1; } 85% { opacity: 1; } to { --run: 360deg; opacity: 0; } }
+.piano__case::after { content: ""; position: absolute; inset: -2px; border-radius: 16px; padding: 2.5px; pointer-events: none; opacity: 0;
+  background: conic-gradient(from var(--run), transparent 0deg, transparent 250deg, #f8a3ba 290deg, #f9b08c 315deg, #f5cf6e 340deg, #d98aae 358deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  filter: drop-shadow(0 0 5px rgba(248, 163, 186, .8)); }
+.piano.is-hint .piano__case::after { animation: piano-run 1.7s cubic-bezier(.5, 0, .3, 1) 2 both; }
+@media (prefers-reduced-motion: reduce) { .piano.is-hint .piano__case::after { animation: none; } }
