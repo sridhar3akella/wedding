@@ -127,7 +127,7 @@
       return '<div class="tl__grp"><div class="tl__day" data-rv><p class="eyebrow">' + tx(date === '2027-02-21' ? 'day2' : 'day1') + '</p>' +
         '<p class="tl__date">' + each(function (l) { return fmtDate(date, l); }) + '</p><span class="tl__orn" aria-hidden="true"></span></div><div class="tl__evs">' +
         byDate[date].map(function (ev) {
-          var v = venueOf(ev);
+          var v = venueOf(ev), many = myEvents().length > 1; /* one 'save every date' button instead of one per event */
           if (ev.id === 'wedding') return '<div class="tl__item tl__item--star" data-rv><span class="tl__dot" aria-hidden="true"></span><div class="tl__star">' +
             '<p class="tl__badge" lang="' + P + '">' + T.star[P] + '</p>' +
             '<div class="tl__vis"><img data-src="assets/art/v-wedding.webp" alt="" width="720" height="429"></div>' +
@@ -136,7 +136,7 @@
             '<p class="tl__where">' + each(function (l) { return v[l] || v.en; }) + '</p>' +
             '<p class="tl__desc" lang="' + P + '">' + (T.weddingD[P] || T.weddingD.en) + '</p>' +
             '<div class="tl__acts">' + (v.map ? '<a class="pill" lang="' + P + '" href="' + v.map + '" target="_blank" rel="noopener">' + PIN + T.directions[P] + '</a>' : '') +
-            '<button class="pill" lang="' + P + '" type="button" data-ics="wedding">' + CAL + T.calendar[P] + '</button></div></div></div>';
+            (many ? '' : '<button class="pill" lang="' + P + '" type="button" data-ics="wedding">' + CAL + T.calendar[P] + '</button>') + '</div></div></div>';
           return '<div class="tl__item" data-rv>' +
             '<div class="tl__vis"><img data-src="assets/art/v-' + ev.id + '.webp" alt="" width="720" height="' + ({ puja: 659, sangeet: 494, haldi: 472 }[ev.id] || 480) + '" onerror="this.outerHTML=\'<span class=&quot;tl__glyph&quot; lang=&quot;' + script + '&quot;>' + T[ev.id][script] + '</span>\'"></div>' +
             '<span class="tl__dot" aria-hidden="true"></span>' +
@@ -145,7 +145,7 @@
               '<p class="tl__where">' + each(function (l) { return v[l] || v.en; }) + '</p>' +
               '<p class="tl__desc" lang="' + P + '">' + (T[ev.id + 'D'][P] || T[ev.id + 'D'].en) + '</p>' +
               '<div class="tl__acts">' + (v.map ? '<a class="pill" lang="' + P + '" href="' + v.map + '" target="_blank" rel="noopener">' + PIN + T.directions[P] + '</a>' : '') +
-              '<button class="pill" lang="' + P + '" type="button" data-ics="' + ev.id + '">' + CAL + T.calendar[P] + '</button></div></div></div>';
+              (many ? '' : '<button class="pill" lang="' + P + '" type="button" data-ics="' + ev.id + '">' + CAL + T.calendar[P] + '</button>') + '</div></div></div>';
         }).join('') + '</div></div>';
     }).join('') + (myEvents().length > 1 ? '<div class="tl__all" data-rv><button class="pill pill--gold" lang="' + P + '" type="button" data-ics="all">' + CAL + T.calAll[P] + '</button></div>' : '');
     railFx(); if (awake) wake();
@@ -691,7 +691,6 @@
   function wirePage(){ if(wired)return; wired=true; bindReveals();scrollFx();railFx();afterOpen(); }
 
   /* ================================================================ scroll */
-  var lenis = null;
   function scrollFx() {
     /* native scrolling everywhere: no smoothing layer, nothing that lags behind the finger or the wheel */
     /* the two of you step in from either side as the page closes */
@@ -852,7 +851,7 @@
   function watchScroll() { addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true }); onScroll(); }
   nudge.addEventListener('click', function (e) {
     e.preventDefault();
-    if (lenis) lenis.scrollTo(replySec, { offset: -10, duration: 1.6 }); else replySec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    replySec.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
   /* ================================================================ a secret: double-tap the rings to slip into the creator */
