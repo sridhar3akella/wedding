@@ -1097,16 +1097,11 @@ body.is-open .lang.is-beyond:not(.is-open) { opacity: 0; translate: 0 -12px; poi
 /* a fine teal double rule above the letter and above the close */
 .letter::before, .fin::before { content: ""; display: block; width: min(300px, 74vw); height: 22px; margin: 0 auto clamp(22px, 5vw, 34px); background: var(--orn-teal) center / contain no-repeat; }
 .fin::before { margin-bottom: 8px; }
-/* timeline: the drawn line and its dots take the teal, with the berry glow kept at the end of the draw */
-.tl__evs::before { background: linear-gradient(transparent, rgba(29, 106, 134, .3) 12%, rgba(29, 106, 134, .3) 88%, transparent); }
-.tl__evs::after { width: 1.5px; margin-left: -.75px; background: linear-gradient(rgba(29, 106, 134, 0), var(--teal) 10%, var(--teal) 70%, #8c2f5b 92%, rgba(140, 47, 91, 0)); }
-.tl__dot { box-shadow: inset 0 0 0 1.5px var(--teal), 0 0 0 5px var(--ivory); }
-.tl__dot.is-lit, .is-drawn .tl__dot { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5), 0 0 0 5px var(--ivory), 0 0 0 6px rgba(29, 106, 134, .5), 0 0 16px 4px rgba(255, 148, 120, .35); }
-.tl__star { box-shadow: 0 30px 60px -34px rgba(106, 33, 69, .45), inset 0 0 0 1px rgba(29, 106, 134, .55), inset 0 0 0 5px #fffaf5, inset 0 0 0 6px rgba(29, 106, 134, .22); }
-/* the reply card: teal frame and corners instead of gold */
-.reply__card { box-shadow: 0 40px 80px -50px rgba(43, 26, 39, .55), 0 0 0 1px rgba(29, 106, 134, .7); }
-.reply__card::before { border-color: rgba(29, 106, 134, .3); }
-.reply__card::after { --c: var(--teal); }
-/* small teal accents on the section labels' rules and the garland's frame */
-.tl__day .eyebrow, .letter .eyebrow { color: var(--teal); }
+/* 2026-12-16 later (Sridhar): only the diamond ornaments stay teal. Text, timeline line/dots and card frames are back to the original gold/berry (those teal rules were removed). */
+/* the closing diamond now sits BELOW "Your presence is our blessing / With love ... Sridhar & Manasa", which continue from the RSVP */
+.fin::before { content: none; }
+.sign::after { content: ""; display: block; width: min(300px, 74vw); height: 22px; margin: clamp(28px, 6vw, 40px) auto 0; background: var(--orn-teal) center / contain no-repeat; }
+/* more air around the piano: above it, and below it before the venue arch */
+.fin .piano { margin-top: clamp(30px, 6vw, 44px); margin-bottom: clamp(54px, 12vw, 96px); }
 .fin { overflow-x: clip; } /* nothing at the close may widen the phone's layout viewport (it shifted the hero 7px at 375-430) */
+.fin .piano + .stage { margin-top: clamp(118px, 30vw, 170px); } /* the arch (112% tall) rises above the stage box, so this is ~70px+ of visible air */
