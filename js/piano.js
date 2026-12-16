@@ -109,7 +109,8 @@
     var ns = a.createBufferSource(), nf = a.createBiquadFilter(), ng = a.createGain();
     ns.buffer = nb; nf.type = 'bandpass'; nf.frequency.value = f * 2; nf.Q.value = 1.2; ng.gain.value = .09;
     ns.connect(nf); nf.connect(ng); ng.connect(bus); ns.start(t);
-    setTimeout(function () { bus.disconnect(); }, 5200);
+    /* free the voice only after it has finished: a note scheduled seconds ahead must not be cut before it sounds */
+    setTimeout(function () { bus.disconnect(); }, Math.max(0, t - a.currentTime) * 1000 + 6000);
   }
 
   /* ---------- look ---------- */
@@ -150,19 +151,18 @@
     heard.push(i); if (heard.length > 3) heard.shift();
     if (heard.join() === TUNE.join()) { heard = []; bloom(); }
   }
-  /* the three gold-bead keys, played in order, unlock a fourth note: the high Sa, answered by a cascade of bells */
-  var BELLS = [[HIGH_SA, .42, .85], [1318.5, .66, .5], [1567.98, .88, .42], [2093.0, 1.1, .3], [1567.98, 1.34, .2]];
+  /* the three gold-bead keys, played in order, unlock ONE fourth note: a soft high Sa that rings on, with a bloom of light and icons */
   function bloom() {
     var a = audio(); if (!a) return;
-    BELLS.forEach(function (b) { note(b[0], a.currentTime + b[1], b[2]); });
-    note(FREQ[0], a.currentTime + .42, .35); note(FREQ[2], a.currentTime + .46, .22); note(FREQ[3], a.currentTime + .5, .2);
+    note(HIGH_SA, a.currentTime + .42, .75);
+    note(FREQ[2], a.currentTime + .42, .22);
     box.classList.add('is-bloom');
     var ring = document.createElement('span'); ring.className = 'piano__burst'; cse.appendChild(ring); setTimeout(function () { ring.remove(); }, 2600);
     setTimeout(function () {
-      [0, 1, 2, 3, 4].forEach(function (i, n) {
-        setTimeout(function () { press(i, 420); halo(i); spark(i, 'piano__note--big', n % 2 ? '♫' : '♪', -74); spark(i, 'piano__note--star', '✦', -92); }, n * 110);
+      [0, 2, 3, 4].forEach(function (i, n) {
+        setTimeout(function () { halo(i); spark(i, 'piano__note--big', n % 2 ? '\u266B' : '\u266A', -74); spark(i, 'piano__note--star', '\u2726', -92); }, n * 100);
       });
-      [2, 3, 1, 4, 0].forEach(function (i, n) { setTimeout(function () { spark(i, 'piano__note--star', '✦', -64); }, 560 + n * 120); });
+      [3, 2, 0, 4].forEach(function (i, n) { setTimeout(function () { spark(i, 'piano__note--star', '\u2726', -64); }, 480 + n * 120); });
     }, 380);
     setTimeout(function () { box.classList.remove('is-bloom'); }, 3200);
   }
