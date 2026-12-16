@@ -1004,6 +1004,18 @@ html:lang(te) .hero .date { margin-top: 30px; }
 .hero .names:has(.nat--line) + .date { margin-top: 31px; }
 html:lang(te) .hero .names:has(.nat--line) + .date { margin-top: 36px; }
 
+/* 2026-12-16 soft depth, now on the compositor: the painting, the garland and the night scene drift a touch slower than the words, scroll-driven, so there is no frame of lag when scrolling back up. Browsers without scroll-driven animation keep them still. */
+@keyframes drift-a { from { translate: 0 -18px; } to { translate: 0 18px; } }
+@keyframes drift-b { from { translate: 0 -14px; } to { translate: 0 14px; } }
+@keyframes drift-c { from { translate: 0 -12px; } to { translate: 0 12px; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .together__frame { animation: drift-a linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+    .wreath__img { animation: drift-b linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+    .night__art { animation: drift-c linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+  }
+}
+
 /* 2026-12-16: poem in an upright, light serif (Sridhar: the slanted script was far too italic); glow on the letters only, no overlay change */
 .hq__l, .hq__l:lang(en), .hq__l:lang(te), .hq__l:lang(hi) { font-family: "Fraunces", "Bodoni", serif; font-style: normal; font-weight: 300; letter-spacing: .01em; line-height: 1.32; font-size: clamp(28px, 7.8vw, 36px); text-shadow: 0 0 10px rgba(255, 226, 160, .45), 0 0 2px rgba(255, 244, 214, .5); }
 .hq__l:lang(te) { font-family: var(--display); font-weight: 400; font-size: clamp(30px, 8.2vw, 40px); }
