@@ -85,6 +85,9 @@ window.T = {
   thanksNo:  { en: 'Thank you for letting us know. You’ll be missed.', te: 'చెప్పినందుకు థాంక్యూ. మిమ్మల్ని చాలా మిస్ అవుతాం.', hi: 'बताने के लिए शुक्रिया। आपकी बहुत याद आएगी।' },
   change:    { en: 'Change my response', te: 'జవాబు మార్చండి', hi: 'जवाब बदलें' },
   failed:    { en: 'That didn’t go through. Please try again.', te: 'పంపడం కుదరలేదు. ఇంకోసారి ప్రయత్నించండి.', hi: 'भेजा नहीं जा सका। एक बार फिर कोशिश करें।' },
+  photosH:   { en: 'Captured a moment?', te: 'ఒక క్షణం బంధించారా?', hi: 'कोई पल कैद किया?' },
+  photosSub: { en: 'Add your photos and videos to our shared album, so we can relive every smile.', te: 'మీ ఫోటోలు, వీడియోలు మా ఆల్బమ్‌లో చేర్చండి, ప్రతి చిరునవ్వునూ మళ్లీ చూసుకుందాం.', hi: 'अपनी तस्वीरें और वीडियो हमारे एल्बम में जोड़ें, ताकि हम हर मुस्कान फिर जी सकें।' },
+  photosBtn: { en: 'Add your photos', te: 'ఫోటోలు జోడించండి', hi: 'तस्वीरें जोड़ें' },
   presence:  { en: 'Your presence is our blessing', te: 'మీరు రావడమే మాకు ఆశీర్వాదం', hi: 'आपका आना ही हमारे लिए आशीर्वाद है' },
   withLove:  { en: 'With love, from both our families', te: 'ప్రేమతో, మా ఇరు కుటుంబాలు', hi: 'प्यार के साथ, दोनों परिवारों की ओर से' },
 

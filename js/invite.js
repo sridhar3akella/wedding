@@ -54,6 +54,7 @@
     var P = L()[0], two = L().length > 1;
     document.documentElement.lang = P;
     $$('[data-t]').forEach(function (el) { el.innerHTML = tx(el.dataset.t); });
+    $$('[data-photos-link]').forEach(function (a) { var u = window.WED && window.WED.photos; if (u) a.href = u; var sec = a.closest('.photos'); if (sec) sec.hidden = !u; });
     /* the blessing is the same words in every language: shown once, with its transliteration */
     $('[data-blessing]').innerHTML = '<span class="tx">' + span(P, T.blessing[P], 0) + '</span>';
     var fam = guest && (guest.family === true || guest.family === 'yes');

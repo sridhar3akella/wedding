@@ -11,6 +11,9 @@ window.WED = {
   quote: 0,
   seqWalk: true, /* phones: the walk is a canvas frame sequence; false = the old paused-video seek path */ /* the verse written on the ivory after the film: 0 Mangalyam (the sacred thread), 1 Rigveda (one heart), 2 Saptapadi (seven steps) */
 
+  /* guests add event photos here: swap this one URL (e.g. for a Google Photos shared album later). Empty = the card is hidden. */
+  photos: 'https://drive.google.com/drive/folders/11xM8xSYfJVHdqwp6IFBXcC0Fvbf2yInp',
+
   muhurtham: '2027-02-21T00:00:00+05:30', /* countdown target; set the exact time once fixed */
 
   venues: {
