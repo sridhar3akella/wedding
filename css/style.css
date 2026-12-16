@@ -1074,3 +1074,4 @@ body.is-open .lang.is-beyond:not(.is-open) { opacity: 0; translate: 0 -12px; poi
   .fig--groom { left: 0; }
   .fig--bride { right: 0; }
 }
+.fin { overflow-x: clip; } /* nothing at the close may widen the phone's layout viewport (it shifted the hero 7px at 375-430) */

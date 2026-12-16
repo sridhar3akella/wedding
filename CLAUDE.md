@@ -27,5 +27,6 @@ Put the gate's output tables in the commit message body and in your report, not 
 - Never delete files: supersede them and leave them in place.
 - The gate source film is 4.0s and 96 frames, 1280x720 (assets/intro/full-walkthrough.mp4). Phone and desktop cuts are assets/intro/film-tall.mp4 and film-wide.mp4.
 
-## 2026-12-16: smoothness at 4x CPU is warn-only (Sridhar)
-`node tests/gate.js` still runs the 4x CPU smoothness check and prints its numbers (put them in the commit message), but it no longer blocks the push: only alignment, early paint and phone text fit block. Never post a push decision card or ask Sridhar about a smoothness FAIL; report the numbers and push through the hook (never `--no-verify`). A real regression is still worth fixing, so look at the numbers.
+## 2026-12-16: smoothness is NOT part of the gate (Sridhar)
+The 4x CPU smoothness check (tests/smooth.js) is a sandbox-Chromium measure that swings from run to run and failed even on untouched releases, so it is out of `tests/gate.js` and the pre-push hook. Run it by hand if you want its numbers: `node tests/smooth.js`. The gate that blocks a push is alignment, early paint, intro capture and phone text fit.
+NO thread ever asks Sridhar about a push: no decision cards, no "may I push". Push to main through the hook, never `--no-verify`. If the hook fails, fix the cause (it is alignment, early paint or text fit) and push again.
