@@ -415,9 +415,24 @@
   /* Safari tints its bars from the page colour: match the film while it is on screen, then the cream */
   var barsNow='';
   function bars(c){ if(c===barsNow)return; barsNow=c; document.documentElement.style.backgroundColor=c; document.body.style.backgroundColor=c; }
+  /* where the film's pixels land on screen: 'cover' (phones) fills the screen; 'contain' (a portrait clip on a laptop) shows the whole frame, centred, over a blurred copy.
+     Either way the door seam (FILM.x) is shifted onto the screen's centre line (as far as the picture allows). */
+  function place(){
+    var W=innerWidth, H=Math.max(innerHeight,cover.offsetHeight), con=FILM.mode==='contain', sc=con?Math.min(W/FILM.w,H/FILM.h):Math.max(W/FILM.w,H/FILM.h);
+    var left=W/2-FILM.x*sc; if(!con) left=Math.min(0,Math.max(W-FILM.w*sc,left)); /* cover: never leave a gap */
+    return { W:W, H:H, sc:sc, left:left, top:(H-FILM.h*sc)/2, con:con };
+  }
   function geometry(){
-    var W=innerWidth, H=Math.max(innerHeight,cover.offsetHeight), sc=Math.max(W/FILM.w,H/FILM.h);
-    return { x:(W-FILM.w*sc)/2+FILM.x*sc, y:(H-FILM.h*sc)/2+FILM.y*sc, door:FILM.door*sc };
+    var g=place();
+    return { x:g.left+FILM.x*g.sc, y:g.top+FILM.y*g.sc, door:FILM.door*g.sc };
+  }
+  /* apply the placement to the video (and its blurred twin) */
+  var twin=null, twinTimer=0;
+  function paintTwin(){ if(twin&&gate.readyState>=2){ try{twin.__x.drawImage(gate,0,0,twin.width,twin.height);}catch(e){} } }
+  function fit(){
+    var g=place(); if(!gate)return;
+    if(g.con){ gate.style.background='transparent'; gate.style.objectFit='contain'; gate.style.objectPosition=(g.left-(g.W-FILM.w*g.sc)/2)+'px 50%'; gate.style.objectPosition='calc(50% + '+(g.left-(g.W-FILM.w*g.sc)/2).toFixed(1)+'px) 50%'; }
+    else { gate.style.objectFit='cover'; gate.style.objectPosition=(g.W-FILM.w*g.sc)? (g.left/(g.W-FILM.w*g.sc)*100).toFixed(2)+'% 50%' : '50% 50%'; }
   }
   /* the ribbon sits between the handles; its tag, and "Tap to open", hang from it on the same centre line */
   function alignRibbon(){
@@ -468,7 +483,7 @@
     if(gate.error){fallback();return;}
     clearTimeout(loadTimer);filmStarted=true;
     try{gate.currentTime=0;}catch(e){}
-    gate.playbackRate=1;var p=gate.play();if(p&&p.catch)p.catch(fallback);
+    gate.playbackRate=1; if(twin){ clearInterval(twinTimer); twinTimer=setInterval(paintTwin,90); } var p=gate.play();if(p&&p.catch)p.catch(fallback);
     watchGate();
     openingTimer=setTimeout(function(){if(!finishing)fallback();},20000);
   }
@@ -479,7 +494,7 @@
     var t=gate.currentTime, end=filmEnd(), left=end-t;
     if(!tall){ var r=left<.5?Math.max(.45,left/.5):1; if(Math.abs(gate.playbackRate-r)>.04)gate.playbackRate=r; } /* phones: never touch the rate */
     if(left<.9&&!wordsIn){wordsIn=true;intro();}
-    if(left<=.02||gate.ended){gate.pause();settle();return;}
+    if(left<=.02||gate.ended){gate.pause();clearInterval(twinTimer);paintTwin();settle();return;}
     requestAnimationFrame(watchGate);
   }
   function settle(){
@@ -504,8 +519,12 @@
   if(gate&&!reduce){
     if('scrollRestoration' in history)history.scrollRestoration='manual'; scrollTo(0,0); /* the cover sits at the top of the page */
     pin.classList.add('has-film');
+    if(FILM.mode==='contain'){ /* the soft backdrop: a tiny canvas that copies the film a few times a second and is scaled up, so it is blurred by the scaling (a second video or a CSS blur cost the laptop a third of its frames) */
+      twin=document.createElement('canvas'); twin.className='gate gate--twin'; twin.setAttribute('aria-hidden','true'); twin.width=64; twin.height=Math.round(64*FILM.h/FILM.w);
+      twin.__x=twin.getContext('2d'); gate.parentNode.insertBefore(twin,gate); }
+    fit();
     gate.poster=FILM.poster; gate.src=FILM.src;
-    gate.addEventListener('loadeddata',function(){cover.classList.add('has-gate');},{once:true});
+    gate.addEventListener('loadeddata',function(){cover.classList.add('has-gate');paintTwin();},{once:true});
     gate.load();
     bars(tall?'#a58c6c':'#a58c6c');
   }
@@ -513,7 +532,7 @@
   $('.cover__open').addEventListener('click',open);
 
   /* 2026-12-17: no walk, no poem, no scroll hijack. Scrolling is the browser's own and goes straight from the hero to the painting. */
-  addEventListener('resize',alignRibbon);
+  addEventListener('resize',function(){alignRibbon();fit();});
   /* the words come in slowly, while the film is still gliding to its stop */
   function intro(){
     var tl=G.timeline({defaults:{ease:'power2.out'}});
