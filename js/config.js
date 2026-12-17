@@ -12,8 +12,8 @@ window.WED = {
      replace its poster (first frame), and set w/h = video size, x/y = the centre between the door handles in video pixels (where the ribbon sits), door = half the doors' width.
      stop = seconds to hold at (null = the film's last frame). Placeholders for now: Sridhar's earlier 1080p doors clips, native size, no crop. */
   entry: {
-    tall: { src: 'assets/intro/entry-tall.mp4', poster: 'assets/intro/entry-tall.jpg', w: 1570, h: 1920, x: 785, y: 950, door: 200, stop: null },
-    wide: { src: 'assets/intro/entry-wide.mp4', poster: 'assets/intro/entry-wide.jpg', w: 2194, h: 1080, x: 1097, y: 532, door: 110, stop: null }
+    tall: { src: 'assets/intro/entry-tall.mp4', poster: 'assets/intro/entry-tall.jpg', w: 406, h: 720, x: 203, y: 380, door: 180, stop: null },
+    wide: { src: 'assets/intro/entry-wide.mp4', poster: 'assets/intro/entry-wide.jpg', w: 1280, h: 720, x: 640, y: 380, door: 180, stop: null }
   },
 
   quote: 0,
