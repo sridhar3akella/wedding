@@ -6,4 +6,5 @@ Current: Sridhar's Veo 1080x1920, 8 s. Source encode: H.264 crf 20, maxrate 7M, 
 Swap: replace the mp4 + jpg (poster = frame 0), set w/h/x/y/door in W.entry. x is the door seam in video pixels; for a 16:9 clip use mode 'cover' (remove mode) and x = w/2.
 
 ## Update 2026-12-17 (later)
-Laptops now use Sridhar's own 16:9 Flow clip: assets/intro/entry-wide-16x9.mp4 (1920x1080 + 86px mirrored pad on the right so the door seam, x=1003, is the centre line; Veo mark painted out). Phones keep entry-tall.mp4. The older entry-wide.mp4 (portrait copy) and the 'frame'/'contain' laptop modes are superseded and left in place. For a 16:9 clip use no mode (cover) and x = w/2.
+Laptops now use Sridhar's own 16:9 Flow clip: assets/intro/entry-wide-16x9.mp4 (1920x1080 + 56px mirrored pad on the right so the door seam, x=988, is the centre line; Veo mark painted out). Phones keep entry-tall.mp4. The older entry-wide.mp4 (portrait copy) and the 'frame'/'contain' laptop modes are superseded and left in place. For a 16:9 clip use no mode (cover) and x = w/2.
+Clip replaced later the same day (Sridhar sent the right 16:9 take); same treatment.
