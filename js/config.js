@@ -13,7 +13,7 @@ window.WED = {
      stop = seconds to hold at (null = the film's last frame). Placeholders for now: Sridhar's earlier 1080p doors clips, native size, no crop. */
   entry: {
     tall: { src: 'assets/intro/entry-tall.mp4', poster: 'assets/intro/entry-tall.jpg', w: 1180, h: 1920, x: 590, y: 1096, door: 200, stop: null },
-    wide: { src: 'assets/intro/entry-tall.mp4', poster: 'assets/intro/entry-tall.jpg', w: 1180, vw: 1080, h: 1920, x: 590, y: 1096, door: 200, stop: null, mode: 'frame' } /* a portrait clip on a laptop: shown whole, full height, as a framed panel on the page's paper (same file as phones) */
+    wide: { src: 'assets/intro/entry-wide-16x9.mp4', poster: 'assets/intro/entry-wide-16x9.jpg', w: 2006, h: 1080, x: 1003, y: 600, door: 220, stop: null } /* laptops: Sridhar's own 16:9 clip (1920x1080 + 86px mirrored pad on the right so the door seam is the centre line); the portrait clip is phones only */
   },
 
   quote: 0,
