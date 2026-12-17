@@ -108,14 +108,7 @@ function measurePage(scope) {
     const heroBox = await p.evaluate(() => ['.hero__text', '.names .amp', '.hero .cue', '.names'].map(s => { const e = document.querySelector(s); const r = e.getBoundingClientRect(); return [s + ' box', r.left + r.width / 2 - innerWidth / 2]; }));
     hero.forEach(x => add(W, 'hero', x.el, x.off)); heroBox.forEach(([el, off]) => add(W, 'hero', el + ' vs screen', off));
     await still2.evaluate(s => s.remove());
-    /* ---- the poem: scroll to where it crawls over the film (tilted, so measured by the ink's centre like everything else) */
-    await p.evaluate(() => { const h = document.querySelector('.hero'); scrollTo(0, (h.offsetHeight - document.querySelector('.hero__pin').offsetHeight) * .5); });
-    await p.waitForFunction(() => getComputedStyle(document.querySelector('.hq')).visibility === 'visible', null, { timeout: 30000 }); await p.waitForTimeout(800);
-    const still3 = await p.addStyleTag({ content: STILL }); await p.waitForTimeout(50);
-    const verse = await p.evaluate(measurePage, '.hq');
-    verse.forEach(x => add(W, 'verse', x.el, x.off));
-    add(W, 'verse', '.hq text block vs screen', await p.evaluate(() => { const r = document.querySelector('.hq__text').getBoundingClientRect(); return r.left + r.width / 2 - innerWidth / 2; }));
-    await still3.evaluate(s => s.remove());
+    /* 2026-12-17: the poem crawl is gone (one entry film, then the painting), so there is no 'verse' stage any more */
     /* ---- the rest of the page: scroll through so every reveal has played, then measure at rest */
     const total = await p.evaluate(() => document.documentElement.scrollHeight);
     for (let y = 0; y < total; y += Math.round(H * .7)) { await p.evaluate(y => scrollTo(0, y), y); await p.waitForTimeout(260); }
@@ -148,8 +141,8 @@ function measurePage(scope) {
   console.log('\nOFFSETS OVER ' + TOL + 'px (' + bad.length + ')');
   for (const r of bad) console.log(String(r.w).padStart(5), r.stage.padEnd(6), fmt(r.off).padStart(7), ' ', r.el);
   console.log('\nWORST OFFSET PER WIDTH AND STAGE (checks counted)');
-  console.log('width  ' + ['cover', 'doors', 'hero', 'verse', 'page'].map(s => s.padStart(14)).join(''));
-  for (const [W] of SIZES) console.log(String(W).padStart(5) + '  ' + ['cover', 'doors', 'hero', 'verse', 'page'].map(s => { const r = rows.filter(x => x.w === W && x.stage === s); const m = r.reduce((a, x) => Math.abs(x.off) > Math.abs(a) ? x.off : a, 0); return (fmt(m) + 'px/' + r.length).padStart(14); }).join(''));
+  console.log('width  ' + ['cover', 'doors', 'hero', 'page'].map(s => s.padStart(14)).join(''));
+  for (const [W] of SIZES) console.log(String(W).padStart(5) + '  ' + ['cover', 'doors', 'hero', 'page'].map(s => { const r = rows.filter(x => x.w === W && x.stage === s); const m = r.reduce((a, x) => Math.abs(x.off) > Math.abs(a) ? x.off : a, 0); return (fmt(m) + 'px/' + r.length).padStart(14); }).join(''));
   if (process.argv.includes('--all')) { console.log('\nALL CHECKS'); for (const r of rows) console.log(String(r.w).padStart(5), r.stage.padEnd(6), fmt(r.off).padStart(7), r.bad ? 'FAIL' : ' ok ', r.el); }
   console.log(fails ? '\nFAIL: ' + fails + ' checks over ' + TOL + 'px' : '\nPASS: every check within ' + TOL + 'px');
   process.exit(fails ? 1 : 0);

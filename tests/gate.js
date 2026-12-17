@@ -34,7 +34,7 @@ const T0 = Date.now();
   const alignP = process.argv.includes('--skip-align') ? Promise.resolve({ skipped: true }) : new Promise(res => execFile('node', [path.join(__dirname, 'alignment.js')], { encoding: 'utf8', maxBuffer: 1 << 24, env: { ...process.env, ALIGN_JOBS: process.env.ALIGN_JOBS || '3' } }, (err, out) => res({ out: (out || '').trim(), err })));
 
   /* 2. early paint: nothing of the hero may be visible from first paint until the film slows into the hero.
-        3. intro capture: a frame every ~120ms for 4.5s after the tap, saved to tests/out for a human look */
+        3. intro capture: a frame every ~120ms for 7s after the tap, saved to tests/out for a human look (7s now: the one film is longer than the old stop) */
   const rep = [];
   rep.push('\n== 2. EARLY PAINT and 3. INTRO CAPTURE');
   const b = await chromium.launch();
@@ -49,7 +49,7 @@ const T0 = Date.now();
     const before = await seen(HERO);
     await p.evaluate(() => document.querySelector('.cover__open').click());
     const t0 = Date.now(); let i = 0, earliest = null, worstEarly = 0; const frames = [];
-    while (Date.now() - t0 < 4500) {
+    while (Date.now() - t0 < 7000) {
       const t = Date.now() - t0, v = await seen(HERO), vt = await p.evaluate(() => document.querySelector('video.gate').currentTime);
       if (v > .02 && earliest === null) earliest = { t, vt };
       if (t < 2000) worstEarly = Math.max(worstEarly, v);

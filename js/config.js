@@ -8,6 +8,14 @@ window.WED = {
   /* which backend to use, decided by the address the site is opened on */
   env: /github\.io$/.test(location.hostname) || /^(localhost|127\.)/.test(location.hostname) ? 'staging' : 'live',
 
+  /* 2026-12-17: the ONE entry film (plays once after the tap, holds on its last frame = the hero). To swap in a new clip: replace the file (keep the name, or change src),
+     replace its poster (first frame), and set w/h = video size, x/y = the centre between the door handles in video pixels (where the ribbon sits), door = half the doors' width.
+     stop = seconds to hold at (null = the film's last frame). Placeholders for now: Sridhar's earlier 1080p doors clips, native size, no crop. */
+  entry: {
+    tall: { src: 'assets/intro/entry-tall.mp4', poster: 'assets/intro/entry-tall.jpg', w: 1570, h: 1920, x: 785, y: 950, door: 200, stop: null },
+    wide: { src: 'assets/intro/entry-wide.mp4', poster: 'assets/intro/entry-wide.jpg', w: 2194, h: 1080, x: 1097, y: 532, door: 110, stop: null }
+  },
+
   quote: 0,
   seqWalk: true, /* phones: the walk is a canvas frame sequence; false = the old paused-video seek path */ /* the verse written on the ivory after the film: 0 Mangalyam (the sacred thread), 1 Rigveda (one heart), 2 Saptapadi (seven steps) */
 

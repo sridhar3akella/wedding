@@ -1132,3 +1132,10 @@ body.is-open .lang.is-beyond:not(.is-open) { opacity: 0; translate: 0 -12px; poi
   .reply__form > .crew .crew__card { flex: 1 1 auto; align-content: center; gap: 12px; }
   .reply__form > .msg textarea { min-height: 120px; }
 }
+
+/* ============================================================ 2026-12-17: one entry film, no walk (Sridhar)
+   The hero is one screen: the film's last frame with the names over it. No scroll track, no poem, no ivory fade: scrolling goes straight to the painting. */
+.hero { height: auto !important; }
+.hero__pin { position: relative; height: 100lvh; }
+.invite-sec { margin-top: 0 !important; }
+.hq, .hero__ivory { display: none !important; }
