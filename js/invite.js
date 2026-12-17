@@ -441,36 +441,20 @@
     untie();
     loadTimer=setTimeout(function(){ if(!filmStarted)fallback(); },9000);
   }
-  /* the ribbon: pressed, tugged, loosened, one strand slips, and the two tails fall */
+  /* the ribbon (2026-12-17, Sridhar: simple and cute, no confetti): a happy little hop, one soft wiggle, the knot eases loose, and the bow floats up and fades while the film begins */
   function untie(){
-    var at=geometry(), rw=rb.offsetWidth, drop=innerHeight-at.y+rw*1.4, bow1='.rb__bow1', bow2='.rb__bow2', bow3='.rb__bow3', tl_='.rb__tail--l', tr_='.rb__tail--r';
+    var rw=rb.offsetWidth, bow1='.rb__bow1', bow2='.rb__bow2';
     G.set(rb,{transformOrigin:'50% 27%'});
-    G.set([tl_,tr_],{transformOrigin:'50% 0%',y:rw*.27,scale:.8});
-    function swap(a,b,t,d){ tl.to(a,{opacity:0,duration:d,ease:'none'},t).to(b,{opacity:1,duration:d,ease:'none'},t); }
     var tl=openTl=G.timeline();
-    tl.to('.cover__tap',{opacity:0,duration:.35},0)
-      .to(tag,{y:rw*1.2,rotation:10,opacity:0,duration:.6,ease:'power2.in'},0)
-      .to('.gate__blur',{opacity:.5,duration:.6},0)
-      /* it was tied there: it brightens and stands proud */
-      .to(rb,{opacity:1,scale:1.14,duration:.38,ease:'back.out(2.4)'},.05)
-      /* a gentle tug, twice */
-      .to(rb,{rotation:-7,scaleX:1.1,duration:.15,yoyo:true,repeat:3,ease:'sine.inOut'},.5)
-      .to(rb,{scale:1.06,duration:.2},1.1);
-    /* three poses (Sridhar, 16 Dec: the crumpled open-ribbon pose is gone): tied -> knot pulled loose -> the two ends slip away */
-    swap(bow1,bow2,.6,.14);
-    tl.to(rb,{rotation:-9,scaleX:.9,y:rw*.05,duration:.4,ease:'sine.inOut'},.85)         /* the knot is pulled */
-      .to(bow2,{scale:1.08,rotation:-4,duration:.4,ease:'back.out(2.2)'},1.0)          /* and the bow springs loose */
-      .add(function(){var b=rb.getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height*.4,26);},1.02)
-      .to(rb,{rotation:3,scaleX:1,y:rw*.1,duration:.35,ease:'sine.inOut'},1.35)
-      /* the strand slides through: two ends let go and glide down over the doors */
-      .to(bow2,{opacity:0,duration:.16,ease:'none'},1.66).set([tl_,tr_],{opacity:1},1.72)
-      .to(tl_,{y:drop,x:-rw*.4,rotation:-26,duration:1.5,ease:'power2.in'},1.72)
-      .to(tr_,{y:drop*1.05,x:rw*.45,rotation:32,duration:1.6,ease:'power2.in'},1.78)
-      .to(tl_,{skewX:10,duration:.32,yoyo:true,repeat:4,ease:'sine.inOut'},1.72)
-      .to(tr_,{skewX:-12,duration:.36,yoyo:true,repeat:4,ease:'sine.inOut'},1.78)
-      /* the film begins while the tails are still falling */
-      .to('.gate__blur',{opacity:0,duration:1,ease:'power2.inOut'},1.9)
-      .add(startFilm,1.95);
+    tl.to('.cover__tap',{opacity:0,duration:.3},0)
+      .to(tag,{y:rw*.5,opacity:0,duration:.5,ease:'power2.in'},0)
+      .to('.gate__blur',{opacity:.5,duration:.5},0)
+      .to(rb,{opacity:1,scale:1.15,duration:.35,ease:'back.out(2.4)'},.05)
+      .to(rb,{rotation:-6,duration:.18,yoyo:true,repeat:1,ease:'sine.inOut'},.4)
+      .to(bow1,{opacity:0,duration:.2,ease:'none'},.55).to(bow2,{opacity:1,duration:.2,ease:'none'},.55)
+      .to(rb,{y:-rw*.55,scale:1.3,opacity:0,duration:.8,ease:'power2.in'},.85)
+      .to('.gate__blur',{opacity:0,duration:.8,ease:'power2.inOut'},1.0)
+      .add(startFilm,1.1);
     tl.eventCallback('onComplete',function(){ if(rb)G.set(rb,{display:'none'}); });
   }
   function startFilm(){
@@ -494,7 +478,6 @@
     if(finishing)return;
     var t=gate.currentTime, end=filmEnd(), left=end-t;
     if(!tall){ var r=left<.5?Math.max(.45,left/.5):1; if(Math.abs(gate.playbackRate-r)>.04)gate.playbackRate=r; } /* phones: never touch the rate */
-    if(t>.5&&!watchGate.petals){watchGate.petals=true;shower(18);}
     if(left<.9&&!wordsIn){wordsIn=true;intro();}
     if(left<=.02||gate.ended){gate.pause();settle();return;}
     requestAnimationFrame(watchGate);
