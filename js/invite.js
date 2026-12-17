@@ -411,7 +411,7 @@
   /* 2026-12-17: ONE entry film per cut (W.entry in config.js: file, poster, size, where the ribbon sits, optional stop time). It plays once after the tap and
      holds on its last frame, which is the hero (names over it). To swap in a new clip: replace the file (or change the path) and set w/h/x/y/door for the ribbon. */
   var FILM=Object.assign({stop:null},W.entry[cut]);
-  var walkActive=false, openingTimer=0, loadTimer=0;
+  var walkActive=false, openingTimer=0, loadTimer=0, primeAt=0;
   /* Safari tints its bars from the page colour: match the film while it is on screen, then the cream */
   var barsNow='';
   function bars(c){ if(c===barsNow)return; barsNow=c; document.documentElement.style.backgroundColor=c; document.body.style.backgroundColor=c; }
@@ -455,6 +455,8 @@
     G.set('.hero__text > *:not(.names)',{opacity:0,y:10});
     G.set([cue,veil],{opacity:0});
     untie();
+    /* iPhone: the tap is the one moment Safari lets a video start fetching and decoding, so warm it now (muted play then pause on frame 0) while the ribbon unties; the film then starts from a full buffer, not a cold decoder */
+    primeAt=Date.now(); try{ var pp=gate.play(); if(pp&&pp.then)pp.then(function(){ if(!filmStarted){ gate.pause(); try{gate.currentTime=0;}catch(e){} } }).catch(function(){}); }catch(e){}
     loadTimer=setTimeout(function(){ if(!filmStarted)fallback(); },9000);
   }
   /* the ribbon (2026-12-17, Sridhar: simple and cute, no confetti): a happy little hop, one soft wiggle, the knot eases loose, and the bow floats up and fades while the film begins */
@@ -482,6 +484,7 @@
       return;
     }
     if(gate.error){fallback();return;}
+    if(gate.readyState<4&&Date.now()-primeAt<3500){ setTimeout(startFilm,120); return; } /* wait (up to 3.5 s after the tap) until the whole film is buffered, so it never stalls half way */
     clearTimeout(loadTimer);filmStarted=true;
     try{gate.currentTime=0;}catch(e){}
     gate.playbackRate=1; if(twin){ clearInterval(twinTimer); twinTimer=setInterval(paintTwin,90); } var p=gate.play();if(p&&p.catch)p.catch(fallback);
