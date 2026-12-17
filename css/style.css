@@ -1157,4 +1157,12 @@ body.is-open .lang.is-beyond:not(.is-open) { opacity: 0; translate: 0 -12px; poi
 body.is-open .hero__pin { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 9svh), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 9svh), transparent); }
 
 /* 2026-12-17: Sridhar's real phone film is portrait (1080x1920). On phones it fills the screen (cover); on a laptop the whole frame shows centred at full height over a soft blurred copy of itself, never cropped or zoomed. */
-.gate.gate--twin { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; object-fit: cover; opacity: 1; pointer-events: none; transform: scale(1.06); filter: brightness(.88) saturate(1.1); } /* drawn tiny and scaled up: a cheap blur, no second video */
+/* 2026-12-17 laptop (Sridhar: the blurred-backdrop version was nightmarish): the portrait film is a clean framed panel, full height, on the page's own paper, with a soft shadow and a fine gold line. Nothing is zoomed, cropped or blurred. Phones are untouched. */
+.cover.is-framed .gate__blur, .cover.is-framed .house { display: none !important; }
+.hero__pin.has-film.is-framed { background: var(--ivory) url("../assets/art/paper.png") !important; }
+.gate.gate--frame { inset: auto; top: 3%; left: 50%; width: var(--fw); height: var(--fh); max-width: none; translate: -50% 0; border-radius: 22px; background: #241e17; box-shadow: 0 26px 70px rgba(60, 34, 22, .3), 0 0 0 1px rgba(176, 138, 70, .55); }
+.is-framed .hero__veil { inset: auto; top: 3%; left: 50%; width: var(--fw); height: var(--fh); translate: -50% 0; border-radius: 22px; }
+body.is-open .hero__pin.is-framed { -webkit-mask-image: none; mask-image: none; }
+.is-framed .hero__text { max-width: calc(var(--fw) - 44px); }
+.is-framed .hero .date { font-size: 11.5px; letter-spacing: .2em; }
+.is-framed .hero .blessing .tx__p:lang(en) { font-size: 10.5px; letter-spacing: .2em; white-space: nowrap; }

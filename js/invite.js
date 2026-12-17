@@ -418,22 +418,23 @@
   /* where the film's pixels land on screen: 'cover' (phones) fills the screen; 'contain' (a portrait clip on a laptop) shows the whole frame, centred, over a blurred copy.
      Either way the door seam (FILM.x) is shifted onto the screen's centre line (as far as the picture allows). */
   function place(){
-    var W=innerWidth, H=Math.max(innerHeight,cover.offsetHeight), con=FILM.mode==='contain', sc=con?Math.min(W/FILM.w,H/FILM.h):Math.max(W/FILM.w,H/FILM.h);
-    var left=W/2-FILM.x*sc; if(!con) left=Math.min(0,Math.max(W-FILM.w*sc,left)); /* cover: never leave a gap */
-    return { W:W, H:H, sc:sc, left:left, top:(H-FILM.h*sc)/2, con:con };
+    var W=innerWidth, H=Math.max(innerHeight,cover.offsetHeight), fr=FILM.mode==='frame';
+    if(fr){ var h=H*.94, sc=h/FILM.h; return { W:W, H:H, sc:sc, left:W/2-FILM.x*sc, top:H*.03, fr:true }; } /* a framed panel: 3% clear above and below, the seam on the centre line */
+    var sc2=Math.max(W/FILM.w,H/FILM.h), left=Math.min(0,Math.max(W-FILM.w*sc2,W/2-FILM.x*sc2)); /* cover: never leave a gap */
+    return { W:W, H:H, sc:sc2, left:left, top:(H-FILM.h*sc2)/2, fr:false };
   }
   function geometry(){
     var g=place();
     return { x:g.left+FILM.x*g.sc, y:g.top+FILM.y*g.sc, door:FILM.door*g.sc };
   }
-  /* apply the placement to the video (and its blurred twin) */
+  /* apply the placement to the video */
   var twin=null, twinTimer=0;
-  function paintTwin(){ if(twin&&gate.readyState>=2){ try{twin.__x.drawImage(gate,0,0,twin.width,twin.height);}catch(e){} } }
   function fit(){
     var g=place(); if(!gate)return;
-    if(g.con){ gate.style.background='transparent'; gate.style.objectFit='contain'; gate.style.objectPosition=(g.left-(g.W-FILM.w*g.sc)/2)+'px 50%'; gate.style.objectPosition='calc(50% + '+(g.left-(g.W-FILM.w*g.sc)/2).toFixed(1)+'px) 50%'; }
+    if(g.fr){ gate.classList.add('gate--frame'); pin.classList.add('is-framed'); cover.classList.add('is-framed'); var fh=g.H*.94, fw=(FILM.vw||FILM.w)*g.sc; pin.style.setProperty('--fw',fw.toFixed(1)+'px'); pin.style.setProperty('--fh',fh.toFixed(1)+'px'); gate.style.objectFit='cover'; gate.style.objectPosition='50% 50%'; gate.style.background=''; }
     else { gate.style.objectFit='cover'; gate.style.objectPosition=(g.W-FILM.w*g.sc)? (g.left/(g.W-FILM.w*g.sc)*100).toFixed(2)+'% 50%' : '50% 50%'; }
   }
+  function paintTwin(){}
   /* the ribbon sits between the handles; its tag, and "Tap to open", hang from it on the same centre line */
   function alignRibbon(){
     if(opened)return;
@@ -519,9 +520,6 @@
   if(gate&&!reduce){
     if('scrollRestoration' in history)history.scrollRestoration='manual'; scrollTo(0,0); /* the cover sits at the top of the page */
     pin.classList.add('has-film');
-    if(FILM.mode==='contain'){ /* the soft backdrop: a tiny canvas that copies the film a few times a second and is scaled up, so it is blurred by the scaling (a second video or a CSS blur cost the laptop a third of its frames) */
-      twin=document.createElement('canvas'); twin.className='gate gate--twin'; twin.setAttribute('aria-hidden','true'); twin.width=64; twin.height=Math.round(64*FILM.h/FILM.w);
-      twin.__x=twin.getContext('2d'); gate.parentNode.insertBefore(twin,gate); }
     fit();
     gate.poster=FILM.poster; gate.src=FILM.src;
     gate.addEventListener('loadeddata',function(){cover.classList.add('has-gate');paintTwin();},{once:true});
