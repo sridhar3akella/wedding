@@ -85,15 +85,15 @@ function measurePage(scope) {
       const ctr = s => { const r = document.querySelector(s).getBoundingClientRect(); return r.left + r.width / 2 - C; };
       const ink = s => { const r = document.createRange(); r.selectNodeContents(document.querySelector(s)); const x = [...r.getClientRects()].filter(q => q.width > .5); const el = document.querySelector(s); const ls = parseFloat(getComputedStyle(el).letterSpacing) || 0; return (Math.min(...x.map(q => q.left)) + Math.max(...x.map(q => q.right)) - ls) / 2 - C; };
       const th = document.querySelector('.land__thread').getBoundingClientRect();
-      return [['landing anchor (data-hx) vs screen centre', +document.querySelector('.cover').dataset.hx - C], ['hanging thread', th.left + th.width / 2 - C], ['invitation card', ctr('.land__card')], ['card text', ink('.land__for')], ['"families" line', ink('.land__pre')], ...(getComputedStyle(document.querySelector('.land__names')).display === 'grid' ? [] : [['first name', ink('.land__n:first-of-type')], ['second name', ink('.land__n:last-of-type')]]), ['rings', ctr('.land__rings')], ['gold rule', ctr('.land__rule')], ['date', ink('.land__date')], ['Enter button', ctr('.cover__open')], ['"Enter" letters', ink('.cover__tap')], ['door leaves meet', (document.querySelector('.land__leaf--l').getBoundingClientRect().right + document.querySelector('.land__leaf--r').getBoundingClientRect().left) / 2 - C]];
+      return [['landing anchor (data-hx) vs screen centre', +document.querySelector('.cover').dataset.hx - C], ['hanging thread', th.left + th.width / 2 - C], ['invitation card', ctr('.land__card')], ['card text', ink('.land__for')], ['welcome', ink('.land__welcome')], ['greeting', ink('.land__greet')], ['Enter button', ctr('.cover__open')], ['"Enter" letters', ink('.cover__tap')], ['film picture', ctr('.gate--hero')]];
     });
     cover.forEach(([el, off]) => add(W, 'cover', el, off));
     await still.evaluate(s => s.remove());
     /* ---- bow on the doors */
     await p.evaluate(() => document.querySelector('.cover__open').click());
     await p.waitForTimeout(1450);
-    const doors = await p.evaluate(() => { const C = innerWidth / 2; const l = document.querySelector('.land__leaf--l').getBoundingClientRect(), r = document.querySelector('.land__leaf--r').getBoundingClientRect(); return (l.left + l.right + r.left + r.right) / 4 - C; });
-    add(W, 'doors', 'door leaves swinging apart evenly', doors);
+    const doors = await p.evaluate(() => { const r = document.querySelector('.gate--hero').getBoundingClientRect(); return r.left + r.width / 2 - innerWidth / 2; });
+    add(W, 'doors', 'film picture on the centre line', doors);
     /* ---- hero */
     await p.waitForFunction(() => document.body.classList.contains('is-open'), null, { timeout: 20000 });
     await p.waitForTimeout(3200);

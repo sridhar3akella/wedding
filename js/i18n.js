@@ -7,6 +7,7 @@ window.T = {
   forFamily: { en: 'For {name} & family', te: '{name} గారి కుటుంబానికి', hi: '{name} और परिवार के लिए' },
   forAll:    { en: 'An invitation for you', te: 'మీకు ఆహ్వానం', hi: 'आपके लिए न्योता' },
   tap:       { en: 'tap to open', te: 'తెరవడానికి టచ్ చేయండి', hi: 'खोलने के लिए टैप करें' },
+  greet:     { en: 'Sridhar & Manasa invite you to celebrate their wedding', te: 'శ్రీధర్ & మానస తమ పెళ్లికి మిమ్మల్ని ఆహ్వానిస్తున్నారు', hi: 'श्रीधर और मानसा आपको अपनी शादी में आमंत्रित करते हैं' },
   enter:     { en: 'Enter', te: 'లోపలికి రండి', hi: 'प्रवेश करें' },
   star:      { en: 'The muhurtham', te: 'శుభ ముహూర్తం', hi: 'शुभ मुहूर्त' },
   nudgeQ:    { en: 'Will you be there?', te: 'మీరు వస్తున్నారా?', hi: 'आप आ रहे हैं ना?' },

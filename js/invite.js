@@ -406,7 +406,7 @@
      - the whole scrub is driven by one function, updateWalk(), and the film can never run ahead of the scroll; the ivory and the verse wait for the film as well as the scroll. */
   var openTl=null, gate=$('.gate'), finishing=false, filmStarted=false, filmReady=false, wordsIn=false;
   var hero=$('.hero'), pin=$('.hero__pin'), txt=$('.hero__text'), ivory=$('.hero__ivory'), veil=$('.hero__veil'), cue=$('.hero .cue'), paint=$('.together');
-  var cover=$('.cover'), land=$('.land'), hang=$('.land__hang'), leafL=$('.land__leaf--l'), leafR=$('.land__leaf--r'), landIn=$('.land__in');
+  var cover=$('.cover'), land=$('.land'), hang=$('.land__hang'), landIn=$('.land__in');
   var tall=matchMedia('(max-aspect-ratio: 1/1)').matches, cut=tall?'tall':'wide';
   /* 2026-12-17: ONE entry film per cut (W.entry in config.js: file, poster, size, where the ribbon sits, optional stop time). It plays once after the tap and
      holds on its last frame, which is the hero (names over it). To swap in a new clip: replace the file (or change the path) and set w/h/x/y/door for the ribbon. */
@@ -419,6 +419,7 @@
      Either way the door seam (FILM.x) is shifted onto the screen's centre line (as far as the picture allows). */
   function place(){
     var W=innerWidth, H=Math.max(innerHeight,cover.offsetHeight), fr=FILM.mode==='frame';
+    if(FILM.mode==='contain'){ var sc3=Math.min(W/FILM.w,H/FILM.h); return { W:W, H:H, sc:sc3, left:(W-FILM.w*sc3)/2, top:(H-FILM.h*sc3)/2, fr:false, contain:true }; }
     if(fr){ var h=H*.94, sc=h/FILM.h; return { W:W, H:H, sc:sc, left:W/2-FILM.x*sc, top:H*.03, fr:true }; } /* a framed panel: 3% clear above and below, the seam on the centre line */
     var sc2=Math.max(W/FILM.w,H/FILM.h), left=Math.min(0,Math.max(W-FILM.w*sc2,W/2-FILM.x*sc2)); /* cover: never leave a gap */
     return { W:W, H:H, sc:sc2, left:left, top:(H-FILM.h*sc2)/2, fr:false };
@@ -432,6 +433,7 @@
   function fit(){
     var g=place(); if(!gate)return;
     if(g.fr){ gate.classList.add('gate--frame'); pin.classList.add('is-framed'); cover.classList.add('is-framed'); var fh=g.H*.94, fw=(FILM.vw||FILM.w)*g.sc; pin.style.setProperty('--fw',fw.toFixed(1)+'px'); pin.style.setProperty('--fh',fh.toFixed(1)+'px'); gate.style.objectFit='cover'; gate.style.objectPosition='50% 50%'; gate.style.background=''; }
+    else if(g.contain){ gate.style.objectFit='contain'; gate.style.objectPosition='50% 50%'; pin.classList.add('is-contained'); }
     else { gate.style.objectFit='cover'; gate.style.objectPosition=(g.W-FILM.w*g.sc)? (g.left/(g.W-FILM.w*g.sc)*100).toFixed(2)+'% 50%' : '50% 50%'; }
   }
   function paintTwin(){}
@@ -459,11 +461,9 @@
   function untie(){
     var tl=openTl=G.timeline();
     tl.to(hang,{y:-(hang.offsetHeight+innerHeight*.5),duration:.8,ease:'power2.in'},0)
-      .to(landIn,{opacity:0,scale:1.04,duration:.55,ease:'power1.in'},.05)
-      .to('.gate__blur',{opacity:0,duration:.9,ease:'power2.inOut'},.3)
-      .to(leafL,{xPercent:-101,duration:1.25,ease:'power3.inOut'},.45)
-      .to(leafR,{xPercent:101,duration:1.25,ease:'power3.inOut'},.45)
-      .add(startFilm,1.15);
+      .to(landIn,{opacity:0,y:14,duration:.5,ease:'power1.in'},0)
+      .to('.gate__blur',{opacity:0,duration:.5},0)
+      .add(startFilm,.55);
     tl.eventCallback('onComplete',function(){ G.set(land,{display:'none'}); });
   }
   function startFilm(){
@@ -518,7 +518,7 @@
     gate.poster=FILM.poster; gate.src=FILM.src;
     gate.addEventListener('loadeddata',function(){cover.classList.add('has-gate');paintTwin();},{once:true});
     gate.load();
-    bars(tall?'#a58c6c':'#a58c6c');
+    bars('#280019');
   }
   alignRibbon();
   $('.cover__open').addEventListener('click',open);
@@ -529,6 +529,7 @@
   function intro(){
     var tl=G.timeline({defaults:{ease:'power2.out'}});
     tl.to(veil,{opacity:1,duration:1,ease:'sine.inOut'},0)
+      .to(gate,{filter:'blur(14px) brightness(.5) saturate(1.1)',duration:1.6,ease:'sine.inOut'},0)
       .to('.hero__text > *:not(.names)',{opacity:1,y:0,duration:1,stagger:.12},.05)
       .to('.names .ch, .names--native .n',{yPercent:0,opacity:1,duration:1.1,stagger:.04,ease:'power3.out',clearProps:'transform'},.15)
       .fromTo('.names .amp',{opacity:0,scale:.6},{opacity:1,scale:1,duration:.9,ease:'back.out(1.6)'},.5)

@@ -1235,3 +1235,18 @@ html.wait .land__card, html.wait .cover__tap { visibility: hidden; }
   .cover .cover__open { margin-top: clamp(40px, 7svh, 72px); padding: 18px 56px; }
   .cover .cover__tap { font-size: 13px; }
 }
+
+/* ============================================================ 2026-12-21 (later): no berry screen. The cover is see-through over the film's first frame (closed curtains on the gold stage).
+   The guest card hangs from the top, a welcome and Enter sit under the stage. Supersedes the leaf/names/date rules above (those elements are gone). */
+.land { background: transparent; }
+.cover .gate__blur { display: none !important; }
+.hero__pin.has-film, .hero__pin.has-film.is-contained { background: #280019 !important; }
+.gate, .gate.gate--hero { background: #280019 !important; }
+.land__in { flex: 1; justify-content: flex-end; padding: 0 28px calc(34px + env(safe-area-inset-bottom)); max-width: 520px; }
+.land__welcome { margin: 0; font: 400 clamp(46px, 13vw, 64px)/1.05 var(--sig); color: #fbf6ee; text-shadow: 0 2px 18px rgba(0, 0, 0, .5); }
+.land__welcome :lang(te), .land__welcome :lang(hi) { font: 400 clamp(26px, 7vw, 34px)/1.3 var(--display); }
+.land__greet { margin: 10px 0 0; max-width: 300px; font: 400 15px/1.5 var(--text); color: #ecd9b0; text-wrap: balance; }
+.land__greet :lang(te), .land__greet :lang(hi) { font-size: 15px; }
+.cover .cover__open { margin-top: clamp(20px, 4svh, 34px); }
+@media (max-height: 640px) { .land__welcome { font-size: 42px; } .land__greet { font-size: 14px; margin-top: 6px; } .cover .cover__open { margin-top: 16px; padding: 13px 40px; } }
+@media (min-aspect-ratio: 1/1) { .land__in { padding-bottom: clamp(24px, 5svh, 56px); } .land__welcome { font-size: clamp(54px, 5vw, 76px); } .land__greet { font-size: 17px; max-width: 420px; } }
