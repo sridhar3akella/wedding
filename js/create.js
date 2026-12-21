@@ -15,6 +15,10 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function toast(msg) { var t = $('[data-toast]'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('show'); }, 2200); }
   function linkFor(g) { return BASE + '?g=' + g.id; }
+  /* guests who have a link-preview card (made by tools/make-previews.js, listed in s/index.json) get the preview link in their message: WhatsApp then shows their own picture */
+  var previews = [];
+  try { fetch(BASE + 's/index.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : []; }).then(function (a) { if (Array.isArray(a)) previews = a; }).catch(function () {}); } catch (e) {}
+  function shareLinkFor(g) { return previews.indexOf(g.id) > -1 ? BASE + 's/' + g.id + '.html' : linkFor(g); }
   function norm(g) {
     var o = {}; for (var k in g) o[k] = g[k];
     o.events = Array.isArray(g.events) ? g.events : String(g.events || '').split(',').filter(Boolean);
@@ -175,7 +179,7 @@
 
   /* the WhatsApp message, in the guest's languages */
   function message(g) {
-    var link = linkFor(g), nat = g.native || g.name, fam = g.family === true || g.family === 'yes', en = g.name + (fam ? ' & family' : '');
+    var link = shareLinkFor(g), nat = g.native || g.name, fam = g.family === true || g.family === 'yes', en = g.name + (fam ? ' & family' : '');
     var te = 'నమస్తే ' + nat + ' గారు 🙏\nమా పెళ్లికి మిమ్మల్ని ' + (fam ? 'కుటుంబంతో సహా ' : '') + 'పిలుస్తున్నాం, తప్పకుండా రండి! మీ శుభలేఖ ఇక్కడ:\n' + link;
     var hi = 'नमस्ते ' + nat + ' जी 🙏\nहमारी शादी में आप' + (fam ? ' परिवार के साथ' : '') + ' ज़रूर आइए! आपका न्योता यहाँ है:\n' + link;
     var enLong = 'Dear ' + en + ',\nWith the blessings of our elders, we would love for you to join us at our wedding in Hyderabad, 20–21 February 2027. Your invitation is here:\n' + link;
@@ -427,6 +431,9 @@
   $('[data-search]').addEventListener('input', renderRows);
   $('[data-group-filter]').addEventListener('change', renderRows);
   $$('[data-filter] input').forEach(function (r) { r.addEventListener('change', renderRows); });
+  $('[data-previews]').addEventListener('click', function () { /* the list the preview generator reads: node tools/make-previews.js guests.json */
+    copy(JSON.stringify(guests.map(function (g) { return { id: g.id, name: g.name, native: g.native || '', family: g.family === true || g.family === 'yes', lang: g.lang }; }), null, 1));
+    toast('Guest list copied. Save it as guests.json and run the preview tool.'); });
   $('[data-refresh]').addEventListener('click', function () { refresh().then(function () { toast('Up to date'); }); });
   $('[data-rows]').addEventListener('change', function (e) {
     var id = e.target.dataset.sent; if (!id) return;
