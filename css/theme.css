@@ -57,3 +57,6 @@ html[data-lamp] .flip { background: rgba(70, 48, 58, .88); }
 html[data-lamp] .today__card, html[data-lamp] .getting__card { background: radial-gradient(110% 70% at 50% 0%, #5b3d4c, #4a323d 75%); box-shadow: 0 30px 60px -44px #000, 0 0 0 1px rgba(227, 184, 120, .35); }
 html[data-lamp] .story__ph { background: radial-gradient(90% 70% at 50% 35%, #5b3d4c, #46303a); color: var(--plum-2); }
 html[data-lamp] .getting__ic { background: rgba(227, 184, 120, .14); }
+html[data-lamp] .today__how, html[data-lamp] .getting__go { color: #f0c98a; }
+html[data-lamp] ::placeholder { color: #cdb3b3; opacity: 1; }
+html[data-lamp] .getting__ic svg { color: #f0c98a; stroke: #f0c98a; }
