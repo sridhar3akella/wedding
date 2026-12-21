@@ -534,7 +534,9 @@
       .fromTo('.names .amp',{opacity:0,scale:.6},{opacity:1,scale:1,duration:.9,ease:'back.out(1.6)'},.5)
       .fromTo('.names .nat',{opacity:0,y:8},{opacity:1,y:0,duration:.9,stagger:.1},.6)
       .add(function(){document.documentElement.classList.remove('hero-wait');},1) /* the words hold their own opacity now; the cue may pulse */
-      .fromTo(cue,{opacity:0},{opacity:.7,duration:1},1);
+      .fromTo(cue,{opacity:0},{opacity:.7,duration:1},1)
+      /* one gold shimmer across the names, once, after they have settled (2026-12-21) */
+      .to('.names .ch, .names--native .n',{color:'#f2c867',textShadow:'0 0 14px rgba(255,214,120,.85)',duration:.4,stagger:.09,yoyo:true,repeat:1,ease:'sine.inOut',clearProps:'color,textShadow'},1.7);
   }
   /* the rest of the page is wired up once the film has stopped, so the setup never costs the film a frame */
   var wired=false;
@@ -571,14 +573,16 @@
       ST.batch(items, { start: 'top 92%', once: true, onEnter: function (b) { G.to(b, { opacity: 1, y: 0, duration: 1.1, stagger: .08, ease: 'expo.out', overwrite: true }); } });
     }
     if (revealsBound) return; revealsBound = true;
-    G.from('.together__frame', { opacity: 0, y: 40, scale: .96, duration: 1.4, ease: 'power3.out', scrollTrigger: { trigger: '.together', start: 'top 85%' } });
-    G.from('.flip', { opacity: 0, y: 10, duration: .8, delay: .4, scrollTrigger: { trigger: '.together', start: 'top 85%' } });
-    $$('.letter > *').forEach(function (n) { G.from(n, { opacity: 0, y: 22, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: n, start: 'top 92%' } }); });
-    G.from('.wreath', { opacity: 0, scale: .92, duration: 1.3, ease: 'power3.out', scrollTrigger: { trigger: '.countdown', start: 'top 85%' } });
-    G.from('.cd > div', { opacity: 0, y: 16, duration: .9, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: '.cd', start: 'top 90%' } });
-    G.from('.venue > *', { opacity: 0, y: 12, duration: 1, stagger: .12, ease: 'power3.out', scrollTrigger: { trigger: '.venue', start: 'top 95%' } });
-    G.from('.reply__card', { opacity: 0, y: 40, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '.reply', start: 'top 88%' } });
-    ['.days > .h2', '.presence', '.love', '.sign'].forEach(function (s) { G.from(s, { opacity: 0, y: 20, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: s, start: 'top 92%' } }); });
+    /* one reveal style for all text and pictures: rise 24px and fade in over 1.1s, expo-out (2026-12-21) */
+    function rise(t, trig, start, stag) { G.from(t, { opacity: 0, y: 24, duration: 1.1, stagger: stag || 0, ease: 'expo.out', scrollTrigger: { trigger: trig, start: start || 'top 92%' } }); }
+    rise('.together__frame', '.together', 'top 85%');
+    rise('.flip', '.together', 'top 85%');
+    $$('.letter > *').forEach(function (n) { rise(n, n); });
+    rise('.wreath', '.countdown', 'top 85%');
+    rise('.cd > div', '.cd', 'top 90%', .08);
+    rise('.venue > *', '.venue', 'top 95%', .08);
+    rise('.reply__card', '.reply', 'top 88%');
+    ['.days > .h2', '.presence', '.love', '.sign'].forEach(function (x) { rise(x, x); });
   }
 
   /* ================================================================ language: a quiet glyph that opens into three languages */

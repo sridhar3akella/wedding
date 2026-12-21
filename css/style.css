@@ -9,10 +9,7 @@
 @font-face { font-family: "Bodoni"; src: url(../fonts/bodoni-moda-latin-500-italic.woff2) format("woff2"); font-weight: 500; font-style: italic; font-display: swap; }
 @font-face { font-family: "Bodoni"; src: url(../fonts/bodoni-moda-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Bodoni"; src: url(../fonts/bodoni-moda-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
-@font-face { font-family: "Fraunces"; src: url(../fonts/fraunces-latin-soft-normal.woff2) format("woff2"); font-weight: 300 600; font-style: normal; font-display: swap; }
-@font-face { font-family: "Fraunces"; src: url(../fonts/fraunces-latin-soft-italic.woff2) format("woff2"); font-weight: 300 600; font-style: italic; font-display: swap; }
-@font-face { font-family: "Signature"; src: url(../fonts/waterfall-latin-400-normal.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Pinyon"; src: url(../fonts/pinyon-script-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Old Numerals"; src: url(../fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2"); font-style: italic; font-weight: 500; unicode-range: U+0030-0039; font-display: swap; size-adjust: 122%; } /* 2026-12-21: dates in old-style figures; digits only, taken from the Cormorant file already shipped */
 @font-face { font-family: "Jost"; src: url(../fonts/jost-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Jost"; src: url(../fonts/jost-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
 /* Telugu and Devanagari download only when a guest's invite uses them */
@@ -34,10 +31,10 @@
   --nat: linear-gradient(100deg, #ff6f96, #ff9466 52%, #f2c14e); /* Natasha's pink -> coral -> sun */
   --ink: #2b1a27; --muted: #6f5b68; --blush: #f2ddd3; --kumkum: #a3161d; --turmeric: #e3a11a;
   --display: "Bodoni", "Telugu Display", "Hindi Display", Didot, serif;
-  --text: "Fraunces", "Telugu Text", "Hindi Text", Georgia, serif;
-  --label: "Jost", "Telugu Text", "Hindi Text", system-ui, sans-serif;
-  --script: "Pinyon", "Bodoni", serif;
-  --sig: "Signature", "Pinyon", serif; /* the names, as on the engagement sign */
+  --text: "Old Numerals", "Bodoni", "Telugu Text", "Hindi Text", Georgia, serif;
+  --label: "Old Numerals", "Jost", "Telugu Text", "Hindi Text", system-ui, sans-serif;
+  --script: "Great Vibes", "Bodoni", serif;
+  --sig: "Great Vibes", "Bodoni", serif; /* the names, as on the engagement sign */
   --ease: cubic-bezier(.22, 1, .36, 1);
 }
 
@@ -650,16 +647,8 @@ html.wait .tag__in, html.wait .cover__tap { visibility: hidden; }
 
 /* 2026-12-08 rev 3: the names' typeface. Three candidates, switchable with ?font=a|b|c (remembered on that device) until Sridhar picks one.
    a: Cormorant Garamond italic, an engraved-invitation serif (default) · b: Cinzel, carved Roman capitals · c: Great Vibes, a fuller calligraphic script */
-@font-face { font-family: "Cormorant"; src: url(../fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2"); font-weight: 500; font-style: italic; font-display: swap; }
-@font-face { font-family: "Cinzel"; src: url(../fonts/cinzel-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Great Vibes"; src: url(../fonts/great-vibes-latin-400-normal.woff2) format("woff2"); font-display: swap; }
-html[data-font="a"] { --sig: "Cormorant", "Bodoni", serif; }
-html[data-font="a"] .names .n, html[data-font="a"] .names-sm, html[data-font="a"] .sign { font-style: italic; font-weight: 500; letter-spacing: .01em; }
-html[data-font="a"] .names .n { font-size: clamp(68px, min(19vw, 11svh), 150px); line-height: .95; }
-html[data-font="b"] { --sig: "Cinzel", "Bodoni", serif; }
-html[data-font="b"] .names .n { font-size: clamp(44px, min(12.5vw, 8svh), 104px); line-height: 1.05; letter-spacing: .08em; }
-html[data-font="b"] .names-sm, html[data-font="b"] .sign { font-size: clamp(30px, 8.4vw, 56px); letter-spacing: .06em; }
-html[data-font="c"] { --sig: "Great Vibes", "Pinyon", serif; }
+html[data-font="c"] { --sig: "Great Vibes", "Bodoni", serif; }
 html[data-font="c"] .names .n { font-size: clamp(70px, min(20vw, 11.5svh), 160px); }
 /* the words over the film: a soft shade behind them so they read against the sky, lifting away as you walk on */
 .hero .blessing, .hero .eyebrow, .hero .names .nat, .hero .date .tx__s { color: #f6e2b4; }
@@ -926,7 +915,7 @@ html[data-font="c"] .hero .names .n { font-size: clamp(70px, min(20vw, 11.5svh),
               linear-gradient(180deg, rgba(26, 14, 12, .14), transparent 22%, transparent 44%, rgba(26, 14, 12, .2) 70%, rgba(26, 14, 12, .24) 100%); } }
 /* round 10: no full-frame dark film over the picture. The script is a thin one (Pinyon, lighter than Great Vibes) and legible by a tight soft glow on the letters only */
 .hq__shade { display: none !important; }
-.hq__l, .hq__l:lang(en) { font: 400 clamp(34px, 9.6vw, 46px)/1.3 "Pinyon", var(--sig); letter-spacing: .01em; margin: 0 0 .28em; text-shadow: 0 0 10px rgba(22, 11, 7, .72), 0 0 3px rgba(22, 11, 7, .55), 0 1px 1px rgba(22, 11, 7, .5); }
+.hq__l, .hq__l:lang(en) { font: 400 clamp(34px, 9.6vw, 46px)/1.3 var(--sig); letter-spacing: .01em; margin: 0 0 .28em; text-shadow: 0 0 10px rgba(22, 11, 7, .72), 0 0 3px rgba(22, 11, 7, .55), 0 1px 1px rgba(22, 11, 7, .5); }
 .hq__l:lang(te) { text-shadow: 0 0 10px rgba(22, 11, 7, .72), 0 0 3px rgba(22, 11, 7, .55), 0 1px 1px rgba(22, 11, 7, .5); }
 .hq__lbl { font-weight: 400; text-shadow: 0 0 10px rgba(22, 11, 7, .72), 0 0 3px rgba(22, 11, 7, .55), 0 1px 1px rgba(22, 11, 7, .5); }
 @media (min-width: 900px) { .hq__l, .hq__l:lang(en) { font-size: clamp(44px, 4.2vw, 66px); } }
@@ -991,7 +980,7 @@ html:lang(te) .hero .names:has(.nat--line) + .date { margin-top: 36px; }
 }
 
 /* 2026-12-16: poem in an upright, light serif (Sridhar: the slanted script was far too italic); glow on the letters only, no overlay change */
-.hq__l, .hq__l:lang(en), .hq__l:lang(te), .hq__l:lang(hi) { font-family: "Fraunces", "Bodoni", serif; font-style: normal; font-weight: 300; letter-spacing: .01em; line-height: 1.32; font-size: clamp(28px, 7.8vw, 36px); text-shadow: 0 0 10px rgba(255, 226, 160, .45), 0 0 2px rgba(255, 244, 214, .5); }
+.hq__l, .hq__l:lang(en), .hq__l:lang(te), .hq__l:lang(hi) { font-family: "Bodoni", serif; font-style: normal; font-weight: 300; letter-spacing: .01em; line-height: 1.32; font-size: clamp(28px, 7.8vw, 36px); text-shadow: 0 0 10px rgba(255, 226, 160, .45), 0 0 2px rgba(255, 244, 214, .5); }
 .hq__l:lang(te) { font-family: var(--display); font-weight: 400; font-size: clamp(30px, 8.2vw, 40px); }
 @media (min-width: 900px) { .hq__l, .hq__l:lang(en), .hq__l:lang(hi) { font-size: clamp(40px, 3.8vw, 58px); } .hq__l:lang(te) { font-size: clamp(34px, 3.2vw, 50px); } }
 .lang, .lang.is-aside:not(.is-open){ transition: opacity .35s, translate .6s var(--ease), background .3s; }
@@ -1040,7 +1029,7 @@ body.is-open .lang.is-beyond:not(.is-open) { opacity: 0; translate: 0 -12px; poi
 }
 
 /* 2026-12-16 (Sridhar: upright was too straight): a gentle lyrical italic (Cormorant, far less slant than the old script), gold-warm letters with a soft glow, a small gold diamond between the stanzas */
-.hq__l, .hq__l:lang(en), .hq__l:lang(hi) { font-family: "Cormorant", "Fraunces", serif; font-style: italic; font-weight: 500; letter-spacing: .015em; line-height: 1.28; font-size: clamp(33px, 9.2vw, 42px); color: #fff6dc;
+.hq__l, .hq__l:lang(en), .hq__l:lang(hi) { font-family: "Bodoni", serif; font-style: italic; font-weight: 500; letter-spacing: .015em; line-height: 1.28; font-size: clamp(33px, 9.2vw, 42px); color: #fff6dc;
   text-shadow: 0 0 12px rgba(255, 214, 130, .6), 0 0 28px rgba(255, 190, 90, .28), 0 1px 2px rgba(60, 30, 10, .35); }
 .hq__l:lang(te) { text-shadow: 0 0 12px rgba(255, 214, 130, .55), 0 0 26px rgba(255, 190, 90, .25); }
 @media (min-width: 900px) { .hq__l, .hq__l:lang(en), .hq__l:lang(hi) { font-size: clamp(46px, 4.4vw, 68px); } }
@@ -1235,3 +1224,7 @@ html.wait .land__card, html.wait .cover__tap { visibility: hidden; }
   .cover .cover__open { margin-top: clamp(40px, 7svh, 72px); padding: 18px 56px; }
   .cover .cover__tap { font-size: 13px; }
 }
+
+/* 2026-12-21 (Sridhar's picks #9, #11): Telugu and Hindi names in a classic book hand (Tiro Telugu), not the carved display face; Latin stays on the three typefaces: Bodoni (words), Jost (labels), Great Vibes (names). Digits come from the shipped Cormorant file, figures only. */
+.names .nat, .names--native .n, .hero .names .nat--line, .land__n:lang(te), .land__n:lang(hi) { font-family: "Telugu Text", "Hindi Text", "Bodoni", serif; }
+.names--native .n { font-size: clamp(56px, min(15.4vw, 11svh), 120px); } /* Tiro runs smaller than the old face */
