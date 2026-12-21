@@ -76,7 +76,7 @@
     var tv = W.venues.tivoli, here = myEvents().filter(function (e) { return e.venue === 'tivoli'; });
     $$('[data-venue-bit]').forEach(function (n) { n.hidden = !here.length; });
     var vm = $('[data-venue-map]'); vm.href = tv.map; vm.lang = P; vm.innerHTML = PIN + T.directions[P];
-    renderQuote(); tickCount(); renderDays(); renderRsvp(); renderLang(); balanceSpacing();
+    renderQuote(); tickCount(); renderDays(); renderExtras(); renderRsvp(); renderLang(); balanceSpacing();
   }
 
   /* the poem that crawls over the film (T.quotes, picked by W.quote): its lines in the guest's script, and where it is from */
@@ -149,11 +149,50 @@
     railFx(); if (awake) wake();
     if (opened) bindReveals();
   }
+
+  /* ================================================================ 2026-12-21: engagement strip, wedding-day mode, getting there */
+  function istToday() { /* today's date in India, or ?day=YYYY-MM-DD to preview */
+    var q = /[?&]day=(\d{4}-\d{2}-\d{2})/.exec(location.search); if (q) return q[1];
+    return new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  }
+  function renderExtras() {
+    var P = L()[0], vm = W.venues.tivoli.map;
+    var gm = $('[data-getting-map]'); if (gm) { gm.href = vm; gm.lang = P; gm.innerHTML = PIN + T.directions[P]; }
+    var st = $('[data-story]'), pics = (W.story || []).slice(0, 4);
+    if (st) {
+      $('.story').hidden = !pics.length;
+      if (!st.dataset.built) {
+        st.dataset.built = '1';
+        st.innerHTML = pics.map(function (p) {
+          return '<figure class="story__s">' + (p.src ? '<img src="' + esc(p.src) + '" alt="' + esc(p.alt || '') + '" loading="lazy" decoding="async">'
+            : '<div class="story__ph" role="img" aria-label="' + esc(p.alt || '') + '"><img class="rings" src="assets/art/rings.svg" alt="" aria-hidden="true"><p data-t="storySoon"></p></div>') + '</figure>';
+        }).join('');
+        $('[data-story-dots]').innerHTML = pics.map(function (_, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('');
+        st.addEventListener('scroll', function () {
+          var i = Math.round(st.scrollLeft / (st.scrollWidth / pics.length));
+          $$('[data-story-dots] i').forEach(function (d, k) { d.classList.toggle('on', k === i); });
+        }, { passive: true });
+      }
+    }
+    var sec = $('[data-today]'), day = istToday(), evs = myEvents().filter(function (e) { return e.date === day; });
+    document.documentElement.classList.toggle('is-day', !!evs.length);
+    if (!sec) return;
+    sec.hidden = !evs.length; if (!evs.length) return;
+    $('[data-today-h]').innerHTML = tx(day === '2027-02-21' ? 'todayWed' : 'todayEve');
+    $('[data-today-evs]').innerHTML = evs.map(function (ev) {
+      var v = venueOf(ev);
+      return '<div class="today__ev"><h3>' + tx(ev.id) + '</h3><p class="today__t" lang="' + P + '">' + (ev.time ? fmtTime(ev, P) : T.todayTbd[P]) + '</p>' +
+        '<p class="today__w">' + each(function (l) { return v[l] || v.en; }) + '</p></div>';
+    }).join('');
+    var m = $('[data-today-map]'); m.href = vm; m.lang = P; m.innerHTML = PIN + T.directions[P];
+  }
   function two() { return L().length > 1; }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-ics]'); if (!b) return;
-    var all = b.dataset.ics === 'all', stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-    var evs = all ? myEvents() : W.events.filter(function (x) { return x.id === b.dataset.ics; });
+    var all = b.dataset.ics === 'all' || b.dataset.ics === 'rsvp', stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    /* 'rsvp' = after replying: only the events they said yes or maybe to */
+    var ans = b.dataset.ics === 'rsvp' ? (rg().rsvp && rg().rsvp.answers) || {} : null;
+    var evs = all ? myEvents().filter(function (x) { return !ans || ans[x.id] === 'yes' || ans[x.id] === 'maybe'; }) : W.events.filter(function (x) { return x.id === b.dataset.ics; });
     var vevent = function (ev) {
       var v = venueOf(ev), d = ev.date.replace(/-/g, '');
       var when = ev.time
@@ -241,6 +280,8 @@
     if (!on) return;
     var a = rg().rsvp.answers;
     $('[data-thanks]').innerHTML = tx(anyYes(a) ? 'thanks' : anyIs(a, 'maybe') ? 'thanksMaybe' : 'thanksNo');
+    $('[data-done-cal]').hidden = !(anyYes(a) || anyIs(a, 'maybe')); /* the calendar file is offered once they are coming (or might be) */
+    $('[data-done-cal]').innerHTML = '<button class="pill pill--gold" lang="' + L()[0] + '" type="button" data-ics="rsvp">' + CAL + T.calAll[L()[0]] + '</button>';
     if (animate && G && !reduce) {
       G.fromTo('.reply__done .seal', { scale: 2.6, rotate: -26, opacity: 0 }, { scale: 1, rotate: -8, opacity: 1, duration: .5, ease: 'power4.in',
         onComplete: function () {
