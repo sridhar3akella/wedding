@@ -56,3 +56,7 @@ html.is-day .countdown { display: none; }
 .getting__row p { margin: 0; font: 400 15px/1.5 var(--text); color: var(--plum-2); }
 .getting__row .tx__s { display: block; margin-top: 2px; font-size: 13px; opacity: .8; }
 
+
+/* the Directions buttons carry lang on the link itself, so the script-size rule in .btn (descendants only) does not reach them */
+.today__go, .getting__go { text-decoration: none; justify-content: center; align-items: center; }
+.today__go:lang(te), .today__go:lang(hi), .getting__go:lang(te), .getting__go:lang(hi) { font: 400 17px/1 var(--text); letter-spacing: .02em; text-transform: none; }
