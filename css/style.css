@@ -1178,3 +1178,49 @@ body.is-open .hero__pin.is-framed { -webkit-mask-image: none; mask-image: none; 
   .photos { padding-bottom: calc(var(--sp) + 10px); }
   .photos::before { margin-bottom: 22px; }
 }
+
+/* ============================================================ 2026-12-21: the landing page (supersedes the ribbon; the .tie/.rb/.tag rules above are dead and left in place).
+   Berry and gold, two door leaves meeting on the centre line, the invitation card hanging from a gold thread, one Enter button.
+   js: open() draws the card up, the leaves swing apart, and the film's own doors open behind them. */
+.land { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; overflow: hidden; color: #fbf6ee; }
+.land__leaf { position: absolute; top: 0; bottom: 0; width: 50.2%; will-change: transform;
+  background:
+    radial-gradient(120% 70% at 50% 38%, rgba(196, 106, 147, .30), transparent 62%),
+    linear-gradient(180deg, #4a1736, #35102a 55%, #2a0c21); }
+.land__leaf--l { left: 0; background-image: linear-gradient(180deg, rgba(230,207,156,.6), rgba(230,207,156,0) 26%, rgba(230,207,156,0) 80%, rgba(230,207,156,.6)), radial-gradient(120% 70% at 50% 38%, rgba(196, 106, 147, .30), transparent 62%), linear-gradient(180deg, #4a1736, #35102a 55%, #2a0c21); background-size: 1px 100%, auto, auto; background-position: right top, 0 0, 0 0; background-repeat: no-repeat; }
+.land__leaf--r { right: 0; background-image: linear-gradient(180deg, rgba(230,207,156,.6), rgba(230,207,156,0) 26%, rgba(230,207,156,0) 80%, rgba(230,207,156,.6)), radial-gradient(120% 70% at 50% 38%, rgba(196, 106, 147, .30), transparent 62%), linear-gradient(180deg, #4a1736, #35102a 55%, #2a0c21); background-size: 1px 100%, auto, auto; background-position: left top, 0 0, 0 0; background-repeat: no-repeat; }
+/* a fine gold frame on each leaf, and a row of small diamonds down the seam */
+.land__leaf::before { content: ""; position: absolute; inset: calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom)) 14px; border: 1px solid rgba(230, 207, 156, .42); }
+.land__leaf--l::before { right: 0; border-right: 0; }
+.land__leaf--r::before { left: 0; border-left: 0; }
+.land__leaf::after { content: ""; position: absolute; inset: calc(21px + env(safe-area-inset-top)) 21px calc(21px + env(safe-area-inset-bottom)) 21px; border: 1px solid rgba(230, 207, 156, .18); }
+.land__leaf--l::after { right: 0; border-right: 0; }
+.land__leaf--r::after { left: 0; border-left: 0; }
+.land__hang { position: relative; z-index: 2; width: 0; flex: none; margin-top: 0; transform-origin: 50% 0; animation: landSwing 5s ease-in-out infinite; }
+.land__thread { position: absolute; left: -.5px; top: 0; width: 1px; height: clamp(34px, 8svh, 84px); background: linear-gradient(#e6cf9c, #c29a52); }
+.land__card { position: absolute; left: 0; top: clamp(34px, 8svh, 84px); translate: -50% 0; display: block; width: max-content; max-width: 78vw; padding: 20px 22px 12px; text-align: center;
+  background: linear-gradient(180deg, #fffdf8, #f6ecdf); border-radius: 3px; box-shadow: 0 12px 24px -10px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(194, 154, 82, .5), inset 0 0 0 4px #f9efe0, inset 0 0 0 5px rgba(194, 154, 82, .28);
+  font: italic 400 clamp(18px, 5vw, 22px)/1.3 var(--display); color: var(--plum); white-space: normal; }
+.land__card::before { content: ""; position: absolute; left: 50%; top: 6px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #d9c3a0; box-shadow: inset 0 1px 1px rgba(0, 0, 0, .3); }
+.land__for .tx__p:lang(te), .land__for .tx__p:lang(hi) { font: 400 clamp(16px, 4.6vw, 20px)/1.4 var(--display); font-style: normal; }
+@keyframes landSwing { 0%, 100% { transform: rotate(1.4deg); } 50% { transform: rotate(-1.4deg); } }
+.land__in { position: relative; z-index: 2; flex: 1; width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  padding: clamp(150px, 27svh, 250px) 28px calc(40px + env(safe-area-inset-bottom)); }
+.land__pre { margin: 0; font: 500 10.5px/1.6 var(--label); letter-spacing: .26em; text-transform: uppercase; color: #e6cf9c; padding-left: .26em; }
+.land__pre :lang(te), .land__pre :lang(hi) { font: 400 14px/1.5 var(--text); letter-spacing: .04em; text-transform: none; padding-left: 0; }
+.land__names { margin: clamp(14px, 3.2svh, 28px) 0 0; display: flex; flex-direction: column; align-items: center; font: 400 clamp(64px, 20vw, 108px)/.98 var(--sig); color: #fbf6ee; text-shadow: 0 2px 22px rgba(0, 0, 0, .35); }
+.land__n { display: block; }
+.land__rings { display: block; width: clamp(48px, 13vw, 66px); height: auto; margin: clamp(8px, 1.6svh, 14px) auto; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .35)); }
+.land__rule { display: block; width: min(220px, 56vw); height: 1px; margin: clamp(16px, 3.4svh, 30px) 0 clamp(14px, 2.8svh, 24px); background: linear-gradient(90deg, transparent, #e6cf9c 30%, #e6cf9c 70%, transparent); }
+.land__date { margin: 0; font: 500 11.5px/1.6 var(--label); letter-spacing: .2em; text-transform: uppercase; color: #fbf6ee; white-space: nowrap; padding-left: .2em; }
+.land__date :lang(te), .land__date :lang(hi) { font: 400 15px/1.5 var(--text); letter-spacing: .03em; text-transform: none; padding-left: 0; }
+.cover .cover__open { position: relative; inset: auto; z-index: 3; display: block; margin: clamp(26px, 6svh, 52px) 0 0; padding: 15px 44px; border: 1px solid #e6cf9c; border-radius: 999px; color: #2a0c21;
+  background: linear-gradient(180deg, #f1dcab, #d6b270); box-shadow: 0 10px 26px -10px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .55); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cover .cover__tap { position: static; translate: none; display: block; padding-left: .34em; font: 500 12px/1 var(--label); letter-spacing: .34em; text-transform: uppercase; color: #2a0c21; text-shadow: none; animation: none; white-space: nowrap; }
+.cover .cover__tap :lang(te), .cover .cover__tap :lang(hi) { font: 500 16px/1 var(--text); letter-spacing: .02em; text-transform: none; padding-left: 0; }
+.cover .cover__open::after { content: ""; position: absolute; inset: -6px; border-radius: 999px; border: 1px solid rgba(230, 207, 156, .6); animation: landPulse 2.6s ease-out infinite; pointer-events: none; }
+@keyframes landPulse { 0% { opacity: .9; transform: scale(.96); } 100% { opacity: 0; transform: scale(1.18); } }
+.cover.is-going .land__hang, .cover.is-going .cover__open::after { animation: none; }
+html.wait .land__card, html.wait .cover__tap { visibility: hidden; }
+@media (max-height: 640px) { .land__in { padding-top: 138px; } .land__names { font-size: clamp(54px, 17vw, 84px); } }
+@media (min-aspect-ratio: 1/1) { .land__names { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: .2em; width: 100%; font-size: clamp(70px, 8vw, 128px); } .land__n:first-of-type { justify-self: end; } .land__n:last-of-type { justify-self: start; } .land__rings { margin: 0; width: clamp(56px, 5vw, 84px); } .land__in { max-width: 1100px; } }

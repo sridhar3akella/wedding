@@ -406,7 +406,7 @@
      - the whole scrub is driven by one function, updateWalk(), and the film can never run ahead of the scroll; the ivory and the verse wait for the film as well as the scroll. */
   var openTl=null, gate=$('.gate'), finishing=false, filmStarted=false, filmReady=false, wordsIn=false;
   var hero=$('.hero'), pin=$('.hero__pin'), txt=$('.hero__text'), ivory=$('.hero__ivory'), veil=$('.hero__veil'), cue=$('.hero .cue'), paint=$('.together');
-  var cover=$('.cover'), knot=$('.tie__knot'), rb=$('.rb'), tag=$('.tag');
+  var cover=$('.cover'), land=$('.land'), hang=$('.land__hang'), leafL=$('.land__leaf--l'), leafR=$('.land__leaf--r'), landIn=$('.land__in');
   var tall=matchMedia('(max-aspect-ratio: 1/1)').matches, cut=tall?'tall':'wide';
   /* 2026-12-17: ONE entry film per cut (W.entry in config.js: file, poster, size, where the ribbon sits, optional stop time). It plays once after the tap and
      holds on its last frame, which is the hero (names over it). To swap in a new clip: replace the file (or change the path) and set w/h/x/y/door for the ribbon. */
@@ -435,14 +435,10 @@
     else { gate.style.objectFit='cover'; gate.style.objectPosition=(g.W-FILM.w*g.sc)? (g.left/(g.W-FILM.w*g.sc)*100).toFixed(2)+'% 50%' : '50% 50%'; }
   }
   function paintTwin(){}
-  /* the ribbon sits between the handles; its tag, and "Tap to open", hang from it on the same centre line */
+  /* the landing page is centred on the screen; the film is cut so its door seam is the centre line too */
   function alignRibbon(){
     if(opened)return;
-    var at=geometry();
-    cover.style.setProperty('--knot-x',at.x+'px');
-    cover.style.setProperty('--ky',at.y+'px');
-    cover.style.setProperty('--rw',Math.max(56,Math.min(124,at.door*.6))+'px');
-    cover.dataset.hx=at.x; cover.dataset.hy=at.y; /* the handle spot, read by tests/alignment.js */
+    cover.dataset.hx=innerWidth/2; cover.dataset.hy=innerHeight/2;
   }
   function open(){
     if(!ready){wantOpen=true;return;}
@@ -459,21 +455,16 @@
     primeAt=Date.now(); try{ var pp=gate.play(); if(pp&&pp.then)pp.then(function(){ if(!filmStarted){ gate.pause(); try{gate.currentTime=0;}catch(e){} } }).catch(function(){}); }catch(e){}
     loadTimer=setTimeout(function(){ if(!filmStarted)fallback(); },9000);
   }
-  /* the ribbon (2026-12-17, Sridhar: simple and cute, no confetti): a happy little hop, one soft wiggle, the knot eases loose, and the bow floats up and fades while the film begins */
+  /* the landing (2026-12-21): the card is drawn up on its thread, the words fade, the two leaves swing apart, and the film's doors (first frame) are behind them; the film starts as they clear */
   function untie(){
-    var rw=rb.offsetWidth, bow1='.rb__bow1', bow2='.rb__bow2';
-    G.set(rb,{transformOrigin:'50% 27%'});
     var tl=openTl=G.timeline();
-    tl.to('.cover__tap',{opacity:0,duration:.3},0)
-      .to(tag,{y:rw*.5,opacity:0,duration:.5,ease:'power2.in'},0)
-      .to('.gate__blur',{opacity:.5,duration:.5},0)
-      .to(rb,{opacity:1,scale:1.15,duration:.35,ease:'back.out(2.4)'},.05)
-      .to(rb,{rotation:-6,duration:.18,yoyo:true,repeat:1,ease:'sine.inOut'},.4)
-      .to(bow1,{opacity:0,duration:.2,ease:'none'},.55).to(bow2,{opacity:1,duration:.2,ease:'none'},.55)
-      .to(rb,{y:-rw*.55,scale:1.3,opacity:0,duration:.8,ease:'power2.in'},.85)
-      .to('.gate__blur',{opacity:0,duration:.8,ease:'power2.inOut'},1.0)
-      .add(startFilm,1.1);
-    tl.eventCallback('onComplete',function(){ if(rb)G.set(rb,{display:'none'}); });
+    tl.to(hang,{y:-(hang.offsetHeight+innerHeight*.5),duration:.8,ease:'power2.in'},0)
+      .to(landIn,{opacity:0,scale:1.04,duration:.55,ease:'power1.in'},.05)
+      .to('.gate__blur',{opacity:0,duration:.9,ease:'power2.inOut'},.3)
+      .to(leafL,{xPercent:-101,duration:1.25,ease:'power3.inOut'},.45)
+      .to(leafR,{xPercent:101,duration:1.25,ease:'power3.inOut'},.45)
+      .add(startFilm,1.15);
+    tl.eventCallback('onComplete',function(){ G.set(land,{display:'none'}); });
   }
   function startFilm(){
     if(finishing||filmStarted)return;
@@ -512,7 +503,7 @@
     if(finishing)return;finishing=true;clearTimeout(openingTimer);clearTimeout(loadTimer);
     if(openTl)openTl.kill();gate.pause();cover.classList.add('is-painting');pin.classList.remove('has-film');
     var tl=openTl=G.timeline();
-    tl.to('.tie,.cover__tap',{opacity:0,duration:.65},0)
+    tl.to(land,{opacity:0,duration:.65},0)
       .to('.house',{opacity:1,duration:.75},0)
       .add(function(){document.body.classList.remove('is-closed');},.65)
       .to(cover,{opacity:0,duration:1},.65)
