@@ -66,6 +66,16 @@
     (function follow(t) { if (atEnd) scrollTo(0, de.scrollHeight - innerHeight); if (t - t0 < 700) raf = requestAnimationFrame(follow); })(t0);
   }
   tab.setAttribute('aria-label', 'Open the piano');
+  /* 2026-12-21 (Sridhar): the tab only appears once the guest has scrolled past the RSVP section, towards the end */
+  var rsvp = document.getElementById('rsvp'), shown = false;
+  function reveal() {
+    var on = !!rsvp && rsvp.getBoundingClientRect().bottom <= innerHeight;
+    if (on === shown) return; shown = on;
+    tab.classList.toggle('is-away', !on); tab.tabIndex = on ? 0 : -1;
+    if (!on && isOpen) toggle(false);
+  }
+  tab.classList.add('is-away'); tab.tabIndex = -1;
+  addEventListener('scroll', reveal, { passive: true }); addEventListener('resize', reveal); setTimeout(reveal, 300);
   tab.addEventListener('click', function () { toggle(); });
   addEventListener('resize', function () { if (isOpen) setH(); });
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && isOpen) toggle(false); });
