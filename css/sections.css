@@ -11,7 +11,7 @@
 .story .h2 { font-size: clamp(36px, 8vw, 52px); padding: 0 16px; }
 .story__d { margin: 10px auto 18px; max-width: 30ch; padding: 0 16px; font: italic 400 16px/1.5 var(--text); color: var(--plum-2); }
 .story__strip { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none;
-  padding: 6px max(16px, calc(50% - 150px)) 14px; overscroll-behavior-x: contain; }
+  padding: 6px 16px 14px; overscroll-behavior-x: contain; }
 .story__strip::-webkit-scrollbar { display: none; }
 .story__strip:focus-visible { outline: 2px solid var(--berry-l); outline-offset: -2px; }
 .story__s { flex: 0 0 min(300px, 78vw); margin: 0; scroll-snap-align: center; aspect-ratio: 4 / 5; border-radius: 4px; overflow: hidden; background: var(--cream);
@@ -24,8 +24,11 @@
 .story__dots { display: flex; justify-content: center; gap: 8px; margin-top: 4px; }
 .story__dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(176, 133, 58, .35); transition: background .3s, transform .3s; }
 .story__dots i.on { background: var(--berry); transform: scale(1.25); }
+/* slides centre when they all fit (auto margins), and scroll from the left edge when they do not */
+.story__s:first-child { margin-left: auto; }
+.story__s:last-child { margin-right: auto; }
 @media (min-width: 900px) {
-  .story__strip { justify-content: safe center; gap: 22px; }
+  .story__strip { gap: 22px; }
   .story__s { flex-basis: 260px; }
 }
 
