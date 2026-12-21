@@ -158,7 +158,7 @@
   function renderExtras() {
     var P = L()[0], vm = W.venues.tivoli.map;
     var gm = $('[data-getting-map]'); if (gm) { gm.href = vm; gm.lang = P; gm.innerHTML = T.directions[P]; }
-    var st = $('[data-story]'), pics = (W.story || []).slice(0, 4);
+    var st = $('[data-story]'), pics = (W.story || []).filter(function (p) { return p.src; }).slice(0, 4); /* no frames until real photos are set: the section stays hidden */
     if (st) {
       $('.story').hidden = !pics.length;
       if (!st.dataset.built) {
