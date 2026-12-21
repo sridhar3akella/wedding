@@ -189,8 +189,10 @@
   function two() { return L().length > 1; }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-ics]'); if (!b) return;
-    var all = b.dataset.ics === 'all', stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-    var evs = all ? myEvents() : W.events.filter(function (x) { return x.id === b.dataset.ics; });
+    var all = b.dataset.ics === 'all' || b.dataset.ics === 'rsvp', stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    /* 'rsvp' = after replying: only the events they said yes or maybe to */
+    var ans = b.dataset.ics === 'rsvp' ? (rg().rsvp && rg().rsvp.answers) || {} : null;
+    var evs = all ? myEvents().filter(function (x) { return !ans || ans[x.id] === 'yes' || ans[x.id] === 'maybe'; }) : W.events.filter(function (x) { return x.id === b.dataset.ics; });
     var vevent = function (ev) {
       var v = venueOf(ev), d = ev.date.replace(/-/g, '');
       var when = ev.time
@@ -278,6 +280,8 @@
     if (!on) return;
     var a = rg().rsvp.answers;
     $('[data-thanks]').innerHTML = tx(anyYes(a) ? 'thanks' : anyIs(a, 'maybe') ? 'thanksMaybe' : 'thanksNo');
+    $('[data-done-cal]').hidden = !(anyYes(a) || anyIs(a, 'maybe')); /* the calendar file is offered once they are coming (or might be) */
+    $('[data-done-cal]').innerHTML = '<button class="pill pill--gold" lang="' + L()[0] + '" type="button" data-ics="rsvp">' + CAL + T.calAll[L()[0]] + '</button>';
     if (animate && G && !reduce) {
       G.fromTo('.reply__done .seal', { scale: 2.6, rotate: -26, opacity: 0 }, { scale: 1, rotate: -8, opacity: 1, duration: .5, ease: 'power4.in',
         onComplete: function () {
