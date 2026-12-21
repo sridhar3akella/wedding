@@ -49,12 +49,20 @@
 html.is-day .countdown { display: none; }
 
 /* ---- #14 getting there: a fold-out under the venue's Directions link (no section of its own) ---- */
-.venue__how { margin: 10px auto 0; max-width: 320px; text-align: center; }
-.venue__how summary { display: inline-block; cursor: pointer; list-style: none; font: 400 13px/1.6 var(--text); color: inherit; opacity: .8; text-decoration: underline; text-underline-offset: 4px; }
+/* the closing area is always the dark night block, day or lamp mode, so these colours are fixed light ones, not theme variables */
+/* Directions is the main action, so it reads as a button; "How to get there" is the quiet second step */
+.venue__map { padding: 11px 20px; margin-top: 14px; border: 1px solid #e59abb; border-radius: 999px; font-weight: 600; font-size: 11px; color: #f0b3cd; background: rgba(229, 154, 187, .08); }
+.venue__map:lang(te), .venue__map:lang(hi) { font-size: 15px; }
+.venue__map::after { content: "→"; margin-left: 2px; letter-spacing: 0; }
+.venue__how { margin: 12px auto 0; max-width: 330px; text-align: center; }
+.venue__how summary { display: inline-flex; align-items: center; gap: 6px; padding: 4px 2px; cursor: pointer; list-style: none; font: 500 14px/1.4 var(--text); color: #f3e6da; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 .venue__how summary::-webkit-details-marker { display: none; }
-.venue__how[open] summary { opacity: 1; }
-.venue__how p { margin: 8px 0 0; font: 400 13.5px/1.5 var(--text); }
-.venue__how b { font-weight: 500; }
+.venue__how summary::after { content: "▾"; font-size: 11px; text-decoration: none; display: inline-block; transition: transform .3s; }
+.venue__how[open] summary::after { transform: rotate(180deg); }
+.venue__how p { margin: 10px 0 0; font: 400 15px/1.55 var(--text); color: #f3e6da; }
+.venue__how b { font-weight: 600; color: #f0b3cd; }
+.venue__how p > b:first-child { display: block; margin-bottom: 1px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; font-family: var(--label); }
+.venue__how p > b:first-child:lang(te), .venue__how p > b:first-child:lang(hi) { font: 600 15px/1.4 var(--text); letter-spacing: .02em; text-transform: none; }
 
 /* the Directions buttons carry lang on the link itself, so the script-size rule in .btn (descendants only) does not reach them */
 .today__go { text-decoration: none; text-align: center; }
