@@ -107,3 +107,6 @@
 @media (prefers-reduced-motion: reduce) { .pdock, .ptab, .pdock__pad { transition: none !important; } }
 
 .fin .sign + .stage { margin-top: clamp(70px, 16vw, 110px); }
+
+/* the tab stays out of sight until the RSVP section is behind the guest */
+.ptab.is-away { translate: -50px 0 !important; opacity: 0 !important; pointer-events: none; visibility: hidden; }
