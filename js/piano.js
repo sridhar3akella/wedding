@@ -43,7 +43,32 @@
       '</div>' +
       '<button type="button" class="piano__play"><span class="piano__tri" aria-hidden="true"></span></button>' +
     '</div>';
-  sign.insertAdjacentElement('afterend', box);
+  /* 2026-12-21 (Sridhar): the piano is a hidden tab on the left edge with a music icon. Pressed, a dock slides up from the
+     bottom and the page ends later by the same height, so the content is pushed up (and back down on hide). Same keys, same sound. */
+  var dock = document.createElement('div'), tab = document.createElement('button'), pad = document.createElement('div');
+  dock.className = 'pdock'; dock.id = 'pdock'; dock.setAttribute('aria-hidden', 'true'); dock.inert = true;
+  tab.type = 'button'; tab.className = 'ptab'; tab.setAttribute('aria-controls', 'pdock'); tab.setAttribute('aria-expanded', 'false');
+  tab.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.6" fill="currentColor"/><circle cx="16.5" cy="16" r="2.6" fill="currentColor"/></svg>';
+  pad.className = 'pdock__pad'; pad.setAttribute('aria-hidden', 'true');
+  dock.appendChild(box); document.body.appendChild(pad); document.body.appendChild(dock); document.body.appendChild(tab);
+  var isOpen = false, raf = 0;
+  function setH() { var h = dock.offsetHeight; document.documentElement.style.setProperty('--dock', h + 'px'); return h; }
+  function toggle(on) {
+    isOpen = on === undefined ? !isOpen : on;
+    var de = document.documentElement, atEnd = innerHeight + scrollY >= de.scrollHeight - 4;
+    setH();
+    document.body.classList.toggle('has-dock', isOpen);
+    tab.setAttribute('aria-expanded', String(isOpen)); dock.setAttribute('aria-hidden', String(!isOpen)); dock.inert = !isOpen;
+    tab.setAttribute('aria-label', isOpen ? 'Hide the piano' : 'Open the piano');
+    if (isOpen) box.classList.add('is-hint');
+    /* keep the page end glued to the bottom edge while it grows or shrinks, so it moves up and down with the dock */
+    cancelAnimationFrame(raf); var t0 = performance.now();
+    (function follow(t) { if (atEnd) scrollTo(0, de.scrollHeight - innerHeight); if (t - t0 < 700) raf = requestAnimationFrame(follow); })(t0);
+  }
+  tab.setAttribute('aria-label', 'Open the piano');
+  tab.addEventListener('click', function () { toggle(); });
+  addEventListener('resize', function () { if (isOpen) setH(); });
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && isOpen) toggle(false); });
   var keys = [].slice.call(box.querySelectorAll('.piano__key')), play = box.querySelector('.piano__play'), cap = box.querySelector('.piano__cap');
 
   function lang() { var l = document.documentElement.lang; return LABELS[l] ? l : 'en'; }
