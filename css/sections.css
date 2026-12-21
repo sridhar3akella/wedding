@@ -38,7 +38,7 @@
 .today__t { margin: 6px 0 0; font: 500 13px/1.5 var(--label); letter-spacing: .12em; text-transform: uppercase; color: var(--gold-d); }
 .today__t:lang(te), .today__t:lang(hi) { font: 400 16px/1.5 var(--text); letter-spacing: .02em; text-transform: none; }
 .today__w { margin: 4px 0 0; font: 400 15px/1.45 var(--text); color: var(--plum-2); }
-.today__go, .getting__go { display: flex; width: max-content; max-width: 100%; margin: 22px auto 0; }
+.today__go, .getting__go { display: block; width: max-content; max-width: 100%; margin: 22px auto 0; }
 @media (min-width: 900px) { .today__card, .getting__card { max-width: 460px; } }
 .today__how { display: block; margin: 14px auto 0; width: max-content; font: 400 14px/1.4 var(--text); color: var(--teal-d, #14516a); text-decoration: underline; text-underline-offset: 4px; }
 .getting__go svg, .today__go svg { width: 15px; height: 15px; margin-right: 8px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 1.6; }
@@ -58,5 +58,5 @@ html.is-day .countdown { display: none; }
 
 
 /* the Directions buttons carry lang on the link itself, so the script-size rule in .btn (descendants only) does not reach them */
-.today__go, .getting__go { text-decoration: none; justify-content: center; align-items: center; }
+.today__go, .getting__go { text-decoration: none; text-align: center; }
 .today__go:lang(te), .today__go:lang(hi), .getting__go:lang(te), .getting__go:lang(hi) { font: 400 17px/1 var(--text); letter-spacing: .02em; text-transform: none; }

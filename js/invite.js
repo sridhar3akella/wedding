@@ -157,7 +157,7 @@
   }
   function renderExtras() {
     var P = L()[0], vm = W.venues.tivoli.map;
-    var gm = $('[data-getting-map]'); if (gm) { gm.href = vm; gm.lang = P; gm.innerHTML = PIN + T.directions[P]; }
+    var gm = $('[data-getting-map]'); if (gm) { gm.href = vm; gm.lang = P; gm.innerHTML = T.directions[P]; }
     var st = $('[data-story]'), pics = (W.story || []).slice(0, 4);
     if (st) {
       $('.story').hidden = !pics.length;
@@ -184,7 +184,7 @@
       return '<div class="today__ev"><h3>' + tx(ev.id) + '</h3><p class="today__t" lang="' + P + '">' + (ev.time ? fmtTime(ev, P) : T.todayTbd[P]) + '</p>' +
         '<p class="today__w">' + each(function (l) { return v[l] || v.en; }) + '</p></div>';
     }).join('');
-    var m = $('[data-today-map]'); m.href = vm; m.lang = P; m.innerHTML = PIN + T.directions[P];
+    var m = $('[data-today-map]'); m.href = vm; m.lang = P; m.innerHTML = T.directions[P];
   }
   function two() { return L().length > 1; }
   document.addEventListener('click', function (e) {
