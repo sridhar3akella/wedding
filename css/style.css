@@ -1224,3 +1224,14 @@ body.is-open .hero__pin.is-framed { -webkit-mask-image: none; mask-image: none; 
 html.wait .land__card, html.wait .cover__tap { visibility: hidden; }
 @media (max-height: 640px) { .land__in { padding-top: 138px; } .land__names { font-size: clamp(54px, 17vw, 84px); } }
 @media (min-aspect-ratio: 1/1) { .land__names { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: .2em; width: 100%; font-size: clamp(70px, 8vw, 128px); } .land__n:first-of-type { justify-self: end; } .land__n:last-of-type { justify-self: start; } .land__rings { margin: 0; width: clamp(56px, 5vw, 84px); } .land__in { max-width: 1100px; } }
+/* 2026-12-21 (Sridhar: no dead space): on wide screens the block is larger and sits in the true middle of the free area under the card */
+@media (min-aspect-ratio: 1/1) {
+  .land__in { padding: clamp(120px, 15svh, 170px) 28px clamp(8px, 1.5svh, 20px); }
+  .land__names { font-size: clamp(84px, 10.5vw, 168px); }
+  .land__rings { width: clamp(64px, 6vw, 104px); }
+  .land__pre { font-size: 12.5px; }
+  .land__rule { width: min(340px, 30vw); margin: clamp(26px, 4.4svh, 46px) 0 clamp(20px, 3.4svh, 34px); }
+  .land__date { font-size: 14px; }
+  .cover .cover__open { margin-top: clamp(40px, 7svh, 72px); padding: 18px 56px; }
+  .cover .cover__tap { font-size: 13px; }
+}
