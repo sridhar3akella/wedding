@@ -492,6 +492,8 @@ body.is-open .cover { display: none; }
 .reply__thanks { margin: 0 0 14px; font: italic 400 clamp(24px, 6vw, 30px)/1.35 var(--display); color: var(--plum); }
 .reply__thanks .tx__p:lang(te), .reply__thanks .tx__p:lang(hi) { font-style: normal; font-size: .82em; }
 .reply__thanks .tx__s { margin-top: 8px; font: italic 400 17px/1.5 var(--text); color: var(--muted); }
+.reply__cal { margin: 14px 0 14px; text-align: center; }
+.reply__cal[hidden] { display: none; }
 .link { border: 0; background: none; padding: 6px; font: 500 11px/1 var(--label); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
 .link .tx__s { display: none; }
 

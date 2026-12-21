@@ -123,6 +123,15 @@ function measurePage(scope) {
       if (l) { const g = document.createRange(); g.selectNodeContents(l); const q = [...g.getClientRects()].filter(x => x.width > .5); o.push(['.venue__lead letters vs screen', (Math.min(...q.map(x => x.left)) + Math.max(...q.map(x => x.right))) / 2 - innerWidth / 2]); }
       if (m) o.push(['.venue__map vs screen', c(m)]);
       return o; })).forEach(([e, o]) => add(W, 'page', e, o));
+    /* the reply card after answering yes (2026-12-21): the seal, the thanks line and the 'save every date' calendar button on the card's centre */
+    await p.route(/script\.google\.com/, r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }));
+    await p.evaluate(() => { const f = document.querySelector('.reply form'); if (f.gname) f.gname.value = 'Test'; f.querySelectorAll('.rq').forEach(r => { r.querySelector('input[value="yes"]').checked = true; }); f.requestSubmit(); });
+    await p.waitForFunction(() => !document.querySelector('.reply__done').hidden, null, { timeout: 8000 }).catch(() => {});
+    await p.waitForTimeout(1500);
+    (await p.evaluate(() => { const o = [], c = e => { const r = e.getBoundingClientRect(); return r.left + r.width / 2 - (document.querySelector('.reply__done').getBoundingClientRect().left + document.querySelector('.reply__done').getBoundingClientRect().width / 2); };
+      const d = document.querySelector('.reply__done'); if (d.hidden) return [['reply done state never appeared', 999]];
+      const cal = document.querySelector('[data-done-cal] button'); if (!cal) return [['calendar button missing after a yes', 999]];
+      o.push(['.reply__cal button vs card', c(cal)]); o.push(['.reply__done .seal vs card', c(d.querySelector('.seal'))]); return o; })).forEach(([e, o]) => add(W, 'page', e, o));
     await ctx.close();
   };
   const queue = SIZES.slice(), jobs = Math.max(1, +process.env.ALIGN_JOBS || 4);
