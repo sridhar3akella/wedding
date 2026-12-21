@@ -1,0 +1,54 @@
+/* Colour and light (2026-12-21). Loaded last. Driven by js/theme.js. Owns: event colours, dawn-to-lamp warming, lamp-lit mode. */
+
+/* ---- #6 each event has its own colour: haldi turmeric, puja kumkum, sangeet jewel violet, the wedding keeps the berry-and-gold ---- */
+.tl__item[data-ev="haldi"]   { --ev: #c98a0a; --ev-g: 227, 161, 26; }
+.tl__item[data-ev="puja"]    { --ev: #a3161d; --ev-g: 214, 70, 60; }
+.tl__item[data-ev="sangeet"] { --ev: #6b3fa0; --ev-g: 140, 100, 200; }
+.tl__item[data-ev="wedding"] { --ev: var(--berry); --ev-g: 240, 138, 166; }
+.tl__item[data-ev] .tl__name { color: var(--ev); }
+.tl__item[data-ev]:not(.tl__item--star) .tl__time { color: var(--ev); }
+.tl__item[data-ev]:not(.tl__item--star) .tl__name .tx__s { color: var(--ev); opacity: .8; }
+.tl__item[data-ev]:not(.tl__item--star) .tl__vis { position: relative; }
+.tl__item[data-ev]:not(.tl__item--star) .tl__vis::before { content: ""; position: absolute; inset: -6% 4%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(var(--ev-g), .26), rgba(var(--ev-g), 0)); }
+.tl__item[data-ev]:not(.tl__item--star) .tl__dot.is-lit,
+.is-drawn .tl__item[data-ev]:not(.tl__item--star) .tl__dot { background: var(--ev); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5), 0 0 0 5px var(--ivory), 0 0 0 6px rgba(var(--ev-g), .5), 0 0 16px 4px rgba(var(--ev-g), .4); }
+.tl__item[data-ev]:not(.tl__item--star) .tl__pin { color: var(--ev); }
+
+/* ---- #7 the page warms from dawn to lamp-light as you scroll: a soft veil whose colour runs from pale dawn rose to lamp amber ---- */
+.warm { position: fixed; inset: 0; z-index: 3; pointer-events: none; mix-blend-mode: multiply; opacity: .2;
+  background: color-mix(in srgb, #ffd9e6 calc((1 - var(--warm, 0)) * 100%), #ffc46b); }
+@media (prefers-reduced-motion: reduce) { .warm { opacity: .12; } }
+body:not(.is-open) .warm { display: none; }
+
+/* ---- #8 lamp-lit mode after 7 pm: the same invitation by lamplight (deep aubergine, warm ivory ink, gold stays) ---- */
+html[data-lamp] {
+  --ivory: #1c1218; --paper: #281a22; --cream: #2a1d22;
+  --plum: #f2dfc9; --plum-2: #dcc3b0; --plum-s: rgba(242, 223, 201, .08);
+  --ink: #f6e9d8; --muted: #cdb8b4; --blush: #3a2430;
+  --berry: #e08ab0; --berry-d: #c46a93; --gold-d: #e3b878; --kumkum: #ff6a62; --turmeric: #f2c14e;
+  color-scheme: dark;
+}
+html[data-lamp] body { background: var(--ivory); }
+html[data-lamp] .tl__star { background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 148, 120, .16), transparent 70%), radial-gradient(ellipse 70% 50% at 50% 100%, rgba(240, 138, 166, .12), transparent 70%), #2a1b24; box-shadow: 0 30px 60px -34px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(227, 184, 120, .4); }
+html[data-lamp] .field input, html[data-lamp] .field textarea, html[data-lamp] .field select, html[data-lamp] .field--name input { background: #32212b; color: var(--ink); }
+html[data-lamp] .house { background: #241922; }
+html[data-lamp] .tl__item[data-ev="haldi"]   { --ev: #f2c14e; }
+html[data-lamp] .tl__item[data-ev="puja"]    { --ev: #ff7a70; }
+html[data-lamp] .tl__item[data-ev="sangeet"] { --ev: #b896f0; --ev-g: 184, 150, 240; }
+html[data-lamp] .tl__item[data-ev="wedding"] { --ev: #e08ab0; }
+html[data-lamp] .warm { mix-blend-mode: screen; opacity: calc(.05 + var(--warm, 0) * .09); background: radial-gradient(ellipse 90% 60% at 50% 100%, #ffb45a, transparent 75%); }
+html[data-lamp] img { filter: brightness(.92) contrast(1.02); }
+
+/* lamp: the cover keeps its day colours (berry leaves, paper card); the surfaces below are re-tinted */
+html[data-lamp] .cover, html[data-lamp] .land {
+  --ivory: #fbf6ee; --paper: #fffdf8; --plum: #5c4339; --ink: #2b1a27; --muted: #6f5b68; --berry: #8c2f5b; --gold-d: #9b5877;
+}
+html[data-lamp] .nudge { background: rgba(40, 26, 34, .94); }
+html[data-lamp] .nudge__q { color: var(--ink); }
+html[data-lamp] .lang, html[data-lamp] .lang.is-open { background: rgba(40, 26, 34, .92); color: var(--ink); }
+html[data-lamp] .pill { background: rgba(255, 255, 255, .08); color: var(--ink); }
+html[data-lamp] .pill--gold { background: linear-gradient(180deg, #3a2a30, #2c1f25); color: var(--plum); }
+html[data-lamp] .reply__card { background: radial-gradient(110% 80% at 50% 0%, #34222c, var(--paper) 70%); box-shadow: 0 30px 60px -44px #000, 0 0 0 1px rgba(227, 184, 120, .35); }
+html[data-lamp] .rq, html[data-lamp] .crew__card, html[data-lamp] .msg, html[data-lamp] .rq__opts span, html[data-lamp] .msg__to span { background-color: transparent; color: var(--ink); }
+html[data-lamp] .photos__card { background: radial-gradient(110% 80% at 50% 0%, #34222c, var(--paper) 70%); }
+html[data-lamp] .flip { background: rgba(40, 26, 34, .85); }
