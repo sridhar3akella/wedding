@@ -208,7 +208,7 @@
     if (!fontsReady) fontsReady = Promise.all([
       document.fonts.load('italic 400 60px Bodoni'), document.fonts.load('400 60px "Great Vibes"'), document.fonts.load('500 30px Jost'), document.fonts.load('italic 400 30px Fraunces'),
       document.fonts.load('60px "Telugu Display"', 'తెలుగు'), document.fonts.load('60px "Hindi Display"', 'हिन्दी'),
-      loadImg('together'), loadImg('groom'), loadImg('bride'), loadImg('rings', 'svg'), loadImg('kalyanam'), loadImg('us-sticker')
+      loadImg('together'), loadImg('groom'), loadImg('bride'), loadImg('kalash', 'svg'), loadImg('kalyanam'), loadImg('us-sticker')
     ]).catch(function () {});
     return fontsReady;
   }
@@ -259,7 +259,7 @@
     /* names: Sridhar & Manasa with a copperplate ampersand */
     ctx.save(); ctx.globalAlpha = a(1.6); var ry = 20 * (1 - a(1.6)), y = 1066 + ry;
     var NF = '400 124px Great Vibes'; ctx.font = NF; var w1 = ctx.measureText('Sridhar').width, w2 = ctx.measureText('Manasa').width;
-    var R = IMG.rings, rw = R ? 96 : 0, rh = R ? rw * R.height / R.width : 0, gap = 20, total = w1 + w2 + rw + gap * 2, x = 540 - total / 2;
+    var R = IMG.kalash, rw = R ? 96 : 0, rh = R ? rw * R.height / R.width : 0, gap = 20, total = w1 + w2 + rw + gap * 2, x = 540 - total / 2;
     ctx.fillStyle = C.plum; ctx.textAlign = 'left'; ctx.fillText('Sridhar', x, y);
     if (R) ctx.drawImage(R, x + w1 + gap, y - rh - 4, rw, rh); /* the gold rings, as on the engagement sign */
     ctx.fillText('Manasa', x + w1 + rw + gap * 2, y); ctx.restore();

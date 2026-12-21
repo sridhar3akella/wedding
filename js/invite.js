@@ -64,15 +64,15 @@
     names.classList.toggle('names--native', P !== 'en' && !two);
     names.innerHTML = (P === 'en' || two)
       ? '<span class="n" lang="en">' + chars('Sridhar') + '</span>' +
-        '<span class="amp" aria-hidden="true"><img class=\"rings\" src=\"assets/art/rings.svg\" alt=\"\" aria-hidden=\"true\"></span>' +
+        '<span class="amp" aria-hidden="true"><img class=\"rings\" src=\"assets/art/kalash.svg\" alt=\"\" aria-hidden=\"true\"></span>' +
         '<span class="n" lang="en">' + chars('Manasa') + '</span>' +
         /* 2026-12-15 (Sridhar): the names in the chosen script were wedged under each English name; now one quiet line under both */
         (two ? '<span class="nat nat--line" lang="' + P + '">' + T.groom[P] + '<span class="nat__sep" aria-hidden="true"></span>' + T.bride[P] + '</span>' : '')
-      : '<span class="n" lang="' + P + '">' + T.groom[P] + '</span><span class="amp" aria-hidden="true"><img class=\"rings\" src=\"assets/art/rings.svg\" alt=\"\" aria-hidden=\"true\"></span><span class="n" lang="' + P + '">' + T.bride[P] + '</span>';
-    $('[data-names-sm]').innerHTML = '<span class="tx"><span class="tx__p" lang="en">Sridhar <img class="rings" src="assets/art/rings.svg" alt="" aria-hidden="true"> Manasa</span></span>';
+      : '<span class="n" lang="' + P + '">' + T.groom[P] + '</span><span class="amp" aria-hidden="true"><img class=\"rings\" src=\"assets/art/kalash.svg\" alt=\"\" aria-hidden=\"true\"></span><span class="n" lang="' + P + '">' + T.bride[P] + '</span>';
+    $('[data-names-sm]').innerHTML = '<span class="tx"><span class="tx__p" lang="en">Sridhar <img class="rings" src="assets/art/kalash.svg" alt="" aria-hidden="true"> Manasa</span></span>';
     var sign = $('[data-sign]'), latin = P === 'en' || two;
     sign.lang = latin ? 'en' : P;
-    sign.innerHTML = latin ? 'Sridhar <img class="rings" src="assets/art/rings.svg" alt="" aria-hidden="true"> Manasa' : T.groom[P] + ' &amp; ' + T.bride[P];
+    sign.innerHTML = latin ? 'Sridhar <img class="rings" src="assets/art/kalash.svg" alt="" aria-hidden="true"> Manasa' : T.groom[P] + ' &amp; ' + T.bride[P];
     var tv = W.venues.tivoli, here = myEvents().filter(function (e) { return e.venue === 'tivoli'; });
     $$('[data-venue-bit]').forEach(function (n) { n.hidden = !here.length; });
     var vm = $('[data-venue-map]'); vm.href = tv.map; vm.lang = P; vm.innerHTML = PIN + T.directions[P];
@@ -164,7 +164,7 @@
         st.dataset.built = '1';
         st.innerHTML = pics.map(function (p) {
           return '<figure class="story__s">' + (p.src ? '<img src="' + esc(p.src) + '" alt="' + esc(p.alt || '') + '" loading="lazy" decoding="async">'
-            : '<div class="story__ph" role="img" aria-label="' + esc(p.alt || '') + '"><img class="rings" src="assets/art/rings.svg" alt="" aria-hidden="true"><p data-t="storySoon"></p></div>') + '</figure>';
+            : '<div class="story__ph" role="img" aria-label="' + esc(p.alt || '') + '"><img class="rings" src="assets/art/kalash.svg" alt="" aria-hidden="true"><p data-t="storySoon"></p></div>') + '</figure>';
         }).join('');
         $('[data-story-dots]').innerHTML = pics.map(function (_, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('');
         st.addEventListener('scroll', function () {
