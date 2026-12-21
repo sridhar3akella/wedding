@@ -22,6 +22,9 @@ window.WED = {
   /* guests add event photos here: swap this one URL (e.g. for a Google Photos shared album later). Empty = the card is hidden. */
   photos: 'https://drive.google.com/drive/folders/11xM8xSYfJVHdqwp6IFBXcC0Fvbf2yInp',
 
+  /* 2026-12-21 jackpot #12: the engagement strip. 3-4 photos only (no how-we-met, no proposal). src = path of a photo (portrait or square, ~1200px wide webp/jpg). Empty src = a quiet 'photo coming soon' frame. */
+  story: [{ src: '', alt: 'Sridhar and Manasa at their engagement' }, { src: '', alt: 'The exchange of rings' }, { src: '', alt: 'With family at the engagement' }, { src: '', alt: 'Manasa and Sridhar, engaged' }],
+
   muhurtham: '2027-02-21T00:00:00+05:30', /* countdown target; set the exact time once fixed */
 
   venues: {

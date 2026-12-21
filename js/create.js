@@ -15,6 +15,10 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function toast(msg) { var t = $('[data-toast]'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('show'); }, 2200); }
   function linkFor(g) { return BASE + '?g=' + g.id; }
+  /* guests who have a link-preview card (made by tools/make-previews.js, listed in s/index.json) get the preview link in their message: WhatsApp then shows their own picture */
+  var previews = [];
+  try { fetch(BASE + 's/index.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : []; }).then(function (a) { if (Array.isArray(a)) previews = a; }).catch(function () {}); } catch (e) {}
+  function shareLinkFor(g) { return previews.indexOf(g.id) > -1 ? BASE + 's/' + g.id + '.html' : linkFor(g); }
   function norm(g) {
     var o = {}; for (var k in g) o[k] = g[k];
     o.events = Array.isArray(g.events) ? g.events : String(g.events || '').split(',').filter(Boolean);
@@ -175,7 +179,7 @@
 
   /* the WhatsApp message, in the guest's languages */
   function message(g) {
-    var link = linkFor(g), nat = g.native || g.name, fam = g.family === true || g.family === 'yes', en = g.name + (fam ? ' & family' : '');
+    var link = shareLinkFor(g), nat = g.native || g.name, fam = g.family === true || g.family === 'yes', en = g.name + (fam ? ' & family' : '');
     var te = 'నమస్తే ' + nat + ' గారు 🙏\nమా పెళ్లికి మిమ్మల్ని ' + (fam ? 'కుటుంబంతో సహా ' : '') + 'పిలుస్తున్నాం, తప్పకుండా రండి! మీ శుభలేఖ ఇక్కడ:\n' + link;
     var hi = 'नमस्ते ' + nat + ' जी 🙏\nहमारी शादी में आप' + (fam ? ' परिवार के साथ' : '') + ' ज़रूर आइए! आपका न्योता यहाँ है:\n' + link;
     var enLong = 'Dear ' + en + ',\nWith the blessings of our elders, we would love for you to join us at our wedding in Hyderabad, 20–21 February 2027. Your invitation is here:\n' + link;
@@ -202,7 +206,7 @@
   function loadImg(name, ext) { return new Promise(function (res) { var i = new Image(); i.onload = function () { IMG[name] = i; res(); }; i.onerror = res; i.src = ART + name + '.' + (ext || 'webp'); }); }
   function ready() {
     if (!fontsReady) fontsReady = Promise.all([
-      document.fonts.load('italic 400 60px Bodoni'), document.fonts.load('400 60px Pinyon'), document.fonts.load('400 60px Signature'), document.fonts.load('500 30px Jost'), document.fonts.load('italic 400 30px Fraunces'),
+      document.fonts.load('italic 400 60px Bodoni'), document.fonts.load('400 60px "Great Vibes"'), document.fonts.load('500 30px Jost'), document.fonts.load('italic 400 30px Fraunces'),
       document.fonts.load('60px "Telugu Display"', 'తెలుగు'), document.fonts.load('60px "Hindi Display"', 'हिन्दी'),
       loadImg('together'), loadImg('groom'), loadImg('bride'), loadImg('rings', 'svg'), loadImg('kalyanam'), loadImg('us-sticker')
     ]).catch(function () {});
@@ -254,7 +258,7 @@
     }
     /* names: Sridhar & Manasa with a copperplate ampersand */
     ctx.save(); ctx.globalAlpha = a(1.6); var ry = 20 * (1 - a(1.6)), y = 1066 + ry;
-    var NF = '400 124px Signature, Pinyon'; ctx.font = NF; var w1 = ctx.measureText('Sridhar').width, w2 = ctx.measureText('Manasa').width;
+    var NF = '400 124px Great Vibes'; ctx.font = NF; var w1 = ctx.measureText('Sridhar').width, w2 = ctx.measureText('Manasa').width;
     var R = IMG.rings, rw = R ? 96 : 0, rh = R ? rw * R.height / R.width : 0, gap = 20, total = w1 + w2 + rw + gap * 2, x = 540 - total / 2;
     ctx.fillStyle = C.plum; ctx.textAlign = 'left'; ctx.fillText('Sridhar', x, y);
     if (R) ctx.drawImage(R, x + w1 + gap, y - rh - 4, rw, rh); /* the gold rings, as on the engagement sign */
@@ -303,7 +307,7 @@
       }
       ctx.save(); ctx.fillStyle = C.plum; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(126, 432, 260, 56, 28) : ctx.rect(126, 432, 260, 56); ctx.fill();
       ctx.fillStyle = C.goldL; ctx.textAlign = 'center'; ctx.font = 'italic 400 30px Bodoni'; ctx.fillText('Sridhar', 196, 470); ctx.fillText('Manasa', 318, 470);
-      ctx.font = '400 30px Pinyon'; ctx.fillText('&', 257, 472); ctx.restore();
+      ctx.font = '400 30px "Great Vibes"'; ctx.fillText('&', 257, 472); ctx.restore();
       return new Promise(function (res) { c.toBlob(function (b) { res(b && b.type === 'image/webp' ? b : null); }, 'image/webp', .92); })
         .then(function (b) { return b || new Promise(function (res) { c.toBlob(res, 'image/png'); }); });
     });
@@ -427,6 +431,9 @@
   $('[data-search]').addEventListener('input', renderRows);
   $('[data-group-filter]').addEventListener('change', renderRows);
   $$('[data-filter] input').forEach(function (r) { r.addEventListener('change', renderRows); });
+  $('[data-previews]').addEventListener('click', function () { /* the list the preview generator reads: node tools/make-previews.js guests.json */
+    copy(JSON.stringify(guests.map(function (g) { return { id: g.id, name: g.name, native: g.native || '', family: g.family === true || g.family === 'yes', lang: g.lang }; }), null, 1));
+    toast('Guest list copied. Save it as guests.json and run the preview tool.'); });
   $('[data-refresh]').addEventListener('click', function () { refresh().then(function () { toast('Up to date'); }); });
   $('[data-rows]').addEventListener('change', function (e) {
     var id = e.target.dataset.sent; if (!id) return;

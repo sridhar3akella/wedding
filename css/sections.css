@@ -1,0 +1,61 @@
+/* 2026-12-21 jackpot picks #12 (our engagement strip), #13 (wedding-day mode), #14 (getting there). One file, so other threads' CSS edits do not clash. */
+
+/* ---- shared ivory card, same family as the photo card ---- */
+.today__card { position: relative; max-width: 380px; margin: 0 auto; padding: 28px 24px 28px; text-align: center; border-radius: 6px;
+  background: radial-gradient(110% 80% at 50% 0%, #fff7ea, var(--paper) 70%); box-shadow: 0 30px 60px -44px rgba(43, 26, 39, .5), 0 0 0 1px rgba(176, 133, 58, .4); }
+.today__card::before { content: ""; position: absolute; inset: 7px; border: 1px solid rgba(176, 133, 58, .28); border-radius: 3px; pointer-events: none; }
+
+/* ---- #12 our engagement: a swipe strip ---- */
+.story { padding: 0 0 var(--sp); text-align: center; }
+.story[hidden] { display: none; }
+.story .h2 { font-size: clamp(36px, 8vw, 52px); padding: 0 16px; }
+.story__d { margin: 10px auto 18px; max-width: 30ch; padding: 0 16px; font: italic 400 16px/1.5 var(--text); color: var(--plum-2); }
+.story__strip { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  padding: 6px 16px 14px; overscroll-behavior-x: contain; }
+.story__strip::-webkit-scrollbar { display: none; }
+.story__strip:focus-visible { outline: 2px solid var(--berry-l); outline-offset: -2px; }
+.story__s { flex: 0 0 min(300px, 78vw); margin: 0; scroll-snap-align: center; aspect-ratio: 4 / 5; border-radius: 4px; overflow: hidden; background: var(--cream);
+  box-shadow: 0 22px 40px -26px rgba(43, 26, 39, .55), 0 0 0 6px var(--paper), 0 0 0 7px rgba(176, 133, 58, .45); }
+.story__s > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.story__ph { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  background: radial-gradient(90% 70% at 50% 35%, #fff7ea, var(--cream)); color: var(--plum-2); }
+.story__ph .rings { width: 64px; height: auto; opacity: .55; }
+.story__ph p { margin: 0; font: italic 400 15px/1.4 var(--text); }
+.story__dots { display: flex; justify-content: center; gap: 8px; margin-top: 4px; }
+.story__dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(176, 133, 58, .35); transition: background .3s, transform .3s; }
+.story__dots i.on { background: var(--berry); transform: scale(1.25); }
+/* slides centre when they all fit (auto margins), and scroll from the left edge when they do not */
+.story__s:first-child { margin-left: auto; }
+.story__s:last-child { margin-right: auto; }
+@media (min-width: 900px) {
+  .story__strip { gap: 22px; }
+  .story__s { flex-basis: 260px; }
+}
+
+/* ---- #13 wedding-day mode ---- */
+.today { padding: 18px 16px var(--sp); }
+.today[hidden] { display: none; }
+.today__h { margin: 8px 0 14px; font: italic 400 clamp(30px, 7vw, 40px)/1.15 var(--display); color: var(--plum); }
+.today__ev + .today__ev { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(176, 133, 58, .3); }
+.today__ev h3 { margin: 0; font: 400 24px/1.2 var(--display); color: var(--berry-d); }
+.today__t { margin: 6px 0 0; font: 500 13px/1.5 var(--label); letter-spacing: .12em; text-transform: uppercase; color: var(--gold-d); }
+.today__t:lang(te), .today__t:lang(hi) { font: 400 16px/1.5 var(--text); letter-spacing: .02em; text-transform: none; }
+.today__w { margin: 4px 0 0; font: 400 15px/1.45 var(--text); color: var(--plum-2); }
+.today__go { display: block; width: max-content; max-width: 100%; margin: 22px auto 0; }
+@media (min-width: 900px) { .today__card { max-width: 460px; } }
+.today__how { display: block; margin: 14px auto 0; width: max-content; font: 400 14px/1.4 var(--text); color: var(--teal-d, #14516a); text-decoration: underline; text-underline-offset: 4px; }
+.getting__go svg, .today__go svg { width: 15px; height: 15px; margin-right: 8px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+/* on the day the countdown has nothing left to say */
+html.is-day .countdown { display: none; }
+
+/* ---- #14 getting there: a fold-out under the venue's Directions link (no section of its own) ---- */
+.venue__how { margin: 10px auto 0; max-width: 320px; text-align: center; }
+.venue__how summary { display: inline-block; cursor: pointer; list-style: none; font: 400 13px/1.6 var(--text); color: inherit; opacity: .8; text-decoration: underline; text-underline-offset: 4px; }
+.venue__how summary::-webkit-details-marker { display: none; }
+.venue__how[open] summary { opacity: 1; }
+.venue__how p { margin: 8px 0 0; font: 400 13.5px/1.5 var(--text); }
+.venue__how b { font-weight: 500; }
+
+/* the Directions buttons carry lang on the link itself, so the script-size rule in .btn (descendants only) does not reach them */
+.today__go { text-decoration: none; text-align: center; }
+.today__go:lang(te), .today__go:lang(hi) { font: 400 17px/1 var(--text); letter-spacing: .02em; text-transform: none; }

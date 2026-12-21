@@ -76,7 +76,7 @@
     var tv = W.venues.tivoli, here = myEvents().filter(function (e) { return e.venue === 'tivoli'; });
     $$('[data-venue-bit]').forEach(function (n) { n.hidden = !here.length; });
     var vm = $('[data-venue-map]'); vm.href = tv.map; vm.lang = P; vm.innerHTML = PIN + T.directions[P];
-    renderQuote(); tickCount(); renderDays(); renderRsvp(); renderLang(); balanceSpacing();
+    renderQuote(); tickCount(); renderDays(); renderExtras(); renderRsvp(); renderLang(); balanceSpacing();
   }
 
   /* the poem that crawls over the film (T.quotes, picked by W.quote): its lines in the guest's script, and where it is from */
@@ -128,7 +128,7 @@
         '<p class="tl__date">' + each(function (l) { return fmtDate(date, l); }) + '</p><span class="tl__orn" aria-hidden="true"></span></div><div class="tl__evs">' +
         byDate[date].map(function (ev) {
           var v = venueOf(ev), many = myEvents().length > 1; /* one 'save every date' button instead of one per event */
-          if (ev.id === 'wedding') return '<div class="tl__item tl__item--star" data-rv><span class="tl__dot" aria-hidden="true"></span><div class="tl__star">' +
+          if (ev.id === 'wedding') return '<div class="tl__item tl__item--star" data-ev="' + ev.id + '" data-rv><span class="tl__dot" aria-hidden="true"></span><div class="tl__star">' +
             '<p class="tl__badge" lang="' + P + '">' + T.star[P] + '</p>' +
             '<div class="tl__vis"><img data-src="assets/art/v-wedding.webp" alt="" width="720" height="429"></div>' +
             '<h3 class="tl__name">' + tx(ev.id) + '</h3>' +
@@ -136,7 +136,7 @@
             '<p class="tl__where">' + (v.map ? '<a class="tl__loc" href="' + v.map + '" target="_blank" rel="noopener" aria-label="' + T.directions[P] + '">' : '') + each(function (l) { return v[l] || v.en; }) + (v.map ? '<span class="tl__pin">' + PIN + '</span></a>' : '') + '</p>' +
             '<p class="tl__desc" lang="' + P + '">' + (T.weddingD[P] || T.weddingD.en) + '</p>' +
             (many ? '' : '<div class="tl__acts">') + (many ? '' : '<button class="pill" lang="' + P + '" type="button" data-ics="wedding">' + CAL + T.calendar[P] + '</button></div>') + '</div></div>';
-          return '<div class="tl__item" data-rv>' +
+          return '<div class="tl__item" data-ev="' + ev.id + '" data-rv>' +
             '<div class="tl__vis"><img data-src="assets/art/v-' + ev.id + '.webp" alt="" width="720" height="' + ({ puja: 659, sangeet: 494, haldi: 472 }[ev.id] || 480) + '" onerror="this.outerHTML=\'<span class=&quot;tl__glyph&quot; lang=&quot;' + script + '&quot;>' + T[ev.id][script] + '</span>\'"></div>' +
             '<span class="tl__dot" aria-hidden="true"></span>' +
             '<div class="tl__txt"><h3 class="tl__name">' + tx(ev.id) + '</h3>' +
@@ -149,11 +149,52 @@
     railFx(); if (awake) wake();
     if (opened) bindReveals();
   }
+
+  /* ================================================================ 2026-12-21: engagement strip, wedding-day mode, getting there */
+  function istToday() { /* today's date in India, or ?day=YYYY-MM-DD to preview */
+    var q = /[?&]day=(\d{4}-\d{2}-\d{2})/.exec(location.search); if (q) return q[1];
+    return new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  }
+  function renderExtras() {
+    var P = L()[0], vm = W.venues.tivoli.map;
+    var st = $('[data-story]'), pics = (W.story || []).filter(function (p) { return p.src; }).slice(0, 4); /* no frames until real photos are set: the section stays hidden */
+    if (st) {
+      $('.story').hidden = !pics.length;
+      if (!st.dataset.built) {
+        st.dataset.built = '1';
+        st.innerHTML = pics.map(function (p) {
+          return '<figure class="story__s">' + (p.src ? '<img src="' + esc(p.src) + '" alt="' + esc(p.alt || '') + '" loading="lazy" decoding="async">'
+            : '<div class="story__ph" role="img" aria-label="' + esc(p.alt || '') + '"><img class="rings" src="assets/art/rings.svg" alt="" aria-hidden="true"><p data-t="storySoon"></p></div>') + '</figure>';
+        }).join('');
+        $('[data-story-dots]').innerHTML = pics.map(function (_, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('');
+        st.addEventListener('scroll', function () {
+          var i = Math.round(st.scrollLeft / (st.scrollWidth / pics.length));
+          $$('[data-story-dots] i').forEach(function (d, k) { d.classList.toggle('on', k === i); });
+        }, { passive: true });
+      }
+    }
+    var sec = $('[data-today]'), day = istToday(), evs = myEvents().filter(function (e) { return e.date === day; });
+    document.documentElement.classList.toggle('is-day', !!evs.length);
+    if (!sec) return;
+    sec.hidden = !evs.length; if (!evs.length) return;
+    $('[data-today-h]').innerHTML = tx(day === '2027-02-21' ? 'todayWed' : 'todayEve');
+    $('[data-today-evs]').innerHTML = evs.map(function (ev) {
+      var v = venueOf(ev);
+      return '<div class="today__ev"><h3>' + tx(ev.id) + '</h3><p class="today__t" lang="' + P + '">' + (ev.time ? fmtTime(ev, P) : T.todayTbd[P]) + '</p>' +
+        '<p class="today__w">' + each(function (l) { return v[l] || v.en; }) + '</p></div>';
+    }).join('');
+    var m = $('[data-today-map]'); m.href = vm; m.lang = P; m.innerHTML = T.directions[P];
+  }
   function two() { return L().length > 1; }
+  document.addEventListener('click', function (e) { /* the Today card's link opens the folded note */
+    var h = e.target.closest('[data-how]'); if (h) { var d = $('#how'); if (d) d.open = true; }
+  });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-ics]'); if (!b) return;
-    var all = b.dataset.ics === 'all', stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-    var evs = all ? myEvents() : W.events.filter(function (x) { return x.id === b.dataset.ics; });
+    var all = b.dataset.ics === 'all' || b.dataset.ics === 'rsvp', stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    /* 'rsvp' = after replying: only the events they said yes or maybe to */
+    var ans = b.dataset.ics === 'rsvp' ? (rg().rsvp && rg().rsvp.answers) || {} : null;
+    var evs = all ? myEvents().filter(function (x) { return !ans || ans[x.id] === 'yes' || ans[x.id] === 'maybe'; }) : W.events.filter(function (x) { return x.id === b.dataset.ics; });
     var vevent = function (ev) {
       var v = venueOf(ev), d = ev.date.replace(/-/g, '');
       var when = ev.time
@@ -241,6 +282,8 @@
     if (!on) return;
     var a = rg().rsvp.answers;
     $('[data-thanks]').innerHTML = tx(anyYes(a) ? 'thanks' : anyIs(a, 'maybe') ? 'thanksMaybe' : 'thanksNo');
+    $('[data-done-cal]').hidden = !(anyYes(a) || anyIs(a, 'maybe')); /* the calendar file is offered once they are coming (or might be) */
+    $('[data-done-cal]').innerHTML = '<button class="pill pill--gold" lang="' + L()[0] + '" type="button" data-ics="rsvp">' + CAL + T.calAll[L()[0]] + '</button>';
     if (animate && G && !reduce) {
       G.fromTo('.reply__done .seal', { scale: 2.6, rotate: -26, opacity: 0 }, { scale: 1, rotate: -8, opacity: 1, duration: .5, ease: 'power4.in',
         onComplete: function () {
@@ -535,7 +578,9 @@
       .fromTo('.names .amp',{opacity:0,scale:.6},{opacity:1,scale:1,duration:.9,ease:'back.out(1.6)'},.5)
       .fromTo('.names .nat',{opacity:0,y:8},{opacity:1,y:0,duration:.9,stagger:.1},.6)
       .add(function(){document.documentElement.classList.remove('hero-wait');},1) /* the words hold their own opacity now; the cue may pulse */
-      .fromTo(cue,{opacity:0},{opacity:.7,duration:1},1);
+      .fromTo(cue,{opacity:0},{opacity:.7,duration:1},1)
+      /* one gold shimmer across the names, once, after they have settled (2026-12-21) */
+      .to('.names .ch, .names--native .n',{color:'#f2c867',textShadow:'0 0 14px rgba(255,214,120,.85)',duration:.4,stagger:.09,yoyo:true,repeat:1,ease:'sine.inOut',clearProps:'color,textShadow'},1.7);
   }
   /* the rest of the page is wired up once the film has stopped, so the setup never costs the film a frame */
   var wired=false;
@@ -572,14 +617,16 @@
       ST.batch(items, { start: 'top 92%', once: true, onEnter: function (b) { G.to(b, { opacity: 1, y: 0, duration: 1.1, stagger: .08, ease: 'expo.out', overwrite: true }); } });
     }
     if (revealsBound) return; revealsBound = true;
-    G.from('.together__frame', { opacity: 0, y: 40, scale: .96, duration: 1.4, ease: 'power3.out', scrollTrigger: { trigger: '.together', start: 'top 85%' } });
-    G.from('.flip', { opacity: 0, y: 10, duration: .8, delay: .4, scrollTrigger: { trigger: '.together', start: 'top 85%' } });
-    $$('.letter > *').forEach(function (n) { G.from(n, { opacity: 0, y: 22, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: n, start: 'top 92%' } }); });
-    G.from('.wreath', { opacity: 0, scale: .92, duration: 1.3, ease: 'power3.out', scrollTrigger: { trigger: '.countdown', start: 'top 85%' } });
-    G.from('.cd > div', { opacity: 0, y: 16, duration: .9, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: '.cd', start: 'top 90%' } });
-    G.from('.venue > *', { opacity: 0, y: 12, duration: 1, stagger: .12, ease: 'power3.out', scrollTrigger: { trigger: '.venue', start: 'top 95%' } });
-    G.from('.reply__card', { opacity: 0, y: 40, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '.reply', start: 'top 88%' } });
-    ['.days > .h2', '.presence', '.love', '.sign'].forEach(function (s) { G.from(s, { opacity: 0, y: 20, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: s, start: 'top 92%' } }); });
+    /* one reveal style for all text and pictures: rise 24px and fade in over 1.1s, expo-out (2026-12-21) */
+    function rise(t, trig, start, stag) { G.from(t, { opacity: 0, y: 24, duration: 1.1, stagger: stag || 0, ease: 'expo.out', scrollTrigger: { trigger: trig, start: start || 'top 92%' } }); }
+    rise('.together__frame', '.together', 'top 85%');
+    rise('.flip', '.together', 'top 85%');
+    $$('.letter > *').forEach(function (n) { rise(n, n); });
+    rise('.wreath', '.countdown', 'top 85%');
+    rise('.cd > div', '.cd', 'top 90%', .08);
+    rise('.venue > *', '.venue', 'top 95%', .08);
+    rise('.reply__card', '.reply', 'top 88%');
+    ['.days > .h2', '.presence', '.love', '.sign'].forEach(function (x) { rise(x, x); });
   }
 
   /* ================================================================ language: a quiet glyph that opens into three languages */
