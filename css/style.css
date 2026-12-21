@@ -1244,3 +1244,22 @@ html.wait .land__card, html.wait .cover__tap { visibility: hidden; }
 /* 2026-12-21 (Sridhar's picks #9, #11): Telugu and Hindi names in a classic book hand (Tiro Telugu), not the carved display face; Latin stays on the three typefaces: Bodoni (words), Jost (labels), Great Vibes (names). Digits come from the shipped Cormorant file, figures only. */
 .names .nat, .names--native .n, .hero .names .nat--line, .land__n:lang(te), .land__n:lang(hi) { font-family: "Telugu Text", "Hindi Text", "Bodoni", serif; }
 .names--native .n { font-size: clamp(56px, min(15.4vw, 11svh), 120px); } /* Tiro runs smaller than the old face */
+
+/* 2026-12-21 (Sridhar: "I just meant a landing-page-esque invite, better"): the landing's own words over the curtain frame, one refined block under the stage:
+   families line, the names on one row with the rings, the date, Enter. Supersedes the welcome/greeting lines (removed). */
+.land__in { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+.land__pre { margin: 0; font: 500 9.5px/1.4 var(--label); letter-spacing: .24em; text-transform: uppercase; color: #e6cf9c; padding-left: .24em; }
+.land__pre :lang(te), .land__pre :lang(hi) { font: 400 13px/1.4 var(--text); letter-spacing: .03em; text-transform: none; padding-left: 0; }
+.land .land__names { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: .12em; width: 100%; margin: 6px 0 0; font: 400 clamp(40px, 11.2vw, 56px)/1.05 var(--sig); text-shadow: 0 2px 16px rgba(0, 0, 0, .55); }
+.land .land__n:first-of-type { justify-self: end; } .land .land__n:last-of-type { justify-self: start; }
+.land .land__rings { width: clamp(30px, 8.4vw, 38px); margin: 0; }
+.land .land__date { margin-top: 4px; font-size: 10.5px; letter-spacing: .2em; }
+.cover .cover__open { margin-top: 14px; padding: 13px 42px; }
+@media (min-aspect-ratio: 1/1) {
+  .land__in { max-width: 760px; padding-bottom: clamp(24px, 5svh, 56px); }
+  .land__pre { font-size: 11.5px; }
+  .land .land__names { font-size: clamp(64px, 6.4vw, 96px); margin-top: 10px; column-gap: .16em; }
+  .land .land__rings { width: clamp(44px, 4vw, 62px); }
+  .land .land__date { font-size: 13px; margin-top: 8px; }
+  .cover .cover__open { margin-top: 24px; padding: 16px 52px; }
+}
