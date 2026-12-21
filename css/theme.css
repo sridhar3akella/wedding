@@ -52,3 +52,8 @@ html[data-lamp] .reply__card { background: radial-gradient(110% 80% at 50% 0%, #
 html[data-lamp] .rq, html[data-lamp] .crew__card, html[data-lamp] .msg, html[data-lamp] .rq__opts span, html[data-lamp] .msg__to span { background-color: transparent; color: var(--ink); }
 html[data-lamp] .photos__card { background: radial-gradient(110% 80% at 50% 0%, #56394a, var(--paper) 70%); }
 html[data-lamp] .flip { background: rgba(70, 48, 58, .88); }
+
+/* lamp: cards that carry their own cream wash (Getting there, Today, engagement frames) get a flat warm plum surface with a soft lamp glow at the top */
+html[data-lamp] .today__card, html[data-lamp] .getting__card { background: radial-gradient(110% 70% at 50% 0%, #5b3d4c, #4a323d 75%); box-shadow: 0 30px 60px -44px #000, 0 0 0 1px rgba(227, 184, 120, .35); }
+html[data-lamp] .story__ph { background: radial-gradient(90% 70% at 50% 35%, #5b3d4c, #46303a); color: var(--plum-2); }
+html[data-lamp] .getting__ic { background: rgba(227, 184, 120, .14); }
