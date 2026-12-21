@@ -76,7 +76,7 @@
     var tv = W.venues.tivoli, here = myEvents().filter(function (e) { return e.venue === 'tivoli'; });
     $$('[data-venue-bit]').forEach(function (n) { n.hidden = !here.length; });
     var vm = $('[data-venue-map]'); vm.href = tv.map; vm.lang = P; vm.innerHTML = PIN + T.directions[P];
-    renderQuote(); tickCount(); renderDays(); renderRsvp(); renderLang(); balanceSpacing();
+    renderQuote(); tickCount(); renderDays(); renderExtras(); renderRsvp(); renderLang(); balanceSpacing();
   }
 
   /* the poem that crawls over the film (T.quotes, picked by W.quote): its lines in the guest's script, and where it is from */
@@ -148,6 +148,43 @@
     }).join('') + (myEvents().length > 1 ? '<div class="tl__all" data-rv><button class="pill pill--gold" lang="' + P + '" type="button" data-ics="all">' + CAL + T.calAll[P] + '</button></div>' : '');
     railFx(); if (awake) wake();
     if (opened) bindReveals();
+  }
+
+  /* ================================================================ 2026-12-21: engagement strip, wedding-day mode, getting there */
+  function istToday() { /* today's date in India, or ?day=YYYY-MM-DD to preview */
+    var q = /[?&]day=(\d{4}-\d{2}-\d{2})/.exec(location.search); if (q) return q[1];
+    return new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  }
+  function renderExtras() {
+    var P = L()[0], vm = W.venues.tivoli.map;
+    var gm = $('[data-getting-map]'); if (gm) { gm.href = vm; gm.lang = P; gm.innerHTML = PIN + T.directions[P]; }
+    var st = $('[data-story]'), pics = (W.story || []).slice(0, 4);
+    if (st) {
+      $('.story').hidden = !pics.length;
+      if (!st.dataset.built) {
+        st.dataset.built = '1';
+        st.innerHTML = pics.map(function (p) {
+          return '<figure class="story__s">' + (p.src ? '<img src="' + esc(p.src) + '" alt="' + esc(p.alt || '') + '" loading="lazy" decoding="async">'
+            : '<div class="story__ph" role="img" aria-label="' + esc(p.alt || '') + '"><img class="rings" src="assets/art/rings.svg" alt="" aria-hidden="true"><p data-t="storySoon"></p></div>') + '</figure>';
+        }).join('');
+        $('[data-story-dots]').innerHTML = pics.map(function (_, i) { return '<i' + (i ? '' : ' class="on"') + '></i>'; }).join('');
+        st.addEventListener('scroll', function () {
+          var i = Math.round(st.scrollLeft / (st.scrollWidth / pics.length));
+          $$('[data-story-dots] i').forEach(function (d, k) { d.classList.toggle('on', k === i); });
+        }, { passive: true });
+      }
+    }
+    var sec = $('[data-today]'), day = istToday(), evs = myEvents().filter(function (e) { return e.date === day; });
+    document.documentElement.classList.toggle('is-day', !!evs.length);
+    if (!sec) return;
+    sec.hidden = !evs.length; if (!evs.length) return;
+    $('[data-today-h]').innerHTML = tx(day === '2027-02-21' ? 'todayWed' : 'todayEve');
+    $('[data-today-evs]').innerHTML = evs.map(function (ev) {
+      var v = venueOf(ev);
+      return '<div class="today__ev"><h3>' + tx(ev.id) + '</h3><p class="today__t" lang="' + P + '">' + (ev.time ? fmtTime(ev, P) : T.todayTbd[P]) + '</p>' +
+        '<p class="today__w">' + each(function (l) { return v[l] || v.en; }) + '</p></div>';
+    }).join('');
+    var m = $('[data-today-map]'); m.href = vm; m.lang = P; m.innerHTML = PIN + T.directions[P];
   }
   function two() { return L().length > 1; }
   document.addEventListener('click', function (e) {
