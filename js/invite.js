@@ -128,7 +128,7 @@
         '<p class="tl__date">' + each(function (l) { return fmtDate(date, l); }) + '</p><span class="tl__orn" aria-hidden="true"></span></div><div class="tl__evs">' +
         byDate[date].map(function (ev) {
           var v = venueOf(ev), many = myEvents().length > 1; /* one 'save every date' button instead of one per event */
-          if (ev.id === 'wedding') return '<div class="tl__item tl__item--star" data-rv><span class="tl__dot" aria-hidden="true"></span><div class="tl__star">' +
+          if (ev.id === 'wedding') return '<div class="tl__item tl__item--star" data-ev="' + ev.id + '" data-rv><span class="tl__dot" aria-hidden="true"></span><div class="tl__star">' +
             '<p class="tl__badge" lang="' + P + '">' + T.star[P] + '</p>' +
             '<div class="tl__vis"><img data-src="assets/art/v-wedding.webp" alt="" width="720" height="429"></div>' +
             '<h3 class="tl__name">' + tx(ev.id) + '</h3>' +
@@ -136,7 +136,7 @@
             '<p class="tl__where">' + (v.map ? '<a class="tl__loc" href="' + v.map + '" target="_blank" rel="noopener" aria-label="' + T.directions[P] + '">' : '') + each(function (l) { return v[l] || v.en; }) + (v.map ? '<span class="tl__pin">' + PIN + '</span></a>' : '') + '</p>' +
             '<p class="tl__desc" lang="' + P + '">' + (T.weddingD[P] || T.weddingD.en) + '</p>' +
             (many ? '' : '<div class="tl__acts">') + (many ? '' : '<button class="pill" lang="' + P + '" type="button" data-ics="wedding">' + CAL + T.calendar[P] + '</button></div>') + '</div></div>';
-          return '<div class="tl__item" data-rv>' +
+          return '<div class="tl__item" data-ev="' + ev.id + '" data-rv>' +
             '<div class="tl__vis"><img data-src="assets/art/v-' + ev.id + '.webp" alt="" width="720" height="' + ({ puja: 659, sangeet: 494, haldi: 472 }[ev.id] || 480) + '" onerror="this.outerHTML=\'<span class=&quot;tl__glyph&quot; lang=&quot;' + script + '&quot;>' + T[ev.id][script] + '</span>\'"></div>' +
             '<span class="tl__dot" aria-hidden="true"></span>' +
             '<div class="tl__txt"><h3 class="tl__name">' + tx(ev.id) + '</h3>' +
