@@ -48,14 +48,13 @@
 /* on the day the countdown has nothing left to say */
 html.is-day .countdown { display: none; }
 
-/* ---- #14 getting there: a quiet note, not a card ---- */
-.getting { padding: 0 24px calc(var(--sp) * .6); }
-.getting__box { max-width: 340px; margin: 0 auto; text-align: center; }
-.getting__box .eyebrow { margin-bottom: 8px; }
-.getting__line { margin: 0 0 6px; font: 400 14px/1.5 var(--text); color: var(--plum); }
-.getting__line b { font-weight: 500; color: var(--berry-d); }
-.getting__go { display: inline-block; margin-top: 4px; font: 500 12px/1.6 var(--label); letter-spacing: .2em; text-transform: uppercase; color: var(--teal-d, #14516a); text-decoration: underline; text-underline-offset: 4px; }
-.getting__go:lang(te), .getting__go:lang(hi) { font: 400 15px/1.6 var(--text); letter-spacing: .02em; text-transform: none; }
+/* ---- #14 getting there: a fold-out under the venue's Directions link (no section of its own) ---- */
+.venue__how { margin: 10px auto 0; max-width: 320px; text-align: center; }
+.venue__how summary { display: inline-block; cursor: pointer; list-style: none; font: 400 13px/1.6 var(--text); color: inherit; opacity: .8; text-decoration: underline; text-underline-offset: 4px; }
+.venue__how summary::-webkit-details-marker { display: none; }
+.venue__how[open] summary { opacity: 1; }
+.venue__how p { margin: 8px 0 0; font: 400 13.5px/1.5 var(--text); }
+.venue__how b { font-weight: 500; }
 
 /* the Directions buttons carry lang on the link itself, so the script-size rule in .btn (descendants only) does not reach them */
 .today__go { text-decoration: none; text-align: center; }

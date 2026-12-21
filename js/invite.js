@@ -157,7 +157,6 @@
   }
   function renderExtras() {
     var P = L()[0], vm = W.venues.tivoli.map;
-    var gm = $('[data-getting-map]'); if (gm) { gm.href = vm; gm.lang = P; gm.innerHTML = T.directions[P] + ' →'; }
     var st = $('[data-story]'), pics = (W.story || []).filter(function (p) { return p.src; }).slice(0, 4); /* no frames until real photos are set: the section stays hidden */
     if (st) {
       $('.story').hidden = !pics.length;
@@ -187,6 +186,9 @@
     var m = $('[data-today-map]'); m.href = vm; m.lang = P; m.innerHTML = T.directions[P];
   }
   function two() { return L().length > 1; }
+  document.addEventListener('click', function (e) { /* the Today card's link opens the folded note */
+    var h = e.target.closest('[data-how]'); if (h) { var d = $('#how'); if (d) d.open = true; }
+  });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-ics]'); if (!b) return;
     var all = b.dataset.ics === 'all' || b.dataset.ics === 'rsvp', stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';

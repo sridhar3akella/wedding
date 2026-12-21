@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="css/style.css?v=2612211200">
   <link rel="stylesheet" href="css/piano.css?v=2612211400">
   <link rel="stylesheet" href="css/theme.css?v=2612211200">
-  <link rel="stylesheet" href="css/sections.css?v=2612211610">
+  <link rel="stylesheet" href="css/sections.css?v=2612211700">
 </head>
 <body class="is-closed">
 
@@ -74,7 +74,7 @@
         <h2 class="today__h" data-today-h></h2>
         <div class="today__evs" data-today-evs></div>
         <a class="btn today__go" data-today-map target="_blank" rel="noopener"></a>
-        <a class="today__how" href="#getting" data-t="todayHow"></a>
+        <a class="today__how" href="#how" data-how data-t="todayHow"></a>
       </div>
     </section>
 
@@ -131,16 +131,6 @@
     <section class="days" aria-labelledby="ev-h">
       <h2 class="h2" id="ev-h" data-t="joinUs"></h2>
       <div class="tl" data-days-list></div>
-    </section>
-
-    <!-- ================= getting there (jackpot #14): metro first, no hotels ================= -->
-    <section class="getting" id="getting" aria-labelledby="gt-h">
-      <div class="getting__box">
-        <h2 class="eyebrow" id="gt-h" data-t="gettingH"></h2>
-        <p class="getting__line"><b data-t="metroH"></b> <span data-t="metroD"></span></p>
-        <p class="getting__line"><b data-t="roadH"></b> <span data-t="roadD"></span></p>
-        <a class="getting__go" data-getting-map target="_blank" rel="noopener"></a>
-      </div>
     </section>
 
     <!-- ================= kindly reply ================= -->
@@ -206,6 +196,12 @@
       <div class="venue" data-venue-bit>
         <p class="venue__lead" data-t="venueLead"></p>
         <a class="venue__map" data-venue-map target="_blank" rel="noopener"></a>
+        <!-- 2026-12-21 (Sridhar: Getting there should be a tucked-away utility): the metro and cab note folds under the map link -->
+        <details class="venue__how" id="how">
+          <summary data-t="todayHow"></summary>
+          <p><b data-t="metroH"></b> <span data-t="metroD"></span></p>
+          <p><b data-t="roadH"></b> <span data-t="roadD"></span></p>
+        </details>
       </div>
     </footer>
     <!-- ================= share your photos: the very last thing on the page (link lives in js/config.js: WED.photos) ================= -->
