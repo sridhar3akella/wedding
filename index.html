@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="css/piano.css?v=2612211400">
   <link rel="stylesheet" href="css/theme.css?v=2612220700">
   <link rel="stylesheet" href="css/sections.css?v=2612222100">
+  <link rel="stylesheet" href="css/keep.css?v=2612222130">
 </head>
 <body class="is-closed">
 
@@ -200,14 +201,36 @@
         </details>
       </div>
     </footer>
-    <!-- ================= share your photos: the very last thing on the page (link lives in js/config.js: WED.photos) ================= -->
-    <section class="photos" id="photos" aria-labelledby="ph-h">
-      <div class="photos__card">
-        <span class="photos__ico" aria-hidden="true">
-          <svg viewBox="0 0 48 48"><path d="M8 17h8l3-4h10l3 4h8a2 2 0 0 1 2 2v17a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V19a2 2 0 0 1 2-2z"/><circle cx="24" cy="26.5" r="7"/><path class="heart" d="M24 30.2c-3-1.9-4.4-3.2-4.4-4.8 0-1.2.9-2 2-2 .9 0 1.7.5 2.4 1.4.7-.9 1.5-1.4 2.4-1.4 1.1 0 2 .8 2 2 0 1.6-1.4 2.9-4.4 4.8z"/></svg>
-        </span>
-        <h2 class="photos__h" id="ph-h" data-t="photosH"></h2>
-        <a class="btn photos__btn" data-photos-link target="_blank" rel="noopener"><span data-t="photosBtn"></span></a>
+    <!-- ================= registry and photos: the very last thing on the page, one card at a time with a slider between them.
+         Links and which card comes first: js/config.js (WED.registry, WED.photos, WED.keepFirst) ================= -->
+    <section class="photos" id="photos" aria-label="Registry and photos">
+      <div class="keep__switch" role="tablist" data-keep-switch>
+        <span class="keep__thumb" aria-hidden="true"></span>
+        <button type="button" role="tab" id="tab-registry" aria-controls="keep-registry" aria-selected="true" data-keep-tab="registry"><span data-t="tabRegistry"></span></button>
+        <button type="button" role="tab" id="tab-photos" aria-controls="keep-photos" aria-selected="false" data-keep-tab="photos"><span data-t="tabPhotos"></span></button>
+      </div>
+      <div class="keep" data-keep>
+        <div class="keep__p is-on" id="keep-registry" role="tabpanel" aria-labelledby="tab-registry" data-keep-panel="registry">
+          <div class="photos__card">
+            <span class="photos__ico" aria-hidden="true">
+              <svg viewBox="0 0 48 48"><path d="M9 21h30v17a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2zM6 14h36v7H6zM24 14v26"/><path d="M24 14c-2-6-11-8-11-3 0 3 6 3 11 3zm0 0c2-6 11-8 11-3 0 3-6 3-11 3z"/></svg>
+            </span>
+            <h2 class="photos__h" data-t="registryH"></h2>
+            <p class="photos__sub" data-t="registrySub"></p>
+            <a class="btn photos__btn" data-registry-link target="_blank" rel="noopener" hidden><span data-t="registryBtn"></span></a>
+            <p class="photos__soon" data-registry-soon><span data-t="registrySoon"></span></p>
+          </div>
+        </div>
+        <div class="keep__p" id="keep-photos" role="tabpanel" aria-labelledby="tab-photos" data-keep-panel="photos">
+          <div class="photos__card">
+            <span class="photos__ico" aria-hidden="true">
+              <svg viewBox="0 0 48 48"><path d="M8 17h8l3-4h10l3 4h8a2 2 0 0 1 2 2v17a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V19a2 2 0 0 1 2-2z"/><circle cx="24" cy="26.5" r="7"/><path class="heart" d="M24 30.2c-3-1.9-4.4-3.2-4.4-4.8 0-1.2.9-2 2-2 .9 0 1.7.5 2.4 1.4.7-.9 1.5-1.4 2.4-1.4 1.1 0 2 .8 2 2 0 1.6-1.4 2.9-4.4 4.8z"/></svg>
+            </span>
+            <h2 class="photos__h" data-t="photosH"></h2>
+            <p class="photos__sub" data-t="photosLine"></p>
+            <a class="btn photos__btn" data-photos-link target="_blank" rel="noopener"><span data-t="photosBtn"></span></a>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -222,11 +245,11 @@
   <a class="nudge" href="#rsvp" aria-label="Reply to the invitation"><span class="nudge__q" data-nudge-q></span><span class="nudge__go" data-nudge-go></span></a>
 
   <script src="js/theme.js?v=2612211200"></script>
-  <script src="js/config.js?v=2612161400"></script>
-  <script src="js/i18n.js?v=2612161400"></script>
+  <script src="js/config.js?v=2612222130"></script>
+  <script src="js/i18n.js?v=2612222130"></script>
   <script src="js/vendor/gsap.min.js?v=2612090300" defer></script>
   <script src="js/vendor/ScrollTrigger.min.js?v=2612090300" defer></script>
-  <script src="js/invite.js?v=2612222100" defer></script>
+  <script src="js/invite.js?v=2612222130" defer></script>
   <script src="js/piano.js?v=2612211400" defer></script>
 </body>
 </html>

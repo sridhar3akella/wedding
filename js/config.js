@@ -19,7 +19,13 @@ window.WED = {
   quote: 0,
   seqWalk: true, /* phones: the walk is a canvas frame sequence; false = the old paused-video seek path */ /* the verse written on the ivory after the film: 0 Mangalyam (the sacred thread), 1 Rigveda (one heart), 2 Saptapadi (seven steps) */
 
-  /* guests add event photos here: swap this one URL (e.g. for a Google Photos shared album later). Empty = the card is hidden. */
+  /* 2026-12-22: the wedding registry. Paste the Amazon registry link between the quotes and the "View our registry" button appears. Empty = the card says it is coming soon, with no button. */
+  registry: '',
+
+  /* which card the last section opens on: 'registry' for now (nobody has photos yet), 'photos' once the celebrations start. It also moves that card to the left of the slider. */
+  keepFirst: 'registry',
+
+  /* guests add event photos here: swap this one URL (e.g. for a Google Photos shared album later). Empty = the Photos card and the slider are hidden. */
   photos: 'https://drive.google.com/drive/folders/11xM8xSYfJVHdqwp6IFBXcC0Fvbf2yInp',
 
   /* 2026-12-21 jackpot #12: the engagement strip. 3-4 photos only (no how-we-met, no proposal). src = path of a photo (portrait or square, ~1200px wide webp/jpg). Empty src = a quiet 'photo coming soon' frame. */

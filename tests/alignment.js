@@ -115,6 +115,14 @@ function measurePage(scope) {
     (await p.evaluate(() => { const c = document.querySelector('.piano__row'); if (!c) return []; const r = c.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(document.querySelector('.piano__cap')); const q = [...g.getClientRects()].filter(x => x.width > .5);
       const ls = parseFloat(getComputedStyle(document.querySelector('.piano__cap')).letterSpacing) || 0;
       return [['.piano__row vs screen', r.left + r.width / 2 - innerWidth / 2], ['.piano header letters vs screen', (Math.min(...q.map(x => x.left)) + Math.max(...q.map(x => x.right)) - ls) / 2 - innerWidth / 2]]; })).forEach(([e, o]) => add(W, 'page', e, o));
+    /* registry and photos (2026-12-22): the slider on the screen centre, its thumb under the chosen name, and the card in view on the screen centre, before and after sliding */
+    for (const tab of [1, 0]) {
+      (await p.evaluate(() => { const c = e => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }, C = innerWidth / 2;
+        const sw = document.querySelector('.keep__switch'), sel = sw.querySelector('[aria-selected="true"]');
+        return [['.keep__switch vs screen', c(sw) - C], ['.keep__thumb vs chosen name', c(sw.querySelector('.keep__thumb')) - c(sel)], ['card in view vs screen', c(document.querySelector('.keep__p.is-on .photos__card')) - C]]; })).forEach(([e, o]) => add(W, 'page', e, o));
+      await p.evaluate(i => document.querySelectorAll('[data-keep-tab]')[i].click(), tab);
+      await p.waitForTimeout(900);
+    }
     /* the venue note at the close (2026-12-16): the little arch (phones), the line and the directions link on the screen centre */
     (await p.evaluate(() => { const o = [], c = e => { const r = e.getBoundingClientRect(); return r.left + r.width / 2 - innerWidth / 2; };
       const a = document.querySelector('.fig--venue'), n = document.querySelector('.venue'); if (!n || n.hidden) return o;

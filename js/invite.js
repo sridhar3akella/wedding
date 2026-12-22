@@ -50,11 +50,45 @@
   function nameVars() { return { en: { name: nameIn('en') }, te: { name: nameIn('te') }, hi: { name: nameIn('hi') } }; }
   function chars(s) { return s.split('').map(function (c) { return '<span class="ch">' + esc(c) + '</span>'; }).join(''); }
 
+  /* 2026-12-22: the last section: Registry and Photos, one card at a time. The slider follows the finger (swipe the card) or a tap on either name. */
+  var keepAt = 0;
+  function keepLinks() {
+    var w = window.WED || {}, reg = $('[data-registry-link]'), pic = $('[data-photos-link]');
+    if (w.registry) reg.href = w.registry;
+    reg.hidden = !w.registry; $('[data-registry-soon]').hidden = !!w.registry;
+    if (w.photos) pic.href = w.photos;
+  }
+  (function keepsake() {
+    var w = window.WED || {}, box = $('[data-keep]'), sw = $('[data-keep-switch]');
+    if (!w.photos) { sw.hidden = true; $('[data-keep-panel="photos"]').hidden = true; return; }
+    if (w.keepFirst === 'photos') { sw.insertBefore($('[data-keep-tab="photos"]'), $('[data-keep-tab="registry"]')); box.insertBefore($('[data-keep-panel="photos"]'), $('[data-keep-panel="registry"]')); }
+    var tabs = $$('[data-keep-tab]'), panels = $$('[data-keep-panel]');
+    function pick(i) {
+      keepAt = i;
+      tabs.forEach(function (t, k) { t.setAttribute('aria-selected', k === i ? 'true' : 'false'); t.tabIndex = k === i ? 0 : -1; });
+      panels.forEach(function (p, k) { p.classList.toggle('is-on', k === i); p.inert = k !== i; });
+    }
+    function go(i) { pick(i); box.scrollTo({ left: i * box.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); sw.style.setProperty('--k', i); }
+    var goal = null, t = 0;
+    box.addEventListener('scroll', function () {
+      var span = box.scrollWidth - box.clientWidth; if (span <= 0) return;
+      var k = Math.min(1, Math.max(0, box.scrollLeft / span));
+      if (goal === null) { sw.style.setProperty('--k', k); if (Math.round(k) !== keepAt) pick(Math.round(k)); }
+      clearTimeout(t); t = setTimeout(function () { goal = null; var j = Math.round(box.scrollLeft / span); sw.style.setProperty('--k', j); pick(j); }, 140);
+    }, { passive: true });
+    tabs.forEach(function (b) {
+      b.addEventListener('click', function () { var i = $$('[data-keep-tab]').indexOf(b); if (i !== keepAt) { goal = i; go(i); } });
+      b.addEventListener('keydown', function (e) { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); var i = keepAt ? 0 : 1; goal = i; go(i); $$('[data-keep-tab]')[i].focus(); });
+    });
+    addEventListener('resize', function () { box.scrollLeft = keepAt * box.clientWidth; });
+    pick(0);
+  })();
+
   function render() {
     var P = L()[0], two = L().length > 1;
     document.documentElement.lang = P;
     $$('[data-t]').forEach(function (el) { el.innerHTML = tx(el.dataset.t); });
-    $$('[data-photos-link]').forEach(function (a) { var u = window.WED && window.WED.photos; if (u) a.href = u; var sec = a.closest('.photos'); if (sec) sec.hidden = !u; });
+    keepLinks();
     /* the blessing is the same words in every language: shown once, with its transliteration */
     $('[data-blessing]').innerHTML = '<span class="tx">' + span(P, T.blessing[P], 0) + '</span>';
     var fam = guest && (guest.family === true || guest.family === 'yes');
@@ -712,13 +746,13 @@
     var y = scrollY, r = replySec.getBoundingClientRect(), nearReply = r.top < innerHeight * .9 && r.bottom > 0;
     var past = y > Math.max(innerHeight * .85, hero.offsetHeight - innerHeight + 40), atEnd = innerHeight + y > document.documentElement.scrollHeight - 40;
     /* the pill steps aside while a button sits underneath it, so it never covers something a guest might tap */
-    var zone = innerHeight - 96, under = $$('.page .pill, .page .flip, .venue__map').some(function (b) { var q = b.getBoundingClientRect(); return q.bottom > zone && q.top < innerHeight && q.width > 0; });
+    var zone = innerHeight - 96, under = $$('.page .pill, .page .flip, .venue__map, .keep__switch, .keep__p.is-on .photos__btn').some(function (b) { var q = b.getBoundingClientRect(); return q.bottom > zone && q.top < innerHeight && q.width > 0; });
     nudge.classList.toggle('is-on', past && !nearReply && !atEnd && !under && !(replied() && y > lastY + 2));
     /* 2026-12-16: the language coin stays put all the way down to the timeline, then hides (and returns above it) */
     var dsec = document.querySelector('.days'); langBox.classList.toggle('is-beyond', !!dsec && dsec.getBoundingClientRect().top < innerHeight * .55 && !langBox.classList.contains('is-open'));
     /* 2026-12-16: the first time the piano / photo card comes into view, a quick light runs once round its edge
        (piano: the confetti mix, pink to peach to gold; photo card: gold only) */
-    [['.piano', 'is-hint'], ['.photos__card', 'is-run']].forEach(function (h) {
+    [['.piano', 'is-hint'], ['.keep__p.is-on .photos__card', 'is-run']].forEach(function (h) {
       var e = document.querySelector(h[0]);
       if (e && !e.dataset.hint) { var q = e.getBoundingClientRect(); if (q.top < innerHeight * .75 && q.bottom > innerHeight * .25) { e.dataset.hint = '1'; e.classList.add(h[1]); setTimeout(function () { e.classList.remove(h[1]); }, 2600); } }
     });
