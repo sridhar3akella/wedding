@@ -1,7 +1,7 @@
 /* Colour and light (2026-12-21). Loaded last. Driven by js/theme.js. Owns: event colours, dawn-to-lamp warming, lamp-lit mode. */
 
 /* ---- #6 each event has its own colour: haldi turmeric, puja kumkum, sangeet jewel violet, the wedding keeps the berry-and-gold ---- */
-.tl__item[data-ev="haldi"]   { --ev: #c98a0a; --ev-g: 227, 161, 26; }
+.tl__item[data-ev="haldi"]   { --ev: #8f5d00; --ev-g: 227, 161, 26; }
 .tl__item[data-ev="puja"]    { --ev: #a3161d; --ev-g: 214, 70, 60; }
 .tl__item[data-ev="sangeet"] { --ev: #6b3fa0; --ev-g: 140, 100, 200; }
 .tl__item[data-ev="wedding"] { --ev: var(--berry); --ev-g: 240, 138, 166; }
