@@ -67,3 +67,16 @@ html.is-day .countdown { display: none; }
 /* the Directions buttons carry lang on the link itself, so the script-size rule in .btn (descendants only) does not reach them */
 .today__go { text-decoration: none; text-align: center; }
 .today__go:lang(te), .today__go:lang(hi) { font: 400 17px/1 var(--text); letter-spacing: .02em; text-transform: none; }
+
+/* 2026-12-22 (Sridhar: a beautiful ampersand between the names): assets/art/amp.svg (the Cormorant "&" in gold) replaces the kalash. Sized so the gap between the names is as before. */
+.rings[src$="amp.svg"] { height: .76em; vertical-align: -.06em; }
+.names .amp .rings[src$="amp.svg"] { width: 68%; height: auto; }
+.land .land__rings[src$="amp.svg"] { width: clamp(30px, 8.4vw, 38px); height: auto; }
+@media (min-aspect-ratio: 1/1) { .land .land__rings[src$="amp.svg"] { width: clamp(44px, 4vw, 60px); } }
+
+/* 2026-12-22 (Sridhar: a bit too much italic): headings, event names, dates, the countdown, form labels and small notes now stand upright.
+   Italic stays only where the words are a personal line: the hanging guest card, "Dear ..., " and "Your presence is our blessing". */
+html .h2, html .tl__date, html .tl__name, html .tl__desc, html .tl__where .tx__s, html .invite .tx__s, html .cd b,
+html .today__h, html .story__d, html .story__ph p, html .reply__sub, html .rq__name, html .msg__h, html .crew__h, html .crew__d,
+html .stepper input, html .reply__thanks, html .reply__thanks .tx__s, html .love, html .venue__lead, html .photos__h,
+html .nudge__q, html .piano__cap { font-style: normal; }
