@@ -104,7 +104,7 @@ window.T = {
   tabRegistry: { en: 'Registry', te: 'కానుకలు', hi: 'उपहार' },
   tabPhotos:   { en: 'Photos', te: 'ఫోటోలు', hi: 'तस्वीरें' },
   registryH:   { en: 'Thinking of a gift?', te: 'కానుక ఇవ్వాలనుకుంటున్నారా?', hi: 'तोहफ़ा देना चाहते हैं?' },
-  registrySub: { en: 'Your blessings come first.', te: 'మీ ఆశీర్వాదమే ముఖ్యం.', hi: 'आपका आशीर्वाद सबसे पहले।' },
+  registrySub: { en: 'Your blessings come first. The list is only to help, so please don’t feel bound by it.', te: 'మీ ఆశీర్వాదమే ముఖ్యం. ఈ జాబితా సహాయం కోసమే, తప్పనిసరి కాదు.', hi: 'आपका आशीर्वाद सबसे पहले। यह सूची बस मदद के लिए है, ज़रूरी नहीं।' },
   registryBtn: { en: 'View our registry', te: 'మా రిజిస్ట్రీ చూడండి', hi: 'हमारी रजिस्ट्री देखें' },
   registrySoon:{ en: 'Our registry opens soon', te: 'మా రిజిస్ట్రీ త్వరలో', hi: 'हमारी रजिस्ट्री जल्द ही' },
   photosLine:  { en: 'Photos and videos, all welcome.', te: 'ఫోటోలు, వీడియోలు పంపండి.', hi: 'तस्वीरें और वीडियो भेजें।' },

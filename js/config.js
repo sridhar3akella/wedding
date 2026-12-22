@@ -19,8 +19,8 @@ window.WED = {
   quote: 0,
   seqWalk: true, /* phones: the walk is a canvas frame sequence; false = the old paused-video seek path */ /* the verse written on the ivory after the film: 0 Mangalyam (the sacred thread), 1 Rigveda (one heart), 2 Saptapadi (seven steps) */
 
-  /* 2026-12-22: the wedding registry. Paste the Amazon registry link between the quotes and the "View our registry" button appears. Empty = the card says it is coming soon, with no button. */
-  registry: '',
+  /* 2026-12-22: the wedding registry. Paste the registry link (Hazlnut) between the quotes and the "View our registry" button appears. Empty = the card says it is coming soon, with no button. */
+  registry: 'https://hazlnut.in/hostpage/ab2d2790-e86f-4f04-9fb0-dfe081e20af5',
 
   /* which card the last section opens on: 'registry' for now (nobody has photos yet), 'photos' once the celebrations start. It also moves that card to the left of the slider. */
   keepFirst: 'registry',
