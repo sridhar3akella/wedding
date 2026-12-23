@@ -12,12 +12,12 @@
   font: 500 15px/1.2 var(--text); color: var(--plum-2); transition: color .25s; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .keep__switch button[aria-selected="true"] { color: #fff8ea; }
 
-/* the window the two cards slide through */
-.keep { display: flex; max-width: 372px; margin: 0 auto; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-.keep::-webkit-scrollbar { display: none; }
-.keep__p { flex: 0 0 100%; display: flex; flex-direction: column; box-sizing: border-box; padding: 12px 16px 40px; scroll-snap-align: start; scroll-snap-stop: always; }
+/* the window the two cards slide through. Not a scrolling box: --k (0 to 1, set by js/invite.js) moves the row, so it always starts on the first card.
+   Both columns are exactly the window's width, so the two cards are always the same size. */
+.keep { --k: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 100%; max-width: 372px; margin: 0 auto; overflow: hidden; overflow: clip; touch-action: pan-y pinch-zoom; }
+.keep__p { min-width: 0; display: flex; flex-direction: column; box-sizing: border-box; padding: 12px 16px 40px; translate: calc(var(--k) * -100%) 0; }
 .keep__p[hidden] { display: none; }
-.keep__p .photos__card { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; box-sizing: border-box; box-shadow: 0 22px 34px -26px rgba(43, 26, 39, .5), 0 0 0 1px rgba(176, 133, 58, .4); } /* shorter shadow: the slider window must not cut it into a line */
+.keep__p .photos__card { flex: 1 0 auto; max-width: none; align-self: center; width: min(340px, 100%); margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; box-shadow: 0 22px 34px -26px rgba(43, 26, 39, .5), 0 0 0 1px rgba(176, 133, 58, .4); } /* shorter shadow: the slider window must not cut it into a line */
 .keep__p .photos__h { margin: 14px 0 0; }
 .photos__sub { margin: 12px 0 18px; font: 400 16px/1.45 var(--text); color: var(--plum-2); text-wrap: balance; }
 .photos__btn[hidden], .photos__soon[hidden] { display: none; }
@@ -34,7 +34,7 @@ html[data-lamp] .photos__soon { color: inherit; }
     :root { --spring: linear(0, 0.0556, 0.1858, 0.3475, 0.5115, 0.6602, 0.7844, 0.8811, 0.9515, 0.9987, 1.0272, 1.0416, 1.046, 1.0439, 1.0381, 1.0308, 1.0232, 1.0163, 1.0104, 1.0058, 1.0025, 1.0002, 0.9988, 0.9981, 1);
       --bounce: linear(0, 0.0724, 0.2433, 0.4538, 0.6611, 0.8385, 0.9729, 1.062, 1.1103, 1.1261, 1.1192, 1.0988, 1.0725, 1.046, 1.023, 1.0053, 0.9933, 0.9866, 0.9841, 0.9847, 0.9871, 0.9904, 0.9938, 0.9968, 0.9991, 1.0007, 1.0016, 1); }
     /* only after a tap or arrow key: while a finger swipes the cards the thumb stays glued to it */
-    .keep__switch.is-spring .keep__thumb { transition: translate .75s var(--spring); }
+    .keep__switch.is-spring .keep__thumb, .keep.is-spring .keep__p { transition: translate .75s var(--spring); }
     /* press in quickly, spring back on release */
     .pill, .stepper__b, .btn.photos__btn, .reply__form .btn { transition: transform .85s var(--bounce), background .25s, border-color .25s; }
     .pill:active, .stepper__b:active, .btn.photos__btn:active, .reply__form .btn:active:not(:disabled) { transition-duration: .08s; transition-timing-function: ease-out; }

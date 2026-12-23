@@ -59,29 +59,37 @@
     if (w.photos) pic.href = w.photos;
   }
   (function keepsake() {
-    var w = window.WED || {}, box = $('[data-keep]'), sw = $('[data-keep-switch]');
+    var w = window.WED || {}, box = $('[data-keep]'), sw = $('[data-keep-switch]'), sec = $('#photos');
     if (!w.photos) { sw.hidden = true; $('[data-keep-panel="photos"]').hidden = true; return; }
     if (w.keepFirst === 'photos') { sw.insertBefore($('[data-keep-tab="photos"]'), $('[data-keep-tab="registry"]')); box.insertBefore($('[data-keep-panel="photos"]'), $('[data-keep-panel="registry"]')); }
     var tabs = $$('[data-keep-tab]'), panels = $$('[data-keep-panel]');
-    function pick(i) {
-      keepAt = i;
+    /* 2026-12-23 (Sridhar: it opened on Photos on his phone): the cards are moved by this script, not by a scrolling box, so no browser can restore or re-snap them to the second card.
+       spring = a tap or arrow key; a finger drag stays glued to the finger. */
+    function show(k, spring) { sw.classList.toggle('is-spring', !!spring); box.classList.toggle('is-spring', !!spring); box.style.setProperty('--k', k); sw.style.setProperty('--k', k); }
+    function pick(i, spring) {
+      keepAt = i; show(i, spring);
       tabs.forEach(function (t, k) { t.setAttribute('aria-selected', k === i ? 'true' : 'false'); t.tabIndex = k === i ? 0 : -1; });
       panels.forEach(function (p, k) { p.classList.toggle('is-on', k === i); p.inert = k !== i; });
     }
-    function go(i) { pick(i); box.scrollTo({ left: i * box.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); sw.style.setProperty('--k', i); }
-    var goal = null, t = 0;
-    box.addEventListener('scroll', function () {
-      var span = box.scrollWidth - box.clientWidth; if (span <= 0) return;
-      var k = Math.min(1, Math.max(0, box.scrollLeft / span));
-      if (goal === null) { sw.style.setProperty('--k', k); if (Math.round(k) !== keepAt) pick(Math.round(k)); }
-      clearTimeout(t); t = setTimeout(function () { goal = null; var j = Math.round(box.scrollLeft / span); sw.style.setProperty('--k', j); pick(j); }, 140);
-    }, { passive: true });
-    ['pointerdown', 'touchstart', 'wheel'].forEach(function (ev) { box.addEventListener(ev, function () { sw.classList.remove('is-spring'); }, { passive: true }); });
     tabs.forEach(function (b) {
-      b.addEventListener('click', function () { var i = $$('[data-keep-tab]').indexOf(b); if (i !== keepAt) { goal = i; sw.classList.add('is-spring'); go(i); } });
-      b.addEventListener('keydown', function (e) { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); var i = keepAt ? 0 : 1; goal = i; sw.classList.add('is-spring'); go(i); $$('[data-keep-tab]')[i].focus(); });
+      b.addEventListener('click', function () { pick($$('[data-keep-tab]').indexOf(b), true); });
+      b.addEventListener('keydown', function (e) { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); var i = keepAt ? 0 : 1; pick(i, true); $$('[data-keep-tab]')[i].focus(); });
     });
-    addEventListener('resize', function () { box.scrollLeft = keepAt * box.clientWidth; });
+    var x0 = null, y0 = 0, dx = 0, drag = false, dragged = false;
+    box.addEventListener('pointerdown', function (e) { if (e.button) return; x0 = e.clientX; y0 = e.clientY; dx = 0; drag = dragged = false; });
+    box.addEventListener('pointermove', function (e) {
+      if (x0 === null) return;
+      dx = e.clientX - x0;
+      if (!drag) { if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - y0) * 1.5) return; drag = dragged = true; box.setPointerCapture(e.pointerId); }
+      show(Math.min(1, Math.max(0, keepAt - dx / box.clientWidth)));
+    });
+    function end(e) { if (x0 === null) return; x0 = null; if (!drag) return; drag = false; var go = e.type === 'pointerup' && Math.abs(dx) > 48; pick(go ? (dx < 0 ? 1 : 0) : keepAt, true); }
+    box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+    box.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    box.addEventListener('click', function (e) { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true); /* a swipe that starts on a button must not open it */
+    /* every fresh look starts on the first card: once the section is out of sight, and when the page is brought back from the back button */
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (!es[es.length - 1].isIntersecting) pick(0); }).observe(sec);
+    addEventListener('pageshow', function (e) { if (e.persisted) pick(0); });
     pick(0);
   })();
 
