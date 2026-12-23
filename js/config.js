@@ -19,12 +19,13 @@ window.WED = {
   /* 2026-12-23: TEST LINK ONLY, to feel the new 3D globe film on a real phone. Guests never see it: it plays only with ?intro=3d (full size)
      or ?intro=3d-light (smaller), and only on phone-shaped screens. Now version 8 (names on the wax seal) in a tall 9:19.5 cut, so the card's border is not cropped on tall iPhones.
      short = the 9:16 cut of the same film, used when the visible screen is wider than 1:2 (iPhone Safari with its bars showing), so the card's top and bottom border show too.
+     card = [top of the gold frame, top of the wax seal, bottom of the seal] in video pixels: the symbols and the hanging invite are placed from these.
      The first test files (version 7, 9:16: trial-3d-1080.mp4, trial-3d-720.mp4, trial-3d.jpg) stay but are not used. */
   trialFilm: {
-    '3d': { src: 'assets/intro/trial-3d-v8-1080.mp4', poster: 'assets/intro/trial-3d-v8.jpg', w: 1080, h: 2340, x: 540, y: 1170, door: 200, stop: null, mb: 13.3,
-      short: { src: 'assets/intro/trial-3d-v8-916-1080.mp4', poster: 'assets/intro/trial-3d-v8-916.jpg', w: 1080, h: 1920, x: 540, y: 960, door: 200, stop: null, mb: 12.7 } },
-    '3d-light': { src: 'assets/intro/trial-3d-v8-720.mp4', poster: 'assets/intro/trial-3d-v8.jpg', w: 720, h: 1560, x: 360, y: 780, door: 133, stop: null, mb: 6.1,
-      short: { src: 'assets/intro/trial-3d-v8-916-720.mp4', poster: 'assets/intro/trial-3d-v8-916.jpg', w: 720, h: 1280, x: 360, y: 640, door: 133, stop: null, mb: 5.9 } }
+    '3d': { src: 'assets/intro/trial-3d-v8-1080.mp4', poster: 'assets/intro/trial-3d-v8.jpg', card: [57, 972, 1370], w: 1080, h: 2340, x: 540, y: 1170, door: 200, stop: null, mb: 13.3,
+      short: { src: 'assets/intro/trial-3d-v8-916-1080.mp4', poster: 'assets/intro/trial-3d-v8-916.jpg', card: [60, 761, 1157], w: 1080, h: 1920, x: 540, y: 960, door: 200, stop: null, mb: 12.7 } },
+    '3d-light': { src: 'assets/intro/trial-3d-v8-720.mp4', poster: 'assets/intro/trial-3d-v8.jpg', card: [38, 648, 913], w: 720, h: 1560, x: 360, y: 780, door: 133, stop: null, mb: 6.1,
+      short: { src: 'assets/intro/trial-3d-v8-916-720.mp4', poster: 'assets/intro/trial-3d-v8-916.jpg', card: [40, 507, 771], w: 720, h: 1280, x: 360, y: 640, door: 133, stop: null, mb: 5.9 } }
   },
 
   quote: 0,
