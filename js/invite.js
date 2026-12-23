@@ -502,7 +502,7 @@
   var TRIAL=tall&&W.trialFilm&&W.trialFilm[params.get('intro')]; /* test link ?intro=3d: see config.js */
   if(TRIAL&&TRIAL.short&&innerWidth/Math.max(innerHeight,cover.offsetHeight)>.5) TRIAL=TRIAL.short; /* the cut whose card border fits this screen */
   var FILM=Object.assign({stop:null},TRIAL||W.entry[cut]);
-  if(TRIAL){ document.documentElement.classList.add('trial-film'); var tcss=document.createElement('link'); tcss.rel='stylesheet'; tcss.href='css/trial.css?v=2612231600'; document.head.appendChild(tcss); }
+  if(TRIAL){ document.documentElement.classList.add('trial-film'); var tcss=document.createElement('link'); tcss.rel='stylesheet'; tcss.href='css/trial.css?v=2612231700'; document.head.appendChild(tcss); }
   /* the test link times itself, since only a real phone can say how fast it is */
   function trialReport(){
     var t0=0, started=0, waits=0, note=document.createElement('p'); note.className='trial-note';
@@ -561,7 +561,7 @@
     }
     var g=place(), y=function(v){ return g.top+v*g.sc; }, top=Math.max(0,y(FILM.card[0])), sealTop=y(FILM.card[1]), sealEnd=y(FILM.card[2])-2;
     var thread=$('.cover__open').offsetTop+landIn.offsetTop-20-$('.land__card').offsetHeight-sealEnd;
-    land.style.setProperty('--signs-y',(top+(sealTop-top)*.07).toFixed(1)+'px');
+    land.style.setProperty('--signs-y',(top+(sealTop-top)*.05).toFixed(1)+'px');
     land.style.setProperty('--seal-y',sealEnd.toFixed(1)+'px');
     land.style.setProperty('--thread',Math.max(18,thread).toFixed(1)+'px');
   }

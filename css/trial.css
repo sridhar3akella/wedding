@@ -43,3 +43,7 @@ html.trial-film .land__signs { margin-left: calc(min(29vw, 126px) / -2); transla
 html.trial-film .hero__text { position: relative; }
 html.trial-film .hero__sign { position: absolute; left: 50%; bottom: calc(100% + clamp(18px, 5.2svh, 46px)); margin-left: calc(min(29vw, 126px) / -2); }
 .trial-note { max-width: 62vw; }
+/* 10% smaller and 10% higher again, on the card and above the names (Sridhar) */
+html.trial-film .land__signs, html.trial-film .hero__sign { width: min(26vw, 113px); }
+html.trial-film .land__signs { margin-left: calc(min(26vw, 113px) / -2); }
+html.trial-film .hero__sign { bottom: calc(100% + clamp(14px, calc(18svh - 74px), 66px)); margin-left: calc(min(26vw, 113px) / -2); }
