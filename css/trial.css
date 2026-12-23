@@ -1,0 +1,16 @@
+/* 2026-12-23: loaded only by the test link ?intro=3d (js/invite.js). Guests never fetch this file.
+   The 3D film opens on a pale card and ends on plain ivory, so the opening words get a soft shade and the hero words turn dark. */
+html.trial-film .gate, html.trial-film .gate.gate--hero, html.trial-film .hero__pin.has-film { background: #fbf6ee !important; }
+html.trial-film .gate.gate--hero { filter: none !important; }
+html.trial-film .hero__veil { display: none !important; }
+html.trial-film .land__in::before { content: ""; position: absolute; left: -100vw; right: -100vw; bottom: 0; height: 62%; z-index: -1; background: linear-gradient(180deg, rgba(40, 0, 25, 0), rgba(40, 0, 25, .78) 38%, rgba(40, 0, 25, .9)); }
+html.trial-film .hero__text { text-shadow: none; }
+html.trial-film .hero .names, html.trial-film .hero .date { color: #5a1f45; }
+html.trial-film .hero .blessing, html.trial-film .hero .eyebrow, html.trial-film .hero .names .nat, html.trial-film .hero .date .tx__s { color: #8a6524; }
+html.trial-film .hero .cue { border-color: #5a1f45; }
+.trial-note { position: fixed; left: 50%; top: calc(6px + env(safe-area-inset-top)); translate: -50% 0; z-index: 60; margin: 0; width: max-content; max-width: 92vw; padding: 5px 10px; border-radius: 10px; background: rgba(20, 10, 16, .72); color: #fbf6ee; font: 500 11px/1.4 system-ui, -apple-system, sans-serif; text-align: center; pointer-events: none; }
+.trial-note small { display: block; margin-top: 2px; font-size: 8.5px; opacity: .8; }
+html.trial-film .hero, html.trial-film body { background-color: #fbf6ee; }
+html.trial-film .land__in::before { height: 46%; }
+.trial-note { max-width: 74vw; }
+.trial-note.is-away { display: none; }

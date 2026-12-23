@@ -16,6 +16,13 @@ window.WED = {
     wide: { src: 'assets/intro/entry-globe.mp4', poster: 'assets/intro/entry-globe.jpg', w: 1080, h: 1850, x: 540, y: 925, door: 200, stop: null, mode: 'contain' } /* laptops: the same portrait film, whole frame, centred on its own berry background */
   },
 
+  /* 2026-12-23: TEST LINK ONLY, to feel the new 3D globe film on a real phone. Guests never see it: it plays only with ?intro=3d (1080p, 12.9 MB)
+     or ?intro=3d-light (720p, 6.2 MB), and only on phone-shaped screens. Sources: assets/intro/trial-3d-*. */
+  trialFilm: {
+    '3d': { src: 'assets/intro/trial-3d-1080.mp4', poster: 'assets/intro/trial-3d.jpg', w: 1080, h: 1920, x: 540, y: 960, door: 200, stop: null, mb: 12.9 },
+    '3d-light': { src: 'assets/intro/trial-3d-720.mp4', poster: 'assets/intro/trial-3d.jpg', w: 720, h: 1280, x: 360, y: 640, door: 133, stop: null, mb: 6.2 }
+  },
+
   quote: 0,
   seqWalk: true, /* phones: the walk is a canvas frame sequence; false = the old paused-video seek path */ /* the verse written on the ivory after the film: 0 Mangalyam (the sacred thread), 1 Rigveda (one heart), 2 Saptapadi (seven steps) */
 

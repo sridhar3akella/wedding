@@ -487,7 +487,24 @@
   var tall=matchMedia('(max-aspect-ratio: 1/1)').matches, cut=tall?'tall':'wide';
   /* 2026-12-17: ONE entry film per cut (W.entry in config.js: file, poster, size, where the ribbon sits, optional stop time). It plays once after the tap and
      holds on its last frame, which is the hero (names over it). To swap in a new clip: replace the file (or change the path) and set w/h/x/y/door for the ribbon. */
-  var FILM=Object.assign({stop:null},W.entry[cut]);
+  var TRIAL=tall&&W.trialFilm&&W.trialFilm[params.get('intro')]; /* test link ?intro=3d: see config.js */
+  var FILM=Object.assign({stop:null},TRIAL||W.entry[cut]);
+  if(TRIAL){ document.documentElement.classList.add('trial-film'); var tcss=document.createElement('link'); tcss.rel='stylesheet'; tcss.href='css/trial.css?v=2612230950'; document.head.appendChild(tcss); }
+  /* the test link times itself, since only a real phone can say how fast it is */
+  function trialReport(){
+    var t0=0, started=0, waits=0, note=document.createElement('p'); note.className='trial-note';
+    function say(s){ note.textContent='Test film '+FILM.mb+' MB \u00b7 '+s; }
+    say('tap Enter'); document.body.appendChild(note);
+    addEventListener('scroll',function(){ note.classList.toggle('is-away',scrollY>120); },{passive:true});
+    $('.cover__open').addEventListener('click',function(){ if(!t0){t0=Date.now();say('loading');} });
+    gate.addEventListener('playing',function(){ if(filmStarted&&!started){started=Date.now();say('started '+((started-t0)/1000).toFixed(1)+' s after tap');} });
+    gate.addEventListener('waiting',function(){ if(started&&!finishing&&!gate.seeking)waits++; });
+    gate.addEventListener('pause',function(){ setTimeout(function(){
+      if(!finishing)return;
+      say(started&&gate.currentTime>=gate.duration-.3 ? 'started '+((started-t0)/1000).toFixed(1)+' s after tap \u00b7 '+(waits?waits+(waits>1?' pauses':' pause')+' to load':'no pauses') : 'film did not finish');
+      var c=document.createElement('small'); c.textContent='Map data \u00a9 OpenStreetMap contributors, Overture Maps, Google; contains modified Copernicus Sentinel data'; note.appendChild(c);
+    },0); });
+  }
   var walkActive=false, openingTimer=0, loadTimer=0, primeAt=0;
   /* Safari tints its bars from the page colour: match the film while it is on screen, then the cream */
   var barsNow='';
@@ -557,7 +574,7 @@
     try{gate.currentTime=0;}catch(e){}
     gate.playbackRate=1; if(twin){ clearInterval(twinTimer); twinTimer=setInterval(paintTwin,90); } var p=gate.play();if(p&&p.catch)p.catch(fallback);
     watchGate();
-    openingTimer=setTimeout(function(){if(!finishing)fallback();},20000);
+    openingTimer=setTimeout(function(){if(!finishing)fallback();},Math.max(20000,((gate.duration||0)+12)*1000)); /* never cut a longer film short */
   }
   /* the film plays once; as it nears its last frame the names arrive, and it holds there as the hero */
   function filmEnd(){ var d=gate.duration; return FILM.stop!=null?Math.min(FILM.stop,d||1e9):(d||0); }
@@ -595,7 +612,8 @@
     gate.poster=FILM.poster; gate.src=FILM.src;
     gate.addEventListener('loadeddata',function(){cover.classList.add('has-gate');paintTwin();},{once:true});
     gate.load();
-    bars('#280019');
+    bars(TRIAL?'#e9dcd6':'#280019');
+    if(TRIAL)trialReport();
   }
   alignRibbon();
   $('.cover__open').addEventListener('click',open);
