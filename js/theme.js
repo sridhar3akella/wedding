@@ -7,6 +7,7 @@
   var root = document.documentElement, q = /[?&]lamp=([01])/.exec(location.search), h = new Date().getHours();
   var lamp = q ? q[1] === '1' : (h >= 19 || h < 5);
   if (lamp) root.setAttribute('data-lamp', '');
+  if (lamp && root.hasAttribute('data-opening')) root.classList.add('dusk', 'dusk-day'); /* phones: the opening is ivory at any hour and dusk falls below it (css/trial.css, dusk() in invite.js) */
   var veil = null, ticking = false;
   function warm() {
     ticking = false;

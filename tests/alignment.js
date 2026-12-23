@@ -84,6 +84,8 @@ function measurePage(scope) {
       const C = innerWidth / 2;
       const ctr = s => { const r = document.querySelector(s).getBoundingClientRect(); return r.left + r.width / 2 - C; };
       const ink = s => { const r = document.createRange(); r.selectNodeContents(document.querySelector(s)); const x = [...r.getClientRects()].filter(q => q.width > .5); const el = document.querySelector(s); const ls = parseFloat(getComputedStyle(el).letterSpacing) || 0; return (Math.min(...x.map(q => q.left)) + Math.max(...x.map(q => q.right)) - ls) / 2 - C; };
+      if (document.documentElement.hasAttribute('data-opening')) /* phones: the 3D film's card (its fit is stage 5 of the gate) */
+        return [['landing anchor (data-hx) vs screen centre', +document.querySelector('.cover').dataset.hx - C], ['painting', ctr('.land__signs')], ['invitation words', ctr('.land__words')], ['card name', ink('.land__words-to')], ['Enter', ctr('.cover__open')]];
       const th = document.querySelector('.land__thread').getBoundingClientRect();
       return [['landing anchor (data-hx) vs screen centre', +document.querySelector('.cover').dataset.hx - C], ['hanging thread', th.left + th.width / 2 - C], ['invitation card', ctr('.land__card')], ['card text', ink('.land__for')], ['families line', ink('.land__pre')], ['names row', (() => { const a = document.querySelector('.land__n:first-of-type').getBoundingClientRect(), b = document.querySelector('.land__n:last-of-type').getBoundingClientRect(), r = document.querySelector('.land__rings').getBoundingClientRect(); return (a.right + b.left) / 2 - C; })()], ['rings', ctr('.land__rings')], ['date', ink('.land__date')], ['Enter button', ctr('.cover__open')], ['"Enter" letters', ink('.cover__tap')], ['film picture', ctr('.gate--hero')]];
     });
@@ -95,7 +97,7 @@ function measurePage(scope) {
     const doors = await p.evaluate(() => { const r = document.querySelector('.gate--hero').getBoundingClientRect(); return r.left + r.width / 2 - innerWidth / 2; });
     add(W, 'doors', 'film picture on the centre line', doors);
     /* ---- hero */
-    await p.waitForFunction(() => document.body.classList.contains('is-open'), null, { timeout: 20000 });
+    await p.waitForFunction(() => document.body.classList.contains('is-open'), null, { timeout: 40000 });
     await p.waitForTimeout(3200);
     const still2 = await p.addStyleTag({ content: STILL }); await p.waitForTimeout(50);
     const hero = await p.evaluate(measurePage, '.hero');

@@ -482,10 +482,22 @@
   var cover=$('.cover'), land=$('.land'), hang=$('.land__hang'), landIn=$('.land__in');
   var tall=matchMedia('(max-aspect-ratio: 1/1)').matches, cut=tall?'tall':'wide';
   /* ONE entry film per cut (W.entry in config.js: file, poster, size, where the door seam is, optional stop time) */
-  var TRIAL=tall&&W.trialFilm&&W.trialFilm[params.get('intro')]; /* test link ?intro=3d: see config.js */
+  var OPENING=document.documentElement.getAttribute('data-opening'); /* set in index.html's head: 'live' on phones, '3d' or '3d-light' on the test links, none on laptops and tablets */
+  var TRIAL=OPENING&&W.trialFilm&&W.trialFilm[OPENING==='live'?(slowLine()?'3d-light':'3d'):OPENING];
   if(TRIAL&&TRIAL.short&&innerWidth/Math.max(innerHeight,cover.offsetHeight)>.5) TRIAL=TRIAL.short; /* the cut whose card border fits this screen */
   var FILM=Object.assign({stop:null},TRIAL||W.entry[cut]);
-  if(TRIAL){ document.documentElement.classList.add('trial-film'); dusk(); var tcss=document.createElement('link'); tcss.rel='stylesheet'; tcss.href='css/trial.css?v=2612240010'; document.head.appendChild(tcss); }
+  if(TRIAL)dusk();
+  /* is this line too slow for the full-size film (13 MB for 20 s)? Android says so itself; an iPhone does not, so go by how fast this page's own files came. From the phone's own store (nothing fetched): full size. */
+  function slowLine(){
+    var c=navigator.connection; if(c&&(c.saveData||/2g|3g/.test(c.effectiveType||'')||(c.downlink&&c.downlink<10)))return true;
+    if(c&&c.downlink)return false;
+    try{
+      var bytes=0, ms=0, end=0;
+      performance.getEntriesByType('resource').filter(function(r){ return r.transferSize>8000&&r.responseEnd>0; }).sort(function(a,b){ return a.requestStart-b.requestStart; }).forEach(function(r){
+        bytes+=r.transferSize; ms+=Math.max(0,r.responseEnd-Math.max(r.requestStart,end)); end=Math.max(end,r.responseEnd); });
+      return bytes>100000&&ms>0&&bytes*8/ms/1000<10; /* megabits a second */
+    }catch(e){ return false; }
+  }
   /* evening on the test film (Sridhar, 2026-12-23: "Dusk falls"): the opening stays ivory and the page below it is a sky that darkens (css/trial.css). Here: which side of dusk the guest is on, for what stays put while the page moves (language button, Safari's bars) */
   function dusk(){
     var root=document.documentElement, meta=$('meta[name="theme-color"]'), art=$('.together__frame'), queued=false, day=null;
@@ -672,8 +684,9 @@
     gate.addEventListener('loadeddata',function(){cover.classList.add('has-gate');},{once:true});
     gate.load();
     bars(TRIAL?'#e9dcd6':'#280019');
-    if(TRIAL)trialReport();
+    if(TRIAL&&OPENING!=='live')trialReport(); /* the grey note: test links only */
   }
+  else if(gate&&TRIAL) $('.hero__still').style.backgroundImage='url('+FILM.poster+')'; /* Reduce Motion: the card itself, still, until Enter */
   alignRibbon();
   $('.cover__open').addEventListener('click',open);
 

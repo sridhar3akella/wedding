@@ -31,6 +31,16 @@
   })();
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- WHICH OPENING (2026-12-23, Sridhar: "Send it all to mobile live"): phones held upright get the 3D globe film, the size picked by their line (js/invite.js); laptops and tablets keep W.entry in js/config.js.
+       To bring the old phone opening back for everyone: PHONES = ''. To look at one: ?intro=old, ?intro=3d (full size), ?intro=3d-light (small). -->
+  <script>
+  (function () {
+    var PHONES = 'live', root = document.documentElement, q = (/[?&]intro=([\w-]+)/.exec(location.search) || [])[1];
+    var upright = matchMedia('(max-aspect-ratio: 1/1)').matches, phone = upright && Math.min(screen.width, innerWidth) <= 600; /* the screen's own width too: a phone may not have applied the viewport line yet */
+    var o = q === 'old' ? '' : upright && /^3d(-light)?$/.test(q || '') ? q : phone ? PHONES : '';
+    if (o) { root.setAttribute('data-opening', o); root.classList.add('trial-film'); }
+  })();
+  </script>
   <title>Sridhar &amp; Manasa · 20–21 February 2027</title>
   <meta name="description" content="With the blessings of our elders, Sridhar and Manasa invite you to their wedding in Hyderabad, 20–21 February 2027.">
   <meta name="theme-color" content="#fbf6ee">
@@ -42,13 +52,16 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/bodoni-moda-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/intro/entry-globe.jpg" as="image">
+  <link rel="preload" href="assets/intro/entry-globe.jpg" as="image" media="(min-width: 601px), (min-aspect-ratio: 1/1)">
+  <link rel="preload" href="assets/intro/trial-3d-v8-916.jpg" as="image" media="(max-width: 600px) and (min-aspect-ratio: 1/2) and (max-aspect-ratio: 1/1)">
+  <link rel="preload" href="assets/intro/trial-3d-v8.jpg" as="image" media="(max-width: 600px) and (max-aspect-ratio: 1/2)">
     <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("hero-wait");</script>
   <link rel="stylesheet" href="css/style.css?v=2612232350">
   <link rel="stylesheet" href="css/piano.css?v=2612211400">
   <link rel="stylesheet" href="css/theme.css?v=2612232400">
   <link rel="stylesheet" href="css/sections.css?v=2612232300">
   <link rel="stylesheet" href="css/keep.css?v=2612231300">
+  <link rel="stylesheet" href="css/trial.css?v=2612240100">
 </head>
 <body class="is-closed">
 
@@ -256,6 +269,8 @@
           </div>
         </div>
       </div>
+      <!-- the phone film's map data asks for this line; css/trial.css shows it only where that film plays -->
+      <p class="mapcredit" lang="en">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, Overture Maps, Google; contains modified Copernicus Sentinel data</p>
     </section>
   </main>
 
@@ -268,12 +283,12 @@
   </div>
   <a class="nudge" href="#rsvp" aria-label="Reply to the invitation"><span class="nudge__q" data-nudge-q></span><span class="nudge__go" data-nudge-go></span></a>
 
-  <script src="js/theme.js?v=2612211200"></script>
-  <script src="js/config.js?v=2612232300"></script>
+  <script src="js/theme.js?v=2612240100"></script>
+  <script src="js/config.js?v=2612240100"></script>
   <script src="js/i18n.js?v=2612232300"></script>
   <script src="js/vendor/gsap.min.js?v=2612090300" defer></script>
   <script src="js/vendor/ScrollTrigger.min.js?v=2612090300" defer></script>
-  <script src="js/invite.js?v=2612240010" defer></script>
+  <script src="js/invite.js?v=2612240100" defer></script>
   <script src="js/piano.js?v=2612231900" defer></script>
 </body>
 </html>

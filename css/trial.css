@@ -1,4 +1,4 @@
-/* 2026-12-23: loaded only by the test link ?intro=3d (js/invite.js). Guests never fetch this file.
+/* 2026-12-23: first made for the test link ?intro=3d. Since that evening it is the live opening on phones: every rule here waits for html.trial-film, set in index.html's head.
    The 3D film opens on a pale card and ends on plain ivory, so the opening words get a soft shade and the hero words turn dark. */
 html.trial-film .gate, html.trial-film .gate.gate--hero, html.trial-film .hero__pin.has-film { background: #fbf6ee !important; }
 html.trial-film .gate.gate--hero { filter: none !important; }
@@ -128,3 +128,11 @@ html.dusk .pill--gold { background: linear-gradient(180deg, #6a3a56, #562b47); }
 html.dusk .reply__card, html.dusk .photos__card, html.dusk .today__card { background: radial-gradient(110% 80% at 50% 0%, #65364f, var(--paper) 70%); }
 html.dusk .story__ph { background: radial-gradient(90% 70% at 50% 35%, #65364f, #522842); }
 html.dusk .keep__switch { background: rgba(60, 27, 49, .75); }
+
+/* live on phones (2026-12-23): without the playing film (Reduce Motion, or a film that would not load) the card stands still until Enter, then the names on plain ivory. Supersedes the snow globe's last frame (style.css) here */
+html.trial-film .hero__pin:not(.has-film) { background: #fbf6ee; }
+html.trial-film .hero__still { background-image: none; background-position: 50% 50%; background-size: cover; filter: none; }
+html.trial-film .is-open .hero__still { display: none; }
+.mapcredit { display: none; }
+html.trial-film .mapcredit { display: block; max-width: 34em; margin: 26px auto 0; font: 400 10px/1.5 var(--label); letter-spacing: .02em; text-align: center; color: var(--muted); }
+.mapcredit a { color: inherit; }

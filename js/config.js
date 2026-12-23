@@ -16,8 +16,8 @@ window.WED = {
     wide: { src: 'assets/intro/entry-globe.mp4', poster: 'assets/intro/entry-globe.jpg', w: 1080, h: 1850, x: 540, y: 925, door: 200, stop: null, mode: 'contain' } /* laptops: the same portrait film, whole frame, centred on its own berry background */
   },
 
-  /* 2026-12-23: TEST LINK ONLY, to feel the new 3D globe film on a real phone. Guests never see it: it plays only with ?intro=3d (full size)
-     or ?intro=3d-light (smaller), and only on phone-shaped screens. Now version 9 (steady zoom, red silk border on the doves' cloth; same first frame as version 8, whose posters it keeps) in a tall 9:19.5 cut, so the card's border is not cropped on tall iPhones.
+  /* 2026-12-23, evening: LIVE ON PHONES (Sridhar). index.html's head decides who gets it (and how to go back to W.entry); js/invite.js picks 3d (full size) or 3d-light (slow lines).
+     A better film takes over by changing the names below. ?intro=3d and ?intro=3d-light still force one and show the grey timing note. Now version 9 (steady zoom, red silk border on the doves' cloth; same first frame as version 8, whose posters it keeps) in a tall 9:19.5 cut, so the card's border is not cropped on tall iPhones.
      short = the 9:16 cut of the same film, used when the visible screen is wider than 1:2 (iPhone Safari with its bars showing), so the card's top and bottom border show too.
      card = [top of the gold frame, top of the wax seal, bottom of the seal] in video pixels: the symbols and the hanging invite are placed from these.
      paper = clean paper without the lotuses, cut from the film's first frame, and the height it sits at in the 1080-wide film's pixels: it lies behind the invitation's words. A new film needs new cut-outs.
