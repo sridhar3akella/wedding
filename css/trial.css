@@ -35,3 +35,5 @@ html.trial-film .cover .cover__open { margin-top: 0; }
 /* the page's warm wash used to switch on the moment the film stopped and tint the ivory in one jump: now it comes up slowly behind the words */
 html.trial-film body.is-open .warm { animation: trialWarm 3.5s ease-in-out backwards; }
 @keyframes trialWarm { from { opacity: 0; } }
+/* later the same day: Sridhar's painted namam (thehyden.art) in place of the three symbols, higher and a little smaller */
+html.trial-film .land__signs { width: min(38vw, 165px); margin-left: calc(min(38vw, 165px) / -2); filter: drop-shadow(1px 2px 2px rgba(84, 58, 28, .28)); }

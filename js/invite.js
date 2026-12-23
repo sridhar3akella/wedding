@@ -502,7 +502,7 @@
   var TRIAL=tall&&W.trialFilm&&W.trialFilm[params.get('intro')]; /* test link ?intro=3d: see config.js */
   if(TRIAL&&TRIAL.short&&innerWidth/Math.max(innerHeight,cover.offsetHeight)>.5) TRIAL=TRIAL.short; /* the cut whose card border fits this screen */
   var FILM=Object.assign({stop:null},TRIAL||W.entry[cut]);
-  if(TRIAL){ document.documentElement.classList.add('trial-film'); var tcss=document.createElement('link'); tcss.rel='stylesheet'; tcss.href='css/trial.css?v=2612231400'; document.head.appendChild(tcss); }
+  if(TRIAL){ document.documentElement.classList.add('trial-film'); var tcss=document.createElement('link'); tcss.rel='stylesheet'; tcss.href='css/trial.css?v=2612231500'; document.head.appendChild(tcss); }
   /* the test link times itself, since only a real phone can say how fast it is */
   function trialReport(){
     var t0=0, started=0, waits=0, note=document.createElement('p'); note.className='trial-note';
@@ -550,17 +550,17 @@
     cover.dataset.hx=innerWidth/2; cover.dataset.hy=innerHeight/2;
     dressCard();
   }
-  /* test link, 2026-12-23 (Sridhar): the namam, chakra and shankha stand between the card's frame and its wax seal, and the invite hangs from the seal down to just above Enter */
+  /* test link, 2026-12-23 (Sridhar): the painted namam (his picture, by thehyden.art) stands between the card's frame and its wax seal, and the invite hangs from the seal down to just above Enter */
   var signs=null;
   function dressCard(){
     if(!TRIAL||opened)return;
     if(!signs){
-      signs=new Image(); signs.className='land__signs'; signs.alt='Sudarshana chakra, namam and shankha'; signs.width=840; signs.height=458; signs.src='assets/art/namam.webp'; land.insertBefore(signs,hang);
+      signs=new Image(); signs.className='land__signs'; signs.alt='A painted namam, with the divine couple holding hands inside it'; signs.width=690; signs.height=580; signs.src='assets/art/namam-couple.webp'; land.insertBefore(signs,hang);
       if(window.ResizeObserver) new ResizeObserver(dressCard).observe($('.land__card'));
     }
     var g=place(), y=function(v){ return g.top+v*g.sc; }, top=Math.max(0,y(FILM.card[0])), sealTop=y(FILM.card[1]), sealEnd=y(FILM.card[2])-2;
     var thread=$('.cover__open').offsetTop+landIn.offsetTop-20-$('.land__card').offsetHeight-sealEnd;
-    land.style.setProperty('--signs-y',((top+sealTop)/2).toFixed(1)+'px');
+    land.style.setProperty('--signs-y',(top+(sealTop-top)*.38).toFixed(1)+'px');
     land.style.setProperty('--seal-y',sealEnd.toFixed(1)+'px');
     land.style.setProperty('--thread',Math.max(18,thread).toFixed(1)+'px');
   }
