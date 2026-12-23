@@ -671,22 +671,17 @@
     if(!window.IntersectionObserver)return; var away=false;
     new IntersectionObserver(function(es){ var e=es[es.length-1]; if(!e.isIntersecting)away=true; else if(away&&e.intersectionRatio>.9){ away=false; setTimeout(glint,250); } },{threshold:[0,.95]}).observe($('.hero .names'));
   }
-  /* test film: the doves draw the next screen on. The words ride in on the silk, from the right at the doves' own pace, each line a breath behind the one before, the letters rippling
-     like cloth, and come to rest as it does. PULL = seconds before the film's end when the silk has opened enough to carry them. */
+  /* test film: the doves draw the next screen on. All the words come in together on the silk, from the right at the doves' own pace, in one long glide that slows softly to rest:
+     no ripple, tilt or bounce (Sridhar, 2026-12-23: the wobble was "slightly cartoonish"). PULL = seconds before the film's end when the silk has opened enough to carry them. */
   var PULL=1.68;
   function pullIn(late){
-    var W=innerWidth, D=2.5, tl=G.timeline();
-    function line(q,at){ var e=$$(q); if(e.length)tl.fromTo(e,{x:W,skewX:-5},{x:0,duration:D,ease:'back.out(.5)'},at).to(e,{skewX:0,duration:D*.8,ease:'sine.inOut'},at+.1); }
+    var D=3.2, words=$('.hero__text'), tl=G.timeline();
     G.set(veil,{opacity:0}); G.set('.hero__text > *, .names .ch, .names .n, .names .amp, .names .nat',{opacity:1,y:0,yPercent:0,scale:1});
-    line('.names .n:first-child',0); line('.names .amp',.05); line('.names .amp + .n',.1); line('.names .nat',.14); line('.hero__text > .eyebrow',.06); line('.hero__text > .blessing',.12); line('.hero__text > .date',.16);
-    $$('.names .ch, .names--native .n').forEach(function(c,i){
-      var o={p:0};
-      tl.to(o,{p:1,duration:D,ease:'none',onUpdate:function(){ c.style.translate='0 '+(Math.sin(o.p*11-i*.55)*7*Math.pow(1-o.p,1.6)).toFixed(2)+'px'; },onComplete:function(){ c.style.translate=''; }},0);
-    });
-    tl.add(function(){ document.documentElement.classList.remove('hero-wait'); G.set('.hero__text > *, .names .n, .names .amp, .names .nat',{clearProps:'transform'}); },D+.2)
-      .fromTo(cue,{opacity:0},{opacity:.7,duration:1},D)
-      .add(glint,D+.1);
-    tl.time(Math.max(0,late||0)); watchGlint();
+    tl.fromTo(words,{x:innerWidth},{x:0,duration:D,ease:'power3.out',clearProps:'transform'},0)
+      .add(function(){ document.documentElement.classList.remove('hero-wait'); },D)
+      .fromTo(cue,{opacity:0},{opacity:.7,duration:1},D-.4)
+      .add(function(){ glint(); watchGlint(); },D-.1); /* only once they are still */
+    tl.time(Math.max(0,late||0));
   }
   function intro(){
     if(TRIAL&&!gate.error&&pin.classList.contains('has-film')){ pullIn(PULL-(filmEnd()-gate.currentTime)); return; }
