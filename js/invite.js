@@ -502,14 +502,14 @@
   var TRIAL=tall&&W.trialFilm&&W.trialFilm[params.get('intro')]; /* test link ?intro=3d: see config.js */
   if(TRIAL&&TRIAL.short&&innerWidth/Math.max(innerHeight,cover.offsetHeight)>.5) TRIAL=TRIAL.short; /* the cut whose card border fits this screen */
   var FILM=Object.assign({stop:null},TRIAL||W.entry[cut]);
-  if(TRIAL){ document.documentElement.classList.add('trial-film'); var tcss=document.createElement('link'); tcss.rel='stylesheet'; tcss.href='css/trial.css?v=2612231700'; document.head.appendChild(tcss); }
+  if(TRIAL){ document.documentElement.classList.add('trial-film'); var tcss=document.createElement('link'); tcss.rel='stylesheet'; tcss.href='css/trial.css?v=2612231800'; document.head.appendChild(tcss); }
   /* the test link times itself, since only a real phone can say how fast it is */
   function trialReport(){
     var t0=0, started=0, waits=0, note=document.createElement('p'); note.className='trial-note';
     function say(s){ note.textContent='Test film '+FILM.mb+' MB \u00b7 '+s; }
-    say('tap Enter'); document.body.appendChild(note);
+    document.body.appendChild(note); note.classList.add('is-away'); /* nothing on the card itself */
     addEventListener('scroll',function(){ note.classList.toggle('is-away',scrollY>120); },{passive:true});
-    $('.cover__open').addEventListener('click',function(){ if(!t0){t0=Date.now();say('loading');} });
+    $('.cover__open').addEventListener('click',function(){ if(!t0){t0=Date.now();say('loading');note.classList.remove('is-away');} });
     gate.addEventListener('playing',function(){ if(filmStarted&&!started){started=Date.now();say('started '+((started-t0)/1000).toFixed(1)+' s after tap');} });
     gate.addEventListener('waiting',function(){ if(started&&!finishing&&!gate.seeking)waits++; });
     gate.addEventListener('pause',function(){ setTimeout(function(){
@@ -551,17 +551,23 @@
     dressCard();
   }
   /* test link, 2026-12-23 (Sridhar): the painted namam (his picture, by thehyden.art) stands between the card's frame and its wax seal, and the invite hangs from the seal down to just above Enter */
-  var signs=null;
+  var signs=null, twinSign=null, signsY=0;
+  /* the painting over the names rests at exactly the height it had on the card, as if it never moved (Sridhar, 2026-12-23) */
+  function levelTwin(){
+    if(!twinSign)return;
+    for(var y=0,n=txt;n;n=n.offsetParent)y+=n.offsetTop;
+    twinSign.style.top=(signsY-y).toFixed(1)+'px';
+  }
   function dressCard(){
     if(!TRIAL||opened)return;
     if(!signs){
       signs=new Image(); signs.className='land__signs'; signs.alt='A painted namam, with the divine couple holding hands inside it'; signs.width=690; signs.height=580; signs.src='assets/art/namam-couple-ivory.webp'; land.insertBefore(signs,hang);
-      var twin=signs.cloneNode(); twin.alt=''; twin.className='hero__sign'; $('.hero__text').appendChild(twin); /* the same painting again above the names; it rides in with them */
-      if(window.ResizeObserver) new ResizeObserver(dressCard).observe($('.land__card'));
+      var twin=signs.cloneNode(); twin.alt=''; twin.className='hero__sign'; twinSign=twin; txt.appendChild(twin); /* the same painting again above the names; it rides in with them */
+      if(window.ResizeObserver){ new ResizeObserver(dressCard).observe($('.land__card')); var ro=new ResizeObserver(levelTwin); ro.observe(txt); ro.observe(pin); }
     }
     var g=place(), y=function(v){ return g.top+v*g.sc; }, top=Math.max(0,y(FILM.card[0])), sealTop=y(FILM.card[1]), sealEnd=y(FILM.card[2])-2;
     var thread=$('.cover__open').offsetTop+landIn.offsetTop-20-$('.land__card').offsetHeight-sealEnd;
-    land.style.setProperty('--signs-y',(top+(sealTop-top)*.05).toFixed(1)+'px');
+    signsY=top+(sealTop-top)*.05; land.style.setProperty('--signs-y',signsY.toFixed(1)+'px'); levelTwin();
     land.style.setProperty('--seal-y',sealEnd.toFixed(1)+'px');
     land.style.setProperty('--thread',Math.max(18,thread).toFixed(1)+'px');
   }

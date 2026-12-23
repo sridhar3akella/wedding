@@ -46,4 +46,7 @@ html.trial-film .hero__sign { position: absolute; left: 50%; bottom: calc(100% +
 /* 10% smaller and 10% higher again, on the card and above the names (Sridhar) */
 html.trial-film .land__signs, html.trial-film .hero__sign { width: min(26vw, 113px); }
 html.trial-film .land__signs { margin-left: calc(min(26vw, 113px) / -2); }
-html.trial-film .hero__sign { bottom: calc(100% + clamp(14px, calc(18svh - 74px), 66px)); margin-left: calc(min(26vw, 113px) / -2); }
+html.trial-film .hero__sign { bottom: auto; margin-left: calc(min(26vw, 113px) / -2); }
+/* its height is set in levelTwin() (js/invite.js): the same spot as on the card. The test note stays off the card and sits low, clear of the painting and the language button */
+.trial-note { top: auto; bottom: 46px; max-width: 92vw; padding: 4px 10px; }
+@media (max-height: 600px) { .trial-note { bottom: 4px; } }
