@@ -23,3 +23,12 @@ html.trial-film .land__in::before { left: 0; right: 0; height: 32%; background: 
 html.trial-film .land .land__pre { color: #7a5a1c; }
 html.trial-film .land .land__date { margin-top: 8px; font-size: 12px; color: #5a1f45; }
 html.trial-film .cover .cover__open { margin-top: 18px; }
+
+/* 2026-12-23, later (Sridhar): the invite hangs from the wax seal in place of the families line and the date, and the namam, chakra and shankha stand where it used to hang.
+   Positions come from dressCard() in js/invite.js. */
+html.trial-film .land .land__pre, html.trial-film .land .land__date, html.trial-film .land__in::before { display: none; }
+html.trial-film .land__signs { position: absolute; left: 50%; top: var(--signs-y, 22%); z-index: 2; width: min(48vw, 215px); height: auto; margin-left: calc(min(48vw, 215px) / -2); translate: 0 -50%; filter: drop-shadow(1px 1px .6px rgba(84, 58, 28, .5)) drop-shadow(3px 5px 5px rgba(84, 58, 28, .32)); }
+html.trial-film .land__hang { position: absolute; left: 50%; top: var(--seal-y, 60%); }
+html.trial-film .land__thread { width: 1.5px; left: -.75px; height: calc(var(--thread, 60px) + 8px); background: linear-gradient(#a87a34, #d9b566 30%, #b88a40); box-shadow: 1px 1px 1px rgba(84, 58, 28, .35); }
+html.trial-film .land__card { top: var(--thread, 60px); padding: 18px 20px 10px; font-size: clamp(17px, 4.7vw, 20px); box-shadow: 0 8px 16px -8px rgba(84, 58, 28, .55), inset 0 0 0 1px rgba(194, 154, 82, .6), inset 0 0 0 4px #f9efe0, inset 0 0 0 5px rgba(194, 154, 82, .32); }
+html.trial-film .cover .cover__open { margin-top: 0; }

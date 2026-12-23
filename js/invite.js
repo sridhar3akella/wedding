@@ -502,7 +502,7 @@
   var TRIAL=tall&&W.trialFilm&&W.trialFilm[params.get('intro')]; /* test link ?intro=3d: see config.js */
   if(TRIAL&&TRIAL.short&&innerWidth/Math.max(innerHeight,cover.offsetHeight)>.5) TRIAL=TRIAL.short; /* the cut whose card border fits this screen */
   var FILM=Object.assign({stop:null},TRIAL||W.entry[cut]);
-  if(TRIAL){ document.documentElement.classList.add('trial-film'); var tcss=document.createElement('link'); tcss.rel='stylesheet'; tcss.href='css/trial.css?v=2612231245'; document.head.appendChild(tcss); }
+  if(TRIAL){ document.documentElement.classList.add('trial-film'); var tcss=document.createElement('link'); tcss.rel='stylesheet'; tcss.href='css/trial.css?v=2612231330'; document.head.appendChild(tcss); }
   /* the test link times itself, since only a real phone can say how fast it is */
   function trialReport(){
     var t0=0, started=0, waits=0, note=document.createElement('p'); note.className='trial-note';
@@ -548,6 +548,21 @@
   function alignRibbon(){
     if(opened)return;
     cover.dataset.hx=innerWidth/2; cover.dataset.hy=innerHeight/2;
+    dressCard();
+  }
+  /* test link, 2026-12-23 (Sridhar): the namam, chakra and shankha stand between the card's frame and its wax seal, and the invite hangs from the seal down to just above Enter */
+  var signs=null;
+  function dressCard(){
+    if(!TRIAL||opened)return;
+    if(!signs){
+      signs=new Image(); signs.className='land__signs'; signs.alt='Sudarshana chakra, namam and shankha'; signs.width=840; signs.height=458; signs.src='assets/art/namam.webp'; land.insertBefore(signs,hang);
+      if(window.ResizeObserver) new ResizeObserver(dressCard).observe($('.land__card'));
+    }
+    var g=place(), y=function(v){ return g.top+v*g.sc; }, top=Math.max(0,y(FILM.card[0])), sealTop=y(FILM.card[1]), sealEnd=y(FILM.card[2])-2;
+    var thread=$('.cover__open').offsetTop+landIn.offsetTop-20-$('.land__card').offsetHeight-sealEnd;
+    land.style.setProperty('--signs-y',((top+sealTop)/2).toFixed(1)+'px');
+    land.style.setProperty('--seal-y',sealEnd.toFixed(1)+'px');
+    land.style.setProperty('--thread',Math.max(18,thread).toFixed(1)+'px');
   }
   function open(){
     if(!ready){wantOpen=true;return;}
@@ -567,8 +582,9 @@
   /* the landing (2026-12-21): the card is drawn up on its thread, the words fade, the two leaves swing apart, and the film's doors (first frame) are behind them; the film starts as they clear */
   function untie(){
     var tl=openTl=G.timeline();
-    tl.to(hang,{y:-(hang.offsetHeight+innerHeight*.5),duration:.8,ease:'power2.in'},0)
-      .to(landIn,{opacity:0,y:14,duration:.5,ease:'power1.in'},0)
+    if(TRIAL) tl.to(hang,{y:innerHeight*.55,duration:.75,ease:'power2.in'},0).to(hang,{opacity:0,duration:.3},.4).to(signs,{opacity:0,y:-10,duration:.7,ease:'power1.inOut'},0); /* the invite slips off the seal; the symbols fade whole, before the card parts */
+    else tl.to(hang,{y:-(hang.offsetHeight+innerHeight*.5),duration:.8,ease:'power2.in'},0);
+    tl      .to(landIn,{opacity:0,y:14,duration:.5,ease:'power1.in'},0)
       .to('.gate__blur',{opacity:0,duration:.5},0)
       .add(startFilm,.55);
     tl.eventCallback('onComplete',function(){ G.set(land,{display:'none'}); });
