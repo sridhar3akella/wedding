@@ -82,3 +82,17 @@ html.trial-film:not([data-lamp]) .warm { opacity: min(.2, calc(var(--warm, 0) * 
   html.trial-film:is(:lang(te), :lang(hi)) .hero .names { margin-top: 26px; }
   html.trial-film:is(:lang(te), :lang(hi)) .hero .date { margin-top: 18px; }
 }
+/* 2026-12-23 (Sridhar): the scroll arrow. It was pinned to the bottom of the tallest screen, so Safari's address bar hid it until you scrolled. Now it stands in the space under the date, in view as soon as the names rest,
+   and it is a fine lotus pointing down. --cue-h is its height; it keeps a little more room below than above */
+html.trial-film { --cue-h: 58px; }
+html.trial-film .hero .cue { width: calc(var(--cue-h) * .686); height: var(--cue-h); border: 0; rotate: none; background: url(../assets/art/cue-lotus.svg) 50% 50% / contain no-repeat; animation: trialCue 3.6s ease-in-out infinite;
+  bottom: calc(100lvh - 100svh + (15svh + var(--lift, 4.6svh) - var(--cue-h)) * .6); }
+@keyframes trialCue { 50% { transform: translateY(5px); } }
+@media (max-height: 700px) { html.trial-film { --cue-h: 48px; } }
+@media (max-height: 600px) { html.trial-film { --cue-h: 36px; } }
+@media (prefers-reduced-motion: reduce) { html.trial-film .hero .cue { animation: none; } }
+/* the test note keeps off the arrow: right at the bottom edge, and gone once the names show on short phones */
+.trial-note { bottom: 3px; padding: 3px 10px; }
+@media (max-height: 700px) { body.is-open .trial-note { display: none; } }
+body.is-open .trial-note { animation: trialNoteAway .8s ease-in-out 5s forwards; } /* read it, then the arrow has the space to itself */
+@keyframes trialNoteAway { to { opacity: 0; visibility: hidden; } }

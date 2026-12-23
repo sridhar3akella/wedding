@@ -485,7 +485,7 @@
   var TRIAL=tall&&W.trialFilm&&W.trialFilm[params.get('intro')]; /* test link ?intro=3d: see config.js */
   if(TRIAL&&TRIAL.short&&innerWidth/Math.max(innerHeight,cover.offsetHeight)>.5) TRIAL=TRIAL.short; /* the cut whose card border fits this screen */
   var FILM=Object.assign({stop:null},TRIAL||W.entry[cut]);
-  if(TRIAL){ document.documentElement.classList.add('trial-film'); document.documentElement.removeAttribute('data-lamp'); /* its ivory film and page need the day colours, even after 7 pm */ var tcss=document.createElement('link'); tcss.rel='stylesheet'; tcss.href='css/trial.css?v=2612232345'; document.head.appendChild(tcss); }
+  if(TRIAL){ document.documentElement.classList.add('trial-film'); document.documentElement.removeAttribute('data-lamp'); /* its ivory film and page need the day colours, even after 7 pm */ var tcss=document.createElement('link'); tcss.rel='stylesheet'; tcss.href='css/trial.css?v=2612232355'; document.head.appendChild(tcss); }
   /* the test link times itself, since only a real phone can say how fast it is */
   function trialReport(){
     var t0=0, started=0, waits=0, note=document.createElement('p'); note.className='trial-note';
@@ -695,7 +695,7 @@
       .to(gate,{opacity:0,duration:.8,ease:'sine.inOut'},.75) /* the film ends on plain ivory; the page's own ivory takes over in any case, so a phone that stalls near the end never leaves a half-drawn picture behind the names (Sridhar's iPhone, 2026-12-23) */
       .add(function(){ if(!finishing){ gate.pause(); settle(); } },PULL+.6)
       .add(function(){ document.documentElement.classList.remove('hero-wait'); },D)
-      .fromTo(cue,{opacity:0},{opacity:.7,duration:1},D-.4)
+      .fromTo(cue,{opacity:0},{opacity:1,duration:1},D-.6)
       .add(function(){ glint(); watchGlint(); },D-.1); /* only once they are still */
     tl.time(Math.max(0,late||0));
   }
