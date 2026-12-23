@@ -26,3 +26,19 @@
 
 html[data-lamp] .keep__switch { background: rgba(61, 36, 25, .75); }
 html[data-lamp] .photos__soon { color: inherit; }
+
+/* 2026-12-23: a spring on the slider's thumb and on button presses. The curves are Motion's spring() printed as CSS, so no library is loaded.
+   Browsers without linear() (before iOS 17.2) skip this block and behave as before. */
+@supports (animation-timing-function: linear(0, 1)) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root { --spring: linear(0, 0.0556, 0.1858, 0.3475, 0.5115, 0.6602, 0.7844, 0.8811, 0.9515, 0.9987, 1.0272, 1.0416, 1.046, 1.0439, 1.0381, 1.0308, 1.0232, 1.0163, 1.0104, 1.0058, 1.0025, 1.0002, 0.9988, 0.9981, 1);
+      --bounce: linear(0, 0.0724, 0.2433, 0.4538, 0.6611, 0.8385, 0.9729, 1.062, 1.1103, 1.1261, 1.1192, 1.0988, 1.0725, 1.046, 1.023, 1.0053, 0.9933, 0.9866, 0.9841, 0.9847, 0.9871, 0.9904, 0.9938, 0.9968, 0.9991, 1.0007, 1.0016, 1); }
+    /* only after a tap or arrow key: while a finger swipes the cards the thumb stays glued to it */
+    .keep__switch.is-spring .keep__thumb { transition: translate .75s var(--spring); }
+    /* press in quickly, spring back on release */
+    .pill, .stepper__b, .btn.photos__btn, .reply__form .btn { transition: transform .85s var(--bounce), background .25s, border-color .25s; }
+    .pill:active, .stepper__b:active, .btn.photos__btn:active, .reply__form .btn:active:not(:disabled) { transition-duration: .08s; transition-timing-function: ease-out; }
+    .reply__form .btn:active:not(:disabled) { transform: scale(.97); }
+    .btn.photos__btn:active { transform: scale(.96); }
+  }
+}

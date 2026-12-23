@@ -76,9 +76,10 @@
       if (goal === null) { sw.style.setProperty('--k', k); if (Math.round(k) !== keepAt) pick(Math.round(k)); }
       clearTimeout(t); t = setTimeout(function () { goal = null; var j = Math.round(box.scrollLeft / span); sw.style.setProperty('--k', j); pick(j); }, 140);
     }, { passive: true });
+    ['pointerdown', 'touchstart', 'wheel'].forEach(function (ev) { box.addEventListener(ev, function () { sw.classList.remove('is-spring'); }, { passive: true }); });
     tabs.forEach(function (b) {
-      b.addEventListener('click', function () { var i = $$('[data-keep-tab]').indexOf(b); if (i !== keepAt) { goal = i; go(i); } });
-      b.addEventListener('keydown', function (e) { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); var i = keepAt ? 0 : 1; goal = i; go(i); $$('[data-keep-tab]')[i].focus(); });
+      b.addEventListener('click', function () { var i = $$('[data-keep-tab]').indexOf(b); if (i !== keepAt) { goal = i; sw.classList.add('is-spring'); go(i); } });
+      b.addEventListener('keydown', function (e) { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); var i = keepAt ? 0 : 1; goal = i; sw.classList.add('is-spring'); go(i); $$('[data-keep-tab]')[i].focus(); });
     });
     addEventListener('resize', function () { box.scrollLeft = keepAt * box.clientWidth; });
     pick(0);
@@ -400,7 +401,7 @@
     go();
   }
   function shower(n) { if (reduce) return; for (var i = 0; i < n; i++) parts.push(make(Math.random() * innerWidth, -20 - Math.random() * innerHeight * .7, (Math.random() - .5), 1 + Math.random() * 1.5)); go(); }
-  function go() { if (!raf) raf = requestAnimationFrame(tick); }
+  function go() { if (!raf) { lastT = 0; raf = requestAnimationFrame(tick); } }
   /* petals pass behind the hero's words, never over them: the letters' own boxes are kept clear (read a few times a second) */
   var keep = [], keepAt = 0;
   function keepOut() {
@@ -412,7 +413,10 @@
     var a = t.querySelector('.amp'); if (a) keep.push(a.getBoundingClientRect());
     return keep;
   }
-  function tick() {
+  /* 2026-12-23: petals move by elapsed time, not by frame, so they fall at the same speed on 60 Hz and 120 Hz screens (k = 1 is one 60 Hz frame) */
+  var lastT = 0;
+  function tick(now) {
+    var k = lastT ? Math.min(3, Math.max(0, (now - lastT) / (1000 / 60))) : 1; lastT = now;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, innerWidth, innerHeight);
     var ko = keepOut(); ctx.save();
     if (ko.length) { ctx.beginPath(); ctx.rect(0, 0, innerWidth, innerHeight); for (var j = 0; j < ko.length; j++) ctx.rect(ko[j].left - 6, ko[j].top - 4, ko[j].width + 12, ko[j].height + 8); ctx.clip('evenodd'); }
@@ -420,9 +424,9 @@
     var sd = scrollPend; scrollPend = 0; var gust = Math.max(-6, Math.min(6, sd * .05));
     for (var i = parts.length - 1; i >= 0; i--) {
       var p = parts[i];
-      p.vy = Math.min(p.vy + .09, 1.8 + p.s * 1.2); p.vx *= .985; p.w += .05;
+      p.vy = Math.min(p.vy + .09 * k, 1.8 + p.s * 1.2); p.vx *= Math.pow(.985, k); p.w += .05 * k;
       if (sd) { p.y -= sd * (.35 + p.s * .25); p.vx += gust * (p.w % 2 < 1 ? .05 : -.05) * p.s; p.r += gust * .02; p.w += Math.abs(gust) * .04; }
-      p.x += p.vx + Math.sin(p.w) * .7; p.y += p.vy; p.r += p.vr;
+      p.x += (p.vx + Math.sin(p.w) * .7) * k; p.y += p.vy * k; p.r += p.vr * k;
       if (p.y > innerHeight + 30 || p.y < -innerHeight * 1.6) { parts.splice(i, 1); continue; }
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.scale(p.s, p.s * (.65 + .35 * Math.cos(p.w * 1.6))); ctx.fillStyle = p.c;
       if (p.k === 0) {
