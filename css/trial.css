@@ -136,3 +136,17 @@ html.trial-film .is-open .hero__still { display: none; }
 .mapcredit { display: none; }
 html.trial-film .mapcredit { display: block; max-width: 34em; margin: 26px auto 0; font: 400 10px/1.5 var(--label); letter-spacing: .02em; text-align: center; color: var(--muted); }
 .mapcredit a { color: inherit; }
+
+/* 2026-12-23 (Sridhar's screenshots): on iOS 26 Safari's floating bar lies over the page, and the page goes on about 58px below what 100lvh says, so the film stopped short and the next section showed under the bar.
+   The names screen is now --under taller. Nothing on it moves: the paddings take the extra off again, and the next section starts where it did. The closed card keeps its shape with a strip in its own teal below it;
+   as the card opens the film grows to fill the strip (untie() in js/invite.js). */
+@media (max-aspect-ratio: 1/1) and (max-width: 600px) {
+  html.trial-film { --under: 64px; }
+  html.trial-film .hero__pin { height: calc(100lvh + var(--under)); padding-bottom: calc(100lvh - 100svh + 15svh + var(--lift, 4.6svh) + var(--under)); }
+  html.trial-film .gate.gate--hero { inset: 0 0 auto; height: 100lvh; transform-origin: 50% 0; }
+  html.trial-film .hero .cue { bottom: calc(100lvh - 100svh + (15svh + var(--lift, 4.6svh) - var(--cue-h)) * .6 + var(--under)); }
+  html.trial-film body:not(.is-open) .hero__pin::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--under) + 1px); z-index: -4; background: linear-gradient(90deg, transparent calc(50% - .8px), #42433e 0 calc(50% + .8px), transparent 0), #a4c1b3; }
+  html.trial-film body.is-open .hero { margin-bottom: calc(var(--under) * -1); }
+  html.dusk { --dusk-a: calc(100lvh + var(--under)); --dusk-h: calc(var(--sp) + (100vw - 36px) * .74 - var(--under)); } /* the evening sky starts below the taller names screen and still ends at the painting's foot */
+}
+@media (max-aspect-ratio: 1/1) and (max-width: 600px) and (prefers-reduced-motion: reduce) { html.trial-film { --under: 0px; } }

@@ -626,6 +626,7 @@
     var tl=openTl=G.timeline();
     if(TRIAL) tl.to([hang,paper],{opacity:0,duration:.38,ease:'power1.inOut'},0).to(signs,{opacity:0,y:-6,duration:.45,ease:'power1.inOut'},0); /* the words and the painting fade whole, before the card parts */
     else tl.to(hang,{y:-(hang.offsetHeight+innerHeight*.5),duration:.8,ease:'power2.in'},0);
+    if(TRIAL&&pin.offsetHeight>cover.offsetHeight+1) tl.to(gate,{scale:pin.offsetHeight/cover.offsetHeight,duration:1.5,ease:'power1.inOut'},.5); /* the film grows down under Safari's floating bar as the card opens (css/trial.css, --under) */
     tl.to(landIn,{opacity:0,y:TRIAL?6:14,duration:TRIAL?.38:.5,ease:'power1.in'},0)
       .add(startFilm,TRIAL?.15:.55); /* 2026-12-23 (Sridhar: the wait after Enter was 0.3 to 0.5 s too long): the 3D film starts under the fading words. Its first quarter second is still, so only the wait is shorter; the opening keeps its pace */
     tl.eventCallback('onComplete',function(){ G.set(land,{display:'none'}); });
