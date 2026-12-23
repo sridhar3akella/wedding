@@ -1062,3 +1062,9 @@ html.wait .land__card, html.wait .cover__tap { visibility: hidden; }
 @media (min-aspect-ratio: 1/1) { .hero__still { background-size: contain; } }
 .hero__pin.has-film .hero__still { display: none; }
 .hero__pin:not(.has-film) { background: #280019; }
+/* 2026-12-23 (manager): with Reduce Motion on, the hero's words showed through the opening card (names twice), and the empty film box covered the still picture above. The words now wait for Enter, and the box steps aside. */
+.is-open .hero__pin:not(.has-film) .gate { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hero__pin:not(.has-film) .gate { display: none; }
+  body.is-closed .hero__text, body.is-closed .hero .cue { visibility: hidden; }
+}

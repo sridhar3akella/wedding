@@ -112,6 +112,17 @@ const T0 = Date.now();
     if (stale.length) failed++;
     rep.push(`${n} references checked against origin/main  ${stale.length ? 'FAIL' : 'PASS'}`); stale.forEach(x => rep.push('   ' + x));
   }
+  /* 7. Reduce Motion: before Enter only the opening card's words may show; after it, the hero's words over the film's last frame (not hidden behind the empty film box) */
+  rep.push('\n== 7. REDUCE MOTION');
+  for (const [W, H] of [[390, 844], [1440, 900]]) {
+    const ctx = await b.newContext({ viewport: { width: W, height: H }, reducedMotion: 'reduce' }), p = await ctx.newPage();
+    await p.goto(URL); await p.waitForTimeout(500);
+    const look = () => p.evaluate(() => { const c = s => getComputedStyle(document.querySelector(s)); return { words: c('.hero__text').visibility !== 'hidden', still: c('.hero__still').display !== 'none' && c('video.gate').display === 'none' }; });
+    const shut = await look(); await p.evaluate(() => document.querySelector('.cover__open').click()); await p.waitForTimeout(1500); const open = await look();
+    const ok = !shut.words && open.words && open.still; if (!ok) failed++;
+    rep.push(`${String(W).padEnd(5)} hero words before Enter ${shut.words ? 'SHOWING' : 'hidden'} | after Enter ${open.words ? 'showing' : 'HIDDEN'} | last frame behind them ${open.still ? 'showing' : 'COVERED'}  ${ok ? 'PASS' : 'FAIL'}`);
+    await ctx.close();
+  }
   await b.close();
   const al = await alignP;
   log('== 1. ALIGNMENT (tests/alignment.js)');
