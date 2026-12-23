@@ -37,3 +37,9 @@ html.trial-film body.is-open .warm { animation: trialWarm 3.5s ease-in-out backw
 @keyframes trialWarm { from { opacity: 0; } }
 /* later the same day: Sridhar's painted namam (thehyden.art) in place of the three symbols, higher and a little smaller */
 html.trial-film .land__signs { width: min(38vw, 165px); margin-left: calc(min(38vw, 165px) / -2); filter: drop-shadow(1px 2px 2px rgba(84, 58, 28, .28)); }
+/* smaller and higher still, with ivory leaves, and the same painting at the same size above the names (Sridhar) */
+html.trial-film .land__signs, html.trial-film .hero__sign { width: min(29vw, 126px); height: auto; filter: drop-shadow(1px 2px 2px rgba(84, 58, 28, .26)); }
+html.trial-film .land__signs { margin-left: calc(min(29vw, 126px) / -2); translate: none; }
+html.trial-film .hero__text { position: relative; }
+html.trial-film .hero__sign { position: absolute; left: 50%; bottom: calc(100% + clamp(18px, 5.2svh, 46px)); margin-left: calc(min(29vw, 126px) / -2); }
+.trial-note { max-width: 62vw; }

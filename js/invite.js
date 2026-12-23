@@ -502,7 +502,7 @@
   var TRIAL=tall&&W.trialFilm&&W.trialFilm[params.get('intro')]; /* test link ?intro=3d: see config.js */
   if(TRIAL&&TRIAL.short&&innerWidth/Math.max(innerHeight,cover.offsetHeight)>.5) TRIAL=TRIAL.short; /* the cut whose card border fits this screen */
   var FILM=Object.assign({stop:null},TRIAL||W.entry[cut]);
-  if(TRIAL){ document.documentElement.classList.add('trial-film'); var tcss=document.createElement('link'); tcss.rel='stylesheet'; tcss.href='css/trial.css?v=2612231500'; document.head.appendChild(tcss); }
+  if(TRIAL){ document.documentElement.classList.add('trial-film'); var tcss=document.createElement('link'); tcss.rel='stylesheet'; tcss.href='css/trial.css?v=2612231600'; document.head.appendChild(tcss); }
   /* the test link times itself, since only a real phone can say how fast it is */
   function trialReport(){
     var t0=0, started=0, waits=0, note=document.createElement('p'); note.className='trial-note';
@@ -514,7 +514,7 @@
     gate.addEventListener('waiting',function(){ if(started&&!finishing&&!gate.seeking)waits++; });
     gate.addEventListener('pause',function(){ setTimeout(function(){
       if(!finishing)return;
-      say(started&&gate.currentTime>=gate.duration-.3 ? 'started '+((started-t0)/1000).toFixed(1)+' s after tap \u00b7 '+(waits?waits+(waits>1?' pauses':' pause')+' to load':'no pauses') : 'film did not finish');
+      say(started&&gate.currentTime>=gate.duration-.3 ? ((started-t0)/1000).toFixed(1)+' s \u00b7 '+(waits?waits+(waits>1?' pauses':' pause'):'no pauses') : 'film did not finish');
       var c=document.createElement('small'); c.textContent='Map data \u00a9 OpenStreetMap contributors, Overture Maps, Google; contains modified Copernicus Sentinel data'; note.appendChild(c);
     },0); });
   }
@@ -555,12 +555,13 @@
   function dressCard(){
     if(!TRIAL||opened)return;
     if(!signs){
-      signs=new Image(); signs.className='land__signs'; signs.alt='A painted namam, with the divine couple holding hands inside it'; signs.width=690; signs.height=580; signs.src='assets/art/namam-couple.webp'; land.insertBefore(signs,hang);
+      signs=new Image(); signs.className='land__signs'; signs.alt='A painted namam, with the divine couple holding hands inside it'; signs.width=690; signs.height=580; signs.src='assets/art/namam-couple-ivory.webp'; land.insertBefore(signs,hang);
+      var twin=signs.cloneNode(); twin.alt=''; twin.className='hero__sign'; $('.hero__text').appendChild(twin); /* the same painting again above the names; it rides in with them */
       if(window.ResizeObserver) new ResizeObserver(dressCard).observe($('.land__card'));
     }
     var g=place(), y=function(v){ return g.top+v*g.sc; }, top=Math.max(0,y(FILM.card[0])), sealTop=y(FILM.card[1]), sealEnd=y(FILM.card[2])-2;
     var thread=$('.cover__open').offsetTop+landIn.offsetTop-20-$('.land__card').offsetHeight-sealEnd;
-    land.style.setProperty('--signs-y',(top+(sealTop-top)*.38).toFixed(1)+'px');
+    land.style.setProperty('--signs-y',(top+(sealTop-top)*.07).toFixed(1)+'px');
     land.style.setProperty('--seal-y',sealEnd.toFixed(1)+'px');
     land.style.setProperty('--thread',Math.max(18,thread).toFixed(1)+'px');
   }
@@ -676,7 +677,7 @@
   var PULL=1.68;
   function pullIn(late){
     var D=3.2, words=$('.hero__text'), tl=G.timeline();
-    G.set(veil,{opacity:0}); G.set('.hero__text > *, .names .ch, .names .n, .names .amp, .names .nat',{opacity:1,y:0,yPercent:0,scale:1});
+    G.set(veil,{opacity:0}); G.set('.hero__text > *, .names .ch, .names .n, .names .amp, .names .nat',{opacity:1,clearProps:'transform'}); /* no transform left on a letter: iPhone would paint it in its own box and slice what hangs over */
     tl.fromTo(words,{x:innerWidth},{x:0,duration:D,ease:'power3.out',clearProps:'transform'},0)
       .add(function(){ document.documentElement.classList.remove('hero-wait'); },D)
       .fromTo(cue,{opacity:0},{opacity:.7,duration:1},D-.4)
