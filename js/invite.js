@@ -102,7 +102,7 @@
     $('[data-blessing]').innerHTML = '<span class="tx">' + span(P, T.blessing[P], 0) + '</span>';
     var fam = guest && (guest.family === true || guest.family === 'yes');
     $('[data-gate-for]').innerHTML = guest ? tx(fam ? 'forFamily' : 'forName', nameVars()) : tx('forAll');
-    writeTag(fam); /* the 3D test link's own invitation card */
+    writeWords(fam); /* the 3D test link's own invitation line */
     $('[data-dear]').innerHTML = guest ? tx(fam ? 'dearFam' : 'dear', nameVars()) : tx('dearAll');
     var names = $('[data-names]');
     names.classList.toggle('names--native', P !== 'en' && !two);
@@ -503,7 +503,7 @@
   var TRIAL=tall&&W.trialFilm&&W.trialFilm[params.get('intro')]; /* test link ?intro=3d: see config.js */
   if(TRIAL&&TRIAL.short&&innerWidth/Math.max(innerHeight,cover.offsetHeight)>.5) TRIAL=TRIAL.short; /* the cut whose card border fits this screen */
   var FILM=Object.assign({stop:null},TRIAL||W.entry[cut]);
-  if(TRIAL){ document.documentElement.classList.add('trial-film'); var tcss=document.createElement('link'); tcss.rel='stylesheet'; tcss.href='css/trial.css?v=2612231900'; document.head.appendChild(tcss); }
+  if(TRIAL){ document.documentElement.classList.add('trial-film'); var tcss=document.createElement('link'); tcss.rel='stylesheet'; tcss.href='css/trial.css?v=2612232000'; document.head.appendChild(tcss); }
   /* the test link times itself, since only a real phone can say how fast it is */
   function trialReport(){
     var t0=0, started=0, waits=0, note=document.createElement('p'); note.className='trial-note';
@@ -551,7 +551,7 @@
     cover.dataset.hx=innerWidth/2; cover.dataset.hy=innerHeight/2;
     dressCard();
   }
-  /* test link, 2026-12-23 (Sridhar): the painted namam (his picture, by thehyden.art) stands between the card's frame and its wax seal, and the invite is held under the seal */
+  /* test link, 2026-12-23 (Sridhar): the painted namam (his picture, by thehyden.art) stands between the card's frame and its wax seal, and the invitation is written below the seal */
   var signs=null, twinSign=null, signsY=0;
   /* the painting over the names rests at exactly the height it had on the card, as if it never moved (Sridhar, 2026-12-23) */
   function levelTwin(){
@@ -564,61 +564,46 @@
     if(!signs){
       signs=new Image(); signs.className='land__signs'; signs.alt='A painted namam, with the divine couple holding hands inside it'; signs.width=690; signs.height=580; signs.src='assets/art/namam-couple-ivory.webp'; land.insertBefore(signs,hang);
       var twin=signs.cloneNode(); twin.alt=''; twin.className='hero__sign'; twinSign=twin; txt.appendChild(twin); /* the same painting again above the names; it rides in with them */
-      buildTag();
-      if(window.ResizeObserver){ new ResizeObserver(layTag).observe($('.land__tag-to')); var ro=new ResizeObserver(levelTwin); ro.observe(txt); ro.observe(pin); }
+      buildWords();
+      if(window.ResizeObserver){ new ResizeObserver(layWords).observe(wordsTo); var ro=new ResizeObserver(levelTwin); ro.observe(txt); ro.observe(pin); }
     }
     var g=place(), y=function(v){ return g.top+v*g.sc; }, top=Math.max(0,y(FILM.card[0])), sealTop=y(FILM.card[1]), sealEnd=y(FILM.card[2])-2;
     signsY=top+(sealTop-top)*.05; land.style.setProperty('--signs-y',signsY.toFixed(1)+'px'); levelTwin();
     land.style.setProperty('--seal-y',sealEnd.toFixed(1)+'px');
-    /* the foot of the wax seal again, over the card tucked beneath it: the same pixels as the film's first frame */
-    var u=g.sc*FILM.w/1080; sealFoot.style.width=(460*u).toFixed(2)+'px'; sealFoot.style.left=(g.left+320*u).toFixed(2)+'px'; sealFoot.style.top=(g.top+FILM.foot*u).toFixed(2)+'px';
-    layTag();
+    layWords();
   }
-  /* 2026-12-23, design A of three: a small ivory card held under the wax seal, with the guest's name penned on it, and a berry Enter with a gold edge.
-     Nothing hangs or swings; the only movement is a slow light across Enter. The card is always narrower than Enter. */
-  var tag=null, tagSvg=null, tagLb=null, tagTo=null, sealFoot=null;
-  var GOLD='<linearGradient id="tgGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a87a34"/><stop offset=".3" stop-color="#f0d99c"/><stop offset=".55" stop-color="#c39443"/><stop offset=".8" stop-color="#f3dfa8"/><stop offset="1" stop-color="#a87a34"/></linearGradient>';
-  /* a cartouche: straight top and bottom, an ogee point at each end */
-  function cartouche(x,y,w,h,r){
-    function P(px,py){ return (x+px).toFixed(1)+' '+(y+py).toFixed(1); }
-    var R=function(k){ return w-r*k; }, L=function(k){ return r*k; };
-    return 'M'+P(L(1),0)+'L'+P(R(1),0)+'C'+P(R(.62),0)+' '+P(R(.62),h*.24)+' '+P(R(.4),h*.3)+'C'+P(R(.16),h*.37)+' '+P(R(.08),h*.44)+' '+P(w,h/2)
-      +'C'+P(R(.08),h*.56)+' '+P(R(.16),h*.63)+' '+P(R(.4),h*.7)+'C'+P(R(.62),h*.76)+' '+P(R(.62),h)+' '+P(R(1),h)+'L'+P(L(1),h)
-      +'C'+P(L(.62),h)+' '+P(L(.62),h*.76)+' '+P(L(.4),h*.7)+'C'+P(L(.16),h*.63)+' '+P(L(.08),h*.56)+' '+P(0,h/2)
-      +'C'+P(L(.08),h*.44)+' '+P(L(.16),h*.37)+' '+P(L(.4),h*.3)+'C'+P(L(.62),h*.24)+' '+P(L(.62),0)+' '+P(L(1),0)+'Z';
+  /* 2026-12-23, Sridhar's pick (B): the invitation is written on the card itself, between the seal and Enter; no card, thread or movement.
+     Behind the words lies clean paper cut from the film's own first frame (FILM.paper), softly masked to the words, so no lotus stem or fold runs through them. */
+  var words=null, wordsLb=null, wordsTo=null, paper=null;
+  function buildWords(){
+    hang.insertAdjacentHTML('beforebegin','<img class="land__paper" alt="" src="'+FILM.paper[0]+'">');
+    hang.insertAdjacentHTML('beforeend','<span class="land__words"><span class="land__words-lb"></span><span class="land__words-to"></span></span>');
+    words=$('.land__words'); wordsLb=$('.land__words-lb'); wordsTo=$('.land__words-to'); paper=$('.land__paper');
+    writeWords(guest && (guest.family === true || guest.family === 'yes'));
+    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(layWords);
   }
-  function buildTag(){
-    var w=232, h=60, lotus=function(x){ return [-62,-32,0,32,62].map(function(a){ return '<path transform="translate('+x+' 35) rotate('+a+') scale(.95)" d="M0 0C-3 -3 -3 -7 0 -11C3 -7 3 -3 0 0Z"/>'; }).join(''); };
-    hang.insertAdjacentHTML('beforeend','<span class="land__tag"><svg class="land__tag-bg" aria-hidden="true"><defs>'+GOLD+'<linearGradient id="tgPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdb9a4"/><stop offset=".2" stop-color="#f1e6d5"/><stop offset=".42" stop-color="#fdf8ee"/><stop offset="1" stop-color="#f8eedd"/></linearGradient></defs><path fill="url(#tgPaper)"/><path fill="none" stroke="url(#tgGold)" stroke-width=".9"/></svg><span class="land__tag-lb"></span><span class="land__tag-to"><span></span></span></span>');
-    tag=$('.land__tag'); tagSvg=$('.land__tag-bg'); tagLb=$('.land__tag-lb'); tagTo=$('.land__tag-to');
-    sealFoot=new Image(); sealFoot.className='land__foot'; sealFoot.alt=''; sealFoot.src='assets/art/seal-foot.webp'; hang.insertAdjacentElement('afterend',sealFoot);
-    var out=cartouche(0,0,w,h,30);
-    $('.cover__open').insertAdjacentHTML('afterbegin','<svg class="enter__bg" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><defs>'+GOLD.replace('tgGold','enGold')+'<linearGradient id="enBerry" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b3560"/><stop offset=".5" stop-color="#5f2249"/><stop offset="1" stop-color="#4b1739"/></linearGradient></defs><path d="'+out+'" fill="url(#enBerry)" stroke="url(#enGold)" stroke-width="1.6"/><path d="'+cartouche(6,5,w-12,h-10,27)+'" fill="none" stroke="url(#enGold)" stroke-width=".8" opacity=".85"/><g fill="#e6c987">'+lotus(42)+lotus(w-42)+'</g></svg>'
-      +'<svg class="enter__light" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><defs><clipPath id="enClip"><path d="'+out+'"/></clipPath><linearGradient id="enLight"><stop offset="0" stop-color="#ffe9bd" stop-opacity="0"/><stop offset=".5" stop-color="#ffe9bd" stop-opacity=".3"/><stop offset="1" stop-color="#ffe9bd" stop-opacity="0"/></linearGradient></defs><g clip-path="url(#enClip)"><rect class="enter__ray" x="-70" y="-10" width="60" height="80" fill="url(#enLight)"/></g></svg>');
-    writeTag(guest && (guest.family === true || guest.family === 'yes'));
-    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(layTag);
+  function writeWords(fam){
+    if(!words)return;
+    var l=L()[0], n=guest?nameIn(l):'';
+    wordsLb.lang=wordsTo.lang=l; wordsLb.innerHTML=T.tagTop[l];
+    wordsTo.innerHTML=!guest?T.tagYou[l]:l==='en'?n+(fam?' &amp; family':''):fill(T[fam?'forFamily':'forName'][l],{name:n});
+    layWords();
   }
-  function writeTag(fam){
-    if(!tag)return;
-    var l=L()[0], n=guest?nameIn(l):'', to=tagTo.firstChild;
-    tagLb.lang=to.lang=l; tagLb.innerHTML=T.tagTop[l];
-    to.innerHTML=!guest?T.tagYou[l]:l==='en'?n+(fam?' &amp; family':''):fill(T[fam?'forFamily':'forName'][l],{name:n});
-    layTag();
-  }
-  /* one line if the name fits, else two or three smaller ones; the card grows with it but never past 188px (Enter is 232) or down onto Enter */
-  function layTag(){
-    if(!tag||opened)return;
-    var to=tagTo.firstChild, latin=to.lang==='en', most=latin?(guest?32:44):24, least=latin?23:18, wide=188, room=$('.cover__open').offsetTop+landIn.offsetTop-10-hang.offsetTop, f, w;
-    to.style.whiteSpace='nowrap'; to.style.maxWidth='none'; to.style.fontSize='20px';
-    f=Math.min(most,20*(wide-40)/to.offsetWidth);
-    if(f>=least){ to.style.fontSize=f.toFixed(1)+'px'; w=Math.max(156,Math.min(wide,to.offsetWidth+40)); tagTo.style.width=w-20+'px'; }
-    else{ to.style.whiteSpace='normal'; to.style.maxWidth=''; w=wide; tagTo.style.width=w-28+'px'; f=latin?28:22; }
-    var size=function(){ return tagTo.offsetTop+tagTo.offsetHeight+24; };
-    for(;f>13;f--){ to.style.fontSize=f.toFixed(1)+'px'; if(size()<=room&&to.offsetWidth<=w-20)break; }
-    var h=size()+16; /* 16 of it sits under the wax */
-    tag.style.width=w+'px'; tagSvg.setAttribute('width',w); tagSvg.setAttribute('height',h);
-    var edge=function(i){ var B=h-7-i*.8, m=w/2, b=w-i; return 'M'+i+' 0L'+b+' 0L'+b+' '+(B-12)+'C'+(b-20)+' '+(B-12)+' '+(b-30)+' '+(B-7)+' '+(m+22)+' '+(B-5)+'C'+(m+10)+' '+(B-3)+' '+(m+4)+' '+(B+1)+' '+m+' '+(B+7)+'C'+(m-4)+' '+(B+1)+' '+(m-10)+' '+(B-3)+' '+(m-22)+' '+(B-5)+'C'+(i+30)+' '+(B-7)+' '+(i+20)+' '+(B-12)+' '+i+' '+(B-12)+'Z'; };
-    var ps=tagSvg.querySelectorAll('path'); ps[0].setAttribute('d',edge(0)); ps[1].setAttribute('d',edge(5));
+  /* one line if the name fits inside the gold frame, else two or three; smaller only when the gap between the seal and Enter is short */
+  function layWords(){
+    if(!words||opened)return;
+    var latin=wordsTo.lang==='en', most=latin?(guest?46:60):30, least=latin?31:22, wide=Math.min(320,innerWidth-84);
+    var end=hang.offsetTop, room=$('.cover__open').offsetTop+landIn.offsetTop-end, st=wordsTo.style, f;
+    st.whiteSpace='nowrap'; st.maxWidth='none'; st.fontSize='20px'; words.style.width='max-content';
+    f=Math.min(most,20*wide/wordsTo.offsetWidth);
+    if(f<least){ st.whiteSpace='normal'; st.maxWidth=wide+'px'; f=latin?38:26; }
+    for(;f>14;f--){ st.fontSize=f.toFixed(1)+'px'; if(words.offsetHeight<=room-26&&wordsTo.offsetWidth<=wide+1)break; }
+    var h=words.offsetHeight, w=Math.max(wordsTo.offsetWidth,wordsLb.offsetWidth), y=Math.max(12,(room-h)*.47);
+    words.style.top=y.toFixed(1)+'px';
+    var g=place(), u=g.sc*FILM.w/1080, px=g.left+84*u, py=g.top+FILM.paper[1]*u;
+    paper.style.width=(912*u).toFixed(2)+'px'; paper.style.left=px.toFixed(2)+'px'; paper.style.top=py.toFixed(2)+'px';
+    var m='radial-gradient(ellipse '+(w*.5+58).toFixed(0)+'px '+(h*.5+34).toFixed(0)+'px at '+(innerWidth/2-px).toFixed(1)+'px '+(end+y+h/2-py).toFixed(1)+'px, #000 58%, rgba(0,0,0,.55) 76%, transparent 100%)';
+    paper.style.webkitMaskImage=m; paper.style.maskImage=m;
   }
   function open(){
     if(!ready){wantOpen=true;return;}
@@ -638,7 +623,7 @@
   /* the landing (2026-12-21): the card is drawn up on its thread, the words fade, the two leaves swing apart, and the film's doors (first frame) are behind them; the film starts as they clear */
   function untie(){
     var tl=openTl=G.timeline();
-    if(TRIAL) tl.to(hang,{y:34,duration:.5,ease:'power2.in'},0).to(hang,{opacity:0,duration:.32,ease:'power1.in'},.16).set(sealFoot,{display:'none'},.5).to(signs,{opacity:0,y:-10,duration:.7,ease:'power1.inOut'},0); /* the invite slides out from under the seal; the symbols fade whole, before the card parts */
+    if(TRIAL) tl.to([hang,paper],{opacity:0,duration:.5,ease:'power1.inOut'},0).to(signs,{opacity:0,y:-10,duration:.7,ease:'power1.inOut'},0); /* the words and the painting fade whole, before the card parts */
     else tl.to(hang,{y:-(hang.offsetHeight+innerHeight*.5),duration:.8,ease:'power2.in'},0);
     tl      .to(landIn,{opacity:0,y:14,duration:.5,ease:'power1.in'},0)
       .to('.gate__blur',{opacity:0,duration:.5},0)

@@ -79,7 +79,7 @@ const T0 = Date.now();
     rep.push(`${String(W).padStart(4)}  date lines ${r.dateLines}, clear ${r.left.toFixed(0)}px / ${r.right.toFixed(0)}px | blessing: ${r.bless.map(l => '"' + l + '"').join(' / ')}  ${ok ? 'PASS' : 'FAIL'}`);
     await ctx.close();
   }
-  /* 5. the 3D opening behind ?intro=3d (test link): everything on the card is centred, the invitation stays narrower than Enter and clear of it whatever the name or language, and the painting is level on both screens */
+  /* 5. the 3D opening behind ?intro=3d (test link): everything on the card is centred, the invitation stays clear of the seal, Enter and the gold frame whatever the name or language, and the painting is level on both screens */
   rep.push('\n== 5. THE 3D OPENING (?intro=3d-light)');
   const guests = [null, { name: 'Venkata Subrahmanyam garu', lang: 'en', family: true }, { name: 'V', native: '\u0C35\u0C46\u0C02\u0C15\u0C1F \u0C38\u0C41\u0C2C\u0C4D\u0C30\u0C39\u0C4D\u0C2E\u0C23\u0C4D\u0C2F\u0C02', lang: 'te', family: true }, { name: 'A', native: '\u0905\u0930\u094D\u091C\u0941\u0928 \u0914\u0930 \u092A\u094D\u0930\u093F\u092F\u093E', lang: 'hi-en', family: true }];
   for (const [W, H] of [[375, 553], [402, 753], [430, 932]]) for (const g of guests) {
@@ -87,12 +87,13 @@ const T0 = Date.now();
     const p = await ctx.newPage(); if (g) await p.addInitScript(v => localStorage.setItem('guest:gate', v), JSON.stringify({ events: ['wedding'], max: 2, ...g }));
     await p.goto(URL + '?intro=3d-light' + (g ? '&g=gate' : '')); await p.waitForSelector('.cover.has-gate', { state: 'attached', timeout: 20000 }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
     const r = await p.evaluate(() => {
-      const q = s => document.querySelector(s).getBoundingClientRect(), mid = innerWidth / 2, tag = q('.land__tag-bg'), en = q('.cover__open'), to = q('.land__tag-to > span');
-      const off = ['.land__signs', '.land__tag-bg', '.land__tag-to > span', '.cover__open', '.cover__tap .tx'].map(s => { const x = q(s); return Math.abs(x.left + x.width / 2 - mid); });
-      return { off: Math.max(...off), tag: tag.width, en: en.width, gap: en.top - tag.bottom, side: Math.min(to.left - tag.left, tag.right - to.right), level: Math.abs(q('.land__signs').top - q('.hero__sign').top) };
+      const q = s => document.querySelector(s).getBoundingClientRect(), mid = innerWidth / 2, tag = q('.land__words'), en = q('.cover__open'), seal = q('.land__hang').top;
+      const off = ['.land__signs', '.land__words', '.land__words-to', '.cover__open', '.cover__tap .tx'].map(s => { const x = q(s); return Math.abs(x.left + x.width / 2 - mid); });
+      const rg = document.createRange(), wd = document.querySelector('.cover__tap .tx__p'); rg.selectNodeContents(wd); const ink = rg.getBoundingClientRect(); off.push(Math.abs(ink.left + (ink.width - (parseFloat(getComputedStyle(wd).letterSpacing) || 0)) / 2 - mid)); /* the word Enter by its letters, not its box */
+      return { off: Math.max(...off), above: tag.top - seal, gap: en.top - tag.bottom, side: Math.min(tag.left, innerWidth - tag.right), tap: Math.min(en.width, en.height), level: Math.abs(q('.land__signs').top - q('.hero__sign').top) };
     });
-    const ok = r.off <= 2 && r.tag < r.en && r.gap >= 4 && r.side >= 8 && r.level <= 1; if (!ok) failed++;
-    rep.push(`${W}x${H} ${(g ? g.lang + ' long name' : 'no name').padEnd(16)} worst offset ${r.off.toFixed(1)}px | card ${r.tag.toFixed(0)} wide, Enter ${r.en.toFixed(0)}, gap ${r.gap.toFixed(0)}px | name clear ${r.side.toFixed(0)}px each side | painting level within ${r.level.toFixed(1)}px  ${ok ? 'PASS' : 'FAIL'}`);
+    const ok = r.off <= 2 && r.above >= 8 && r.gap >= 8 && r.side >= 36 && r.tap >= 44 && r.level <= 1; if (!ok) failed++;
+    rep.push(`${W}x${H} ${(g ? g.lang + ' long name' : 'no name').padEnd(16)} worst offset ${r.off.toFixed(1)}px | words ${r.above.toFixed(0)}px below the seal, ${r.gap.toFixed(0)}px above Enter, ${r.side.toFixed(0)}px clear each side | painting level within ${r.level.toFixed(1)}px  ${ok ? 'PASS' : 'FAIL'}`);
     await ctx.close();
   }
   await b.close();

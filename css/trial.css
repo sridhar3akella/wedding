@@ -51,27 +51,21 @@ html.trial-film .hero__sign { bottom: auto; margin-left: calc(min(26vw, 113px) /
 .trial-note { top: auto; bottom: 46px; max-width: 92vw; padding: 4px 10px; }
 @media (max-height: 600px) { .trial-note { bottom: 4px; } }
 
-/* 2026-12-23, design A: the invitation is a small ivory card held under the wax seal, still, and Enter is a berry cartouche with a gold edge (layTag() and buildTag() in js/invite.js).
+/* 2026-12-23 (Sridhar picked B, with a simpler Enter): the invitation is written on the card itself (layWords() in js/invite.js), and Enter is one flat berry shape with its word: no gold, no ornament, no movement.
    Supersedes the hanging card, its thread and the gold pill above. */
 html.trial-film .land__thread, html.trial-film .land__card, html.trial-film .cover .cover__open::after { display: none; }
 html.trial-film .land__hang { animation: none; }
-html.trial-film .land__tag { position: absolute; left: 0; top: 0; translate: -50% 0; display: block; text-align: center; }
-html.trial-film .land__tag-bg { position: absolute; left: 0; top: -16px; overflow: visible; filter: drop-shadow(1px 1px .8px rgba(84, 58, 28, .4)) drop-shadow(4px 8px 8px rgba(84, 58, 28, .28)); }
-html.trial-film .land__tag-lb { position: relative; display: block; padding: 13px 0 0 .17em; font: 500 9px/1.4 var(--label); letter-spacing: .17em; text-transform: uppercase; white-space: nowrap; color: #7f5c1b; }
-html.trial-film .land__tag-lb:lang(te), html.trial-film .land__tag-lb:lang(hi) { padding: 11px 0 0; font: 400 14px/1.4 var(--text); letter-spacing: .02em; text-transform: none; }
-html.trial-film .land__tag-to { position: relative; display: flex; justify-content: center; margin: 6px auto 0; color: #5a1f45; }
-html.trial-film .land__tag-to > span { display: block; flex: none; max-width: 100%; font-family: var(--sig); line-height: 1.02; text-wrap: balance; }
-html.trial-film .land__tag-to > span:lang(te), html.trial-film .land__tag-to > span:lang(hi) { font-family: var(--text); line-height: 1.35; }
-html.trial-film .land__foot { position: absolute; z-index: 2; height: auto; max-width: none; pointer-events: none; }
-html.wait.trial-film .land__tag { visibility: hidden; }
-html.trial-film .cover .cover__open { width: 232px; height: 60px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; transition: scale .18s ease-out; }
-html.trial-film .cover .cover__open:active { scale: .97; }
-html.trial-film .cover .cover__open:focus-visible { outline: 2px solid #5a1f45; outline-offset: 5px; }
-html.trial-film .enter__bg, html.trial-film .enter__light { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-html.trial-film .enter__bg { filter: drop-shadow(0 1px 1px rgba(60, 20, 40, .35)) drop-shadow(0 9px 12px rgba(70, 30, 45, .3)); }
-html.trial-film .enter__ray { transform: translateX(0) skewX(-18deg); animation: enterRay 5.5s 1.6s ease-in-out infinite; }
-html.trial-film .cover.is-going .enter__ray { animation: none; }
-@keyframes enterRay { 0% { transform: translateX(0) skewX(-18deg); } 32%, 100% { transform: translateX(345px) skewX(-18deg); } }
-html.trial-film .cover .cover__tap { position: relative; left: 0; top: 0; width: 100%; padding: 0; text-align: center; font: 400 25px/1 var(--display); letter-spacing: .05em; text-indent: .05em; text-transform: none; color: #fdf5e4; }
+html.trial-film .land__words { position: absolute; left: 0; top: 0; translate: -50% 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+html.trial-film .land__words-lb { display: block; font: 500 11px/1.4 var(--label); letter-spacing: .2em; padding-left: .2em; text-transform: uppercase; white-space: nowrap; color: #7a5a1c; }
+html.trial-film .land__words-lb:lang(te), html.trial-film .land__words-lb:lang(hi) { font: 400 17px/1.4 var(--text); letter-spacing: .02em; padding-left: 0; text-transform: none; }
+html.trial-film .land__words-to { display: block; margin-top: 6px; font-family: var(--sig); line-height: 1.04; text-wrap: balance; color: #5a1f45; }
+html.trial-film .land__words-to:lang(te), html.trial-film .land__words-to:lang(hi) { font-family: var(--text); line-height: 1.35; }
+html.trial-film .land__paper { position: absolute; z-index: 1; height: auto; max-width: none; pointer-events: none; }
+html.wait.trial-film .land__words { visibility: hidden; }
+html.trial-film .cover .cover__open { width: 184px; height: 52px; padding: 0; border: 0; border-radius: 26px; background: #5a1f45; box-shadow: none; transition: background-color .18s ease-out; }
+html.trial-film .cover .cover__open:active { background: #431433; }
+html.trial-film .cover .cover__open:focus-visible { outline: 2px solid #5a1f45; outline-offset: 4px; }
+html.trial-film .cover .cover__tap { position: relative; left: 0; top: 0; width: 100%; padding: 0 0 0 .04em; box-sizing: border-box; text-align: center; font: 400 23px/1 var(--display); letter-spacing: .04em; text-transform: none; color: #fdf5e4; }
+html.trial-film .cover .cover__tap .tx__p { padding: 0 !important; } /* balanceSpacing() measured the old, wider lettering before this file loaded */
 html.trial-film .cover .cover__tap :lang(te), html.trial-film .cover .cover__tap :lang(hi) { font: 400 19px/1.3 var(--text); }
 @media (max-height: 600px) { html.trial-film .land__in { padding-bottom: calc(44px + env(safe-area-inset-bottom)); } } /* small iPhones: room for a long name in Telugu or Hindi */
