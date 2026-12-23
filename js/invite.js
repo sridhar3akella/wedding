@@ -485,7 +485,7 @@
   var TRIAL=tall&&W.trialFilm&&W.trialFilm[params.get('intro')]; /* test link ?intro=3d: see config.js */
   if(TRIAL&&TRIAL.short&&innerWidth/Math.max(innerHeight,cover.offsetHeight)>.5) TRIAL=TRIAL.short; /* the cut whose card border fits this screen */
   var FILM=Object.assign({stop:null},TRIAL||W.entry[cut]);
-  if(TRIAL){ document.documentElement.classList.add('trial-film'); document.documentElement.removeAttribute('data-lamp'); /* its ivory film and page need the day colours, even after 7 pm */ var tcss=document.createElement('link'); tcss.rel='stylesheet'; tcss.href='css/trial.css?v=2612232000'; document.head.appendChild(tcss); }
+  if(TRIAL){ document.documentElement.classList.add('trial-film'); document.documentElement.removeAttribute('data-lamp'); /* its ivory film and page need the day colours, even after 7 pm */ var tcss=document.createElement('link'); tcss.rel='stylesheet'; tcss.href='css/trial.css?v=2612232330'; document.head.appendChild(tcss); }
   /* the test link times itself, since only a real phone can say how fast it is */
   function trialReport(){
     var t0=0, started=0, waits=0, note=document.createElement('p'); note.className='trial-note';
@@ -591,18 +591,20 @@
     G.set([cue,veil],{opacity:0});
     untie();
     /* iPhone: the tap is the one moment Safari lets a video start fetching and decoding, so warm it now (muted play then pause on frame 0) while the ribbon unties; the film then starts from a full buffer, not a cold decoder */
-    primeAt=Date.now(); try{ var pp=gate.play(); if(pp&&pp.then)pp.then(function(){ if(!filmStarted){ gate.pause(); try{gate.currentTime=0;}catch(e){} } }).catch(function(){}); }catch(e){}
+    primeAt=Date.now(); try{ var pp=gate.play(); if(pp&&pp.then)pp.then(function(){ if(!filmStarted){ gate.pause(); rewind(); } }).catch(function(){}); }catch(e){}
     loadTimer=setTimeout(function(){ if(!filmStarted)fallback(); },9000);
   }
   /* the landing (2026-12-21): the card is drawn up on its thread, the words fade, the two leaves swing apart, and the film's doors (first frame) are behind them; the film starts as they clear */
   function untie(){
     var tl=openTl=G.timeline();
-    if(TRIAL) tl.to([hang,paper],{opacity:0,duration:.5,ease:'power1.inOut'},0).to(signs,{opacity:0,y:-10,duration:.7,ease:'power1.inOut'},0); /* the words and the painting fade whole, before the card parts */
+    if(TRIAL) tl.to([hang,paper],{opacity:0,duration:.38,ease:'power1.inOut'},0).to(signs,{opacity:0,y:-6,duration:.45,ease:'power1.inOut'},0); /* the words and the painting fade whole, before the card parts */
     else tl.to(hang,{y:-(hang.offsetHeight+innerHeight*.5),duration:.8,ease:'power2.in'},0);
-    tl.to(landIn,{opacity:0,y:14,duration:.5,ease:'power1.in'},0)
-      .add(startFilm,.55);
+    tl.to(landIn,{opacity:0,y:TRIAL?6:14,duration:TRIAL?.38:.5,ease:'power1.in'},0)
+      .add(startFilm,TRIAL?.15:.55); /* 2026-12-23 (Sridhar: the wait after Enter was 0.3 to 0.5 s too long): the 3D film starts under the fading words. Its first quarter second is still, so only the wait is shorter; the opening keeps its pace */
     tl.eventCallback('onComplete',function(){ G.set(land,{display:'none'}); });
   }
+  /* a seek costs a phone a moment: the 3D film's first frames are all the same still, so it need not go back over them */
+  function rewind(){ if(TRIAL&&gate.currentTime<.12)return; try{gate.currentTime=0;}catch(e){} }
   function startFilm(){
     if(finishing||filmStarted)return;
     if(!(gate.readyState>=2)&&!gate.error){
@@ -612,9 +614,9 @@
       return;
     }
     if(gate.error){fallback();return;}
-    if(gate.readyState<4&&Date.now()-primeAt<3500){ setTimeout(startFilm,120); return; } /* wait (up to 3.5 s after the tap) until the whole film is buffered, so it never stalls half way */
+    if(gate.readyState<4&&Date.now()-primeAt<3500){ setTimeout(startFilm,TRIAL?40:120); return; } /* wait (up to 3.5 s after the tap) until the whole film is buffered, so it never stalls half way */
     clearTimeout(loadTimer);filmStarted=true;
-    try{gate.currentTime=0;}catch(e){}
+    rewind();
     gate.playbackRate=1; var p=gate.play();if(p&&p.catch)p.catch(fallback);
     watchGate();
     openingTimer=setTimeout(function(){if(!finishing)fallback();},Math.max(20000,((gate.duration||0)+12)*1000)); /* never cut a longer film short */
@@ -690,6 +692,8 @@
     var D=3.2, words=$('.hero__text'), tl=G.timeline();
     G.set(veil,{opacity:0}); G.set('.hero__text > *, .names .ch, .names .n, .names .amp, .names .nat',{opacity:1,clearProps:'transform'}); /* no transform left on a letter: iPhone would paint it in its own box and slice what hangs over */
     tl.fromTo(words,{x:innerWidth},{x:0,duration:D,ease:'power3.out',clearProps:'transform'},0)
+      .to(gate,{opacity:0,duration:.8,ease:'sine.inOut'},.75) /* the film ends on plain ivory; the page's own ivory takes over in any case, so a phone that stalls near the end never leaves a half-drawn picture behind the names (Sridhar's iPhone, 2026-12-23) */
+      .add(function(){ if(!finishing){ gate.pause(); settle(); } },PULL+.6)
       .add(function(){ document.documentElement.classList.remove('hero-wait'); },D)
       .fromTo(cue,{opacity:0},{opacity:.7,duration:1},D-.4)
       .add(function(){ glint(); watchGlint(); },D-.1); /* only once they are still */
