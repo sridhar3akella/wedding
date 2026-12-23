@@ -11,3 +11,6 @@ Clip replaced later the same day (Sridhar sent the right 16:9 take); same treatm
 
 ## Update 2026-12-17 (evening): no mirrored padding any more
 Sridhar saw distortion on the right of the phone film (the paint-out of the Veo mark). Both files are now plain crops, no padding, no delogo: phone entry-tall.mp4 = x 184..996 of the 1080x1920 clip (812x1920, seam x=406); laptop entry-wide-16x9.mp4 = x 112..1864 of the 1920x1080 clip (1752x1080, seam x=876). The seam is the centre line and the Veo mark is outside the crop. Costs about 1.09x extra scale on a 390 phone, 1.1x at 1920x1080.
+
+## Update 2026-12-23
+The older entry films named above were deleted with Sridhar's OK (git history has them). The current film is entry-globe.mp4 / .jpg, with entry-globe-end.jpg as its last frame.

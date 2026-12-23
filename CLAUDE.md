@@ -24,7 +24,7 @@ Put the gate's output tables in the commit message body and in your report, not 
 - Pull before you push: more than one agent works here.
 - Phones (iPhone Safari) are the primary view. Chromium emulation does not prove iOS behaviour, so say what you could not test there.
 - Never delete files: supersede them and leave them in place.
-- The entry film is set in one place, W.entry in js/config.js (now assets/intro/entry-globe.mp4, 8s, phones and laptops). Older films in assets/intro/ stay but are not used.
+- The entry film is set in one place, W.entry in js/config.js (now assets/intro/entry-globe.mp4, 8s, phones and laptops). On 2026-12-23 Sridhar approved a one-off deletion of the unused older films, walk frames and pictures (git history has them); the rule above still stands for anything else.
 - 2026-12-23: a new entry film also needs its last frame as assets/intro/entry-globe-end.jpg (named in css/style.css, `.hero__still`): it is what shows with Reduce Motion on or when the film will not load.
 - 2026-12-23: when you change a script or style, give it a new `?v=` number where the page asks for it (the gate fails otherwise). index.html reloads itself when a newer release is out.
 
