@@ -16,11 +16,12 @@ window.WED = {
     wide: { src: 'assets/intro/entry-globe.mp4', poster: 'assets/intro/entry-globe.jpg', w: 1080, h: 1850, x: 540, y: 925, door: 200, stop: null, mode: 'contain' } /* laptops: the same portrait film, whole frame, centred on its own berry background */
   },
 
-  /* 2026-12-23: TEST LINK ONLY, to feel the new 3D globe film on a real phone. Guests never see it: it plays only with ?intro=3d (1080p, 12.9 MB)
-     or ?intro=3d-light (720p, 6.2 MB), and only on phone-shaped screens. Sources: assets/intro/trial-3d-*. */
+  /* 2026-12-23: TEST LINK ONLY, to feel the new 3D globe film on a real phone. Guests never see it: it plays only with ?intro=3d (full size)
+     or ?intro=3d-light (smaller), and only on phone-shaped screens. Now version 8 (names on the wax seal) in a tall 9:19.5 cut, so the card's border is not cropped on tall iPhones.
+     The first test files (version 7, 9:16: trial-3d-1080.mp4, trial-3d-720.mp4, trial-3d.jpg) stay but are not used. */
   trialFilm: {
-    '3d': { src: 'assets/intro/trial-3d-1080.mp4', poster: 'assets/intro/trial-3d.jpg', w: 1080, h: 1920, x: 540, y: 960, door: 200, stop: null, mb: 12.9 },
-    '3d-light': { src: 'assets/intro/trial-3d-720.mp4', poster: 'assets/intro/trial-3d.jpg', w: 720, h: 1280, x: 360, y: 640, door: 133, stop: null, mb: 6.2 }
+    '3d': { src: 'assets/intro/trial-3d-v8-1080.mp4', poster: 'assets/intro/trial-3d-v8.jpg', w: 1080, h: 2340, x: 540, y: 1170, door: 200, stop: null, mb: 13.3 },
+    '3d-light': { src: 'assets/intro/trial-3d-v8-720.mp4', poster: 'assets/intro/trial-3d-v8.jpg', w: 720, h: 1560, x: 360, y: 780, door: 133, stop: null, mb: 6.1 }
   },
 
   quote: 0,
