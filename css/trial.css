@@ -96,3 +96,19 @@ html.trial-film .hero .cue { width: calc(var(--cue-h) * .686); height: var(--cue
 @media (max-height: 700px) { body.is-open .trial-note { display: none; } }
 body.is-open .trial-note { animation: trialNoteAway .8s ease-in-out 5s forwards; } /* read it, then the arrow has the space to itself */
 @keyframes trialNoteAway { to { opacity: 0; visibility: hidden; } }
+
+/* 2026-12-23 (Sridhar: "Dusk falls"): after 7 pm the card, the film and the names stay ivory, and below them the page itself is an evening sky: ivory, apricot, rose, then the plum of the evening look.
+   The colours change behind the painting, where nothing is written, so no words ever stand on a half-dark page; scrolling back up brings the ivory back. js/invite.js adds .dusk (evening, this film) and .dusk-day (still up in the ivory).
+   --dusk-a: where the names screen ends. --dusk-h: down to the painting's foot. */
+html.dusk { --dusk-a: 100lvh; --dusk-h: calc(var(--sp) + (100vw - 36px) * .74); }
+html.dusk main { background: linear-gradient(180deg, #fbf6ee var(--dusk-a), #fbeedf calc(var(--dusk-a) + var(--dusk-h) * .1), #f9e6d3 calc(var(--dusk-a) + var(--dusk-h) * .23), #f0c3a6 calc(var(--dusk-a) + var(--dusk-h) * .44), #d08f8d calc(var(--dusk-a) + var(--dusk-h) * .64), #8d4f66 calc(var(--dusk-a) + var(--dusk-h) * .84), #532842 calc(var(--dusk-a) + var(--dusk-h)), #34152a calc(var(--dusk-a) + var(--dusk-h) + 24svh), #1e0b0f calc(var(--dusk-a) + var(--dusk-h) + 64svh)); }
+html.dusk body { background: #1e0b0f; }
+html.dusk.dusk-day body { background: #fbf6ee; }
+html.dusk .hero, html.dusk.dusk-day .lang { --ivory: #fbf6ee; --paper: #fffdf8; --plum: #5c4339; --ink: #2b1a27; --muted: #6f5b68; --berry: #8c2f5b; --gold-d: #9b5877; }
+html.dusk .land__paper, html.dusk .hero .amp img { filter: none; }
+html.dusk .together__frame::before { display: none; }
+html.dusk .together__frame { -webkit-mask-image: linear-gradient(180deg, #000 89%, transparent 100%); mask-image: linear-gradient(180deg, #000 89%, transparent 100%); } /* the painting's straight foot melts into the dusk */
+html.dusk .wreath__img { content: url(../assets/art/wreath2-dusk.webp); } /* the same garland without the pale haze round it, which only shows on dark */
+html.dusk .lang { transition: background-color .5s, color .5s, opacity .4s, translate .4s; }
+html.dusk .warm { transition: opacity .8s; }
+html.dusk.dusk-day .warm { opacity: 0; }

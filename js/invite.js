@@ -485,7 +485,21 @@
   var TRIAL=tall&&W.trialFilm&&W.trialFilm[params.get('intro')]; /* test link ?intro=3d: see config.js */
   if(TRIAL&&TRIAL.short&&innerWidth/Math.max(innerHeight,cover.offsetHeight)>.5) TRIAL=TRIAL.short; /* the cut whose card border fits this screen */
   var FILM=Object.assign({stop:null},TRIAL||W.entry[cut]);
-  if(TRIAL){ document.documentElement.classList.add('trial-film'); document.documentElement.removeAttribute('data-lamp'); /* its ivory film and page need the day colours, even after 7 pm */ var tcss=document.createElement('link'); tcss.rel='stylesheet'; tcss.href='css/trial.css?v=2612232355'; document.head.appendChild(tcss); }
+  if(TRIAL){ document.documentElement.classList.add('trial-film'); dusk(); var tcss=document.createElement('link'); tcss.rel='stylesheet'; tcss.href='css/trial.css?v=2612232400'; document.head.appendChild(tcss); }
+  /* evening on the test film (Sridhar, 2026-12-23: "Dusk falls"): the opening stays ivory and the page below it is a sky that darkens (css/trial.css). Here: which side of dusk the guest is on, for what stays put while the page moves (language button, Safari's bars) */
+  function dusk(){
+    var root=document.documentElement, meta=$('meta[name="theme-color"]'), art=$('.together__frame'), queued=false, day=null;
+    if(!root.hasAttribute('data-lamp')||!art)return;
+    root.classList.add('dusk');
+    function look(){
+      queued=false;
+      var r=art.getBoundingClientRect(), now=r.top+r.height*.5>60;
+      if(now===day)return; day=now;
+      root.classList.toggle('dusk-day',day); if(meta)meta.content=day?'#fbf6ee':'#1e0b0f';
+    }
+    function ask(){ if(!queued){ queued=true; requestAnimationFrame(look); } }
+    look(); addEventListener('scroll',ask,{passive:true}); addEventListener('resize',ask);
+  }
   /* the test link times itself, since only a real phone can say how fast it is */
   function trialReport(){
     var t0=0, started=0, waits=0, note=document.createElement('p'); note.className='trial-note';
