@@ -2,7 +2,6 @@
    {name} is replaced with the guest's name. Telugu and Hindi drafts: have a family elder read them once. */
 window.T = {
   blessing:  { en: 'Śrīrastu\u00a0· Śubhamastu\u00a0· Avighnamastu', te: 'శ్రీరస్తు • శుభమస్తు • అవిఘ్నమస్తు', hi: '॥ श्री गणेशाय नमः ॥' },
-  blessingTr:{ en: '', te: 'Śrīrastu\u00a0· Śubhamastu\u00a0· Avighnamastu', hi: 'Śrī Gaṇeśāya Namaḥ' },
   forName:   { en: 'For {name}', te: '{name} గారికి', hi: '{name} के लिए' },
   forFamily: { en: 'For {name} & family', te: '{name} గారి కుటుంబానికి', hi: '{name} और परिवार के लिए' },
   forAll:    { en: 'An invitation for you', te: 'మీకు ఆహ్వానం', hi: 'आपके लिए न्योता' },
@@ -21,10 +20,6 @@ window.T = {
   day1:      { en: 'The eve of the wedding', te: 'పెళ్లికి ముందు రోజు', hi: 'शादी से एक दिन पहले' },
   day2:      { en: 'The wedding day', te: 'పెళ్లి రోజు', hi: 'शादी का दिन' },
   welcome:   { en: 'Welcome', te: 'స్వాగతం', hi: 'स्वागत है' },
-  stepIn:    { en: 'come on in', te: 'లోపలికి రండి', hi: 'अंदर आइए' },
-  shubh:     { en: 'An invitation', te: 'శుభలేఖ', hi: 'शुभ निमंत्रण' },
-  pull:      { en: 'pull the ribbon', te: 'రిబ్బన్ లాగండి', hi: 'रिबन खींचिए' },
-  replyH:    { en: 'Kindly reply', te: 'దయచేసి తెలియజేయండి', hi: 'जवाब दीजिए' },
   dear:      { en: 'Dear {name},', te: 'ప్రియమైన {name} గారికి,', hi: 'प्रिय {name},' },
   dearFam:   { en: 'Dear {name} & family,', te: 'ప్రియమైన {name} గారి కుటుంబానికి,', hi: 'प्रिय {name} और परिवार,' },
   dearAll:   { en: 'Dear family and friends,', te: 'మా బంధువులకు, స్నేహితులకు,', hi: 'प्यारे परिवार और दोस्तों,' },
@@ -49,19 +44,11 @@ window.T = {
   todayEve:  { en: 'The celebrations begin today', te: 'వేడుకలు ఈ రోజే మొదలు', hi: 'समारोह आज से शुरू' },
   todayTbd:  { en: 'Timings will be shared on the day', te: 'సమయాలు ఆ రోజు తెలియజేస్తాము', hi: 'समय उसी दिन बताया जाएगा' },
   todayHow:  { en: 'How to get there', te: 'ఎలా రావాలి', hi: 'कैसे पहुँचें' },
-  gettingH:  { en: 'Getting there', te: 'ఎలా రావాలి', hi: 'कैसे पहुँचें' },
-  gettingAddr:{ en: 'Tivoli Gardens, 221 Bolton Road, behind Tivoli Cinemas, Paradise, Secunderabad 500003', te: 'టివోలి గార్డెన్స్, 221 బోల్టన్ రోడ్, టివోలి సినిమాస్ వెనుక, ప్యారడైజ్, సికింద్రాబాద్ 500003', hi: 'टिवोली गार्डन्स, 221 बोल्टन रोड, टिवोली सिनेमा के पीछे, पैराडाइज़, सिकंदराबाद 500003' },
   metroH:    { en: 'By metro', te: 'మెట్రోలో', hi: 'मेट्रो से' },
   metroD:    { en: '<b>Parade Ground</b> station (JBS Parade Ground on the Green Line) is the nearest, about 1,300 m from the venue.', te: '<b>పరేడ్ గ్రౌండ్</b> స్టేషన్ (గ్రీన్ లైన్‌లో జేబీఎస్ పరేడ్ గ్రౌండ్) అన్నింటికన్నా దగ్గర, వేదికకు సుమారు 1,300 మీటర్లు.', hi: '<b>परेड ग्राउंड</b> स्टेशन (ग्रीन लाइन पर जेबीएस परेड ग्राउंड) सबसे नज़दीक है, स्थल से लगभग 1,300 मीटर।' },
   roadH:     { en: 'By cab', te: 'క్యాబ్‌లో', hi: 'कैब से' },
   roadD:     { en: 'Search <b>Tivoli Gardens, Bolton Road</b> in your cab app.', te: 'క్యాబ్ యాప్‌లో <b>Tivoli Gardens, Bolton Road</b> అని వెతకండి.', hi: 'कैब ऐप में <b>Tivoli Gardens, Bolton Road</b> खोजें।' },
   venueLead: { en: 'See you under the lights', te: 'దీపాల వెలుగులో కలుద్దాం', hi: 'रोशनियों तले मिलेंगे' },
-  venueTag:  { en: 'Tivoli Gardens, Hyderabad', te: 'టివోలి గార్డెన్స్, హైదరాబాద్', hi: 'टिवोली गार्डन्स, हैदराबाद' },
-  venueH:    { en: 'The celebration', te: 'వేడుక ఇక్కడే', hi: 'जश्न यहीं होगा' },
-  venueCity: { en: 'Secunderabad, Hyderabad', te: 'సికింద్రాబాద్, హైదరాబాద్', hi: 'सिकंदराबाद, हैदराबाद' },
-  venueNote: { en: '{list}, right here under the lights.', te: '{list}, అన్నీ ఇక్కడే, ఈ దీపాల వెలుగులో.', hi: '{list}, सब यहीं, इन रोशनियों तले।' },
-  venueNote1:{ en: '{list}, right here under the lights.', te: '{list}, ఇక్కడే, ఈ దీపాల వెలుగులో.', hi: '{list}, यहीं, इन रोशनियों तले।' },
-  forYou:    { en: 'For you', te: 'మీ కోసం', hi: 'आपके लिए' },
   today:     { en: 'Today is the day', te: 'ఈ రోజే శుభదినం', hi: 'आज शुभ दिन है' },
   joinUs:    { en: 'The celebrations', te: 'వేడుకలు', hi: 'समारोह' },
   haldi:     { en: 'Haldi', te: 'పసుపు వేడుక', hi: 'हल्दी' },
@@ -111,41 +98,8 @@ window.T = {
   registrySoon:{ en: 'Our registry opens soon', te: 'మా రిజిస్ట్రీ త్వరలో', hi: 'हमारी रजिस्ट्री जल्द ही' },
   photosLine:  { en: 'Photos and videos, all welcome.', te: 'ఫోటోలు, వీడియోలు పంపండి.', hi: 'तस्वीरें और वीडियो भेजें।' },
   photosH:   { en: 'Got a good one?', te: 'మంచి ఫోటో తీశారా?', hi: 'कोई प्यारी तस्वीर?' },
-  photosSub: { en: 'Add your photos and videos to our album, so we can relive every smile.', te: 'మీ ఫోటోలు, వీడియోలు మా ఆల్బమ్‌లో చేర్చండి, ప్రతి చిరునవ్వునూ మళ్లీ చూసుకుందాం.', hi: 'अपनी तस्वीरें और वीडियो हमारे एल्बम में जोड़ें, ताकि हम हर मुस्कान फिर जी सकें।' },
-  photosFine:{ en: 'Any phone, any time', te: 'ఏ ఫోన్ నుంచైనా, ఎప్పుడైనా', hi: 'किसी भी फ़ोन से, कभी भी' },
   photosBtn: { en: 'Add your photos', te: 'ఫోటోలు జోడించండి', hi: 'तस्वीरें जोड़ें' },
   presence:  { en: 'Your presence is our blessing', te: 'మీరు రావడమే మాకు ఆశీర్వాదం', hi: 'आपका आना ही हमारे लिए आशीर्वाद है' },
-  withLove:  { en: 'With love, from both our families', te: 'ప్రేమతో, మా ఇరు కుటుంబాలు', hi: 'प्यार के साथ, दोनों परिवारों की ओर से' },
-
-  /* 2026-12-15: the line written on the ivory between the film and the painting. Three options; W.quote in config.js picks one (0, 1 or 2).
-     sk = the verse in each script (two lines, "|" breaks them); en = its sound in Latin letters; mean = what it says; cap = where it is from.
-     Telugu and Hindi meanings are drafts: have a family elder read them once. */
-
-  /* 2026-12-15 round 3: Sridhar's own Telugu lines, written as he gave them (Latin letters, the same in every language), crawling over the film.
-     An empty string is the pause between the two lines. W.quote in config.js picks an entry of T.quotes. The earlier poem (Kuruntokai 40) is in T.quotesKuruntokai. */
-  quotes: [
-    { lines: { en: ['Parichayame..', 'paravasamai..', 'ninu naato kalipindi', '', 'Raasunde..', 'jarigindee..', 'ayinaa kalalaa undi'],
-               te: ['పరిచయమే..', 'పరవశమై..', 'నిను నాతో కలిపింది', '', 'రాసుందే..', 'జరిగిందీ..', 'అయినా కలలా ఉంది'] },
-      /* 2026-12-15 round 4: English and Hindi show the lines in Latin letters followed by "(Telugu)"; Telugu shows the same lines in Telugu script, no label */
-      label: '(Telugu)', cap: null }
-  ],
-  quotesKuruntokai: [
-    { lines: {
-        en: ['What is my mother to yours?', 'What is my father to yours?', 'How did you and I ever meet?', 'And yet, in love,', 'our hearts have mingled', 'like rain on red earth.'],
-        te: ['నా తల్లి నీకేమవుతుంది?', 'నా తండ్రి నీకేమవుతాడు?', 'మనం ఎలా కలిశామో?', 'అయినా ప్రేమలో', 'మన హృదయాలు కలిసిపోయాయి,', 'ఎర్రమట్టిపై వాన నీళ్లలా.'],
-        hi: ['मेरी माँ तुम्हारी क्या लगती हैं?', 'मेरे पिता तुम्हारे क्या लगते हैं?', 'हम कैसे मिले थे?', 'फिर भी प्रेम में', 'हमारे हृदय यों मिल गए', 'जैसे लाल मिट्टी पर बरसा पानी।'] },
-      cap: { en: 'Kuruntokai 40 · Sangam Tamil', te: 'కురుంతొకై 40 · రెండు వేల ఏళ్ల తమిళ కవిత', hi: 'कुरुन्तोकै 40 · दो हज़ार साल पुरानी तमिल कविता' } }
-  ],
-
-  quotesOld: [
-    { sk: { en: 'Māṅgalyaṁ tantunānena mama jīvana-hetunā |\u00a0kaṇṭhe badhnāmi subhage tvaṁ jīva śaradāṁ śatam', te: 'మాంగల్యం తంతునానేన మమ జీవన హేతునా | కంఠే బధ్నామి సుభగే త్వం జీవ శరదాం శతమ్', hi: 'माङ्गल्यं तन्तुनानेन मम जीवनहेतुना । कण्ठे बध्नामि सुभगे त्वं जीव शरदां शतम्' },
-      mean: { en: 'With this sacred thread, on which my life depends, I tie my life to yours. May we live a hundred autumns together.', te: 'నా జీవితానికి ఆధారమైన ఈ మంగళసూత్రంతో మన జీవితాలను ముడివేస్తున్నాను. నూరేళ్లు కలిసి సుఖంగా జీవిద్దాం.', hi: 'मेरे जीवन के आधार इस मंगलसूत्र से मैं हमारे जीवन बाँधता हूँ। हम सौ शरद ऋतुएँ साथ जिएँ।' },
-      cap: { en: 'The tying of the sacred thread', te: 'మాంగల్యధారణ మంత్రం', hi: 'मंगलसूत्र धारण मंत्र' } },
-    { sk: { en: 'Samānī va ākūtiḥ samānā hṛdayāni vaḥ |\u00a0samānam astu vo mano yathā vaḥ susahāsati', te: 'సమానీ వ ఆకూతిః సమానా హృదయాని వః | సమానమస్తు వో మనో యథా వః సుసహాసతి', hi: 'समानी व आकूतिः समाना हृदयानि वः । समानमस्तु वो मनो यथा वः सुसहासति' },
-      mean: { en: 'May our purpose be one, our hearts in tune, our minds in harmony, so that we may live well together.', te: 'మన సంకల్పం ఒక్కటై, హృదయాలు ఒక్కటై, మనసులు కలిసి, మనం సుఖంగా కలిసి జీవిద్దాం.', hi: 'हमारे संकल्प एक हों, हृदय एक हों, मन एक हों, ताकि हम सुखपूर्वक साथ रहें।' },
-      cap: { en: 'Rigveda 10.191', te: 'ఋగ్వేదం 10.191', hi: 'ऋग्वेद 10.191' } },
-    { sk: { en: 'Sakhā saptapadā bhava |\u00a0sakhyaṁ te gameyaṁ, sakhyāt te mā yoṣam', te: 'సఖా సప్తపదా భవ | సఖ్యం తే గమేయం, సఖ్యాత్తే మా యోషమ్', hi: 'सखा सप्तपदा भव । सख्यं ते गमेयं, सख्यात्ते मा योषम्' },
-      mean: { en: 'Take these seven steps with me, my friend. May I always have your friendship, and may I never lose it.', te: 'నా నేస్తమా, ఈ ఏడడుగులు నాతో వేయి. నీ స్నేహం నాకు ఎప్పటికీ ఉండాలి, ఎన్నటికీ దూరం కాకూడదు.', hi: 'मेरे मित्र, मेरे साथ ये सात पग चलो। तुम्हारी मित्रता मुझे सदा मिले, कभी न छूटे।' },
-      cap: { en: 'The Saptapadi, the seven steps', te: 'సప్తపది', hi: 'सप्तपदी' } }
-  ]
+  withLove:  { en: 'With love, from both our families', te: 'ప్రేమతో, మా ఇరు కుటుంబాలు', hi: 'प्यार के साथ, दोनों परिवारों की ओर से' }
+  /* 2026-12-23: the poem and verses that once crawled over the film were removed here (git history has them, with Sridhar's own Telugu lines) */
 };

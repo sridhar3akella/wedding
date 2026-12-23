@@ -25,6 +25,8 @@ Put the gate's output tables in the commit message body and in your report, not 
 - Phones (iPhone Safari) are the primary view. Chromium emulation does not prove iOS behaviour, so say what you could not test there.
 - Never delete files: supersede them and leave them in place.
 - The entry film is set in one place, W.entry in js/config.js (now assets/intro/entry-globe.mp4, 8s, phones and laptops). Older films in assets/intro/ stay but are not used.
+- 2026-12-23: a new entry film also needs its last frame as assets/intro/entry-globe-end.jpg (named in css/style.css, `.hero__still`): it is what shows with Reduce Motion on or when the film will not load.
+- 2026-12-23: when you change a script or style, give it a new `?v=` number where the page asks for it (the gate fails otherwise). index.html reloads itself when a newer release is out.
 
 ## 2026-12-16: smoothness is NOT part of the gate (Sridhar)
 The 4x CPU smoothness check (tests/smooth.js) is a sandbox-Chromium measure that swings from run to run and failed even on untouched releases, so it is out of `tests/gate.js` and the pre-push hook. Run it by hand if you want its numbers: `node tests/smooth.js`. The gate that blocks a push is alignment, early paint, intro capture and phone text fit.

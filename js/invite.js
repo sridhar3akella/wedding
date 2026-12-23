@@ -18,7 +18,6 @@
   function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
 
   /* ================================================================ art: paintings drop in as they're added */
-  $$('img[data-fallback]').forEach(function (im) { im.addEventListener('error', function () { if (im.dataset.fallback) { var f = im.dataset.fallback; im.dataset.fallback = ''; im.src = f; } }, { once: false }); if (im.complete && !im.naturalWidth && im.dataset.fallback) { var f = im.dataset.fallback; im.dataset.fallback = ''; im.src = f; } });
   $$('img[data-optional]').forEach(function (im) {
     var host = im.closest('.wreath, .fig--venue');
     var ok = function () { if (host) host.classList.add('has-art'); }, bad = function () { im.remove(); };
@@ -120,16 +119,7 @@
     var tv = W.venues.tivoli, here = myEvents().filter(function (e) { return e.venue === 'tivoli'; });
     $$('[data-venue-bit]').forEach(function (n) { n.hidden = !here.length; });
     var vm = $('[data-venue-map]'); vm.href = tv.map; vm.lang = P; vm.innerHTML = PIN + T.directions[P];
-    renderQuote(); tickCount(); renderDays(); renderExtras(); renderRsvp(); renderLang(); balanceSpacing();
-  }
-
-  /* the poem that crawls over the film (T.quotes, picked by W.quote): its lines in the guest's script, and where it is from */
-  function renderQuote() {
-    var Q = T.quotes && T.quotes[W.quote || 0], el = $('[data-quote]'); if (!Q || !el) return;
-    var P = L()[0], te = P === 'te' && Q.lines.te, lang = te ? 'te' : 'en', lines = te ? Q.lines.te : Q.lines.en;
-    $('[data-quote-text]').innerHTML = lines.map(function (x) { return x ? '<span class="hq__l" lang="' + lang + '">' + x + '</span>' : '<span class="hq__gap"></span>'; }).join('') + (!te && Q.label ? '<span class="hq__lbl" lang="en">' + Q.label + '</span>' : '');
-    var cp = Q.cap && (Q.cap[P] || Q.cap.en); $('[data-quote-cap]').innerHTML = cp ? '<span lang="' + (Q.cap[P] ? P : 'en') + '">' + cp + '</span>' : '';
-    
+    tickCount(); renderDays(); renderExtras(); renderRsvp(); renderLang(); balanceSpacing();
   }
 
   /* ================================================================ dates */
@@ -486,20 +476,12 @@
     }
   }
 
-  /* ================================================================ opening: untie the ribbon, the film plays, then scrolling walks on */
-  /* 2026-12-15 (Sridhar's new 7s film, supersedes the flying-bow intro):
-     - the cover is see-through over the hero's own film (first frame = the carved doors). The ribbon sits small and faded on the doors between the handles.
-     - on the tap it shows it was tied there, unties (bow, loosened, a strand, then the two tails) and falls away; the film plays from the doorway, pans to the courtyard and holds
-       there (STOP), where the names arrive.
-     - scrolling plays the rest: left to the pillared passage, the light rising into ivory. The film chases the scroll (native playback forward, a seek backward; every 4th/6th frame is a
-       keyframe so a seek costs almost nothing). When it is ivory a blessing is written on it, then the painting rises.
-     - the whole scrub is driven by one function, updateWalk(), and the film can never run ahead of the scroll; the ivory and the verse wait for the film as well as the scroll. */
+  /* ================================================================ opening: the cover is see-through over the film's first frame; Enter plays the one film, which holds on its last frame as the hero */
   var openTl=null, gate=$('.gate'), finishing=false, filmStarted=false, filmReady=false, wordsIn=false;
-  var hero=$('.hero'), pin=$('.hero__pin'), txt=$('.hero__text'), ivory=$('.hero__ivory'), veil=$('.hero__veil'), cue=$('.hero .cue'), paint=$('.together');
+  var hero=$('.hero'), pin=$('.hero__pin'), txt=$('.hero__text'), veil=$('.hero__veil'), cue=$('.hero .cue');
   var cover=$('.cover'), land=$('.land'), hang=$('.land__hang'), landIn=$('.land__in');
   var tall=matchMedia('(max-aspect-ratio: 1/1)').matches, cut=tall?'tall':'wide';
-  /* 2026-12-17: ONE entry film per cut (W.entry in config.js: file, poster, size, where the ribbon sits, optional stop time). It plays once after the tap and
-     holds on its last frame, which is the hero (names over it). To swap in a new clip: replace the file (or change the path) and set w/h/x/y/door for the ribbon. */
+  /* ONE entry film per cut (W.entry in config.js: file, poster, size, where the door seam is, optional stop time) */
   var TRIAL=tall&&W.trialFilm&&W.trialFilm[params.get('intro')]; /* test link ?intro=3d: see config.js */
   if(TRIAL&&TRIAL.short&&innerWidth/Math.max(innerHeight,cover.offsetHeight)>.5) TRIAL=TRIAL.short; /* the cut whose card border fits this screen */
   var FILM=Object.assign({stop:null},TRIAL||W.entry[cut]);
@@ -519,32 +501,24 @@
       var c=document.createElement('small'); c.textContent='Map data \u00a9 OpenStreetMap contributors, Overture Maps, Google; contains modified Copernicus Sentinel data'; note.appendChild(c);
     },0); });
   }
-  var walkActive=false, openingTimer=0, loadTimer=0, primeAt=0;
+  var openingTimer=0, loadTimer=0, primeAt=0;
   /* Safari tints its bars from the page colour: match the film while it is on screen, then the cream */
   var barsNow='';
   function bars(c){ if(c===barsNow)return; barsNow=c; document.documentElement.style.backgroundColor=c; document.body.style.backgroundColor=c; }
   /* where the film's pixels land on screen: 'cover' (phones) fills the screen; 'contain' (a portrait clip on a laptop) shows the whole frame, centred, over a blurred copy.
      Either way the door seam (FILM.x) is shifted onto the screen's centre line (as far as the picture allows). */
   function place(){
-    var W=innerWidth, H=Math.max(innerHeight,cover.offsetHeight), fr=FILM.mode==='frame';
-    if(FILM.mode==='contain'){ var sc3=Math.min(W/FILM.w,H/FILM.h); return { W:W, H:H, sc:sc3, left:(W-FILM.w*sc3)/2, top:(H-FILM.h*sc3)/2, fr:false, contain:true }; }
-    if(fr){ var h=H*.94, sc=h/FILM.h; return { W:W, H:H, sc:sc, left:W/2-FILM.x*sc, top:H*.03, fr:true }; } /* a framed panel: 3% clear above and below, the seam on the centre line */
+    var W=innerWidth, H=Math.max(innerHeight,cover.offsetHeight);
+    if(FILM.mode==='contain'){ var sc3=Math.min(W/FILM.w,H/FILM.h); return { W:W, H:H, sc:sc3, left:(W-FILM.w*sc3)/2, top:(H-FILM.h*sc3)/2, contain:true }; }
     var sc2=Math.max(W/FILM.w,H/FILM.h), left=Math.min(0,Math.max(W-FILM.w*sc2,W/2-FILM.x*sc2)); /* cover: never leave a gap */
-    return { W:W, H:H, sc:sc2, left:left, top:(H-FILM.h*sc2)/2, fr:false };
-  }
-  function geometry(){
-    var g=place();
-    return { x:g.left+FILM.x*g.sc, y:g.top+FILM.y*g.sc, door:FILM.door*g.sc };
+    return { W:W, H:H, sc:sc2, left:left, top:(H-FILM.h*sc2)/2 };
   }
   /* apply the placement to the video */
-  var twin=null, twinTimer=0;
   function fit(){
     var g=place(); if(!gate)return;
-    if(g.fr){ gate.classList.add('gate--frame'); pin.classList.add('is-framed'); cover.classList.add('is-framed'); var fh=g.H*.94, fw=(FILM.vw||FILM.w)*g.sc; pin.style.setProperty('--fw',fw.toFixed(1)+'px'); pin.style.setProperty('--fh',fh.toFixed(1)+'px'); gate.style.objectFit='cover'; gate.style.objectPosition='50% 50%'; gate.style.background=''; }
-    else if(g.contain){ gate.style.objectFit='contain'; gate.style.objectPosition='50% 50%'; pin.classList.add('is-contained'); }
+    if(g.contain){ gate.style.objectFit='contain'; gate.style.objectPosition='50% 50%'; pin.classList.add('is-contained'); }
     else { gate.style.objectFit='cover'; gate.style.objectPosition=(g.W-FILM.w*g.sc)? (g.left/(g.W-FILM.w*g.sc)*100).toFixed(2)+'% 50%' : '50% 50%'; }
   }
-  function paintTwin(){}
   /* the landing page is centred on the screen; the film is cut so its door seam is the centre line too */
   function alignRibbon(){
     if(opened)return;
@@ -625,8 +599,7 @@
     var tl=openTl=G.timeline();
     if(TRIAL) tl.to([hang,paper],{opacity:0,duration:.5,ease:'power1.inOut'},0).to(signs,{opacity:0,y:-10,duration:.7,ease:'power1.inOut'},0); /* the words and the painting fade whole, before the card parts */
     else tl.to(hang,{y:-(hang.offsetHeight+innerHeight*.5),duration:.8,ease:'power2.in'},0);
-    tl      .to(landIn,{opacity:0,y:14,duration:.5,ease:'power1.in'},0)
-      .to('.gate__blur',{opacity:0,duration:.5},0)
+    tl.to(landIn,{opacity:0,y:14,duration:.5,ease:'power1.in'},0)
       .add(startFilm,.55);
     tl.eventCallback('onComplete',function(){ G.set(land,{display:'none'}); });
   }
@@ -642,7 +615,7 @@
     if(gate.readyState<4&&Date.now()-primeAt<3500){ setTimeout(startFilm,120); return; } /* wait (up to 3.5 s after the tap) until the whole film is buffered, so it never stalls half way */
     clearTimeout(loadTimer);filmStarted=true;
     try{gate.currentTime=0;}catch(e){}
-    gate.playbackRate=1; if(twin){ clearInterval(twinTimer); twinTimer=setInterval(paintTwin,90); } var p=gate.play();if(p&&p.catch)p.catch(fallback);
+    gate.playbackRate=1; var p=gate.play();if(p&&p.catch)p.catch(fallback);
     watchGate();
     openingTimer=setTimeout(function(){if(!finishing)fallback();},Math.max(20000,((gate.duration||0)+12)*1000)); /* never cut a longer film short */
   }
@@ -653,26 +626,25 @@
     var t=gate.currentTime, end=filmEnd(), left=end-t;
     if(!tall){ var r=left<.5?Math.max(.45,left/.5):1; if(Math.abs(gate.playbackRate-r)>.04)gate.playbackRate=r; } /* phones: never touch the rate */
     if(left<(TRIAL?PULL:.9)&&!wordsIn){wordsIn=true;intro();}
-    if(left<=.02||gate.ended){gate.pause();clearInterval(twinTimer);paintTwin();settle();return;}
+    if(left<=.02||gate.ended){gate.pause();settle();return;}
     requestAnimationFrame(watchGate);
   }
   function settle(){
     if(finishing)return;finishing=true;clearTimeout(openingTimer);openTl=null;
     if(!wordsIn){wordsIn=true;intro();}
     document.body.classList.remove('is-closed');document.body.classList.add('is-open');
-    walkActive=true; bars('');
+    bars('');
     setTimeout(wirePage,TRIAL?1200:350); /* the test film's words are still gliding for a second */
   }
   function fallback(){
     if(finishing)return;finishing=true;clearTimeout(openingTimer);clearTimeout(loadTimer);
-    if(openTl)openTl.kill();gate.pause();cover.classList.add('is-painting');pin.classList.remove('has-film');
+    if(openTl)openTl.kill();gate.pause();pin.classList.remove('has-film'); /* the hero then shows the film's last frame as a still (css .hero__still) */
     var tl=openTl=G.timeline();
     tl.to(land,{opacity:0,duration:.65},0)
-      .to('.house',{opacity:1,duration:.75},0)
       .add(function(){document.body.classList.remove('is-closed');},.65)
       .to(cover,{opacity:0,duration:1},.65)
       .add(function(){if(!wordsIn){wordsIn=true;intro();}},.9)
-      .add(function(){document.body.classList.add('is-open');walkActive=true;bars('');wirePage();},1.65);
+      .add(function(){document.body.classList.add('is-open');bars('');wirePage();},1.65);
   }
   if(!G)document.documentElement.classList.remove('hero-wait');
   if(gate&&!reduce){
@@ -680,7 +652,7 @@
     pin.classList.add('has-film');
     fit();
     gate.poster=FILM.poster; gate.src=FILM.src;
-    gate.addEventListener('loadeddata',function(){cover.classList.add('has-gate');paintTwin();},{once:true});
+    gate.addEventListener('loadeddata',function(){cover.classList.add('has-gate');},{once:true});
     gate.load();
     bars(TRIAL?'#e9dcd6':'#280019');
     if(TRIAL)trialReport();
@@ -688,7 +660,6 @@
   alignRibbon();
   $('.cover__open').addEventListener('click',open);
 
-  /* 2026-12-17: no walk, no poem, no scroll hijack. Scrolling is the browser's own and goes straight from the hero to the painting. */
   addEventListener('resize',function(){alignRibbon();fit();});
   /* the words come in slowly, while the film is still gliding to its stop */
   /* 2026-12-23 (Sridhar: "smarter" glimmer): one small glint of light, written through the names the way a pen would: along Sridhar, over the ampersand, along Manasa.
@@ -882,17 +853,17 @@
   }
   /* 2026-12-15: the language coin steps aside whenever words, a picture or a button sit under it, so it never covers the page.
      Five points over the coin (and a margin round it) are tested with elementsFromPoint: cheap enough for every scroll frame. */
-  var LANG_HIT = 'p, h1, h2, h3, blockquote, button, a, img, label, input, textarea, select, .pill, .flip, .names-sm, .cd, .hq__l';
+  var LANG_HIT = 'p, h1, h2, h3, blockquote, button, a, img, label, input, textarea, select, .pill, .flip, .names-sm, .cd';
   function langAside() {
-    if (langBox.classList.contains('is-open') || scrollY < hero.offsetHeight - innerHeight) { langBox.classList.remove('is-aside'); return; } /* the film and the poem keep the corner clear */
+    if (langBox.classList.contains('is-open') || scrollY < hero.offsetHeight - innerHeight) { langBox.classList.remove('is-aside'); return; } /* the film keeps the corner clear */
     var r = langCur.getBoundingClientRect(); if (!r.width) return;
     var m = 8, pts = [[r.left - m, r.top - m], [r.right + m, r.top - m], [r.left - m, r.bottom + m], [r.right + m, r.bottom + m], [r.left + r.width / 2, r.top + r.height / 2]];
     var hit = pts.some(function (q) {
       var x = Math.min(innerWidth - 1, Math.max(0, q[0])), y = Math.min(innerHeight - 1, Math.max(0, q[1]));
       return document.elementsFromPoint(x, y).some(function (e) {
         if (e.closest('.lang, .nudge, .cover')) return false;
-        if (e.closest('.hero__pin') && !e.closest('.hero__text, .hq')) return false;
-        if (!e.matches(LANG_HIT) && !e.closest('.hq__l')) return false;
+        if (e.closest('.hero__pin') && !e.closest('.hero__text')) return false;
+        if (!e.matches(LANG_HIT)) return false;
         var c = getComputedStyle(e); return c.visibility !== 'hidden' && +c.opacity > .05;
       });
     });

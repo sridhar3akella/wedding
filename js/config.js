@@ -29,9 +29,6 @@ window.WED = {
       short: { src: 'assets/intro/trial-3d-v9-916-720.mp4', paper: ['assets/art/paper-short.webp', 1150], poster: 'assets/intro/trial-3d-v8-916.jpg', card: [40, 507, 771], w: 720, h: 1280, x: 360, y: 640, door: 133, stop: null, mb: 5.8 } }
   },
 
-  quote: 0,
-  seqWalk: true, /* phones: the walk is a canvas frame sequence; false = the old paused-video seek path */ /* the verse written on the ivory after the film: 0 Mangalyam (the sacred thread), 1 Rigveda (one heart), 2 Saptapadi (seven steps) */
-
   /* 2026-12-22: the wedding registry. Paste the registry link (Hazlnut) between the quotes and the "View our registry" button appears. Empty = the card says it is coming soon, with no button. */
   /* 2026-12-23: use the guest /wishlist/ link, never the /hostpage/ one (that one sends visitors to a login page) */
   registry: 'https://hazlnut.in/wishlist/Manasa-sridhar-21022027',

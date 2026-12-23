@@ -31,7 +31,6 @@ html[data-lamp] {
 html[data-lamp] body { background: var(--ivory); }
 html[data-lamp] .tl__star { background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 148, 120, .16), transparent 70%), radial-gradient(ellipse 70% 50% at 50% 100%, rgba(240, 138, 166, .12), transparent 70%), #2d171b; box-shadow: 0 30px 60px -34px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(227, 184, 120, .4); }
 html[data-lamp] .field input, html[data-lamp] .field textarea, html[data-lamp] .field select, html[data-lamp] .field--name input { background: #341a1f; color: var(--ink); }
-html[data-lamp] .house { background: #26120f; }
 html[data-lamp] .tl__item[data-ev="haldi"]   { --ev: #f2c14e; }
 html[data-lamp] .tl__item[data-ev="puja"]    { --ev: #ff7a70; }
 html[data-lamp] .tl__item[data-ev="sangeet"] { --ev: #b896f0; --ev-g: 184, 150, 240; }
@@ -54,9 +53,7 @@ html[data-lamp] .photos__card { background: radial-gradient(110% 80% at 50% 0%, 
 html[data-lamp] .flip { background: rgba(38, 18, 20, .9); }
 
 /* lamp: cards that carry their own cream wash (Getting there, Today, engagement frames) get a flat warm plum surface with a soft lamp glow at the top */
-html[data-lamp] .today__card, html[data-lamp] .getting__card { background: radial-gradient(110% 70% at 50% 0%, #43281c, #2d1419 78%); box-shadow: 0 30px 60px -44px #000, 0 0 0 1px rgba(227, 184, 120, .35); }
+html[data-lamp] .today__card { background: radial-gradient(110% 70% at 50% 0%, #43281c, #2d1419 78%); box-shadow: 0 30px 60px -44px #000, 0 0 0 1px rgba(227, 184, 120, .35); }
 html[data-lamp] .story__ph { background: radial-gradient(90% 70% at 50% 35%, #43281c, #2a1418); color: var(--plum-2); }
-html[data-lamp] .getting__ic { background: rgba(227, 184, 120, .14); }
-html[data-lamp] .today__how, html[data-lamp] .getting__go { color: #f0c98a; }
+html[data-lamp] .today__how { color: #f0c98a; }
 html[data-lamp] ::placeholder { color: #cdb3b3; opacity: 1; }
-html[data-lamp] .getting__ic svg { color: #f0c98a; stroke: #f0c98a; }

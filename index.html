@@ -3,6 +3,33 @@
 <head>
   <script>if (/[?&]g=/.test(location.search)) document.documentElement.classList.add('wait');</script>
   <meta charset="utf-8">
+  <!-- 2026-12-23 (Sridhar: Safari sometimes shows an older entrance): Safari can keep an open tab, or its saved copy of this page, for days.
+       Ask the server for this page's date; if a newer one is out, load it. Never during the film or over a half-written reply. -->
+  <script>
+  (function () {
+    if (!/^https?:$/.test(location.protocol)) return;
+    var mine = Date.parse(document.lastModified), entered = false, typed = false, busy = false, hiddenAt = 0;
+    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.cover__open')) entered = true; }, true);
+    document.addEventListener('input', function () { typed = true; }, true);
+    document.addEventListener('change', function () { typed = true; }, true);
+    function check(back) { /* back = the guest has just returned to a tab left alone for a while */
+      if (busy) return; busy = true;
+      fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+        var live = Date.parse(r.headers.get('last-modified') || '');
+        if (!(live > mine + 1000) || typed || (entered && !back)) return;
+        if (sessionStorage.getItem('fresh') === String(live)) return; /* tried once already: never loop */
+        sessionStorage.setItem('fresh', String(live));
+        return fetch(location.href, { cache: 'reload' }).then(function () { location.reload(); });
+      }).catch(function () {}).then(function () { busy = false; });
+    }
+    check(false);
+    addEventListener('pageshow', function (e) { if (e.persisted) check(true); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) hiddenAt = Date.now();
+      else check(hiddenAt > 0 && Date.now() - hiddenAt > 30 * 60 * 1000);
+    });
+  })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sridhar &amp; Manasa · 20–21 February 2027</title>
   <meta name="description" content="With the blessings of our elders, Sridhar and Manasa invite you to their wedding in Hyderabad, 20–21 February 2027.">
@@ -17,18 +44,16 @@
   <link rel="preload" href="fonts/bodoni-moda-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/intro/entry-globe.jpg" as="image">
     <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("hero-wait");</script>
-  <link rel="stylesheet" href="css/style.css?v=2612231600">
+  <link rel="stylesheet" href="css/style.css?v=2612232300">
   <link rel="stylesheet" href="css/piano.css?v=2612211400">
-  <link rel="stylesheet" href="css/theme.css?v=2612220700">
-  <link rel="stylesheet" href="css/sections.css?v=2612231300">
+  <link rel="stylesheet" href="css/theme.css?v=2612232300">
+  <link rel="stylesheet" href="css/sections.css?v=2612232300">
   <link rel="stylesheet" href="css/keep.css?v=2612231300">
 </head>
 <body class="is-closed">
 
-  <!-- ================= the entrance: cream paper and a ribbon; untie it, the courtyard appears, and dissolves into the page ================= -->
+  <!-- ================= the entrance: see-through over the film's first frame, with the hanging card and Enter ================= -->
   <div class="cover">
-    <div class="house" aria-hidden="true"></div>
-    <div class="gate__blur" aria-hidden="true"></div>
     <!-- 2026-12-21 (later): no berry screen either. The opening shot is the film's own first frame (closed curtains on the gold stage) with the hanging guest card, a welcome and Enter; Enter plays the film. -->
     <div class="land">
       <div class="land__hang"><span class="land__thread" aria-hidden="true"></span><span class="land__card"><span class="land__for" data-gate-for></span></span></div>
@@ -46,11 +71,10 @@
   <main class="page" id="top">
 
     <!-- ================= hero: the two of you, and your names ================= -->
-    <!-- 2026-12-08: the hero is the courtyard, just through the gate; scrolling walks on into it (frames in assets/intro/walk-*), then it gives way to the page -->
+    <!-- the hero is the film's last frame with the names on it -->
     <section class="hero">
      <div class="hero__pin">
       <div class="hero__still" aria-hidden="true"></div>
-      <!-- 2026-12-08 rev 4: the one film lives here from the start; the cover above is see-through, so nothing is swapped at the handoff -->
       <video class="gate gate--hero" muted playsinline preload="auto" aria-hidden="true"></video>
       
       <div class="hero__veil" aria-hidden="true"></div>
@@ -245,11 +269,11 @@
   <a class="nudge" href="#rsvp" aria-label="Reply to the invitation"><span class="nudge__q" data-nudge-q></span><span class="nudge__go" data-nudge-go></span></a>
 
   <script src="js/theme.js?v=2612211200"></script>
-  <script src="js/config.js?v=2612232100"></script>
-  <script src="js/i18n.js?v=2612232000"></script>
+  <script src="js/config.js?v=2612232300"></script>
+  <script src="js/i18n.js?v=2612232300"></script>
   <script src="js/vendor/gsap.min.js?v=2612090300" defer></script>
   <script src="js/vendor/ScrollTrigger.min.js?v=2612090300" defer></script>
-  <script src="js/invite.js?v=2612232000" defer></script>
+  <script src="js/invite.js?v=2612232300" defer></script>
   <script src="js/piano.js?v=2612211400" defer></script>
 </body>
 </html>

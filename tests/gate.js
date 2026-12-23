@@ -96,6 +96,22 @@ const T0 = Date.now();
     rep.push(`${W}x${H} ${(g ? g.lang + ' long name' : 'no name').padEnd(16)} worst offset ${r.off.toFixed(1)}px | words ${r.above.toFixed(0)}px below the seal, ${r.gap.toFixed(0)}px above Enter, ${r.side.toFixed(0)}px clear each side | painting level within ${r.level.toFixed(1)}px  ${ok ? 'PASS' : 'FAIL'}`);
     await ctx.close();
   }
+  /* 6. version numbers: a script or style that differs from what is live (origin/main) must be asked for with a new ?v= number, or phones may keep the old file */
+  rep.push('\n== 6. VERSION NUMBERS (?v=)');
+  {
+    const root = path.resolve(__dirname, '..'), git = a => execFileSync('git', a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 });
+    let n = 0; const stale = [];
+    for (const page of ['index.html', 'create/index.html', 'js/invite.js']) {
+      let live; try { live = git(['show', 'origin/main:' + page]); } catch (e) { continue; }
+      for (const m of fs.readFileSync(path.join(root, page), 'utf8').matchAll(/['"]((?:\.\.\/)?(?:css|js)\/[^'"?]+)\?v=(\d+)['"]/g)) {
+        const file = m[1].replace('../', ''); n++;
+        let changed = false; try { git(['diff', '--quiet', 'origin/main', '--', file]); } catch (e) { changed = true; }
+        if (changed && live.includes(m[1] + '?v=' + m[2])) stale.push(page + ' still asks for ' + m[1] + '?v=' + m[2]);
+      }
+    }
+    if (stale.length) failed++;
+    rep.push(`${n} references checked against origin/main  ${stale.length ? 'FAIL' : 'PASS'}`); stale.forEach(x => rep.push('   ' + x));
+  }
   await b.close();
   const al = await alignP;
   log('== 1. ALIGNMENT (tests/alignment.js)');
