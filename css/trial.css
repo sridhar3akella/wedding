@@ -150,3 +150,9 @@ html.trial-film .mapcredit { display: block; max-width: 34em; margin: 26px auto 
   html.dusk { --dusk-a: calc(100lvh + var(--under)); --dusk-h: calc(var(--sp) + (100vw - 36px) * .74 - var(--under)); } /* the evening sky starts below the taller names screen and still ends at the painting's foot */
 }
 @media (max-aspect-ratio: 1/1) and (max-width: 600px) and (prefers-reduced-motion: reduce) { html.trial-film { --under: 0px; } }
+
+/* 2026-12-24 (Sridhar: "zero lag"): tapped before the whole film is here, Enter breathes slowly until the card opens (loadFilm() in js/invite.js) */
+html.trial-film .cover.is-loading .cover__open { animation: trialWait 1.8s ease-in-out infinite; }
+@keyframes trialWait { 50% { background: #8a4a72; } }
+/* the names screen ends on the page's own ivory, so its foot needs no fade: one costly layer less while the names glide in */
+@media (max-aspect-ratio: 1/1) and (max-width: 600px) { html.trial-film body.is-open .hero__pin { -webkit-mask-image: none; mask-image: none; } }

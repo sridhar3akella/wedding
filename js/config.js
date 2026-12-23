@@ -23,11 +23,14 @@ window.WED = {
      paper = clean paper without the lotuses, cut from the film's first frame, and the height it sits at in the 1080-wide film's pixels: it lies behind the invitation's words. A new film needs new cut-outs.
      The first test files (version 7, 9:16: trial-3d-1080.mp4, trial-3d-720.mp4, trial-3d.jpg) stay but are not used. */
   trialFilm: {
-    '3d': { src: 'assets/intro/trial-3d-v9-1080.mp4', paper: ['assets/art/paper-tall.webp', 1360], poster: 'assets/intro/trial-3d-v8.jpg', card: [57, 972, 1370], w: 1080, h: 2340, x: 540, y: 1170, door: 200, stop: null, mb: 13.2,
-      short: { src: 'assets/intro/trial-3d-v9-916-1080.mp4', paper: ['assets/art/paper-short.webp', 1150], poster: 'assets/intro/trial-3d-v8-916.jpg', card: [60, 761, 1157], w: 1080, h: 1920, x: 540, y: 960, door: 200, stop: null, mb: 12.6 } },
-    '3d-light': { src: 'assets/intro/trial-3d-v9-720.mp4', paper: ['assets/art/paper-tall.webp', 1360], poster: 'assets/intro/trial-3d-v8.jpg', card: [38, 648, 913], w: 720, h: 1560, x: 360, y: 780, door: 133, stop: null, mb: 6.1,
-      short: { src: 'assets/intro/trial-3d-v9-916-720.mp4', paper: ['assets/art/paper-short.webp', 1150], poster: 'assets/intro/trial-3d-v8-916.jpg', card: [40, 507, 771], w: 720, h: 1280, x: 360, y: 640, door: 133, stop: null, mb: 5.8 } },
-    /* TEST LINK ONLY (2026-12-23): film version 10, Hyderabad with ordinary buildings around the towers. ?intro=3d-next (full size), ?intro=3d-next-light (small). When Sridhar says yes, its names take over '3d' and '3d-light' above. */
+    '3d': { src: 'assets/intro/trial-3d-v11-1080.mp4', paper: ['assets/art/paper-tall.webp', 1360], poster: 'assets/intro/trial-3d-v8.jpg', card: [57, 972, 1370], w: 1080, h: 2340, x: 540, y: 1170, door: 200, stop: null, mb: 13.2,
+      short: { src: 'assets/intro/trial-3d-v11-916-1080.mp4', paper: ['assets/art/paper-short.webp', 1150], poster: 'assets/intro/trial-3d-v8-916.jpg', card: [60, 761, 1157], w: 1080, h: 1920, x: 540, y: 960, door: 200, stop: null, mb: 12.6 } },
+    '3d-light': { src: 'assets/intro/trial-3d-v11-720.mp4', paper: ['assets/art/paper-tall.webp', 1360], poster: 'assets/intro/trial-3d-v8.jpg', card: [38, 648, 913], w: 720, h: 1560, x: 360, y: 780, door: 133, stop: null, mb: 6.1,
+      short: { src: 'assets/intro/trial-3d-v11-916-720.mp4', paper: ['assets/art/paper-short.webp', 1150], poster: 'assets/intro/trial-3d-v8-916.jpg', card: [40, 507, 771], w: 720, h: 1280, x: 360, y: 640, door: 133, stop: null, mb: 5.8 } },
+    /* very slow lines: 540 wide. The page picks the size by itself (loadFilm() in js/invite.js) */
+    '3d-mini': { src: 'assets/intro/trial-3d-v11-540.mp4', w: 540, h: 1170, mb: 2.7, short: { src: 'assets/intro/trial-3d-v11-916-540.mp4', w: 540, h: 960, mb: 2.6 } },
+    /* 2026-12-24: film version 11 is live above (Sridhar: "Once rendered, make it live"). To go back to version 9, put its file names back: trial-3d-v9-1080, -916-1080, -720, -916-720.
+       TEST LINK ONLY: version 10, never live. ?intro=3d-next (full size), ?intro=3d-next-light (small). The next film to try takes over these two. */
     '3d-next': { src: 'assets/intro/trial-3d-v10-1080.mp4', paper: ['assets/art/paper-tall.webp', 1360], poster: 'assets/intro/trial-3d-v8.jpg', card: [57, 972, 1370], w: 1080, h: 2340, x: 540, y: 1170, door: 200, stop: null, mb: 13.2,
       short: { src: 'assets/intro/trial-3d-v10-916-1080.mp4', paper: ['assets/art/paper-short.webp', 1150], poster: 'assets/intro/trial-3d-v8-916.jpg', card: [60, 761, 1157], w: 1080, h: 1920, x: 540, y: 960, door: 200, stop: null, mb: 12.6 } },
     '3d-next-light': { src: 'assets/intro/trial-3d-v10-720.mp4', paper: ['assets/art/paper-tall.webp', 1360], poster: 'assets/intro/trial-3d-v8.jpg', card: [38, 648, 913], w: 720, h: 1560, x: 360, y: 780, door: 133, stop: null, mb: 6.1,

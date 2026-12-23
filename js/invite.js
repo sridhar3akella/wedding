@@ -498,6 +498,42 @@
       return bytes>100000&&ms>0&&bytes*8/ms/1000<10; /* megabits a second */
     }catch(e){ return false; }
   }
+  /* THE 3D FILM IS FETCHED WHOLE BEFORE IT PLAYS (2026-12-24, Sridhar: "zero lag"). Once it starts, nothing depends on the line any more, so it cannot stop half way.
+     It starts with the sharpest size the line and the phone can take and steps down (1080, 720, 540 wide) if that would keep the guest waiting; a download that dies is tried again.
+     Where a page cannot fetch (a file opened from disk, a very old browser) the video streams as before. */
+  var filmIn=!TRIAL, onFilm=null, dropFilm=function(){};
+  function loadFilm(done){
+    var A=W.trialFilm, fixed=OPENING!=='live', list=(fixed?[TRIAL]:['3d','3d-light','3d-mini'].map(function(k){ var x=A[k]; return x&&(FILM.h/FILM.w<2?x.short:x); }).filter(Boolean)).map(function(x){ return x.src; });
+    var WAIT=[5000,7000], at=0, tries=0, stop=null, over=false, c=navigator.connection;
+    function stream(){ if(!over){ over=true; done(FILM.src); } }
+    dropFilm=function(){ over=true; if(stop)stop.abort(); };
+    if(!window.fetch||!window.AbortController||!window.ReadableStream||!/^https?:$/.test(location.protocol)){ stream(); return; }
+    function get(i){
+      var ctl=stop=new AbortController(), parts=[], n=0, t0=0, total=0, left=false, last=Date.now();
+      function again(j){ if(left||over)return; left=true; clearInterval(dog); ctl.abort(); if(++tries>4){ stream(); return; } get(j); }
+      var dog=setInterval(function(){ if(over){ clearInterval(dog); return; } if(!document.hidden&&Date.now()-last>5000)again(Math.min(i+1,list.length-1)); },500); /* nothing has come for five seconds */
+      fetch(list[i],{signal:ctl.signal}).then(function(res){
+        if(!res.ok||!res.body){ again(Math.min(i+1,list.length-1)); return; }
+        total=+res.headers.get('content-length')||0; var rd=res.body.getReader(); t0=last=Date.now();
+        return rd.read().then(function step(q){
+          if(left||over)return;
+          if(q.done){
+            if(total&&n<total)throw 0;
+            left=over=true; clearInterval(dog); done(URL.createObjectURL(new Blob(parts,{type:'video/mp4'}))); return;
+          }
+          parts.push(q.value); n+=q.value.length; last=Date.now();
+          var ms=last-t0, need=total?ms*total/n:0;
+          if(ms>600&&i<list.length-1&&need>WAIT[i]&&n<total*.5){ again(i+1); return; }
+          return rd.read().then(step);
+        });
+      }).catch(function(){ setTimeout(function(){ again(i); },400*(tries+1)); });
+    }
+    if(!fixed){ if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))at=list.length-1; else if(c&&c.downlink&&slowLine())at=1; } /* an iPhone does not tell, so there the first moments of the download itself decide */
+    var mc=navigator.mediaCapabilities, go=function(){ if(go.on||over)return; go.on=true; get(Math.min(at,list.length-1)); };
+    if(fixed||at||!mc||!mc.decodingInfo){ go(); return; }
+    setTimeout(go,250); /* can this phone play the large size smoothly? */
+    try{ mc.decodingInfo({type:'file',video:{contentType:'video/mp4; codecs="avc1.640032"',width:FILM.w,height:FILM.h,bitrate:6000000,framerate:30}}).then(function(q){ if(!q.supported||!q.smooth)at=1; go(); },go); }catch(e){ go(); }
+  }
   /* evening on the test film (Sridhar, 2026-12-23: "Dusk falls"): the opening stays ivory and the page below it is a sky that darkens (css/trial.css). Here: which side of dusk the guest is on, for what stays put while the page moves (language button, Safari's bars) */
   function dusk(){
     var root=document.documentElement, meta=$('meta[name="theme-color"]'), art=$('.together__frame'), queued=false, day=null;
@@ -616,11 +652,13 @@
     G.set('.names .ch, .names--native .n',{yPercent:60,opacity:0});
     G.set('.hero__text > *:not(.names)',{opacity:0,y:10});
     G.set([cue,veil],{opacity:0});
-    untie();
     /* iPhone: the tap is the one moment Safari lets a video start fetching and decoding, so warm it now (muted play then pause on frame 0) while the ribbon unties; the film then starts from a full buffer, not a cold decoder */
-    primeAt=Date.now(); try{ var pp=gate.play(); if(pp&&pp.then)pp.then(function(){ if(!filmStarted){ gate.pause(); rewind(); } }).catch(function(){}); }catch(e){}
-    loadTimer=setTimeout(function(){ if(!filmStarted)fallback(); },9000);
+    prime();
+    loadTimer=setTimeout(function(){ if(!filmStarted)fallback(); },TRIAL?14000:9000);
+    if(filmIn)untie();
+    else { cover.classList.add('is-loading'); onFilm=function(){ onFilm=null; if(finishing)return; cover.classList.remove('is-loading'); prime(); untie(); }; } /* a slow line: the card stays as it is, Enter breathes, and the card opens the moment the whole film is here */
   }
+  function prime(){ primeAt=Date.now(); try{ var pp=gate.play(); if(pp&&pp.then)pp.then(function(){ if(!filmStarted){ gate.pause(); rewind(); } }).catch(function(){}); }catch(e){} }
   /* the landing (2026-12-21): the card is drawn up on its thread, the words fade, the two leaves swing apart, and the film's doors (first frame) are behind them; the film starts as they clear */
   function untie(){
     var tl=openTl=G.timeline();
@@ -651,9 +689,17 @@
   }
   /* the film plays once; as it nears its last frame the names arrive, and it holds there as the hero */
   function filmEnd(){ var d=gate.duration; return FILM.stop!=null?Math.min(FILM.stop,d||1e9):(d||0); }
+  var seenT=-1, seenAt=0;
+  /* back from another app or a call: the phone has paused the film, so carry on */
+  document.addEventListener('visibilitychange',function(){ seenAt=Date.now(); if(!document.hidden&&filmStarted&&!finishing&&gate.paused&&!gate.ended){ var p=gate.play(); if(p&&p.catch)p.catch(function(){}); } });
   function watchGate(){
     if(finishing)return;
     var t=gate.currentTime, end=filmEnd(), left=end-t;
+    if(TRIAL){ /* a film that stands still for two seconds is nudged once a second; after five the names come in anyway */
+      if(t!==seenT){ seenT=t; seenAt=Date.now(); }
+      else if(left>.1&&Date.now()-seenAt>5000){ fallback(); return; }
+      else if(left>.1&&gate.paused&&Date.now()-seenAt>1000&&!watchGate.asked){ watchGate.asked=setTimeout(function(){ watchGate.asked=0; },1000); var q=gate.play(); if(q&&q.catch)q.catch(function(){}); }
+    }
     if(!tall){ var r=left<.5?Math.max(.45,left/.5):1; if(Math.abs(gate.playbackRate-r)>.04)gate.playbackRate=r; } /* phones: never touch the rate */
     if(left<(TRIAL?PULL:.9)&&!wordsIn){wordsIn=true;intro();}
     if(left<=.02||gate.ended){gate.pause();settle();return;}
@@ -667,7 +713,7 @@
     setTimeout(wirePage,TRIAL?1200:350); /* the test film's words are still gliding for a second */
   }
   function fallback(){
-    if(finishing)return;finishing=true;clearTimeout(openingTimer);clearTimeout(loadTimer);
+    if(finishing)return;finishing=true;clearTimeout(openingTimer);clearTimeout(loadTimer);dropFilm();cover.classList.remove('is-loading');
     if(openTl)openTl.kill();gate.pause();pin.classList.remove('has-film'); /* the hero then shows the film's last frame as a still (css .hero__still) */
     var tl=openTl=G.timeline();
     tl.to(land,{opacity:0,duration:.65},0)
@@ -681,9 +727,13 @@
     if('scrollRestoration' in history)history.scrollRestoration='manual'; scrollTo(0,0); /* the cover sits at the top of the page */
     pin.classList.add('has-film');
     fit();
-    gate.poster=FILM.poster; gate.src=FILM.src;
+    gate.poster=FILM.poster; if(!TRIAL)gate.src=FILM.src;
     gate.addEventListener('loadeddata',function(){cover.classList.add('has-gate');},{once:true});
-    gate.load();
+    if(!TRIAL)gate.load();
+    else { /* the picture of the closed card first, then the film */
+      var card=new Image(), begun=false, begin=function(){ if(begun)return; begun=true; loadFilm(function(u){ if(finishing)return; gate.src=u; gate.load(); filmIn=true; if(onFilm)onFilm(); }); };
+      card.onload=card.onerror=begin; card.src=FILM.poster; setTimeout(begin,1200);
+    }
     bars(TRIAL?'#e9dcd6':'#280019');
     if(TRIAL&&OPENING!=='live')trialReport(); /* the grey note: test links only */
   }
