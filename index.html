@@ -37,7 +37,7 @@
   (function () {
     var PHONES = 'live', root = document.documentElement, q = (/[?&]intro=([\w-]+)/.exec(location.search) || [])[1];
     var upright = matchMedia('(max-aspect-ratio: 1/1)').matches, phone = upright && Math.min(screen.width, innerWidth) <= 600; /* the screen's own width too: a phone may not have applied the viewport line yet */
-    var o = q === 'old' ? '' : upright && /^3d(-light)?$/.test(q || '') ? q : phone ? PHONES : '';
+    var o = q === 'old' ? '' : upright && /^3d(-next)?(-light)?$/.test(q || '') ? q : phone ? PHONES : '';
     if (o) { root.setAttribute('data-opening', o); root.classList.add('trial-film'); }
   })();
   </script>
@@ -284,7 +284,7 @@
   <a class="nudge" href="#rsvp" aria-label="Reply to the invitation"><span class="nudge__q" data-nudge-q></span><span class="nudge__go" data-nudge-go></span></a>
 
   <script src="js/theme.js?v=2612240100"></script>
-  <script src="js/config.js?v=2612240100"></script>
+  <script src="js/config.js?v=2612240200"></script>
   <script src="js/i18n.js?v=2612232300"></script>
   <script src="js/vendor/gsap.min.js?v=2612090300" defer></script>
   <script src="js/vendor/ScrollTrigger.min.js?v=2612090300" defer></script>
