@@ -19,7 +19,7 @@
         if (!(live > mine + 1000) || typed || (entered && !back)) return;
         if (sessionStorage.getItem('fresh') === String(live)) return; /* tried once already: never loop */
         sessionStorage.setItem('fresh', String(live));
-        return fetch(location.href, { cache: 'reload' }).then(function () { location.reload(); });
+        return fetch(location.href, { cache: 'reload' }).then(function () { if (!typed && (!entered || back)) location.reload(); }); /* asked again: Enter may have been tapped while fetching */
       }).catch(function () {}).then(function () { busy = false; });
     }
     check(false);
@@ -274,6 +274,6 @@
   <script src="js/vendor/gsap.min.js?v=2612090300" defer></script>
   <script src="js/vendor/ScrollTrigger.min.js?v=2612090300" defer></script>
   <script src="js/invite.js?v=2612232300" defer></script>
-  <script src="js/piano.js?v=2612211400" defer></script>
+  <script src="js/piano.js?v=2612231900" defer></script>
 </body>
 </html>

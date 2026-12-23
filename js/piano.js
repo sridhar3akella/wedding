@@ -60,7 +60,7 @@
     document.body.classList.toggle('has-dock', isOpen);
     tab.setAttribute('aria-expanded', String(isOpen)); dock.setAttribute('aria-hidden', String(!isOpen)); dock.inert = !isOpen;
     tab.setAttribute('aria-label', isOpen ? 'Hide the piano' : 'Open the piano');
-    if (isOpen) box.classList.add('is-hint');
+    if (isOpen) { box.classList.add('is-hint'); unlock(); } else hush();
     /* keep the page end glued to the bottom edge while it grows or shrinks, so it moves up and down with the dock */
     cancelAnimationFrame(raf); var t0 = performance.now();
     (function follow(t) { if (atEnd) scrollTo(0, de.scrollHeight - innerHeight); if (t - t0 < 700) raf = requestAnimationFrame(follow); })(t0);
@@ -94,8 +94,19 @@
 
   /* ---------- sound: a warm, soft-hammered tone, synthesised (no files to load) ---------- */
   var ctx, out, wet;
+  /* 2026-12-23 (Sridhar: no sound on his iPhone at full volume). Two iPhone rules:
+     1. Web Audio is silenced by the ring/silent switch unless the page calls itself "playback" (iOS 16.4+). Supersedes the 15 Dec
+        choice to leave it silent: the piano only ever sounds when tapped. Handed back to "auto" when the piano is shut.
+     2. A finger going DOWN does not count as a gesture, only lifting it does, so resume() on pointerdown alone never starts the
+        sound: unlock() runs again on the lift and on the tab that opens the piano. */
+  function session(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {} }
+  function wake() { if (ctx.state !== 'running') { var r = ctx.resume(); if (r && r.catch) r.catch(function () {}); } }
+  function unlock() { if (audio()) wake(); }
   function audio() {
-    if (ctx) { if (ctx.state !== 'running') ctx.resume(); return ctx; }
+    session('playback');
+    /* after a call or another app, iOS can leave the old context "interrupted" for good: start a fresh one */
+    if (ctx && (ctx.state === 'interrupted' || ctx.state === 'closed')) { try { ctx.close(); } catch (e) {} ctx = null; }
+    if (ctx) { wake(); return ctx; }
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     ctx = new AC();
@@ -113,7 +124,7 @@
     var verb = ctx.createConvolver(); verb.buffer = ir;
     wet = ctx.createGain(); wet.gain.value = .42;
     wet.connect(verb); verb.connect(comp);
-    if (ctx.state !== 'running') ctx.resume();
+    wake();
     return ctx;
   }
 
@@ -203,29 +214,50 @@
     setTimeout(function () { box.classList.remove('is-bloom'); }, 3200);
   }
 
+  dock.addEventListener('pointerup', function (e) { if (e.target.closest('button')) unlock(); });
+  dock.addEventListener('touchend', function (e) { if (e.target.closest('button')) unlock(); }, { passive: true });
+
   keys.forEach(function (k, i) {
     k.addEventListener('pointerdown', function (e) { if (e.button > 0) return; e.preventDefault(); k._ptr = true; strike(i); });
     k.addEventListener('click', function () { if (k._ptr) { k._ptr = false; return; } strike(i); }); /* keyboard */
   });
 
-  /* the round gold button plays the song through the keys; its own bus fades and cuts it clean when it ends */
-  var playing = false;
+  /* the round gold button plays the song through the keys; its own bus fades and cuts it clean when it ends.
+     2026-12-23: pressed again (it shows a pause sign), or the piano shut, or the page left, the song stops. */
+  var playing = null; /* { bus, timers } while the song runs */
+  function finish() {
+    playing.timers.forEach(clearTimeout); playing = null; demo = false;
+    play.classList.remove('is-playing'); box.classList.remove('is-bloom'); play.setAttribute('aria-label', PLAY[lang()]);
+    keys.forEach(function (k) { k.classList.remove('is-down'); });
+  }
+  function stop() {
+    if (!playing) return;
+    var bus = playing.bus, t = ctx.currentTime;
+    bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(0, t + .12);
+    setTimeout(function () { try { bus.disconnect(); } catch (e) {} }, 300);
+    finish();
+  }
   play.addEventListener('click', function () {
-    var a = audio(); if (!a || playing) return;
-    playing = true; demo = true; heard = []; play.classList.add('is-playing'); box.classList.add('is-bloom');
-    var beat = 60 / BPM, t0 = a.currentTime + .15, at = 0, total = 0;
+    if (playing) { stop(); return; }
+    var a = audio(); if (!a) return;
+    demo = true; heard = []; play.classList.add('is-playing'); box.classList.add('is-bloom'); play.setAttribute('aria-label', 'Stop');
+    var beat = 60 / BPM, t0 = a.currentTime + .15, at = 0, total = 0, timers = [];
     SONG.forEach(function (n) { total += n[1] * beat; });
     var bus = a.createGain(); bus.gain.value = 1; bus.connect(out); bus.connect(wet);
+    function later(fn, when) { timers.push(setTimeout(fn, Math.max(0, (when - a.currentTime) * 1000))); }
     SONG.forEach(function (n, idx) {
       var i = n[0], when = t0 + at, last = idx === SONG.length - 1;
       note(FREQ[i], when, last ? 1.05 : 1, bus);
       if (last) { note(HIGH_SA, when + .02, .55, bus); note(FREQ[0] / 2, when, .6, bus); }
-      setTimeout(function () { press(i, Math.max(240, n[1] * beat * 700)); floatNote(i, last); halo(i); }, Math.max(0, (when - a.currentTime) * 1000));
+      later(function () { press(i, Math.max(240, n[1] * beat * 700)); floatNote(i, last); halo(i); }, when);
       at += n[1] * beat;
     });
     var end = t0 + total + 1.8;
     bus.gain.setValueAtTime(1, end); bus.gain.linearRampToValueAtTime(0, end + .5);
     setTimeout(function () { try { bus.disconnect(); } catch (e) {} }, (end + .7 - a.currentTime) * 1000);
-    setTimeout(function () { playing = false; demo = false; play.classList.remove('is-playing'); box.classList.remove('is-bloom'); keys.forEach(function (k) { k.classList.remove('is-down'); }); }, (end - a.currentTime) * 1000);
+    later(finish, end);
+    playing = { bus: bus, timers: timers };
   });
+  function hush() { stop(); session('auto'); }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) hush(); });
 })();
