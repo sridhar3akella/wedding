@@ -19,6 +19,8 @@
   background: color-mix(in srgb, #ffd9e6 calc((1 - var(--warm, 0)) * 100%), #ffc46b); }
 @media (prefers-reduced-motion: reduce) { .warm { opacity: .12; } }
 body:not(.is-open) .warm { display: none; }
+/* 2026-12-23 (Sridhar: one uniform ivory by day): the veil turned the lower pages beige and tinted Safari's bar pink. Supersedes #7 by day; lamp-lit mode keeps its glow. */
+html:not([data-lamp]) .warm { display: none; }
 
 /* ---- #8 lamp-lit mode after 7 pm: the same invitation by lamplight (deep aubergine, warm ivory ink, gold stays) ---- */
 html[data-lamp] {
