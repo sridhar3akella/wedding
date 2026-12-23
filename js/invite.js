@@ -494,7 +494,7 @@
   var TRIAL=tall&&W.trialFilm&&W.trialFilm[params.get('intro')]; /* test link ?intro=3d: see config.js */
   if(TRIAL&&TRIAL.short&&innerWidth/Math.max(innerHeight,cover.offsetHeight)>.5) TRIAL=TRIAL.short; /* the cut whose card border fits this screen */
   var FILM=Object.assign({stop:null},TRIAL||W.entry[cut]);
-  if(TRIAL){ document.documentElement.classList.add('trial-film'); var tcss=document.createElement('link'); tcss.rel='stylesheet'; tcss.href='css/trial.css?v=2612231330'; document.head.appendChild(tcss); }
+  if(TRIAL){ document.documentElement.classList.add('trial-film'); var tcss=document.createElement('link'); tcss.rel='stylesheet'; tcss.href='css/trial.css?v=2612231400'; document.head.appendChild(tcss); }
   /* the test link times itself, since only a real phone can say how fast it is */
   function trialReport(){
     var t0=0, started=0, waits=0, note=document.createElement('p'); note.className='trial-note';
@@ -603,7 +603,7 @@
     if(finishing)return;
     var t=gate.currentTime, end=filmEnd(), left=end-t;
     if(!tall){ var r=left<.5?Math.max(.45,left/.5):1; if(Math.abs(gate.playbackRate-r)>.04)gate.playbackRate=r; } /* phones: never touch the rate */
-    if(left<.9&&!wordsIn){wordsIn=true;intro();}
+    if(left<(TRIAL?PULL:.9)&&!wordsIn){wordsIn=true;intro();}
     if(left<=.02||gate.ended){gate.pause();clearInterval(twinTimer);paintTwin();settle();return;}
     requestAnimationFrame(watchGate);
   }
@@ -612,7 +612,7 @@
     if(!wordsIn){wordsIn=true;intro();}
     document.body.classList.remove('is-closed');document.body.classList.add('is-open');
     walkActive=true; bars('');
-    setTimeout(wirePage,350);
+    setTimeout(wirePage,TRIAL?1200:350); /* the test film's words are still gliding for a second */
   }
   function fallback(){
     if(finishing)return;finishing=true;clearTimeout(openingTimer);clearTimeout(loadTimer);
@@ -642,7 +642,46 @@
   /* 2026-12-17: no walk, no poem, no scroll hijack. Scrolling is the browser's own and goes straight from the hero to the painting. */
   addEventListener('resize',function(){alignRibbon();fit();});
   /* the words come in slowly, while the film is still gliding to its stop */
+  /* 2026-12-23 (Sridhar: "smarter" glimmer): one small glint of light, written through the names the way a pen would: along Sridhar, over the ampersand, along Manasa.
+     The letters keep their colour and only catch the light as it passes (.names ::after in style.css). It plays once when the names have settled, and once more each time you come back up to them. */
+  var glintTl=null;
+  function glint(){
+    if(!G||reduce||(glintTl&&glintTl.isActive()))return;
+    var words=$$('.hero .names .n'), amp=$('.hero .names .amp .rings'); if(words.length<2)return;
+    glintTl=G.timeline();
+    words.forEach(function(w,k){
+      var ch=w.querySelectorAll('.ch'), bits=ch.length?[].slice.call(ch):[w], box=w.getBoundingClientRect(), em=parseFloat(getComputedStyle(w).fontSize);
+      var rg=document.createRange(); rg.selectNodeContents(w); var tr=rg.getBoundingClientRect(), pos={x:tr.left-box.left-em*1.3};
+      bits.forEach(function(c){ c.dataset.c=c.textContent; c.style.setProperty('--at',(c.getBoundingClientRect().left-box.left).toFixed(1)+'px'); });
+      glintTl.add(function(){ w.classList.add('is-glint'); },k)
+        .to(pos,{x:tr.right-box.left+em*.1,duration:1.15,ease:'sine.inOut',onUpdate:function(){ w.style.setProperty('--glint',pos.x.toFixed(1)+'px'); }},k)
+        .add(function(){ w.classList.remove('is-glint'); });
+    });
+    if(amp) glintTl.fromTo(amp,{filter:'brightness(1)'},{filter:'brightness(1.4)',duration:.3,yoyo:true,repeat:1,ease:'sine.inOut',clearProps:'filter'},.8);
+  }
+  function watchGlint(){
+    if(!window.IntersectionObserver)return; var away=false;
+    new IntersectionObserver(function(es){ var e=es[es.length-1]; if(!e.isIntersecting)away=true; else if(away&&e.intersectionRatio>.9){ away=false; setTimeout(glint,250); } },{threshold:[0,.95]}).observe($('.hero .names'));
+  }
+  /* test film: the doves draw the next screen on. The words ride in on the silk, from the right at the doves' own pace, each line a breath behind the one before, the letters rippling
+     like cloth, and come to rest as it does. PULL = seconds before the film's end when the silk has opened enough to carry them. */
+  var PULL=1.68;
+  function pullIn(late){
+    var W=innerWidth, D=2.5, tl=G.timeline();
+    function line(q,at){ var e=$$(q); if(e.length)tl.fromTo(e,{x:W,skewX:-5},{x:0,duration:D,ease:'back.out(.5)'},at).to(e,{skewX:0,duration:D*.8,ease:'sine.inOut'},at+.1); }
+    G.set(veil,{opacity:0}); G.set('.hero__text > *, .names .ch, .names .n, .names .amp, .names .nat',{opacity:1,y:0,yPercent:0,scale:1});
+    line('.names .n:first-child',0); line('.names .amp',.05); line('.names .amp + .n',.1); line('.names .nat',.14); line('.hero__text > .eyebrow',.06); line('.hero__text > .blessing',.12); line('.hero__text > .date',.16);
+    $$('.names .ch, .names--native .n').forEach(function(c,i){
+      var o={p:0};
+      tl.to(o,{p:1,duration:D,ease:'none',onUpdate:function(){ c.style.translate='0 '+(Math.sin(o.p*11-i*.55)*7*Math.pow(1-o.p,1.6)).toFixed(2)+'px'; },onComplete:function(){ c.style.translate=''; }},0);
+    });
+    tl.add(function(){ document.documentElement.classList.remove('hero-wait'); G.set('.hero__text > *, .names .n, .names .amp, .names .nat',{clearProps:'transform'}); },D+.2)
+      .fromTo(cue,{opacity:0},{opacity:.7,duration:1},D)
+      .add(glint,D+.1);
+    tl.time(Math.max(0,late||0)); watchGlint();
+  }
   function intro(){
+    if(TRIAL&&!gate.error&&pin.classList.contains('has-film')){ pullIn(PULL-(filmEnd()-gate.currentTime)); return; }
     var tl=G.timeline({defaults:{ease:'power2.out'}});
     tl.to(veil,{opacity:1,duration:1,ease:'sine.inOut'},0)
       .to(gate,{filter:'blur(14px) brightness(.5) saturate(1.1)',duration:1.6,ease:'sine.inOut'},0)
@@ -652,8 +691,8 @@
       .fromTo('.names .nat',{opacity:0,y:8},{opacity:1,y:0,duration:.9,stagger:.1},.6)
       .add(function(){document.documentElement.classList.remove('hero-wait');},1) /* the words hold their own opacity now; the cue may pulse */
       .fromTo(cue,{opacity:0},{opacity:.7,duration:1},1)
-      /* one gold shimmer across the names, once, after they have settled (2026-12-21) */
-      .to('.names .ch, .names--native .n',{color:'#f2c867',textShadow:'0 0 14px rgba(255,214,120,.85)',duration:.4,stagger:.09,yoyo:true,repeat:1,ease:'sine.inOut',clearProps:'color,textShadow'},1.7);
+      .add(glint,1.75);
+    watchGlint();
   }
   /* the rest of the page is wired up once the film has stopped, so the setup never costs the film a frame */
   var wired=false;

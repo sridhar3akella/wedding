@@ -1263,3 +1263,8 @@ html.wait .land__card, html.wait .cover__tap { visibility: hidden; }
   .land .land__date { font-size: 13px; margin-top: 8px; }
   .cover .cover__open { margin-top: 24px; padding: 16px 52px; }
 }
+
+/* 2026-12-23: the glint on the names (glint() in js/invite.js): a copy of each letter, see-through except where the band of light is, so the letters' own colour never changes */
+.names .ch, .names--native .n { position: relative; }
+.names .is-glint .ch::after, .names--native .n.is-glint::after { content: attr(data-c); position: absolute; inset: 0; padding: inherit; pointer-events: none; color: transparent; -webkit-text-fill-color: transparent; text-shadow: none;
+  background: linear-gradient(108deg, rgba(242, 200, 103, 0) 28%, rgba(236, 186, 84, .9) 43%, #fff3c9 50%, rgba(236, 186, 84, .9) 57%, rgba(242, 200, 103, 0) 72%) calc(var(--glint, -999px) - var(--at, 0px)) 0 / 1.2em 100% no-repeat; -webkit-background-clip: text; background-clip: text; }
