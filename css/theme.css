@@ -45,6 +45,9 @@ html[data-lamp] .cover, html[data-lamp] .land {
 html[data-lamp] .nudge { background: rgba(38, 18, 20, .95); }
 html[data-lamp] .nudge__q { color: var(--ink); }
 html[data-lamp] .lang, html[data-lamp] .lang.is-open { background: rgba(38, 18, 20, .93); color: var(--ink); }
+html[data-lamp] .lang__ico { fill: var(--gold-d); }
+html[data-lamp] .lang__cur { color: var(--gold-d); }
+html[data-lamp] .lang__menu button:not(.is-on) { color: var(--ink); }
 html[data-lamp] .pill { background: rgba(255, 255, 255, .08); color: var(--ink); }
 html[data-lamp] .pill--gold { background: linear-gradient(180deg, #3a2024, #2d1519); color: var(--plum); }
 html[data-lamp] .reply__card { background: radial-gradient(110% 80% at 50% 0%, #3d2419, var(--paper) 70%); box-shadow: 0 30px 60px -44px #000, 0 0 0 1px rgba(227, 184, 120, .35); }
