@@ -19,7 +19,7 @@
         if (!(live > mine + 1000) || typed || (entered && !back)) return;
         if (sessionStorage.getItem('fresh') === String(live)) return; /* tried once already: never loop */
         sessionStorage.setItem('fresh', String(live));
-        return fetch(location.href, { cache: 'reload' }).then(function () { location.reload(); });
+        return fetch(location.href, { cache: 'reload' }).then(function () { if (!typed && (!entered || back)) location.reload(); }); /* asked again: Enter may have been tapped while fetching */
       }).catch(function () {}).then(function () { busy = false; });
     }
     check(false);
