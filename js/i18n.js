@@ -6,6 +6,8 @@ window.T = {
   forName:   { en: 'For {name}', te: '{name} గారికి', hi: '{name} के लिए' },
   forFamily: { en: 'For {name} & family', te: '{name} గారి కుటుంబానికి', hi: '{name} और परिवार के लिए' },
   forAll:    { en: 'An invitation for you', te: 'మీకు ఆహ్వానం', hi: 'आपके लिए न्योता' },
+  tagTop:    { en: 'An invitation for', te: 'శుభలేఖ', hi: 'निमंत्रण' }, /* the card under the wax seal (3D opening): this line, then the guest's name */
+  tagYou:    { en: 'you', te: 'మీ కోసం', hi: 'आपके लिए' },
   tap:       { en: 'tap to open', te: 'తెరవడానికి టచ్ చేయండి', hi: 'खोलने के लिए टैप करें' },
   enter:     { en: 'Enter', te: 'లోపలికి రండి', hi: 'प्रवेश करें' },
   star:      { en: 'The muhurtham', te: 'శుభ ముహూర్తం', hi: 'शुभ मुहूर्त' },
