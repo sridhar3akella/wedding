@@ -583,6 +583,7 @@
     if(!ready){wantOpen=true;return;}
     if(opened){ if(openTl&&!finishing) openTl.timeScale(2.5); return; } /* a second tap hurries it along */
     opened=true;
+    scrollTo(0,0); /* a refresh can put back the old scroll position: the film is at the top */
     if(API&&gid)post({action:'opened',id:gid}).catch(function(){});
     if(!G||reduce){document.body.classList.remove('is-closed');document.body.classList.add('is-open');afterOpen();return;}
     cover.classList.add('is-going');
@@ -663,6 +664,14 @@
   $('.cover__open').addEventListener('click',open);
 
   addEventListener('resize',function(){alignRibbon();fit();});
+  /* 2026-12-23 (Sridhar's screenshot, "it struggled and broke"): iPhone Safari can move the page under the cover even while it is locked. Scrolled away while the film was still loading or playing,
+     the page was never set up: no wreath, no reply pill, no language button, on the film's background colour. So leaving the top finishes the opening at once; before Enter the page stays at the top. */
+  if(gate) addEventListener('scroll',function(){
+    if(finishing||scrollY<innerHeight*.2)return;
+    if(!opened){scrollTo(0,0);return;}
+    if(reduce)return;
+    if(filmStarted){settle();wirePage();} else fallback();
+  },{passive:true});
   /* the words come in slowly, while the film is still gliding to its stop */
   /* 2026-12-23 (Sridhar: "smarter" glimmer): one small glint of light, written through the names the way a pen would: along Sridhar, over the ampersand, along Manasa.
      The letters keep their colour and only catch the light as it passes (.names ::after in style.css). It plays once when the names have settled, and once more each time you come back up to them. */
