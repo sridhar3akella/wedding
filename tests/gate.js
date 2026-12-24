@@ -49,14 +49,14 @@ const T0 = Date.now();
     const before = await seen(HERO);
     await p.evaluate(() => document.querySelector('.cover__open').click());
     const t0 = Date.now(); let i = 0, earliest = null, worstEarly = 0; const frames = [];
-    while (Date.now() - t0 < (mobile ? 23500 : 11500)) /* phones: the 3D film is 20 s */ {
+    while (Date.now() - t0 < 23500) /* the 3D film is 20 s */ {
       const t = Date.now() - t0, v = await seen(HERO), vt = await p.evaluate(() => document.querySelector('video.gate').currentTime);
       if (v > .02 && earliest === null) earliest = { t, vt };
       if (t < 2000) worstEarly = Math.max(worstEarly, v);
       const f = path.join(OUT, `intro-${label}-${String(i++).padStart(3, '0')}.png`); await p.screenshot({ path: f }); frames.push(f);
     }
-    const opening = await p.evaluate(() => document.documentElement.getAttribute('data-opening') || 'entry film'); /* phones must get the 3D film, laptops W.entry */
-    const ok = opening === (mobile ? 'live' : 'entry film') && first === 0 && before === 0 && worstEarly === 0 && earliest && earliest.vt > 1.2 && !errs.length;
+    const opening = await p.evaluate(() => document.documentElement.getAttribute('data-opening') || 'entry film'); /* phones and laptops must get the 3D film (upright tablets: W.entry) */
+    const ok = opening === 'live' && first === 0 && before === 0 && worstEarly === 0 && earliest && earliest.vt > 1.2 && !errs.length;
     if (!ok) failed++;
     rep.push(`${label.padEnd(6)} opening: ${opening} | first paint ${first.toFixed(2)} | before tap ${before.toFixed(2)} | max in first 2s after tap ${worstEarly.toFixed(2)} | words first seen ${earliest ? earliest.t + 'ms after tap, film at ' + earliest.vt.toFixed(2) + 's' : 'never'} | page errors ${errs.length} | ${frames.length} frames in tests/out  ${ok ? 'PASS' : 'FAIL'}`);
     errs.forEach(e => rep.push('   error: ' + e));
@@ -80,11 +80,11 @@ const T0 = Date.now();
     rep.push(`${String(W).padStart(4)}  date lines ${r.dateLines}, clear ${r.left.toFixed(0)}px / ${r.right.toFixed(0)}px | blessing: ${r.bless.map(l => '"' + l + '"').join(' / ')}  ${ok ? 'PASS' : 'FAIL'}`);
     await ctx.close();
   }
-  /* 5. the 3D opening (live on phones; forced here to its small film): everything on the card is centred, the invitation stays clear of the seal, Enter and the gold frame whatever the name or language, and the painting is level on both screens */
+  /* 5. the 3D opening (live on phones and laptops; forced here to its small film): everything on the card is centred, the invitation stays clear of the seal, Enter and the gold frame whatever the name or language, and the painting is level on both screens */
   rep.push('\n== 5. THE 3D OPENING (?intro=3d-light)');
   const guests = [null, { name: 'Venkata Subrahmanyam garu', lang: 'en', family: true }, { name: 'V', native: '\u0C35\u0C46\u0C02\u0C15\u0C1F \u0C38\u0C41\u0C2C\u0C4D\u0C30\u0C39\u0C4D\u0C2E\u0C23\u0C4D\u0C2F\u0C02', lang: 'te', family: true }, { name: 'A', native: '\u0905\u0930\u094D\u091C\u0941\u0928 \u0914\u0930 \u092A\u094D\u0930\u093F\u092F\u093E', lang: 'hi-en', family: true }];
-  for (const [W, H] of [[375, 553], [402, 753], [430, 932]]) for (const g of guests) {
-    const ctx = await b.newContext({ viewport: { width: W, height: H }, isMobile: true, hasTouch: true }); await ctx.route(/script\.google/, r => r.abort());
+  for (const [W, H] of [[375, 553], [402, 753], [430, 932], [844, 390], [1024, 768], [1280, 633], [1440, 789], [1920, 950]]) for (const g of guests) {
+    const ctx = await b.newContext({ viewport: { width: W, height: H }, isMobile: W < 900, hasTouch: W < 900 }); await ctx.route(/script\.google/, r => r.abort());
     const p = await ctx.newPage(); if (g) await p.addInitScript(v => localStorage.setItem('guest:gate', v), JSON.stringify({ events: ['wedding'], max: 2, ...g }));
     await p.goto(URL + '?intro=3d-light' + (g ? '&g=gate' : '')); await p.waitForSelector('.cover.has-gate', { state: 'attached', timeout: 20000 }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
     const r = await p.evaluate(() => {
@@ -113,7 +113,7 @@ const T0 = Date.now();
     if (stale.length) failed++;
     rep.push(`${n} references checked against origin/main  ${stale.length ? 'FAIL' : 'PASS'}`); stale.forEach(x => rep.push('   ' + x));
   }
-  /* 7. Reduce Motion: before Enter only the opening card's words may show; after it, the hero's words over the film's last frame (phones: plain ivory), not hidden behind the empty film box */
+  /* 7. Reduce Motion: before Enter only the opening card's words may show; after it, the hero's words over the film's last frame (3D opening: plain ivory), not hidden behind the empty film box */
   rep.push('\n== 7. REDUCE MOTION');
   for (const [W, H] of [[390, 844], [1440, 900]]) {
     const ctx = await b.newContext({ viewport: { width: W, height: H }, reducedMotion: 'reduce' }), p = await ctx.newPage();
@@ -121,7 +121,7 @@ const T0 = Date.now();
     const look = () => p.evaluate(() => { const c = s => getComputedStyle(document.querySelector(s)); return { words: c('.hero__text').visibility !== 'hidden', still: document.documentElement.hasAttribute('data-opening') ? c('.hero__still').display === 'none' && c('.hero__pin').backgroundColor === 'rgb(251, 246, 238)' : c('.hero__still').display !== 'none' && c('video.gate').display === 'none' }; });
     const shut = await look(); await p.evaluate(() => document.querySelector('.cover__open').click()); await p.waitForTimeout(1500); const open = await look();
     const ok = !shut.words && open.words && open.still; if (!ok) failed++;
-    rep.push(`${String(W).padEnd(5)} hero words before Enter ${shut.words ? 'SHOWING' : 'hidden'} | after Enter ${open.words ? 'showing' : 'HIDDEN'} | last frame (phones: ivory) behind them ${open.still ? 'showing' : 'COVERED'}  ${ok ? 'PASS' : 'FAIL'}`);
+    rep.push(`${String(W).padEnd(5)} hero words before Enter ${shut.words ? 'SHOWING' : 'hidden'} | after Enter ${open.words ? 'showing' : 'HIDDEN'} | last frame (3D opening: ivory) behind them ${open.still ? 'showing' : 'COVERED'}  ${ok ? 'PASS' : 'FAIL'}`);
     await ctx.close();
   }
   await b.close();

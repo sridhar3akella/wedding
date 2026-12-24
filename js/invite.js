@@ -482,9 +482,10 @@
   var cover=$('.cover'), land=$('.land'), hang=$('.land__hang'), landIn=$('.land__in');
   var tall=matchMedia('(max-aspect-ratio: 1/1)').matches, cut=tall?'tall':'wide';
   /* ONE entry film per cut (W.entry in config.js: file, poster, size, where the door seam is, optional stop time) */
-  var OPENING=document.documentElement.getAttribute('data-opening'); /* set in index.html's head: 'live' on phones, '3d' or '3d-light' on the test links, none on laptops and tablets */
+  var OPENING=document.documentElement.getAttribute('data-opening'); /* set in index.html's head: 'live' on phones and laptops, '3d' or '3d-light' on the test links, none on upright tablets */
   var TRIAL=OPENING&&W.trialFilm&&W.trialFilm[OPENING==='live'?(slowLine()?'3d-light':'3d'):OPENING];
-  if(TRIAL&&TRIAL.short&&innerWidth/Math.max(innerHeight,cover.offsetHeight)>.5) TRIAL=TRIAL.short; /* the cut whose card border fits this screen */
+  if(TRIAL&&TRIAL.wide&&!tall) TRIAL=TRIAL.wide; /* laptops, and phones held sideways */
+  else if(TRIAL&&TRIAL.short&&innerWidth/Math.max(innerHeight,cover.offsetHeight)>.5) TRIAL=TRIAL.short; /* the cut whose card border fits this screen */
   var FILM=Object.assign({stop:null},TRIAL||W.entry[cut]);
   if(TRIAL)dusk();
   /* is this line too slow for the full-size film (13 MB for 20 s)? Android says so itself; an iPhone does not, so go by how fast this page's own files came. From the phone's own store (nothing fetched): full size. */
@@ -503,7 +504,7 @@
      Where a page cannot fetch (a file opened from disk, a very old browser) the video streams as before. */
   var filmIn=!TRIAL, onFilm=null, dropFilm=function(){};
   function loadFilm(done){
-    var A=W.trialFilm, fixed=OPENING!=='live', list=(fixed?[TRIAL]:['3d','3d-light','3d-mini'].map(function(k){ var x=A[k]; return x&&(FILM.h/FILM.w<2?x.short:x); }).filter(Boolean)).map(function(x){ return x.src; });
+    var A=W.trialFilm, fixed=OPENING!=='live', list=(fixed?[TRIAL]:['3d','3d-light','3d-mini'].map(function(k){ var x=A[k]; return x&&(FILM.w>FILM.h?x.wide:FILM.h/FILM.w<2?x.short:x); }).filter(Boolean)).map(function(x){ return x.src; });
     var WAIT=[3500,4500], at=0, tries=0, stop=null, over=false, c=navigator.connection;
     function stream(){ if(!over){ over=true; done(FILM.src); } }
     dropFilm=function(){ over=true; if(stop)stop.abort(); };
@@ -552,12 +553,12 @@
   }
   /* evening on the test film (Sridhar, 2026-12-23: "Dusk falls"): the opening stays ivory and the page below it is a sky that darkens (css/trial.css). Here: which side of dusk the guest is on, for what stays put while the page moves (language button, Safari's bars) */
   function dusk(){
-    var root=document.documentElement, meta=$('meta[name="theme-color"]'), art=$('.together__frame'), queued=false, day=null;
+    var root=document.documentElement, meta=$('meta[name="theme-color"]'), wide=root.classList.contains('wide-film'), art=$(wide?'.invite-sec':'.together__frame'), queued=false, day=null;
     if(!root.hasAttribute('data-lamp')||!art)return;
     root.classList.add('dusk');
     function look(){
       queued=false;
-      var r=art.getBoundingClientRect(), now=r.top+r.height*.5>60;
+      var r=art.getBoundingClientRect(), now=wide?r.bottom>210:r.top+r.height*.5>60;
       if(now===day)return; day=now;
       root.classList.toggle('dusk-day',day); if(meta)meta.content=day?'#fbf6ee':'#47213a';
     }
@@ -621,7 +622,7 @@
       if(window.ResizeObserver){ new ResizeObserver(layWords).observe(wordsTo); var ro=new ResizeObserver(levelTwin); ro.observe(txt); ro.observe(pin); }
     }
     var g=place(), y=function(v){ return g.top+v*g.sc; }, top=Math.max(0,y(FILM.card[0])), sealTop=y(FILM.card[1]), sealEnd=y(FILM.card[2])-2;
-    signsY=top+(sealTop-top)*.05; land.style.setProperty('--signs-y',signsY.toFixed(1)+'px'); levelTwin();
+    signsY=top+(tall?(sealTop-top)*.05:Math.max(0,(sealTop-top-signs.offsetHeight)*.5)); /* laptops: halfway between the frame and the seal */ land.style.setProperty('--signs-y',signsY.toFixed(1)+'px'); levelTwin();
     land.style.setProperty('--seal-y',sealEnd.toFixed(1)+'px');
     layWords();
   }
@@ -645,7 +646,7 @@
   /* one line if the name fits inside the gold frame, else two or three; smaller only when the gap between the seal and Enter is short */
   function layWords(){
     if(!words||opened)return;
-    var latin=wordsTo.lang==='en', most=latin?(guest?46:60):30, least=latin?31:22, wide=Math.min(320,innerWidth-84);
+    var latin=wordsTo.lang==='en', most=(latin?(guest?46:60):30)*(tall?1:Math.max(1,innerHeight/800)), least=latin?31:22, wide=Math.min(320,innerWidth-84);
     var end=hang.offsetTop, room=$('.cover__open').offsetTop+landIn.offsetTop-end, st=wordsTo.style, f;
     st.whiteSpace='nowrap'; st.maxWidth='none'; st.fontSize='20px'; words.style.width='max-content';
     f=Math.min(most,20*wide/wordsTo.offsetWidth);
@@ -653,8 +654,8 @@
     for(;f>14;f--){ st.fontSize=f.toFixed(1)+'px'; if(words.offsetHeight<=room-26&&wordsTo.offsetWidth<=wide+1)break; }
     var h=words.offsetHeight, w=Math.max(wordsTo.offsetWidth,wordsLb.offsetWidth), y=Math.max(12,(room-h)*.47);
     words.style.top=y.toFixed(1)+'px';
-    var g=place(), u=g.sc*FILM.w/1080, px=g.left+84*u, py=g.top+FILM.paper[1]*u;
-    paper.style.width=(912*u).toFixed(2)+'px'; paper.style.left=px.toFixed(2)+'px'; paper.style.top=py.toFixed(2)+'px';
+    var P=FILM.paper, g=place(), u=g.sc*(P[3]?FILM.w/1920:FILM.w/1080), px=g.left+(P[2]||84)*u, py=g.top+P[1]*u;
+    paper.style.width=((P[3]||912)*u).toFixed(2)+'px'; paper.style.left=px.toFixed(2)+'px'; paper.style.top=py.toFixed(2)+'px';
     var m='radial-gradient(ellipse '+(w*.5+58).toFixed(0)+'px '+(h*.5+34).toFixed(0)+'px at '+(innerWidth/2-px).toFixed(1)+'px '+(end+y+h/2-py).toFixed(1)+'px, #000 58%, rgba(0,0,0,.55) 76%, transparent 100%)';
     paper.style.webkitMaskImage=m; paper.style.maskImage=m;
   }
@@ -760,7 +761,7 @@
       else if(left>.1&&Date.now()-seenAt>5000){ fallback(); return; }
       else if(left>.1&&gate.paused&&Date.now()-seenAt>1000&&!watchGate.asked){ watchGate.asked=setTimeout(function(){ watchGate.asked=0; },1000); var q=gate.play(); if(q&&q.catch)q.catch(function(){}); }
     }
-    if(!tall){ var r=left<.5?Math.max(.45,left/.5):1; if(Math.abs(gate.playbackRate-r)>.04)gate.playbackRate=r; } /* phones: never touch the rate */
+    if(!tall&&!TRIAL){ var r=left<.5?Math.max(.45,left/.5):1; if(Math.abs(gate.playbackRate-r)>.04)gate.playbackRate=r; } /* the 3D film: never touch the rate */
     if(left<(TRIAL?PULL:.9)&&!wordsIn){wordsIn=true;intro();}
     if(left<=.02||gate.ended){gate.pause();settle();return;}
     requestAnimationFrame(watchGate);

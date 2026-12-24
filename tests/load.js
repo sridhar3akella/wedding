@@ -1,4 +1,4 @@
-/* Does the 3D film always load, start fast and play without a pause? A phone (402x753) on lines of different speed, one that breaks, one that goes silent and one where the film is missing.
+/* Does the 3D film always load, start fast and play without a pause? A phone (402x753) and a laptop (1440x789) on lines of different speed, one that breaks, one that goes silent and one where the film is missing.
      node tests/load.js            every case (about two minutes)
      node tests/load.js smooth     one at a time, with dropped frames and the longest gap between frames
      ONLY=silent node tests/load.js   just the cases with that word
@@ -25,9 +25,10 @@ function serve(o) {
 }
 const CASES = [
   ['wifi 100 Mbps', { mbps: 100 }], ['4G 30 Mbps', { mbps: 30 }], ['4G 12 Mbps', { mbps: 12 }], ['weak 4G 5 Mbps', { mbps: 5, wait: 90 }], ['3G 2 Mbps', { mbps: 2, wait: 150 }],
+  ['laptop 100 Mbps', { mbps: 100, size: [1440, 789] }], ['laptop 12 Mbps', { mbps: 12, size: [1440, 789] }], ['laptop 5 Mbps', { mbps: 5, wait: 90, size: [1440, 789] }],
   ['tapped at once, 12 Mbps', { mbps: 12, tap: 0 }], ['tapped before the script', { mbps: 100, tap: 0, late: 1500 }], ['line breaks off at 40%', { mbps: 30, cut: .4 }], ['line goes silent at 40%', { mbps: 30, hush: .4 }], ['sharpest size', { mbps: 100, q: '?intro=3d' }], ['sharpest, tall phone', { mbps: 100, q: '?intro=3d', size: [430, 932] }], ['phone pauses it (a call)', { mbps: 100, pause: 1 }], ['film missing', { mbps: 100, gone: 1, noFilm: 1 }]];
 async function run(b, name, o) {
-  const s = MODE === 'live' ? { url: LIVE, asked: [], close() {} } : await serve(o), c = await b.newContext({ viewport: { width: (o.size || [402])[0], height: (o.size || [0, 753])[1] }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }), p = await c.newPage(), errs = [];
+  const s = MODE === 'live' ? { url: LIVE, asked: [], close() {} } : await serve(o), c = await b.newContext({ viewport: { width: (o.size || [402])[0], height: (o.size || [0, 753])[1] }, deviceScaleFactor: (o.size || [0])[0] > 900 ? 1 : 2, hasTouch: !((o.size || [0])[0] > 900), isMobile: !((o.size || [0])[0] > 900) }), p = await c.newPage(), errs = [];
   p.on('pageerror', e => errs.push(e.message)); if (MODE === 'live') p.on('request', q => { if (/\.mp4/.test(q.url())) s.asked.push(path.basename(q.url())); });
   await p.goto(s.url + (o.q || ''), { waitUntil: 'commit' }); await p.waitForFunction(() => { const e = document.querySelector('.cover__open'); return window.gsap && document.readyState !== 'loading' && e && e.getBoundingClientRect().width > 0; }, null, { timeout: 40000 }); await p.waitForTimeout(o.tap != null ? o.tap : 2500);
   await p.evaluate(() => {
@@ -44,7 +45,7 @@ async function run(b, name, o) {
   await c.close(); s.close(); return ok;
 }
 (async () => {
-  const b = await chromium.launch(), list = MODE === 'live' ? [['live site', {}]] : MODE === 'smooth' ? CASES.filter(c => /100|sharpest/.test(c[0])) : CASES.filter(c => !process.env.ONLY || c[0].includes(process.env.ONLY)), n = MODE === 'all' ? 3 : 1, todo = list.slice(); let bad = 0;
+  const b = await chromium.launch(), list = MODE === 'live' ? [['live site', {}], ['live site, laptop', { size: [1440, 789] }]] : MODE === 'smooth' ? CASES.filter(c => /100|sharpest/.test(c[0])) : CASES.filter(c => !process.env.ONLY || c[0].includes(process.env.ONLY)), n = MODE === 'all' ? 3 : 1, todo = list.slice(); let bad = 0;
   await Promise.all(Array.from({ length: n }, async () => { while (todo.length) { const [k, o] = todo.shift(); if (!await run(b, k, o).catch(e => { console.log(k, 'FAIL', e.message.split('\n')[0]); })) bad++; } }));
   await b.close(); console.log(bad ? `LOADING: ${bad} FAILED` : 'LOADING: ALL PASSED'); process.exit(bad ? 1 : 0);
 })();

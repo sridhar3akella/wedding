@@ -101,7 +101,7 @@ function measurePage(scope) {
     await p.waitForTimeout(3200);
     const still2 = await p.addStyleTag({ content: STILL }); await p.waitForTimeout(50);
     const hero = await p.evaluate(measurePage, '.hero');
-    const heroBox = await p.evaluate(() => ['.hero__text', '.names .amp', '.hero .cue', '.names'].map(s => { const e = document.querySelector(s); const r = e.getBoundingClientRect(); return [s + ' box', r.left + r.width / 2 - innerWidth / 2]; }));
+    const heroBox = await p.evaluate(() => ['.hero__text', ...(document.documentElement.classList.contains('wide-film') ? [] : ['.names .amp']) /* laptops: the names stand side by side, so the row is centred, not the ampersand */, '.hero .cue', '.names'].map(s => { const e = document.querySelector(s); const r = e.getBoundingClientRect(); return [s + ' box', r.left + r.width / 2 - innerWidth / 2]; }));
     hero.forEach(x => add(W, 'hero', x.el, x.off)); heroBox.forEach(([el, off]) => add(W, 'hero', el + ' vs screen', off));
     await still2.evaluate(s => s.remove());
     /* 2026-12-17: the poem crawl is gone (one entry film, then the painting), so there is no 'verse' stage any more */

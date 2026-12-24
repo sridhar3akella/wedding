@@ -105,7 +105,7 @@ html.dusk main { background: linear-gradient(180deg, #fbf6ee var(--dusk-a), #fbe
 html.dusk body { background: #47213a; }
 html.dusk.dusk-day body { background: #fbf6ee; }
 html.dusk .hero, html.dusk.dusk-day .lang { --ivory: #fbf6ee; --paper: #fffdf8; --plum: #5c4339; --ink: #2b1a27; --muted: #6f5b68; --berry: #8c2f5b; --gold-d: #9b5877; }
-html.dusk .land__paper, html.dusk .hero .amp img { filter: none; }
+html.dusk .land img, html.dusk .land__still, html.dusk .hero img { filter: none; } /* the opening is never dimmed in the evening: the card's picture must match the film under it and the paper behind the words */
 html.dusk .together__frame::before { display: none; }
 html.dusk .together__frame { -webkit-mask-image: linear-gradient(180deg, #000 89%, transparent 100%); mask-image: linear-gradient(180deg, #000 89%, transparent 100%); } /* the painting's straight foot melts into the dusk */
 html.dusk .wreath__img { content: url(../assets/art/wreath2-dusk.webp); } /* the same garland without the pale haze round it, which only shows on dark */
@@ -166,3 +166,38 @@ html.trial-film .hero .cue::after { content: ""; position: absolute; inset: -14p
 @media (max-aspect-ratio: 1/1) and (max-width: 600px) { html.trial-film .land { height: 100lvh; transform-origin: 50% 0; } }
 html.trial-film .cover.is-going { height: calc(100lvh + var(--under, 0px)); }
 html.trial-film .cover.is-going::after { bottom: calc(76px + env(safe-area-inset-bottom) + var(--under, 0px)); }
+
+/* 2026-12-24 (Sridhar: "make the laptop too"): the same opening on laptops, in the film's own wide cut (html.wide-film, set in index.html's head: any window wider than tall, so phones held sideways too).
+   The card is as wide as the screen: painting above the wax seal, words and Enter below it, all measured against the height, because that is what is short here. */
+html.wide-film { --cue-h: clamp(34px, 7svh, 58px); }
+html.wide-film .land__signs, html.wide-film .hero__sign { width: min(26svh, 236px); }
+html.wide-film .land__signs, html.wide-film .hero__sign { margin-left: calc(min(26svh, 236px) / -2); }
+html.wide-film .land__in { max-width: none; padding: 0 0 13svh; }
+html.wide-film .cover .cover__open { width: clamp(150px, 21svh, 196px); height: clamp(44px, 6.6svh, 56px); }
+html.wide-film .land__words-lb { font-size: clamp(10px, 1.5svh, 13px); }
+@media (max-height: 500px) { /* phones held sideways */
+  html.wide-film .land__in { padding-bottom: 9svh; }
+  html.wide-film .cover .cover__open { width: 124px; height: 44px; }
+  html.wide-film .cover .cover__tap { font-size: 18px; }
+  html.wide-film .land__words-lb { font-size: 8px; }
+  html.wide-film .land__words-to { margin-top: 0; }
+}
+/* the names screen: painting, blessing, the two names side by side, date, arrow. Side by side because a laptop has the width, not the height (stacked, they ran into the painting and the arrow) */
+html.wide-film .hero__text { max-width: none; width: 100%; }
+html.wide-film .hero__pin { padding-bottom: calc(100lvh - 100svh + 21svh); }
+html.wide-film .hero .names { display: grid; grid-template-columns: auto auto auto; justify-content: center; align-items: center; column-gap: .1em; margin-top: 6svh; font-size: clamp(56px, min(9.4vw, 18svh), 168px); }
+html[data-font="c"].wide-film .hero .names .n { font-size: 1em; margin: 0; }
+html[data-font="c"].wide-film .hero .names--native .n { font-size: .72em; }
+html.wide-film .hero .names.names--native { margin-top: 2.6svh; }
+html.wide-film .hero .names .amp { width: .62em; margin: 0 0 0 .05em; padding: 0; }
+html.wide-film .hero .names .nat--line { grid-column: 1 / -1; margin-top: 1.2svh; }
+html.wide-film .hero .date, html:lang(te).wide-film .hero .date, html.wide-film .hero .names:has(.nat--line) + .date { margin-top: 3.4svh; }
+html.wide-film .hero .cue { bottom: calc(100lvh - 100svh + 5svh); }
+/* "Dusk falls" on laptops: here the letter stands beside the painting, so the whole of that section stays in the day's ivory and the sky darkens in the open stretch below it, before the garland */
+html.dusk.wide-film main { background: #47213a; }
+html.dusk.wide-film .hero { background: #fbf6ee; }
+html.dusk.wide-film .invite-sec { position: relative; isolation: isolate; padding-bottom: 200px; --ivory: #fbf6ee; --paper: #fffdf8; --plum: #5c4339; --ink: #2b1a27; --muted: #6f5b68; --berry: #8c2f5b; --gold-d: #9b5877; }
+html.dusk.wide-film .invite-sec::before { content: ""; display: block; position: absolute; z-index: -1; top: 0; bottom: -150px; left: calc(50% - 50vw); right: calc(50% - 50vw); background: linear-gradient(180deg, #fbf6ee calc(100% - 340px), #fbeedf calc(100% - 306px), #f9e6d3 calc(100% - 268px), #f0c3a6 calc(100% - 204px), #d08f8d calc(100% - 136px), #8d4f66 calc(100% - 62px), #47213a); }
+@media (min-width: 900px) { html.dusk.wide-film .wreath__img { content: normal; } } /* laptops have the wide garland */
+html.dusk.wide-film .invite-sec ~ * { position: relative; z-index: 2; } /* the garland and what follows lie over the end of the sky */
+html.dusk.wide-film .flip { background: rgba(255, 253, 248, .92); }
