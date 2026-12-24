@@ -661,6 +661,12 @@
     if(filmIn)untie();
     else { cover.classList.add('is-loading'); onFilm=function(){ onFilm=null; if(finishing)return; cover.classList.remove('is-loading'); prime(); untie(); }; } /* a slow line: the card stays as it is, Enter breathes, and the card opens the moment the whole film is here */
   }
+  /* before the tap the film is only ever loaded, never played (Sridhar's iPhone, 2026-12-24: Safari carried on a film that had been started and paused, so it ran behind the closed card after a refresh or a return to Safari).
+     A seek to the first frame has the phone fetch and draw it. And if anything still sets it going before Enter, it is stopped and put back. */
+  function wake1(){ var s=function(){ if(!opened&&gate.currentTime===0)try{gate.currentTime=.001;}catch(e){} }; if(gate.readyState>=1)s(); else gate.addEventListener('loadedmetadata',s,{once:true}); }
+  function closed(){ if(!TRIAL||opened||reduce)return; if(!gate.paused)gate.pause(); if(gate.currentTime>.02)try{gate.currentTime=0;}catch(e){} }
+  if(gate) ['play','playing','timeupdate'].forEach(function(e){ gate.addEventListener(e,closed); });
+  addEventListener('pageshow',closed); document.addEventListener('visibilitychange',closed);
   function prime(){ primeAt=Date.now(); try{ var pp=gate.play(); if(pp&&pp.then)pp.then(function(){ if(!filmStarted){ gate.pause(); rewind(); } }).catch(function(){}); }catch(e){} }
   /* the landing (2026-12-21): the card is drawn up on its thread, the words fade, the two leaves swing apart, and the film's doors (first frame) are behind them; the film starts as they clear */
   function untie(){
@@ -734,7 +740,7 @@
     gate.addEventListener('loadeddata',function(){cover.classList.add('has-gate');},{once:true});
     if(!TRIAL)gate.load();
     else { /* the picture of the closed card first, then the film */
-      var card=new Image(), begun=false, begin=function(){ if(begun)return; begun=true; loadFilm(function(u){ if(finishing)return; gate.src=u; gate.load(); filmIn=true; if(onFilm)onFilm(); else if(!opened)prime(); /* wake the phone's video player now, not at the tap (Low Power Mode refuses; then the tap does it) */ }); };
+      var card=new Image(), begun=false, begin=function(){ if(begun)return; begun=true; loadFilm(function(u){ if(finishing)return; gate.src=u; gate.load(); filmIn=true; if(onFilm)onFilm(); else if(!opened)wake1();  }); };
       card.onload=card.onerror=begin; card.src=FILM.poster; setTimeout(begin,800);
     }
     bars(TRIAL?'#e9dcd6':'#280019');
