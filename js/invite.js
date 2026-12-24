@@ -1048,7 +1048,7 @@
     mode = picked || urlLang() || (saved ? saved.m : homeMode);
     if (picked) saveLang(picked); /* switched while the guest was still loading: keep it, against the now-known language */
     render();
-    if (!ready) { ready = true; document.documentElement.classList.remove('wait'); if (wantOpen || params.has('open')) open(); }
+    if (!ready) { ready = true; document.documentElement.classList.remove('wait'); if (wantOpen || window.enterTapped || params.has('open')) open(); }
   }
   var cached = null;
   if (gid) { try { cached = JSON.parse(localStorage.getItem('guest:' + gid)); } catch (e) {} }

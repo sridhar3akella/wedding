@@ -7,7 +7,7 @@
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), MODE = process.argv[2] || 'all', LIVE = 'https://sridhar3akella.github.io/wedding/';
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
-/* o.mbps: speed of the whole line, shared by everything on it. o.cut: the first film download breaks off after this share. o.hush: the first one goes silent there. o.gone: no film at all */
+/* o.mbps: speed of the whole line, shared by everything on it. o.cut: the first film download breaks off after this share. o.hush: the first one goes silent there. o.gone: no film at all. o.late: js/invite.js comes this many ms late, so Enter is tapped before it is there */
 function serve(o) {
   let free = 0, films = 0, asked = [];
   const srv = http.createServer((q, r) => {
@@ -19,13 +19,13 @@ function serve(o) {
     h['content-length'] = b.length; const first = film && films++ === 0, end = first && (o.cut || o.hush) ? Math.floor(b.length * (o.cut || o.hush)) : b.length; let i = 0;
     setTimeout(() => { r.writeHead(st, h); (function send() {
       if (r.destroyed) return; if (i >= end) { if (end === b.length) r.end(); else if (o.cut) r.destroy(); return; }
-      const c = b.subarray(i, i = Math.min(end, i + 32768)), now = Date.now(); free = Math.max(free, now) + c.length * 8 / o.mbps / 1000; r.write(c); setTimeout(send, Math.max(0, free - now)); })(); }, o.wait || 40);
+      const c = b.subarray(i, i = Math.min(end, i + 32768)), now = Date.now(); free = Math.max(free, now) + c.length * 8 / o.mbps / 1000; r.write(c); setTimeout(send, Math.max(0, free - now)); })(); }, o.late && p.endsWith('invite.js') ? o.late : o.wait || 40);
   });
   return new Promise(ok => srv.listen(0, () => ok({ url: `http://localhost:${srv.address().port}/`, asked, close: () => { srv.closeAllConnections(); srv.close(); } })));
 }
 const CASES = [
   ['wifi 100 Mbps', { mbps: 100 }], ['4G 30 Mbps', { mbps: 30 }], ['4G 12 Mbps', { mbps: 12 }], ['weak 4G 5 Mbps', { mbps: 5, wait: 90 }], ['3G 2 Mbps', { mbps: 2, wait: 150 }],
-  ['tapped at once, 12 Mbps', { mbps: 12, tap: 0 }], ['line breaks off at 40%', { mbps: 30, cut: .4 }], ['line goes silent at 40%', { mbps: 30, hush: .4 }], ['sharpest size', { mbps: 100, q: '?intro=3d' }], ['sharpest, tall phone', { mbps: 100, q: '?intro=3d', size: [430, 932] }], ['phone pauses it (a call)', { mbps: 100, pause: 1 }], ['film missing', { mbps: 100, gone: 1, noFilm: 1 }]];
+  ['tapped at once, 12 Mbps', { mbps: 12, tap: 0 }], ['tapped before the script', { mbps: 100, tap: 0, late: 1500 }], ['line breaks off at 40%', { mbps: 30, cut: .4 }], ['line goes silent at 40%', { mbps: 30, hush: .4 }], ['sharpest size', { mbps: 100, q: '?intro=3d' }], ['sharpest, tall phone', { mbps: 100, q: '?intro=3d', size: [430, 932] }], ['phone pauses it (a call)', { mbps: 100, pause: 1 }], ['film missing', { mbps: 100, gone: 1, noFilm: 1 }]];
 async function run(b, name, o) {
   const s = MODE === 'live' ? { url: LIVE, asked: [], close() {} } : await serve(o), c = await b.newContext({ viewport: { width: (o.size || [402])[0], height: (o.size || [0, 753])[1] }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }), p = await c.newPage(), errs = [];
   p.on('pageerror', e => errs.push(e.message)); if (MODE === 'live') p.on('request', q => { if (/\.mp4/.test(q.url())) s.asked.push(path.basename(q.url())); });

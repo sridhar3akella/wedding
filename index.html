@@ -6,6 +6,8 @@
   <!-- 2026-12-23 (Sridhar: Safari sometimes shows an older entrance): Safari can keep an open tab, or its saved copy of this page, for days.
        Ask the server for this page's date; if a newer one is out, load it. Never during the film or over a half-written reply. -->
   <script>
+  /* Enter tapped before js/invite.js has arrived (a slow line): remember it, and the page opens as soon as it can */
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.cover__open')) window.enterTapped = true; }, true);
   (function () {
     if (!/^https?:$/.test(location.protocol)) return;
     var mine = Date.parse(document.lastModified), entered = false, typed = false, busy = false, hiddenAt = 0;
@@ -287,11 +289,11 @@
   <a class="nudge" href="#rsvp" aria-label="Reply to the invitation"><span class="nudge__q" data-nudge-q></span><span class="nudge__go" data-nudge-go></span></a>
 
   <script src="js/theme.js?v=2612241000"></script>
-  <script src="js/config.js?v=2612241100"></script>
+  <script src="js/config.js?v=2612241430"></script>
   <script src="js/i18n.js?v=2612232300"></script>
   <script src="js/vendor/gsap.min.js?v=2612090300" defer></script>
   <script src="js/vendor/ScrollTrigger.min.js?v=2612090300" defer></script>
-  <script src="js/invite.js?v=2612241230" defer></script>
+  <script src="js/invite.js?v=2612241500" defer></script>
   <script src="js/piano.js?v=2612231900" defer></script>
 </body>
 </html>
