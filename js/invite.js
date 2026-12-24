@@ -486,7 +486,6 @@
   var TRIAL=OPENING&&W.trialFilm&&W.trialFilm[OPENING==='live'?(slowLine()?'3d-light':'3d'):OPENING];
   if(TRIAL&&TRIAL.short&&innerWidth/Math.max(innerHeight,cover.offsetHeight)>.5) TRIAL=TRIAL.short; /* the cut whose card border fits this screen */
   var FILM=Object.assign({stop:null},TRIAL||W.entry[cut]);
-  if(TRIAL)dusk();
   /* is this line too slow for the full-size film (13 MB for 20 s)? Android says so itself; an iPhone does not, so go by how fast this page's own files came. From the phone's own store (nothing fetched): full size. */
   function slowLine(){
     var c=navigator.connection; if(c&&(c.saveData||/2g|3g/.test(c.effectiveType||'')||(c.downlink&&c.downlink<10)))return true;
@@ -550,20 +549,9 @@
     if(!got||!window.caches)return; var u=got[0], b=got[1]; got=null;
     setTimeout(function(){ caches.open('film').then(function(k){ return k.keys().then(function(old){ return Promise.all(old.map(function(q){ return k.delete(q); })); }).then(function(){ return k.put(u,new Response(b,{headers:{'content-type':'video/mp4'}})); }); }).catch(function(){}); },4000);
   }
-  /* evening on the test film (Sridhar, 2026-12-23: "Dusk falls"): the opening stays ivory and the page below it is a sky that darkens (css/trial.css). Here: which side of dusk the guest is on, for what stays put while the page moves (language button, Safari's bars) */
-  function dusk(){
-    var root=document.documentElement, meta=$('meta[name="theme-color"]'), art=$('.together__frame'), queued=false, day=null;
-    if(!root.hasAttribute('data-lamp')||!art)return;
-    root.classList.add('dusk');
-    function look(){
-      queued=false;
-      var r=art.getBoundingClientRect(), now=r.top+r.height*.5>60;
-      if(now===day)return; day=now;
-      root.classList.toggle('dusk-day',day); if(meta)meta.content=day?'#fbf6ee':'#47213a';
-    }
-    function ask(){ if(!queued){ queued=true; requestAnimationFrame(look); } }
-    look(); addEventListener('scroll',ask,{passive:true}); addEventListener('resize',ask);
-  }
+  /* evening or a dark phone (css/trial.css, .dusk): the card and film are daylight, the names and the page are plum. Safari's bars follow once the names are up */
+  var DUSK=!!TRIAL&&document.documentElement.classList.contains('dusk');
+  function duskBars(){ var m=$('meta[name="theme-color"]'); if(DUSK&&m)m.content='#47213a'; }
   /* the test link times itself, since only a real phone can say how fast it is */
   function trialReport(){
     var t0=0, started=0, waits=0, note=document.createElement('p'); note.className='trial-note';
@@ -769,7 +757,7 @@
     if(finishing)return;finishing=true;clearTimeout(openingTimer);openTl=null;
     if(!wordsIn){wordsIn=true;intro();}
     document.body.classList.remove('is-closed');document.body.classList.add('is-open');
-    bars('');
+    bars(''); duskBars();
     keepFilm();
     setTimeout(wirePage,TRIAL?1200:350); /* the test film's words are still gliding for a second */
   }
@@ -781,7 +769,7 @@
       .add(function(){document.body.classList.remove('is-closed');},.65)
       .to(cover,{opacity:0,duration:1},.65)
       .add(function(){if(!wordsIn){wordsIn=true;intro();}},.9)
-      .add(function(){document.body.classList.add('is-open');bars('');wirePage();},1.65);
+      .add(function(){document.body.classList.add('is-open');bars('');duskBars();wirePage();},1.65);
   }
   if(!G)document.documentElement.classList.remove('hero-wait');
   if(gate&&!reduce){
@@ -852,13 +840,14 @@
   var PULL=1.68;
   function pullIn(late){
     var D=3.2, words=$('.hero__text'), tl=G.timeline();
+    var W0=DUSK?.75:0; /* evening: pale words wait until the ivory silk has begun to turn plum, so they are never pale on ivory */
     G.set(veil,{opacity:0}); G.set('.hero__text > *, .names .ch, .names .n, .names .amp, .names .nat',{opacity:1,clearProps:'transform'}); /* no transform left on a letter: iPhone would paint it in its own box and slice what hangs over */
-    tl.fromTo(words,{x:innerWidth},{x:0,duration:D,ease:'power3.out',clearProps:'transform'},0)
-      .to(gate,{opacity:0,duration:.8,ease:'sine.inOut'},.75) /* the film ends on plain ivory; the page's own ivory takes over in any case, so a phone that stalls near the end never leaves a half-drawn picture behind the names (Sridhar's iPhone, 2026-12-23) */
+    tl.fromTo(words,{x:innerWidth},{x:0,duration:D,ease:'power3.out',clearProps:'transform'},W0)
+      .to(gate,{opacity:0,duration:DUSK?1:.8,ease:'sine.inOut'},DUSK?.45:.75) /* the film ends on plain ivory; the page's own ivory takes over in any case, so a phone that stalls near the end never leaves a half-drawn picture behind the names (Sridhar's iPhone, 2026-12-23) */
       .add(function(){ if(!finishing){ gate.pause(); settle(); } },PULL+.6)
-      .add(function(){ document.documentElement.classList.remove('hero-wait'); },D)
-      .fromTo(cue,{opacity:0},{opacity:1,duration:1.4,ease:'sine.inOut'},D-.5) /* from nothing to full in one go; it bobs only from the moment it starts to show (css/trial.css) */
-      .add(function(){ glint(); watchGlint(); },D-.1); /* only once they are still */
+      .add(function(){ document.documentElement.classList.remove('hero-wait'); },W0+D)
+      .fromTo(cue,{opacity:0},{opacity:1,duration:1.4,ease:'sine.inOut'},W0+D-.5) /* from nothing to full in one go; it bobs only from the moment it starts to show (css/trial.css) */
+      .add(function(){ glint(); watchGlint(); },W0+D-.1); /* only once they are still */
     tl.time(Math.max(0,late||0));
   }
   function intro(){

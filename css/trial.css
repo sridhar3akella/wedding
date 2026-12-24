@@ -97,23 +97,22 @@ html.trial-film .hero .cue { width: calc(var(--cue-h) * .686); height: var(--cue
 body.is-open .trial-note { animation: trialNoteAway .8s ease-in-out 5s forwards; } /* read it, then the arrow has the space to itself */
 @keyframes trialNoteAway { to { opacity: 0; visibility: hidden; } }
 
-/* 2026-12-23 (Sridhar: "Dusk falls"): after 7 pm the card, the film and the names stay ivory, and below them the page itself is an evening sky: ivory, apricot, rose, then the plum of the evening look.
-   The colours change behind the painting, where nothing is written, so no words ever stand on a half-dark page; scrolling back up brings the ivory back. js/invite.js adds .dusk (evening, this film) and .dusk-day (still up in the ivory).
-   --dusk-a: where the names screen ends. --dusk-h: down to the painting's foot. */
-html.dusk { --dusk-a: 100lvh; --dusk-h: calc(var(--sp) + (100vw - 36px) * .74); }
-html.dusk main { background: linear-gradient(180deg, #fbf6ee var(--dusk-a), #fbeedf calc(var(--dusk-a) + var(--dusk-h) * .1), #f9e6d3 calc(var(--dusk-a) + var(--dusk-h) * .23), #f0c3a6 calc(var(--dusk-a) + var(--dusk-h) * .44), #d08f8d calc(var(--dusk-a) + var(--dusk-h) * .64), #8d4f66 calc(var(--dusk-a) + var(--dusk-h) * .84), #643450 calc(var(--dusk-a) + var(--dusk-h)), #522944 calc(var(--dusk-a) + var(--dusk-h) + 30svh), #47213a calc(var(--dusk-a) + var(--dusk-h) + 90svh)); }
-html.dusk body { background: #47213a; }
-html.dusk.dusk-day body { background: #fbf6ee; }
-html.dusk .hero, html.dusk.dusk-day .lang { --ivory: #fbf6ee; --paper: #fffdf8; --plum: #5c4339; --ink: #2b1a27; --muted: #6f5b68; --berry: #8c2f5b; --gold-d: #9b5877; }
-html.dusk .land__paper, html.dusk .hero .amp img { filter: none; }
+/* 2026-12-24 (Sridhar: "still nearly white on dark mode"): supersedes "Dusk falls" (23 Dec), which held the names screen ivory and darkened only below it. In the evening, or with the phone set to dark,
+   the card and the film stay daylight, then dusk falls as the film ends: the names, and the whole page under them, are one flat plum. js/theme.js adds .dusk; the cross-fade is pullIn() in js/invite.js. */
+html.dusk body, html.dusk main, html.dusk .hero__pin, html.dusk.trial-film .hero__pin:not(.has-film) { background: #47213a; }
+html.dusk.trial-film body, html.dusk.trial-film .hero { background-color: #47213a; }
+html.dusk.trial-film .hero__pin.has-film { background: #47213a !important; }
+html.dusk.trial-film .hero .names, html.dusk.trial-film .hero .date { color: #f7e6d0; }
+html.dusk.trial-film .hero .blessing, html.dusk.trial-film .hero .eyebrow, html.dusk.trial-film .hero .names .nat, html.dusk.trial-film .hero .date .tx__s { color: #ecc588; }
+html.dusk .hero .cue { filter: brightness(0) saturate(100%) invert(82%) sepia(31%) saturate(560%) hue-rotate(356deg) brightness(98%); } /* the lotus arrow is drawn in berry: gold on the plum */
+html.dusk .hero .amp img { filter: none; }
 html.dusk .together__frame::before { display: none; }
-html.dusk .together__frame { -webkit-mask-image: linear-gradient(180deg, #000 89%, transparent 100%); mask-image: linear-gradient(180deg, #000 89%, transparent 100%); } /* the painting's straight foot melts into the dusk */
+html.dusk .together__frame { -webkit-mask-image: linear-gradient(180deg, #000 89%, transparent 100%); mask-image: linear-gradient(180deg, #000 89%, transparent 100%); } /* the painting's straight foot melts into the plum */
 html.dusk .wreath__img { content: url(../assets/art/wreath2-dusk.webp); } /* the same garland without the pale haze round it, which only shows on dark */
 html.dusk .lang { transition: background-color .5s, color .5s, opacity .4s, translate .4s; }
-html.dusk .warm { transition: opacity .8s; }
-html.dusk.dusk-day .warm { opacity: 0; }
 
-/* later the same day (Sridhar: "a shade too dark"): dusk ends on a rich plum, not near black, and holds it to the foot of the page. The cards, fields and buttons of the evening look follow it here, on the test link only */
+/* 2026-12-23 (Sridhar: "a shade too dark"): a rich plum, not near black. The cards, fields and buttons of the evening look follow it on phones */
+html.dusk .land__paper { filter: none; }
 html.dusk { --ivory: #47213a; --paper: #562b47; --cream: #522842; --blush: #63354f; --muted: #e6d2cf; --plum-2: #e6cfc0; --berry: #f0aecb; --gold-d: #ecc588; --kumkum: #ff9088; }
 html.dusk .warm { display: none; } /* its amber glow turned the plum brown towards the foot */
 html.dusk .tl__star { background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 170, 150, .14), transparent 70%), #562b47; }
@@ -122,7 +121,7 @@ html.dusk .tl__item[data-ev="puja"] { --ev: #ff9a90; }
 html.dusk .tl__item[data-ev="sangeet"] { --ev: #cdb4f7; }
 html.dusk .tl__item[data-ev="wedding"] { --ev: #f0a5c5; }
 html.dusk .nudge { background: rgba(94, 49, 78, .96); }
-html.dusk:not(.dusk-day) .lang, html.dusk:not(.dusk-day) .lang.is-open { background: rgba(94, 49, 78, .95); }
+html.dusk .lang, html.dusk .lang.is-open { background: rgba(94, 49, 78, .95); }
 html.dusk .flip { background: rgba(60, 27, 49, .9); }
 html.dusk .pill--gold { background: linear-gradient(180deg, #6a3a56, #562b47); }
 html.dusk .reply__card, html.dusk .photos__card, html.dusk .today__card { background: radial-gradient(110% 80% at 50% 0%, #65364f, var(--paper) 70%); }
@@ -147,7 +146,6 @@ html.trial-film .mapcredit { display: block; max-width: 34em; margin: 26px auto 
   html.trial-film .hero .cue { bottom: calc(100lvh - 100svh + (15svh + var(--lift, 4.6svh) - var(--cue-h)) * .6 + var(--under)); }
   html.trial-film body:not(.is-open) .hero__pin::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--under) + 1px); z-index: -4; background: linear-gradient(90deg, transparent calc(50% - .8px), #42433e 0 calc(50% + .8px), transparent 0), #a4c1b3; }
   html.trial-film body.is-open .hero { margin-bottom: calc(var(--under) * -1); }
-  html.dusk { --dusk-a: calc(100lvh + var(--under)); --dusk-h: calc(var(--sp) + (100vw - 36px) * .74 - var(--under)); } /* the evening sky starts below the taller names screen and still ends at the painting's foot */
 }
 @media (max-aspect-ratio: 1/1) and (max-width: 600px) and (prefers-reduced-motion: reduce) { html.trial-film { --under: 0px; } }
 
