@@ -1076,9 +1076,10 @@ html.wait .land__card, html.wait .cover__tap { visibility: hidden; }
 html:not(.dusk) .together__art { -webkit-mask-image: linear-gradient(180deg, #000 91%, transparent 99.6%); mask-image: linear-gradient(180deg, #000 91%, transparent 99.6%); }
 body.is-open .hero__pin.is-contained { -webkit-mask-image: none; mask-image: none; }
 
-/* 2026-12-24: Enter always answers at once (leave(), nearer() in js/invite.js). Tapped while the film is still on its way, the card's words are gone and it comes slowly nearer; if that lasts, three small dots breathe where Enter was */
-.land { will-change: opacity; }
-.cover.is-early .land__hang, .cover.is-early .land__paper, .cover.is-early .land__in > * { visibility: hidden; }
+/* 2026-12-24: Enter always answers at once (leave(), nearer(), part() in js/invite.js). Tapped while the film is still on its way, Enter goes and the whole card comes slowly nearer as one piece; if that lasts, three small dots breathe where Enter was */
+.land { bottom: auto; height: 100%; will-change: opacity, transform; }
+.land__still { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 50%; pointer-events: none; }
+.cover.is-early .land__hang, .cover.is-early .land__paper, .cover.is-early .cover__open { visibility: hidden; }
 .cover::after { content: ""; position: absolute; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 7; width: 46px; height: 7px; translate: -50% 0; opacity: 0; pointer-events: none;
   background: radial-gradient(circle, #e9c987 0 3px, transparent 3.6px) 0 0 / 15.33px 7px repeat-x; }
 html.trial-film .cover::after { background-image: radial-gradient(circle, #5a1f45 0 3px, transparent 3.6px); }

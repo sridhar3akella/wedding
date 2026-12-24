@@ -596,6 +596,7 @@
     var g=place(); if(!gate)return;
     if(g.contain){ gate.style.objectFit='contain'; gate.style.objectPosition='50% 50%'; pin.classList.add('is-contained'); }
     else { gate.style.objectFit='cover'; gate.style.objectPosition=(g.W-FILM.w*g.sc)? (g.left/(g.W-FILM.w*g.sc)*100).toFixed(2)+'% 50%' : '50% 50%'; }
+    if(still){ still.style.objectFit=gate.style.objectFit; still.style.objectPosition=gate.style.objectPosition; } /* the closed card's picture lies exactly on the film */
   }
   /* the landing page is centred on the screen; the film is cut so its door seam is the centre line too */
   function alignRibbon(){
@@ -658,7 +659,7 @@
     paper.style.webkitMaskImage=m; paper.style.maskImage=m;
   }
   function open(){
-    if(!ready){ /* a personal link whose guest is still being looked up (1 to 3 s): open now, the name is on the pages after the film by then. The card's empty words stay empty: no flash of "for you" */
+    if(!ready){ /* a personal link whose guest is still being looked up (1 to 3 s): open now, the name is on the pages after the film by then. The words nobody has seen yet stay away: no flash of "for you" */
       wantOpen=true; cover.classList.add('is-early'); apply(null); return;
     }
     if(opened){ if(openTl&&!finishing) openTl.timeScale(2.5); return; } /* a second tap hurries it along */
@@ -686,30 +687,47 @@
   if(gate) ['play','playing','timeupdate'].forEach(function(e){ gate.addEventListener(e,closed); });
   addEventListener('pageshow',closed); document.addEventListener('visibilitychange',closed);
   function prime(){ primeAt=Date.now(); try{ var pp=gate.play(); if(pp&&pp.then)pp.then(function(){ if(!filmStarted){ gate.pause(); rewind(); } }).catch(function(){}); }catch(e){} }
-  /* THE TAP ALWAYS ANSWERS AT ONCE (2026-12-24, Sridhar: "that 'for you' thing still remains, or it takes a bit of an engine rev"). Whatever the film or the line is doing, everything on the card leaves together, as one layer,
-     and the card starts coming nearer. Both are the browser's own animations (not GSAP), so a phone that is busy starting the film cannot hold them up. tests/enter.js measures it. */
+  /* THE TAP ALWAYS ANSWERS AT ONCE (2026-12-24, Sridhar: "that 'for you' thing still remains, or it takes a bit of an engine rev"). Enter goes with the tap. A film that is in starts inside the tap.
+     If it is still on its way, the whole card he was looking at (seal, border, painting, words) comes slowly nearer as one piece, never an empty sheet (Sridhar, same day). All of it is the browser's own animation (not GSAP),
+     so a phone that is busy starting the film cannot hold it up. tests/enter.js measures it. */
   function leave(){
-    var ms=TRIAL?340:420, from=+getComputedStyle(land).opacity;
+    var b=$('.cover__open'), o=+getComputedStyle(b).opacity;
+    if(b.animate)b.animate([{opacity:o},{opacity:0}],{duration:200,easing:'ease-out',fill:'forwards'}); else b.style.opacity=0;
+  }
+  /* The closed card's picture lies in .land, over the film: a video that has been told to play before its file is there drops its poster and shows bare paper (iPhone Safari).
+     It gives way only once the film has really drawn a frame, which is the same picture at the same size, so the change cannot be seen; the words fade in the same moment. */
+  var still=null, parted=false;
+  function buildStill(){ still=new Image(); still.className='land__still'; still.alt=''; still.src=FILM.poster; land.insertBefore(still,land.firstChild); }
+  function whenDrawn(f){
+    var done=false, go=function(){ if(!done){ done=true; f(); } }, t0=Date.now();
+    if(gate.requestVideoFrameCallback)gate.requestVideoFrameCallback(go);
+    (function look(){ if(done)return; if(gate.currentTime>.06||Date.now()-t0>1500)go(); else setTimeout(look,30); })();
+  }
+  function part(){
+    if(parted||finishing)return; parted=true;
+    var ms=TRIAL?340:420;
     if(land.animate){
+      if(still)still.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'});
       if(!TRIAL) hang.animate([{transform:getComputedStyle(hang).transform},{transform:'translateY(-'+(hang.offsetHeight+innerHeight*.4)+'px)'}],{duration:ms+130,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}); /* laptops: the hanging card is drawn up as before */
-      land.animate([{opacity:from},{opacity:0}],{duration:ms,easing:'ease-in-out',fill:'forwards'});
+      land.animate([{opacity:+getComputedStyle(land).opacity},{opacity:0}],{duration:ms,easing:'ease-in-out',fill:'forwards'});
     } else land.style.opacity=0;
     setTimeout(function(){ land.style.display='none'; },ms+80); /* and in any case it is gone */
   }
-  /* waiting for the film: the closed card comes slowly nearer, quick at first, then slower and slower; after a second and a half three small dots breathe where Enter was */
+  /* waiting for the film: the closed card comes slowly nearer, quick at first, then slower and slower; after a second and a half three small dots breathe where Enter was. The film below it moves in step */
   var moving=null;
-  function tallness(){ return TRIAL?Math.max(1,pin.offsetHeight/cover.offsetHeight):1; } /* phones: the film grows down under Safari's floating bar as the card opens (css/trial.css, --under) */
+  function tallness(){ return TRIAL?Math.max(1,pin.offsetHeight/gate.offsetHeight):1; } /* phones: the film grows down under Safari's floating bar as the card opens (css/trial.css, --under) */
+  function both(from,to,o){ return [gate,land].map(function(e){ return e.animate([{transform:from},{transform:to}],o); }); }
   function nearer(){
     cover.classList.add('is-loading');
-    if(gate.animate)moving=gate.animate([{transform:'scale(1)'},{transform:'scale('+(tallness()+.05).toFixed(4)+')'}],{duration:9000,easing:'cubic-bezier(.1,.6,.3,1)',fill:'forwards'});
+    if(gate.animate)moving=both('scale(1)','scale('+(tallness()+.05).toFixed(4)+')',{duration:9000,easing:'cubic-bezier(.1,.6,.3,1)',fill:'forwards'});
   }
   /* the film is running: from wherever the card has come to, ease to the film's own size */
   function ownSize(){
     cover.classList.remove('is-loading');
     var to=tallness(), was=moving; if(!was&&to===1)return;
-    if(!gate.animate){ gate.style.transform='scale('+to+')'; return; }
-    var from=getComputedStyle(gate).transform; gate.style.transform='scale('+to+')';
-    gate.animate([{transform:from==='none'?'scale(1)':from},{transform:'scale('+to+')'}],{duration:1400,easing:'ease-in-out'}); if(was)was.cancel(); moving=null;
+    var from=getComputedStyle(gate).transform; gate.style.transform=land.style.transform='scale('+to+')';
+    if(!gate.animate)return;
+    both(from==='none'?'scale(1)':from,'scale('+to+')',{duration:1400,easing:'ease-in-out'}); if(was)was.forEach(function(a){ a.cancel(); }); moving=null;
   }
   /* a seek costs a phone a moment: the 3D film's first frames are all the same still, so it need not go back over them */
   function rewind(){ if(TRIAL&&gate.currentTime<.12)return; try{gate.currentTime=0;}catch(e){} }
@@ -724,7 +742,7 @@
     if(gate.error){fallback();return;}
     if(gate.readyState<4&&!/^blob:/.test(gate.src)&&Date.now()-primeAt<3500){ setTimeout(startFilm,TRIAL?40:120); return; } /* a film that is already whole in the phone's memory (loadFilm) needs no more waiting. Otherwise wait (up to 3.5 s after the tap) until the whole film is buffered, so it never stalls half way */
     clearTimeout(loadTimer);filmStarted=true;
-    rewind(); ownSize();
+    rewind(); ownSize(); whenDrawn(part);
     gate.playbackRate=1; var p=gate.play();if(p&&p.catch)p.catch(fallback);
     watchGate();
     openingTimer=setTimeout(function(){if(!finishing)fallback();},Math.max(20000,((gate.duration||0)+12)*1000)); /* never cut a longer film short */
@@ -769,7 +787,7 @@
   if(gate&&!reduce){
     if('scrollRestoration' in history)history.scrollRestoration='manual'; scrollTo(0,0); /* the cover sits at the top of the page */
     pin.classList.add('has-film');
-    fit();
+    buildStill(); fit();
     gate.poster=FILM.poster; if(!TRIAL)gate.src=FILM.src;
     gate.addEventListener('loadeddata',function(){cover.classList.add('has-gate');},{once:true});
     if(!TRIAL)gate.load();
@@ -787,7 +805,7 @@
      html.card-wait is set in index.html's head, which also lifts it by itself after 3 s, so nothing can stay hidden. */
   if(TRIAL)(function(){
     var root=document.documentElement, pic=new Image(); pic.src=FILM.poster;
-    var ready=[pic,signs,paper].filter(Boolean).map(function(i){ return i.decode?i.decode().catch(function(){}):0; });
+    var ready=[pic,still,signs,paper].filter(Boolean).map(function(i){ return i.decode?i.decode().catch(function(){}):0; });
     if(document.fonts&&document.fonts.ready)ready.push(document.fonts.ready);
     Promise.all(ready).then(function(){ requestAnimationFrame(function(){ root.classList.remove('card-wait'); }); });
   })();

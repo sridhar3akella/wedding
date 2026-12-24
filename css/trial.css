@@ -162,3 +162,7 @@ html.trial-film body.is-closed:not(.is-open) .hero__pin::after { animation: card
 /* the arrow: it fades in by itself, never by being switched from hidden to shown, and it is a button that takes you down (js/invite.js). Its finger-sized area is wider than the drawing */
 html.trial-film.hero-wait .hero .cue { visibility: inherit; pointer-events: none; }
 html.trial-film .hero .cue::after { content: ""; position: absolute; inset: -14px -26px; }
+/* the closed card grows down over its strip as it comes nearer, exactly like the film below it (nearer() in js/invite.js) */
+@media (max-aspect-ratio: 1/1) and (max-width: 600px) { html.trial-film .land { height: 100lvh; transform-origin: 50% 0; } }
+html.trial-film .cover.is-going { height: calc(100lvh + var(--under, 0px)); }
+html.trial-film .cover.is-going::after { bottom: calc(76px + env(safe-area-inset-bottom) + var(--under, 0px)); }
