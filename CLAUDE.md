@@ -30,6 +30,8 @@ Put the gate's output tables in the commit message body and in your report, not 
 - 2026-12-23: a new entry film also needs its last frame as assets/intro/entry-globe-end.jpg (named in css/style.css, `.hero__still`): it is what shows with Reduce Motion on or when the film will not load.
 - 2026-12-23: when you change a script or style, give it a new `?v=` number where the page asks for it (the gate fails otherwise). index.html reloads itself when a newer release is out.
 
+- 2026-12-24 (Sridhar: Enter took "a good 2s", the painting and the arrow "jump"): the film is woken before the tap and starts inside it (prime(), open() in js/invite.js); the card, painting, words and Enter show together (html.card-wait); the arrow is a button that scrolls down. Never set a custom property on <html> from a scroll handler: it restyles the whole page on every frame.
+
 ## 2026-12-16: smoothness is NOT part of the gate (Sridhar)
 The 4x CPU smoothness check (tests/smooth.js) is a sandbox-Chromium measure that swings from run to run and failed even on untouched releases, so it is out of `tests/gate.js` and the pre-push hook. Run it by hand if you want its numbers: `node tests/smooth.js`. The gate that blocks a push is alignment, early paint, intro capture and phone text fit.
 NO thread ever asks Sridhar about a push: no decision cards, no "may I push". Push to main through the hook, never `--no-verify`. If the hook fails, fix the cause (it is alignment, early paint or text fit) and push again.

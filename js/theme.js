@@ -11,8 +11,9 @@
   var veil = null, ticking = false;
   function warm() {
     ticking = false;
+    if (!veil || getComputedStyle(veil).display === 'none') return; /* by day, and on phones, the veil is switched off: nothing to work out */
     var max = root.scrollHeight - innerHeight, p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
-    root.style.setProperty('--warm', p.toFixed(3));
+    veil.style.setProperty('--warm', p.toFixed(3)); /* on the veil itself: set on the page, it made the phone restyle everything on every frame of a scroll (2026-12-24) */
   }
   function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(warm); } }
   document.addEventListener('DOMContentLoaded', function () {

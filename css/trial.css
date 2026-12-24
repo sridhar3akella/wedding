@@ -156,3 +156,12 @@ html.trial-film .cover.is-loading .cover__open { animation: trialWait 1.8s ease-
 @keyframes trialWait { 50% { background: #8a4a72; } }
 /* the names screen ends on the page's own ivory, so its foot needs no fade: one costly layer less while the names glide in */
 @media (max-aspect-ratio: 1/1) and (max-width: 600px) { html.trial-film body.is-open .hero__pin { -webkit-mask-image: none; mask-image: none; } }
+
+/* 2026-12-24 (Sridhar): on a first visit the painting jumped in after the card. Now card, painting, words and Enter wait for each other (card-wait: index.html, js/invite.js) and fade up as one */
+html.trial-film .land, html.trial-film body.is-closed .gate--hero { animation: cardIn .7s ease-out backwards; }
+html.trial-film.card-wait .land, html.trial-film.card-wait body.is-closed .gate--hero, html.trial-film.card-wait body.is-closed .hero__pin::after { animation: none; opacity: 0; }
+html.trial-film body.is-closed:not(.is-open) .hero__pin::after { animation: cardIn .7s ease-out backwards; }
+@keyframes cardIn { from { opacity: 0; } }
+/* the arrow: it fades in by itself, never by being switched from hidden to shown, and it is a button that takes you down (js/invite.js). Its finger-sized area is wider than the drawing */
+html.trial-film.hero-wait .hero .cue { visibility: inherit; pointer-events: none; }
+html.trial-film .hero .cue::after { content: ""; position: absolute; inset: -14px -26px; }
