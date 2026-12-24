@@ -1070,3 +1070,8 @@ html.wait .land__card, html.wait .cover__tap { visibility: hidden; }
   .hero__pin:not(.has-film) .gate { display: none; }
   body.is-closed .hero__text, body.is-closed .hero .cue { visibility: hidden; }
 }
+
+/* 2026-12-24 (Sridhar: "Do all"): two soft edges. The painting's foot was a straight cut across the ivory, so it now fades out (the painting only, not the video).
+   On laptops the dark names screen faded into the ivory page through a grey haze; its edge is now clean. */
+html:not(.dusk) .together__art { -webkit-mask-image: linear-gradient(180deg, #000 91%, transparent 99.6%); mask-image: linear-gradient(180deg, #000 91%, transparent 99.6%); }
+body.is-open .hero__pin.is-contained { -webkit-mask-image: none; mask-image: none; }

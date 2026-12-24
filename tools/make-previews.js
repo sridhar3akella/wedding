@@ -18,17 +18,17 @@ function cardHtml(g) {
   const f = n => 'file://' + path.join(ROOT, 'fonts', n);
   return `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:Bodoni;src:url(${f('bodoni-moda-latin-400-italic.woff2')});font-style:italic}
-@font-face{font-family:Signature;src:url(${f('waterfall-latin-400-normal.woff2')})}
+@font-face{font-family:Signature;src:url(${f('great-vibes-latin-400-normal.woff2')})}
 @font-face{font-family:Jost;src:url(${f('jost-latin-500-normal.woff2')});font-weight:500}
-@font-face{font-family:TeluguD;src:url(${f('sree-krushnadevaraya-telugu-400-normal.woff2')})}
-@font-face{font-family:HindiD;src:url(${f('rozha-one-devanagari-400-normal.woff2')})}
+@font-face{font-family:TeluguD;src:url(${f('tiro-telugu-telugu-400-normal.woff2')})}
+@font-face{font-family:HindiD;src:url(${f('tiro-devanagari-hindi-devanagari-400-normal.woff2')})}
 *{box-sizing:border-box;margin:0}body{width:1200px;height:630px;background:linear-gradient(180deg,#fdf9f2,#f5ecdc);position:relative;overflow:hidden;color:#5c4339;font-family:Bodoni,serif}
 .fr{position:absolute;inset:18px;border:2px solid rgba(176,133,58,.55)}.fr2{position:absolute;inset:28px;border:1.5px solid rgba(176,133,58,.28)}
 .art{position:absolute;left:78px;top:62px;height:506px;padding:12px;background:#fffaf3;box-shadow:0 12px 30px rgba(92,52,40,.22);outline:1.5px solid rgba(176,133,58,.55);outline-offset:-5px}.art img{height:482px;display:block}
 .tx{position:absolute;left:470px;right:60px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 .b{font:500 19px Jost;letter-spacing:.3em;color:#9b5877;text-transform:uppercase}
 .for{margin-top:30px;font:italic 400 46px/1.25 Bodoni;color:#5c4339;max-width:640px}.for.te{font:400 40px/1.4 TeluguD}.for.hi{font:400 38px/1.4 HindiD}
-.nm{margin-top:18px;font:400 90px/1.05 Signature;color:#5c4339;white-space:nowrap}.nm i{font-style:normal;font-size:60px;color:#b0853a;margin:0 8px}
+.nm{margin-top:18px;font:400 82px/1.2 Signature;color:#5c4339;white-space:nowrap}.nm i{font-style:normal;font-size:56px;color:#b0853a;margin:0 24px}
 .d{margin-top:22px;font:500 21px Jost;letter-spacing:.28em;color:#2b1a27}.p{margin-top:16px;font:italic 400 30px Bodoni;color:#5c4339}
 </style><div class="fr"></div><div class="fr2"></div>
 <div class="art"><img src="file://${path.join(ROOT, 'assets/art/kalyanam.webp')}"></div>
