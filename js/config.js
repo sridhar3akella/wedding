@@ -17,19 +17,19 @@ window.WED = {
   },
 
   /* 2026-12-23, evening: LIVE ON PHONES (Sridhar). index.html's head decides who gets it (and how to go back to W.entry); js/invite.js picks 3d (full size) or 3d-light (slow lines).
-     A better film takes over by changing the names below. ?intro=3d and ?intro=3d-light still force one and show the grey timing note. Now version 15 (git history has the older ones; same first frame as version 8, whose posters it keeps) in a tall 9:19.5 cut, so the card's border is not cropped on tall iPhones.
+     A better film takes over by changing the names below. ?intro=3d and ?intro=3d-light still force one and show the grey timing note. Now version 16 (git history has the older ones; same first frame as version 8, whose posters it keeps) in a tall 9:19.5 cut, so the card's border is not cropped on tall iPhones.
      short = the 9:16 cut of the same film, used when the visible screen is wider than 1:2 (iPhone Safari with its bars showing), so the card's top and bottom border show too.
      card = [top of the gold frame, top of the wax seal, bottom of the seal] in video pixels: the symbols and the hanging invite are placed from these.
      paper = clean paper without the lotuses, cut from the film's first frame, and the height it sits at in the 1080-wide film's pixels: it lies behind the invitation's words. A new film needs new cut-outs. */
   trialFilm: {
-    '3d': { src: 'assets/intro/trial-3d-v15-1080.mp4', paper: ['assets/art/paper-tall.webp', 1360], poster: 'assets/intro/trial-3d-v8.jpg', card: [57, 972, 1370], w: 1080, h: 2340, x: 540, y: 1170, door: 200, stop: null, mb: 13.2,
-      short: { src: 'assets/intro/trial-3d-v15-916-1080.mp4', paper: ['assets/art/paper-short.webp', 1150], poster: 'assets/intro/trial-3d-v8-916.jpg', card: [60, 761, 1157], w: 1080, h: 1920, x: 540, y: 960, door: 200, stop: null, mb: 12.7 } },
-    '3d-light': { src: 'assets/intro/trial-3d-v15-720.mp4', paper: ['assets/art/paper-tall.webp', 1360], poster: 'assets/intro/trial-3d-v8.jpg', card: [38, 648, 913], w: 720, h: 1560, x: 360, y: 780, door: 133, stop: null, mb: 6.1,
-      short: { src: 'assets/intro/trial-3d-v15-916-720.mp4', paper: ['assets/art/paper-short.webp', 1150], poster: 'assets/intro/trial-3d-v8-916.jpg', card: [40, 507, 771], w: 720, h: 1280, x: 360, y: 640, door: 133, stop: null, mb: 5.9 } },
+    '3d': { src: 'assets/intro/trial-3d-v16-1080.mp4', paper: ['assets/art/paper-tall.webp', 1360], poster: 'assets/intro/trial-3d-v8.jpg', card: [57, 972, 1370], w: 1080, h: 2340, x: 540, y: 1170, door: 200, stop: null, mb: 13.2,
+      short: { src: 'assets/intro/trial-3d-v16-916-1080.mp4', paper: ['assets/art/paper-short.webp', 1150], poster: 'assets/intro/trial-3d-v8-916.jpg', card: [60, 761, 1157], w: 1080, h: 1920, x: 540, y: 960, door: 200, stop: null, mb: 12.7 } },
+    '3d-light': { src: 'assets/intro/trial-3d-v16-720.mp4', paper: ['assets/art/paper-tall.webp', 1360], poster: 'assets/intro/trial-3d-v8.jpg', card: [38, 648, 913], w: 720, h: 1560, x: 360, y: 780, door: 133, stop: null, mb: 6.1,
+      short: { src: 'assets/intro/trial-3d-v16-916-720.mp4', paper: ['assets/art/paper-short.webp', 1150], poster: 'assets/intro/trial-3d-v8-916.jpg', card: [40, 507, 771], w: 720, h: 1280, x: 360, y: 640, door: 133, stop: null, mb: 5.9 } },
     /* very slow lines: 540 wide. The page picks the size by itself (loadFilm() in js/invite.js) */
-    '3d-mini': { src: 'assets/intro/trial-3d-v15-540.mp4', w: 540, h: 1170, mb: 2.3, short: { src: 'assets/intro/trial-3d-v15-916-540.mp4', w: 540, h: 960, mb: 2.2 } }
-    /* 2026-12-24: film version 15 is live above (Sridhar: the city in warm sandstone instead of pink; the dogs start their run clear of the flower bushes). Version 14: a smaller Charminar, buildings that come out of the ground's colour, two golden retrievers with D and J tags.
-       Versions 14 and 13 are still in assets/intro (trial-3d-v14-*, trial-3d-v13-*): the way back is the name in the six lines above. Older films: git history, and their masters are kept with the film's source. */
+    '3d-mini': { src: 'assets/intro/trial-3d-v16-540.mp4', w: 540, h: 1170, mb: 2.3, short: { src: 'assets/intro/trial-3d-v16-916-540.mp4', w: 540, h: 960, mb: 2.2 } }
+    /* 2026-12-24: film version 16 is live above (Sridhar: Charminar starts to shrink 0.3 s later and shrinks 20% less; the dogs are on the lawn from the first moment it is in view). Version 15: the city in warm sandstone.
+       Versions 15, 14 and 13 are still in assets/intro (trial-3d-v15-* and so on): the way back is the name in the six lines above. Older films: git history, and their masters are kept with the film's source. */
   },
 
   /* 2026-12-22: the wedding registry. Paste the registry link (Hazlnut) between the quotes and the "View our registry" button appears. Empty = the card says it is coming soon, with no button. */
