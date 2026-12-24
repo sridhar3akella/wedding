@@ -17,20 +17,19 @@ window.WED = {
   },
 
   /* 2026-12-23, evening: LIVE ON PHONES (Sridhar). index.html's head decides who gets it (and how to go back to W.entry); js/invite.js picks 3d (full size) or 3d-light (slow lines).
-     A better film takes over by changing the names below. ?intro=3d and ?intro=3d-light still force one and show the grey timing note. Now version 9 (steady zoom, red silk border on the doves' cloth; same first frame as version 8, whose posters it keeps) in a tall 9:19.5 cut, so the card's border is not cropped on tall iPhones.
+     A better film takes over by changing the names below. ?intro=3d and ?intro=3d-light still force one and show the grey timing note. Now version 13 (git history has the older ones; same first frame as version 8, whose posters it keeps) in a tall 9:19.5 cut, so the card's border is not cropped on tall iPhones.
      short = the 9:16 cut of the same film, used when the visible screen is wider than 1:2 (iPhone Safari with its bars showing), so the card's top and bottom border show too.
      card = [top of the gold frame, top of the wax seal, bottom of the seal] in video pixels: the symbols and the hanging invite are placed from these.
-     paper = clean paper without the lotuses, cut from the film's first frame, and the height it sits at in the 1080-wide film's pixels: it lies behind the invitation's words. A new film needs new cut-outs.
-     The first test files (version 7, 9:16: trial-3d-1080.mp4, trial-3d-720.mp4, trial-3d.jpg) stay but are not used. */
+     paper = clean paper without the lotuses, cut from the film's first frame, and the height it sits at in the 1080-wide film's pixels: it lies behind the invitation's words. A new film needs new cut-outs. */
   trialFilm: {
-    '3d': { src: 'assets/intro/trial-3d-v11-1080.mp4', from: .5, paper: ['assets/art/paper-tall.webp', 1360], poster: 'assets/intro/trial-3d-v8.jpg', card: [57, 972, 1370], w: 1080, h: 2340, x: 540, y: 1170, door: 200, stop: null, mb: 13.2,
-      short: { src: 'assets/intro/trial-3d-v11-916-1080.mp4', from: .5, paper: ['assets/art/paper-short.webp', 1150], poster: 'assets/intro/trial-3d-v8-916.jpg', card: [60, 761, 1157], w: 1080, h: 1920, x: 540, y: 960, door: 200, stop: null, mb: 12.6 } },
-    '3d-light': { src: 'assets/intro/trial-3d-v11-720.mp4', from: .5, paper: ['assets/art/paper-tall.webp', 1360], poster: 'assets/intro/trial-3d-v8.jpg', card: [38, 648, 913], w: 720, h: 1560, x: 360, y: 780, door: 133, stop: null, mb: 6.1,
-      short: { src: 'assets/intro/trial-3d-v11-916-720.mp4', from: .5, paper: ['assets/art/paper-short.webp', 1150], poster: 'assets/intro/trial-3d-v8-916.jpg', card: [40, 507, 771], w: 720, h: 1280, x: 360, y: 640, door: 133, stop: null, mb: 5.8 } },
+    '3d': { src: 'assets/intro/trial-3d-v13-1080.mp4', paper: ['assets/art/paper-tall.webp', 1360], poster: 'assets/intro/trial-3d-v8.jpg', card: [57, 972, 1370], w: 1080, h: 2340, x: 540, y: 1170, door: 200, stop: null, mb: 13.2,
+      short: { src: 'assets/intro/trial-3d-v13-916-1080.mp4', paper: ['assets/art/paper-short.webp', 1150], poster: 'assets/intro/trial-3d-v8-916.jpg', card: [60, 761, 1157], w: 1080, h: 1920, x: 540, y: 960, door: 200, stop: null, mb: 12.6 } },
+    '3d-light': { src: 'assets/intro/trial-3d-v13-720.mp4', paper: ['assets/art/paper-tall.webp', 1360], poster: 'assets/intro/trial-3d-v8.jpg', card: [38, 648, 913], w: 720, h: 1560, x: 360, y: 780, door: 133, stop: null, mb: 6.1,
+      short: { src: 'assets/intro/trial-3d-v13-916-720.mp4', paper: ['assets/art/paper-short.webp', 1150], poster: 'assets/intro/trial-3d-v8-916.jpg', card: [40, 507, 771], w: 720, h: 1280, x: 360, y: 640, door: 133, stop: null, mb: 5.8 } },
     /* very slow lines: 540 wide. The page picks the size by itself (loadFilm() in js/invite.js) */
-    '3d-mini': { src: 'assets/intro/trial-3d-v11-540.mp4', w: 540, h: 1170, mb: 2.7, short: { src: 'assets/intro/trial-3d-v11-916-540.mp4', w: 540, h: 960, mb: 2.6 } }
-    /* 2026-12-24: film version 11 is live above. Older films (versions 9 and 10) are off the site: git history has them, and their masters are kept with the film's source.
-       from: seconds of closed card skipped at the start, set while the guest is still reading the card, so it opens sooner after the tap */
+    '3d-mini': { src: 'assets/intro/trial-3d-v13-540.mp4', w: 540, h: 1170, mb: 2.3, short: { src: 'assets/intro/trial-3d-v13-916-540.mp4', w: 540, h: 960, mb: 2.2 } }
+    /* 2026-12-24: film version 13 is live above (Sridhar: 15% fewer ordinary buildings, so the landmarks and the venue stand out; no closed-card wait at the start).
+       Older films are off the site: git history has them, and their masters are kept with the film's source. */
   },
 
   /* 2026-12-22: the wedding registry. Paste the registry link (Hazlnut) between the quotes and the "View our registry" button appears. Empty = the card says it is coming soon, with no button. */

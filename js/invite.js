@@ -661,7 +661,7 @@
     if(filmIn)untie();
     else { cover.classList.add('is-loading'); onFilm=function(){ onFilm=null; if(finishing)return; cover.classList.remove('is-loading'); prime(); untie(); }; } /* a slow line: the card stays as it is, Enter breathes, and the card opens the moment the whole film is here */
   }
-  function prime(){ primeAt=Date.now(); try{ var pp=gate.play(); if(pp&&pp.then)pp.then(function(){ if(!filmStarted){ gate.pause(); if(FILM.from&&!opened)gate.currentTime=FILM.from; else rewind(); } }).catch(function(){}); }catch(e){} }
+  function prime(){ primeAt=Date.now(); try{ var pp=gate.play(); if(pp&&pp.then)pp.then(function(){ if(!filmStarted){ gate.pause(); rewind(); } }).catch(function(){}); }catch(e){} }
   /* the landing (2026-12-21): the card is drawn up on its thread, the words fade, the two leaves swing apart, and the film's doors (first frame) are behind them; the film starts as they clear */
   function untie(){
     var tl=openTl=G.timeline();
@@ -673,7 +673,7 @@
     tl.eventCallback('onComplete',function(){ G.set(land,{display:'none'}); });
   }
   /* a seek costs a phone a moment: the 3D film's first frames are all the same still, so it need not go back over them */
-  function rewind(){ if(TRIAL&&gate.currentTime<(FILM.from||0)+.12)return; try{gate.currentTime=0;}catch(e){} }
+  function rewind(){ if(TRIAL&&gate.currentTime<.12)return; try{gate.currentTime=0;}catch(e){} }
   function startFilm(){
     if(finishing||filmStarted)return;
     if(!(gate.readyState>=2)&&!gate.error){
