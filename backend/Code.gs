@@ -27,7 +27,7 @@ var SAT = 'Sat Evening', SAT_BOTH = 'Puja + Sangeet', SAT_PUJA = 'Puja only', SA
 var W = {
   code: 'Invite Code', link: 'Invite Link', native: 'Name in Telugu / Hindi', lang: 'Invite Language', family: '& Family',
   opened: 'Opened', replied: 'Replied', haldi: 'Haldi', puja: 'Puja', sangeet: 'Sangeet', wedding: 'Wedding',
-  count: 'Coming (pax)', reason: 'Maybe Because', to: 'Message To', message: 'Message', helper: 'Wants to Help', by: 'Added By', parents: 'Parents Version'
+  count: 'Coming (pax)', reason: 'Maybe Because', to: 'Message To', message: 'Message', helper: 'Wants to Help', by: 'Added By'
 };
 
 var LOG = 'Website RSVPs';
@@ -145,14 +145,6 @@ function put(t, row, header, value) {
   t.sh.getRange(row, c).setValue(value);
   var i = row - t.h - 1; if (t.v[i]) t.v[i][c - 1] = value;
 }
-/* a column newer than the sheet: added at the end of the tab the first time something needs writing into it */
-function addColumn(t, header) {
-  if (t.c[header]) return;
-  var c = t.sh.getLastColumn() + 1;
-  if (c > t.sh.getMaxColumns()) t.sh.insertColumnAfter(t.sh.getMaxColumns());
-  t.sh.getRange(t.h, c).setValue(header); t.c[header] = c;
-  t.v.forEach(function (r) { r[c - 1] = ''; });
-}
 function find(id) {
   if (!id) return null;
   id = String(id);
@@ -199,7 +191,7 @@ function guestAt(t, i) {
   var g = {
     id: String(get(t, i, W.code)), name: String(get(t, i, C.name)).trim(), native: String(get(t, i, W.native)).trim(),
     lang: langOf(get(t, i, W.lang)), side: t.side, events: events.join(','), max: Math.max(1, Math.min(30, pax)),
-    phone: String(get(t, i, C.phone)).trim(), group: String(get(t, i, C.group)).trim(), family: yes(get(t, i, W.family)) ? 'yes' : '', parents: yes(get(t, i, W.parents)) ? 'yes' : '',
+    phone: String(get(t, i, C.phone)).trim(), group: String(get(t, i, C.group)).trim(), family: yes(get(t, i, W.family)) ? 'yes' : '',
     createdBy: String(get(t, i, W.by)), sent_at: yes(get(t, i, C.sent)) ? 'yes' : '', opened_at: stamp(get(t, i, W.opened)),
     rsvp_status: r === 'attending' ? 'Coming' : r === 'maybe' ? 'Maybe' : r === 'not attending' ? 'Not coming' : '',
     rsvp_count: Number(get(t, i, W.count)) || '', maybe_reason: String(get(t, i, W.reason)), message: String(get(t, i, W.message)),
@@ -216,7 +208,7 @@ function getGuest(id) {
   var g = guestAt(f.t, f.i), answers = {}, any = false;
   EVENTS.forEach(function (e) { if (g[e]) { answers[e] = g[e]; any = true; } });
   return { ok: true, guest: {
-    name: g.name, native: g.native, lang: g.lang, side: g.side, family: g.family === 'yes', parents: g.parents === 'yes',
+    name: g.name, native: g.native, lang: g.lang, side: g.side, family: g.family === 'yes',
     events: g.events.split(',').filter(Boolean), max: g.max,
     rsvp: any ? { answers: answers, count: Number(g.rsvp_count) || 1, maybeReason: g.maybe_reason, messageTo: g.message_to, message: g.message, helper: g.helper === 'yes' } : null
   } };
@@ -312,9 +304,8 @@ function addGuests(list, by) {
     writeMax(t, row, max); writeEvents(t, row, events);
     put(t, row, C.rsvp, 'Pending');
     put(t, row, W.code, id); put(t, row, W.link, site() + '?g=' + id); put(t, row, W.native, clean(x.native));
-    if (x.parents) { addColumn(t, W.parents); put(t, row, W.parents, 'Yes'); }
     put(t, row, W.lang, LANG_LABEL[lang]); put(t, row, W.family, x.family ? 'Yes' : ''); put(t, row, W.by, clean(by, 20) || 'website');
-    out.push({ id: id, name: name, native: clean(x.native), lang: lang, side: side, events: events.join(','), max: max, phone: clean(x.phone, 20), group: clean(x.group, 40), family: x.family ? 'yes' : '', parents: x.parents ? 'yes' : '' });
+    out.push({ id: id, name: name, native: clean(x.native), lang: lang, side: side, events: events.join(','), max: max, phone: clean(x.phone, 20), group: clean(x.group, 40), family: x.family ? 'yes' : '' });
   });
   return { ok: true, guests: out };
 }
@@ -329,7 +320,6 @@ function updateGuest(id, fields) {
   if ('max' in fields) writeMax(t, row, Math.max(1, Math.min(30, Number(fields.max) || 1)));
   if ('events' in fields) writeEvents(t, row, (fields.events || []).filter(function (e) { return EVENTS.indexOf(e) > -1; }));
   if ('family' in fields) put(t, row, W.family, fields.family ? 'Yes' : '');
-  if ('parents' in fields) { if (fields.parents) addColumn(t, W.parents); put(t, row, W.parents, fields.parents ? 'Yes' : ''); }
   if ('sent' in fields) {
     put(t, row, C.sent, fields.sent ? 'Yes' : 'No');
   }

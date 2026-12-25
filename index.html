@@ -33,14 +33,14 @@
   })();
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <!-- WHICH OPENING: phones held upright get the 3D globe film (2026-12-23, Sridhar: "Send it all to mobile live"), laptops and anything wider than tall its wide cut (2026-12-24, Sridhar: "make the laptop too"), the size picked by the line (js/invite.js). Upright tablets keep W.entry in js/config.js.
-       To bring the old opening back for everyone: PHONES = '' or LAPTOPS = ''. To look at one: ?intro=old, ?intro=3d (full size), ?intro=3d-light (small). -->
+  <!-- WHICH OPENING: every screen gets the 3D globe film, the wide cut on anything wider than tall (2026-12-25: upright tablets too, and the old opening is gone; git history has it).
+       To look at a size: ?intro=3d (full), ?intro=3d-light (small). -->
   <script>
   (function () {
-    var PHONES = 'live', LAPTOPS = 'live', root = document.documentElement, q = (/[?&]intro=([\w-]+)/.exec(location.search) || [])[1];
-    var upright = matchMedia('(max-aspect-ratio: 1/1)').matches, phone = upright && Math.min(screen.width, innerWidth) <= 600; /* the screen's own width too: a phone may not have applied the viewport line yet */
-    var o = q === 'old' ? '' : /^3d(-light)?$/.test(q || '') ? q : phone ? PHONES : upright ? '' : LAPTOPS;
-    if (o) { root.setAttribute('data-opening', o); root.classList.add('trial-film', 'card-wait'); if (!upright) root.classList.add('wide-film'); setTimeout(function () { root.classList.remove('card-wait'); }, 3000); } /* card-wait: the card shows once its painting and words are ready (js/invite.js) */
+    var root = document.documentElement, q = (/[?&]intro=([\w-]+)/.exec(location.search) || [])[1];
+    var upright = matchMedia('(max-aspect-ratio: 1/1)').matches;
+    var o = /^3d(-light)?$/.test(q || '') ? q : 'live';
+    root.setAttribute('data-opening', o); root.classList.add('trial-film', 'card-wait'); if (!upright) root.classList.add('wide-film'); setTimeout(function () { root.classList.remove('card-wait'); }, 3000); /* card-wait: the card shows once its painting and words are ready (js/invite.js) */
   })();
   </script>
   <title>Sridhar &amp; Manasa · 20–21 February 2027</title>
@@ -49,27 +49,26 @@
   <meta property="og:title" content="Sridhar &amp; Manasa · Wedding invitation">
   <meta property="og:description" content="20–21 February 2027 · Hyderabad. Your presence is our blessing.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://sridhar3akella.github.io/wedding/assets/share/default.jpg?v=2612241530">
+  <meta property="og:image" content="https://sridhar3akella.github.io/wedding/assets/share/default.jpg?v=2612251002">
   <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/bodoni-moda-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/intro/entry-globe.jpg" as="image" media="(min-width: 601px) and (max-aspect-ratio: 1/1)">
   <link rel="preload" href="assets/intro/trial-3d-wide.jpg" as="image" media="(min-aspect-ratio: 1001/1000)">
   <link rel="preload" href="assets/art/paper-wide.webp" as="image" media="(min-aspect-ratio: 1001/1000)">
   <link rel="preload" href="assets/art/namam-couple-ivory.webp" as="image" media="(min-aspect-ratio: 1001/1000)">
-  <link rel="preload" href="assets/intro/trial-3d-v8-916.jpg" as="image" media="(max-width: 600px) and (min-aspect-ratio: 1/2) and (max-aspect-ratio: 1/1)">
-  <link rel="preload" href="assets/intro/trial-3d-v8.jpg" as="image" media="(max-width: 600px) and (max-aspect-ratio: 1/2)">
-  <link rel="preload" href="assets/art/namam-couple-ivory.webp" as="image" media="(max-width: 600px) and (max-aspect-ratio: 1/1)">
-  <link rel="preload" href="assets/art/paper-short.webp" as="image" media="(max-width: 600px) and (min-aspect-ratio: 1/2) and (max-aspect-ratio: 1/1)">
-  <link rel="preload" href="assets/art/paper-tall.webp" as="image" media="(max-width: 600px) and (max-aspect-ratio: 1/2)">
+  <link rel="preload" href="assets/intro/trial-3d-v8-916.jpg" as="image" media="(min-aspect-ratio: 1/2) and (max-aspect-ratio: 1/1)">
+  <link rel="preload" href="assets/intro/trial-3d-v8.jpg" as="image" media="(max-aspect-ratio: 1/2)">
+  <link rel="preload" href="assets/art/namam-couple-ivory.webp" as="image" media="(max-aspect-ratio: 1/1)">
+  <link rel="preload" href="assets/art/paper-short.webp" as="image" media="(min-aspect-ratio: 1/2) and (max-aspect-ratio: 1/1)">
+  <link rel="preload" href="assets/art/paper-tall.webp" as="image" media="(max-aspect-ratio: 1/2)">
     <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("hero-wait");</script>
-  <link rel="stylesheet" href="css/style.css?v=2612251400">
-  <link rel="stylesheet" href="css/piano.css?v=2612211400">
-  <link rel="stylesheet" href="css/theme.css?v=2612251345">
-  <link rel="stylesheet" href="css/sections.css?v=2612232300">
-  <link rel="stylesheet" href="css/keep.css?v=2612231300">
-  <link rel="stylesheet" href="css/trial.css?v=2612250100">
+  <link rel="stylesheet" href="css/style.css?v=2612251426">
+  <link rel="stylesheet" href="css/piano.css?v=2612251002">
+  <link rel="stylesheet" href="css/theme.css?v=2612251002">
+  <link rel="stylesheet" href="css/sections.css?v=2612251002">
+  <link rel="stylesheet" href="css/keep.css?v=2612251002">
+  <link rel="stylesheet" href="css/trial.css?v=2612252000">
 </head>
 <body class="is-closed">
 
@@ -85,6 +84,8 @@
         <button class="cover__open" type="button"><span class="cover__tap" data-t="enter"></span></button>
       </div>
     </div>
+    <!-- 2026-12-25 (Sridhar): for guests who have seen the film: the lotus arrow, lying down. A tap sends the doves across whatever is showing (fly() in js/invite.js) -->
+    <button class="skip" type="button" tabindex="-1" aria-hidden="true" aria-label="Skip to the names"></button>
   </div>
 
   <canvas class="fall" aria-hidden="true"></canvas>
@@ -147,6 +148,20 @@
         <p class="dear" data-dear></p>
         <p class="invite" data-t="invite"></p>
         <p class="names-sm" data-names-sm></p>
+      </div>
+      <!-- 2026-12-25 (Sridhar): the parents' versions (?from=manasa / ?from=sridhar) show this page in place of the letter above: both sets of parents, that side's first -->
+      <div class="letter host" data-host hidden>
+        <div class="host__card">
+          <img class="host__temple" src="assets/art/temple.webp" alt="" width="640" height="509" loading="lazy" decoding="async">
+          <p class="dear" data-dear-host></p>
+          <p class="host__hosts" data-host-hosts></p>
+          <p class="host__inv" data-host-inv></p>
+          <p class="names-sm host__name" data-host-name></p>
+          <p class="host__amp" aria-hidden="true"><img class="rings" src="assets/art/amp-c.svg" alt=""></p>
+          <p class="names-sm host__name" data-host-name></p>
+          <p class="host__rel" data-host-before></p><p class="host__par" data-host-par></p><p class="host__rel" data-host-rel></p>
+          <p class="host__date"><span class="host__day" data-host-day></span><span class="host__city" data-host-city></span></p>
+        </div>
       </div>
     </section>
 
@@ -237,7 +252,7 @@
       <p class="sign" data-sign></p>
       <!-- the two of you, now at the close of the letter, seeing the guests off -->
       <div class="stage" aria-hidden="true">
-        <figure class="fig fig--groom"><img decoding="async" loading="lazy" data-src="assets/art/groom.webp?v=2612072325" alt="" width="425" height="1512"></figure>
+        <figure class="fig fig--groom"><img decoding="async" loading="lazy" data-src="assets/art/groom.webp?v=2612251002" alt="" width="425" height="1512"></figure>
         <figure class="fig fig--bride"><img decoding="async" loading="lazy" data-src="assets/art/bride.webp" alt="" width="608" height="1502"></figure>
         <!-- 2026-12-16: the venue, a tiny third character standing between the two of you (was the big dark "celebration" page) -->
         <figure class="fig fig--venue" data-venue-bit><img decoding="async" loading="lazy" data-src="assets/art/night.webp" alt="" width="2172" height="724" data-optional></figure>
@@ -298,12 +313,12 @@
   </div>
   <a class="nudge" href="#rsvp" aria-label="Reply to the invitation"><span class="nudge__q" data-nudge-q></span><span class="nudge__go" data-nudge-go></span></a>
 
-  <script src="js/theme.js?v=2612251340"></script>
-  <script src="js/config.js?v=2612251430"></script>
-  <script src="js/i18n.js?v=2612251430"></script>
-  <script src="js/vendor/gsap.min.js?v=2612090300" defer></script>
-  <script src="js/vendor/ScrollTrigger.min.js?v=2612090300" defer></script>
-  <script src="js/invite.js?v=2612251420" defer></script>
-  <script src="js/piano.js?v=2612231900" defer></script>
+  <script src="js/theme.js?v=2612251002"></script>
+  <script src="js/config.js?v=2612251830"></script>
+  <script src="js/i18n.js?v=2612251426"></script>
+  <script src="js/vendor/gsap.min.js?v=2612251002" defer></script>
+  <script src="js/vendor/ScrollTrigger.min.js?v=2612251002" defer></script>
+  <script src="js/invite.js?v=2612251426" defer></script>
+  <script src="js/piano.js?v=2612251002" defer></script>
 </body>
 </html>

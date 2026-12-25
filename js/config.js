@@ -1,5 +1,9 @@
 /* Wedding site configuration: one place to change dates, times, venues and the backend URL. */
 window.WED = {
+  /* The invite's public address: every guest link in the creator, the WhatsApp message and the PDF use it. Change it here when the site gets its own domain
+     (the link-preview picture tags at the top of index.html, and SITE_URL in tools/make-previews.js, carry the address too). */
+  site: 'https://sridhar3akella.github.io/wedding/',
+
   /* Google Apps Script web-app URLs. Empty = demo mode (sample guests, RSVPs kept in this browser). */
   api: {
     staging: 'https://script.google.com/macros/s/AKfycbyD4RJJcVluIMaem2GwuccTS45BQ8ibYNTDNWpqBhPScPsy0C2GeBSPYz0fUZnIt_HA/exec',
@@ -8,20 +12,7 @@ window.WED = {
   /* which backend to use, decided by the address the site is opened on */
   env: /github\.io$/.test(location.hostname) || /^(localhost|127\.)/.test(location.hostname) ? 'staging' : 'live',
 
-  /* 2026-12-25 (Sridhar's dad: the invite reads as made for the young): the parents' version, an extra page for chosen guests. OFF until that page is written.
-     On: the creator shows the "Parents' version" tick, a guest ticked there (or anyone opening ?for=parents) sees whatever in index.html carries data-parents-only.
-     Before turning it on, redeploy backend/Code.gs (backend/SETUP.md), or the tick is not saved. */
-  parentsPage: false,
-
-  /* 2026-12-17: the ONE entry film (plays once after the tap, holds on its last frame = the hero). To swap in a new clip: replace the file (keep the name, or change src),
-     replace its poster (first frame), and set w/h = video size, x/y = the centre between the door handles in video pixels (where the ribbon sits), door = half the doors' width.
-     stop = seconds to hold at (null = the film's last frame). Placeholders for now: Sridhar's earlier 1080p doors clips, native size, no crop. */
-  entry: {
-    tall: { src: 'assets/intro/entry-globe.mp4', poster: 'assets/intro/entry-globe.jpg', w: 1080, h: 1850, x: 540, y: 925, door: 200, stop: null } /* 2026-12-21: Sridhar's snow-globe curtain film (1080x1920, Veo mark cropped off the bottom, audio stripped) */,
-    wide: { src: 'assets/intro/entry-globe.mp4', poster: 'assets/intro/entry-globe.jpg', w: 1080, h: 1850, x: 540, y: 925, door: 200, stop: null, mode: 'contain' } /* laptops: the same portrait film, whole frame, centred on its own berry background */
-  },
-
-  /* 2026-12-23, evening: LIVE ON PHONES (Sridhar). index.html's head decides who gets it (and how to go back to W.entry); js/invite.js picks 3d (full size) or 3d-light (slow lines).
+  /* 2026-12-23, evening: LIVE ON PHONES (Sridhar). every screen gets it; js/invite.js picks 3d (full size) or 3d-light (slow lines).
      A better film takes over by changing the names below. ?intro=3d and ?intro=3d-light still force one and show the grey timing note. Now version 17 (git history has the older ones; same first frame as version 8, whose posters it keeps) in a tall 9:19.5 cut, so the card's border is not cropped on tall iPhones.
      short = the 9:16 cut of the same film, used when the visible screen is wider than 1:2 (iPhone Safari with its bars showing), so the card's top and bottom border show too.
      wide = the same film made for laptops (its own camera, 16:9), used whenever the window is wider than it is tall.
@@ -37,8 +28,19 @@ window.WED = {
     /* very slow lines: 540 wide. The page picks the size by itself (loadFilm() in js/invite.js) */
     '3d-mini': { src: 'assets/intro/trial-3d-v17-540.mp4', w: 540, h: 1170, mb: 2.3, wide: { src: 'assets/intro/trial-3d-v17-wide-540.mp4', w: 960, h: 540, mb: 2.2 }, short: { src: 'assets/intro/trial-3d-v17-916-540.mp4', w: 540, h: 960, mb: 2.2 } }
     /* 2026-12-24: film version 17 is live above (Sridhar: Charminar starts at the same size and ends 5% smaller; its base is warm stone, not white), on laptops too.
-       Version 16 of the phone film is still in assets/intro (trial-3d-v16-*): the way back is the name in the six phone lines above. Older films: git history, and their masters are kept with the film's source. */
+       Older films: git history, and their masters are kept with the film's source. */
   },
+
+  /* 2026-12-25 (Sridhar): the lotus arrow on the film. A tap plays these doves over whatever the film is showing (fly() in js/invite.js). They are the film's own doves and silk, with no names on them, so every film shares them.
+     Each picture is two halves, colours and how solid they are: side by side, or one above the other (wide). light = for the smaller films. Made by skip.py in the film's source. */
+  doves: {
+    tall: { src: 'assets/intro/trial-3d-doves-v17-tall-810.mp4', light: 'assets/intro/trial-3d-doves-v17-tall-540.mp4' },
+    wide: { src: 'assets/intro/trial-3d-doves-v17-wide-900.mp4', light: 'assets/intro/trial-3d-doves-v17-wide-540.mp4', wide: true }
+  },
+
+  /* 2026-12-25 (Sridhar: her name first everywhere on her parents' side): guests of Manasa's parents (?from=manasa) get the same film with "Manasa & Sridhar" on the wax seal.
+     Each pair = a piece of a file name above and what replaces it. A new film needs its Manasa-first cut too (only the seal's face is rendered again; see the film's source notes). */
+  herFilm: [['-v17-', '-v17m-'], ['trial-3d-v8', 'trial-3d-v8m'], ['trial-3d-wide.jpg', 'trial-3d-widem.jpg']],
 
   /* 2026-12-22: the wedding registry. Paste the registry link (Hazlnut) between the quotes and the "View our registry" button appears. Empty = the card says it is coming soon, with no button. */
   /* 2026-12-23: use the guest /wishlist/ link, never the /hostpage/ one (that one sends visitors to a login page) */
@@ -53,7 +55,7 @@ window.WED = {
   /* 2026-12-21 jackpot #12: the engagement strip. 3-4 photos only (no how-we-met, no proposal). src = path of a photo (portrait or square, ~1200px wide webp/jpg). Empty src = a quiet 'photo coming soon' frame. */
   story: [{ src: '', alt: 'Sridhar and Manasa at their engagement' }, { src: '', alt: 'The exchange of rings' }, { src: '', alt: 'With family at the engagement' }, { src: '', alt: 'Manasa and Sridhar, engaged' }],
 
-  muhurtham: '2027-02-21T00:00:00+05:30', /* countdown target; set the exact time once fixed */
+  muhurtham: '2027-02-21T10:42:00+05:30', /* countdown target: the muhurtham */
 
   venues: {
     tivoli: { en: 'Tivoli Gardens, Secunderabad', te: 'టివోలి గార్డెన్స్, సికింద్రాబాద్', hi: 'टिवोली गार्डन्स, सिकंदराबाद',
@@ -65,10 +67,10 @@ window.WED = {
 
   /* order here is the order on the invite. time: 'HH:MM' (24h) or null while not fixed */
   events: [
-    { id: 'haldi',   date: '2027-02-20', time: null, end: null, venue: 'home',   icon: 'haldi',   part: 'morning' },
-    { id: 'puja',    date: '2027-02-20', time: null, end: null, venue: 'tivoli', icon: 'puja',    part: 'evening' },
+    { id: 'haldi',   date: '2027-02-20', time: '05:45', end: null, venue: 'home',   icon: 'haldi',   part: 'morning' },
+    { id: 'puja',    date: '2027-02-20', time: '17:00', end: null, venue: 'tivoli', icon: 'puja',    part: 'evening' },
     { id: 'sangeet', date: '2027-02-20', time: null, end: null, venue: 'tivoli', icon: 'sangeet', part: 'night' },
-    { id: 'wedding', date: '2027-02-21', time: null, end: null, venue: 'tivoli', icon: 'wedding', part: 'morning' }
+    { id: 'wedding', date: '2027-02-21', time: '10:42', end: null, venue: 'tivoli', icon: 'wedding', part: 'morning' }
   ],
 
   /* demo guests, used only when no backend URL is set */

@@ -2,7 +2,7 @@
    {name} is replaced with the guest's name. Telugu and Hindi: rewritten 2026-12-25 to read like a wedding card (Sridhar); a family elder should still read them once.
    The blessing differs on purpose: Hindi salutes Venkateswara, matching the namam painting above it. */
 window.T = {
-  blessing:  { en: 'Śrīrastu\u00a0· Śubhamastu\u00a0· Avighnamastu', te: 'శ్రీరస్తు • శుభమస్తు • అవిఘ్నమస్తు', hi: '॥ श्री वेंकटेशाय नमः ॥' },
+  blessing:  { en: 'Srirastu\u00a0· Subhamastu\u00a0· Avighnamastu', te: 'శ్రీరస్తు • శుభమస్తు • అవిఘ్నమస్తు', hi: '॥ श्री वेंकटेशाय नमः ॥' },
   forName:   { en: 'For {name}', te: '{name} గారికి', hi: '{name} के लिए' },
   forFamily: { en: 'For {name} & family', te: '{name} గారి కుటుంబానికి', hi: '{name} और परिवार के लिए' },
   forAll:    { en: 'An invitation for you', te: 'మీకు మా ఆహ్వానం', hi: 'आपको सादर निमंत्रण' },
@@ -64,6 +64,7 @@ window.T = {
   evening:   { en: 'Evening', te: 'సాయంత్రం', hi: 'शाम' },
   night:     { en: 'Night', te: 'రాత్రి', hi: 'रात' },
   timeTba:   { en: 'time to follow', te: 'సమయం త్వరలో తెలియజేస్తాం', hi: 'समय जल्द बताएँगे' },
+  skip:      { en: 'Skip to the names', te: 'పేర్లకు వెళ్ళండి', hi: 'सीधे नामों पर जाएँ' }, /* read out only: the lotus arrow on the film */
   directions:{ en: 'Directions', te: 'దారి చూడండి', hi: 'रास्ता देखें' },
   calendar:  { en: 'Add to calendar', te: 'క్యాలెండర్‌లో చేర్చండి', hi: 'कैलेंडर में जोड़ें' },
   calAll:    { en: 'Save every date to your calendar', te: 'అన్ని వేడుకలూ క్యాలెండర్‌లో చేర్చండి', hi: 'सभी कार्यक्रम कैलेंडर में जोड़ें' },
@@ -102,5 +103,27 @@ window.T = {
   photosBtn: { en: 'Add your photos', te: 'ఫోటోలు జోడించండి', hi: 'तस्वीरें जोड़ें' },
   presence:  { en: 'Your presence is our blessing', te: 'మీ రాకే మాకు ఆశీర్వాదం', hi: 'आपका आना ही हमारे लिए आशीर्वाद है' },
   withLove:  { en: 'With love, from both our families', te: 'ప్రేమతో, మా ఇరు కుటుంబాలు', hi: 'सप्रेम, दोनों परिवारों की ओर से' }
-  /* 2026-12-23: the poem and verses that once crawled over the film were removed here (git history has them, with Sridhar's own Telugu lines) */
+  /* 2026-12-23: the poem and verses that once crawled over the film were removed here (git history has them, with Sridhar's own Telugu lines) */,
+
+  /* 2026-12-25 (Sridhar): the parents' versions (?from=manasa or ?from=sridhar): the invitation page that names both sets of parents. */
+  hostGroom:  { en: 'Sri Ravi Shankar Akella<br>&amp; Smt Udaya Lakshmi', te: 'శ్రీ ఆకెళ్ల రవిశంకర్<br>&amp; శ్రీమతి ఉదయలక్ష్మి', hi: 'श्री आकेल्ला रवि शंकर<br>एवं श्रीमती उदय लक्ष्मी' },
+  hostBride:  { en: 'Sri Kavali Manohar Rao<br>&amp; Smt Kalyani Rao', te: 'శ్రీ కావలి మనోహర్ రావు<br>&amp; శ్రీమతి కళ్యాణి రావు', hi: 'श्री कावली मनोहर राव<br>एवं श्रीमती कल्याणी राव' },
+  hostAnd:    { en: 'and', te: 'మరియు', hi: 'तथा' },
+  hostInviteBride: { en: 'warmly invite you and your family to the wedding of their daughter', te: 'మా కుమార్తె వివాహ మహోత్సవానికి మిమ్మల్ని సకుటుంబ సమేతంగా సాదరంగా ఆహ్వానిస్తున్నాము', hi: 'अपनी सुपुत्री के शुभ विवाह में आपको सपरिवार सादर आमंत्रित करते हैं' },
+  hostInviteGroom: { en: 'warmly invite you and your family to the wedding of their son', te: 'మా కుమారుని వివాహ మహోత్సవానికి మిమ్మల్ని సకుటుంబ సమేతంగా సాదరంగా ఆహ్వానిస్తున్నాము', hi: 'अपने सुपुत्र के शुभ विवाह में आपको सपरिवार सादर आमंत्रित करते हैं' },
+  hostDaughter: { en: 'Daughter of', te: 'గార్ల కుమార్తె', hi: 'की सुपुत्री' },
+  hostSon:    { en: 'Son of', te: 'గార్ల కుమారుడు', hi: 'के सुपुत्र' }
+};
+
+/* a fixed time as guests read it: '17:00' is "5:00 pm" in English. Telugu and Hindi say the part of the day instead of am/pm, so they get the plain clock. */
+window.clockTime = function (t, l) {
+  var h = +t.slice(0, 2), c = (h % 12 || 12) + ':' + t.slice(3);
+  return l === 'te' || l === 'hi' ? c : c + (h < 12 ? ' am' : ' pm');
+};
+/* an event's part of the day and its time, the same on the invite, its calendar card and the PDF; the part alone while the time is not fixed */
+window.eventWhen = function (ev, l) {
+  var part = ev.part ? window.T[ev.part][l] : '';
+  if (!ev.time) return part;
+  var time = window.clockTime(ev.time, l) + (ev.end ? ' – ' + window.clockTime(ev.end, l) : '') + (l === 'te' ? ' గంటలకు' : l === 'hi' ? ' बजे' : '');
+  return part ? part + ' · ' + time : time;
 };

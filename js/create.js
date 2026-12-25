@@ -14,11 +14,25 @@
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function toast(msg) { var t = $('[data-toast]'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('show'); }, 2200); }
-  function linkFor(g) { return BASE + '?g=' + g.id; }
+  /* 2026-12-25 (Sridhar): parents' versions. An invite made by "Manasa's parents" or "Sridhar's parents" (kept in the sheet as Added By), or opened here by them,
+     gets their link: its own preview picture, their child and names first. */
+  var HOSTS = { 'Manasa parents': 'manasa', 'Sridhar parents': 'sridhar' };
+  function hostOf(g) { return (g && HOSTS[g.createdBy]) || HOSTS[who] || ''; }
+  var SITE = /^(localhost|127\.|$)/.test(location.hostname) ? BASE : W.site || BASE; /* what guests are sent: W.site; while testing, this copy */
+  function linkFor(g) { var h = hostOf(g); return SITE + (h ? h + '/' : '') + (g.general ? '' : '?g=' + g.id + nameBits(g)); }
+  /* the link carries the guest's name, so their card shows it the moment it opens (read by js/invite.js, linkGuest). n = name, m = Telugu or Hindi spelling (two hex digits a letter, far shorter than
+     percent codes), f = and family, l = language when not Telugu + English. Punctuation is coded, or WhatsApp cuts a full stop or bracket off the end of the link. */
+  function nameBits(g) {
+    var n = String(g.name || '').trim(); if (!n) return '';
+    var lang = g.lang || 'te-en', base = lang === 'te' || lang === 'te-en' ? 0xC00 : lang === 'hi-en' ? 0x900 : 0, m = '';
+    var q = '&n=' + encodeURIComponent(n).replace(/[!'()*._~-]/g, function (c) { return '%' + c.charCodeAt(0).toString(16).toUpperCase(); }).replace(/%20/g, '+');
+    if (base) m = String(g.native || '').trim().split('').map(function (c) { var d = c.charCodeAt(0) - base; return c === ' ' ? '_' : d >= 0 && d < 128 ? (d < 16 ? '0' : '') + d.toString(16) : '?'; }).join('');
+    return q + (m && m.indexOf('?') < 0 ? '&m=' + m : '') + (g.family === true || g.family === 'yes' ? '&f=1' : '') + (lang !== 'te-en' ? '&l=' + lang : '');
+  }
   /* guests who have a link-preview card (made by tools/make-previews.js, listed in s/index.json) get the preview link in their message: WhatsApp then shows their own picture */
   var previews = [];
   try { fetch(BASE + 's/index.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : []; }).then(function (a) { if (Array.isArray(a)) previews = a; }).catch(function () {}); } catch (e) {}
-  function shareLinkFor(g) { return previews.indexOf(g.id) > -1 ? BASE + 's/' + g.id + '.html' : linkFor(g); }
+  function shareLinkFor(g) { return !hostOf(g) && previews.indexOf(g.id) > -1 ? SITE + 's/' + g.id + '.html' : linkFor(g); }
   function norm(g) {
     var o = {}; for (var k in g) o[k] = g[k];
     o.events = Array.isArray(g.events) ? g.events : String(g.events || '').split(',').filter(Boolean);
@@ -42,7 +56,7 @@
     if (action === 'admin.add') {
       var out = (d.guests || []).filter(function (g) { return g.name; }).map(function (g) {
         var id = Math.random().toString(36).slice(2, 9);
-        var x = { id: id, name: g.name, native: g.native || '', lang: g.lang, side: g.side, events: g.events.join(','), max: g.max, phone: g.phone || '', group: g.group || '', family: g.family ? 'yes' : '', parents: g.parents ? 'yes' : '', created: new Date().toISOString(), createdBy: who };
+        var x = { id: id, name: g.name, native: g.native || '', lang: g.lang, side: g.side, events: g.events.join(','), max: g.max, phone: g.phone || '', group: g.group || '', family: g.family ? 'yes' : '', created: new Date().toISOString(), createdBy: who };
         st[id] = x; return x;
       });
       demoStore(st); return { ok: true, guests: out };
@@ -53,7 +67,6 @@
       ['name', 'native', 'lang', 'side', 'max', 'phone', 'group'].forEach(function (k) { if (k in f) g[k] = f[k]; });
       if ('events' in f) g.events = f.events.join(',');
       if ('family' in f) g.family = f.family ? 'yes' : '';
-      if ('parents' in f) g.parents = f.parents ? 'yes' : '';
       if ('sent' in f) g.sent_at = f.sent ? new Date().toISOString() : '';
       demoStore(st); return { ok: true };
     }
@@ -74,14 +87,28 @@
   }
 
   /* ================================================================ lock + tabs */
-  $$('[data-parents-opt]').forEach(function (el) { el.hidden = !W.parentsPage; });
   $('[data-demo-hint]').hidden = !!API;
-  $$('input[name="who"]').forEach(function (r) { r.checked = r.value === who; });
-  function unlock() { $('[data-view="lock"]').hidden = true; $('[data-view="app"]').hidden = false; refresh(true); }
+  $$('input[name="who"]').forEach(function (r) { r.checked = r.value === who.split(' ')[0]; });
+  function ownSide() { /* a new guest starts on the side of whoever is making invites */
+    var side = /^Manasa/.test(who) ? 'bride' : 'groom';
+    $$('input[name="side"]').forEach(function (r) { r.checked = r.defaultChecked = r.value === side; });
+  }
+  /* each of the two can also invite in their parents' name: the switch sits inside their own login */
+  function showFrom() { $$('input[name="as"]').forEach(function (r) { r.checked = r.value === (HOSTS[who] ? ' parents' : ''); }); simpler(); }
+  /* the parents' invites ask less: the side is their child's, and the extras stay folded away */
+  function simpler() {
+    var p = !!HOSTS[who];
+    $$('details.more').forEach(function (d) { d.open = !p; $('h3', d).textContent = p ? 'More, if you need it' : 'Details'; });
+    $$('input[name="side"]').forEach(function (r) { r.closest('fieldset').hidden = p; });
+  }
+  $$('input[name="as"]').forEach(function (r) {
+    r.addEventListener('change', function () { who = who.split(' ')[0] + r.value; localStorage.setItem('wed-who', who); simpler(); refresh(true); });
+  });
+  function unlock() { showFrom(); ownSide(); $('[data-view="lock"]').hidden = true; $('[data-view="app"]').hidden = false; refresh(true).then(restoreBatch); }
   $('.lock__form').addEventListener('submit', function (e) {
     e.preventDefault();
     var f = e.target, btn = $('.btn', f);
-    key = f.key.value; who = f.who.value; localStorage.setItem('wed-who', who);
+    key = f.key.value; if (who.split(' ')[0] !== f.who.value) who = f.who.value; localStorage.setItem('wed-who', who);
     btn.disabled = true; $('[data-lock-err]').hidden = true;
     api('admin.check').then(function (j) { if (j.ok) { sessionStorage.setItem('wed-key', key); unlock(); } else $('[data-lock-err]').hidden = false; })
       .catch(function () { $('[data-lock-err]').hidden = false; }).then(function () { btn.disabled = false; });
@@ -106,12 +133,11 @@
       name: (f.name ? f.name.value : '').trim(), native: (f.native ? f.native.value : '').trim(), group: (f.group ? f.group.value : '').trim(),
       lang: f.lang.value, side: f.side.value, max: +f.max.value || 1, phone: f.phone ? f.phone.value.replace(/[^\d+]/g, '') : '',
       events: $$('input[name="events"]:checked', f).map(function (c) { return c.value; }),
-      family: !!(f.family && f.family.checked),
-      parents: !!(f.parents && f.parents.checked)
+      family: !!(f.family && f.family.checked)
     };
   }
   function fillForm(g) {
-    one.name.value = g.name || ''; one.native.value = g.native || ''; one.group.value = g.group || ''; one.phone.value = g.phone || ''; one.max.value = g.max || 1; one.family.checked = g.family === true || g.family === 'yes'; one.parents.checked = g.parents === true || g.parents === 'yes';
+    one.name.value = g.name || ''; one.native.value = g.native || ''; one.group.value = g.group || ''; one.phone.value = g.phone || ''; one.max.value = g.max || 1; one.family.checked = g.family === true || g.family === 'yes';
     $$('input[name="lang"]', one).forEach(function (r) { r.checked = r.value === g.lang; });
     $$('input[name="side"]', one).forEach(function (r) { r.checked = r.value === g.side; });
     $$('input[name="events"]', one).forEach(function (c) { c.checked = g.events.indexOf(c.value) > -1; });
@@ -119,10 +145,10 @@
   function startEdit(g) {
     editingId = g.id; tab('add'); fillForm(g);
     $('[data-form-title]').textContent = 'Edit ' + g.name; $('[data-submit]').textContent = 'Save changes'; $('[data-cancel-edit]').hidden = false;
-    one.hidden = false; $('[data-result]').hidden = true;
+    one.hidden = false; $('[data-result]').hidden = true; if (g.group) $('details.more', one).open = true;
   }
   function stopEdit() {
-    editingId = null; one.reset();
+    editingId = null; one.reset(); simpler();
     $('[data-form-title]').textContent = 'Add a guest'; $('[data-submit]').textContent = 'Create invite'; $('[data-cancel-edit]').hidden = true;
   }
   $('[data-cancel-edit]').addEventListener('click', stopEdit);
@@ -158,6 +184,9 @@
   $('[data-copy]').addEventListener('click', function () { copy($('[data-r-link]').value); });
   $('[data-share]').addEventListener('click', function () { shareImage(current, $('[data-r-msg]').value).then(function () { setSent(current, true); }); });
   $('[data-dl-img]').addEventListener('click', function () { cardBlob(current).then(function (b) { download(b, fileName(current, 'jpg')); }); });
+  $('[data-dl-pdf]').addEventListener('click', function () { var b = this; b.disabled = true; sharePdf(current, fileName(current, 'pdf'), $('[data-r-msg]').value).then(function () { b.disabled = false; }); });
+  /* the same PDF with no name on it, for every event, linking to the main invite */
+  $('[data-pdf-general]').addEventListener('click', function () { var b = this, lang = one.lang.value; b.disabled = true; sharePdf({ general: true, name: '', lang: current && !$('[data-result]').hidden ? current.lang : lang, events: [] }, 'invite-manasa-sridhar.pdf').then(function () { b.disabled = false; }); });
   $('[data-dl-sticker]').addEventListener('click', function () { stickerBlob(current).then(function (b) { download(b, fileName(current, b.type === 'image/webp' ? 'webp' : 'png').replace('invite-', 'sticker-')); }); });
   $('[data-dl-video]').addEventListener('click', function () { makeVideo(current, $('[data-preview]')); });
   $('[data-r-sent]').addEventListener('change', function () { setSent(current, this.checked); });
@@ -165,6 +194,7 @@
   function setSent(g, on) {
     if (!g) return;
     g.sent_at = on ? new Date().toISOString() : '';
+    var same = lastBulk.filter(function (x) { return x.id === g.id; })[0]; if (same) { same.sent_at = g.sent_at; renderBatch(); }
     if (current && current.id === g.id) $('[data-r-sent]').checked = on;
     api('admin.update', { id: g.id, fields: { sent: on } }).then(function () { refresh(true); });
   }
@@ -180,26 +210,23 @@
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
 
-  /* the WhatsApp message, in the guest's languages */
-  function message(g) {
-    var link = shareLinkFor(g), nat = g.native || g.name, fam = g.family === true || g.family === 'yes', en = g.name + (fam ? ' & family' : '');
-    var te = 'నమస్తే ' + nat + ' గారు 🙏\nమా పెళ్లికి మిమ్మల్ని ' + (fam ? 'కుటుంబంతో సహా ' : '') + 'పిలుస్తున్నాం, తప్పకుండా రండి! మీ శుభలేఖ ఇక్కడ:\n' + link;
-    var hi = 'नमस्ते ' + nat + ' जी 🙏\nहमारी शादी में आप' + (fam ? ' परिवार के साथ' : '') + ' ज़रूर आइए! आपका न्योता यहाँ है:\n' + link;
-    var enLong = 'Dear ' + en + ',\nWith the blessings of our elders, we would love for you to join us at our wedding in Hyderabad, 20–21 February 2027. Your invitation is here:\n' + link;
-    var enShort = 'Dear ' + en + ', we would be so happy to have you with us. Your invitation is at the link above.';
-    var sign = '\n\nWith love,\nSridhar & Manasa';
-    if (g.lang === 'te') return te + '\n\nప్రేమతో,\nమానస & శ్రీధర్';
-    if (g.lang === 'te-en') return te + '\n\n' + enShort + sign;
-    if (g.lang === 'hi-en') return hi + '\n\n' + enShort + sign;
-    return enLong + sign;
+  /* the WhatsApp message and the PDF invite: js/share.js (host = whose parents are inviting, if it is a parents' version) */
+  function hosted(g) { var o = { host: hostOf(g) }; for (var k in g) o[k] = g[k]; return o; }
+  function message(g) { return window.Share.message(hosted(g), shareLinkFor(g)); }
+  function sharePdf(g, name, text) {
+    return window.Share.pdf(hosted(g), linkFor(g)).then(function (blob) {
+      var file = new File([blob], name, { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], text: text || '' }).catch(function (e) { if (e && e.name !== 'AbortError') download(blob, name); });
+      download(blob, name);
+    }).catch(function () { toast('Couldn’t make the PDF. Please try again.'); });
   }
+  function waLink(phone, text) { var to = String(phone || '').replace(/\D/g, ''); if (to.length === 11 && to.charAt(0) === '0') to = to.slice(1); if (to.length === 10) to = '91' + to; return 'https://wa.me/' + to + '?text=' + encodeURIComponent(text); }
   function shareImage(g, text) {
     return cardBlob(g).then(function (blob) {
       var file = new File([blob], fileName(g, 'jpg'), { type: 'image/jpeg' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], text: text }).catch(function () {});
       download(blob, fileName(g, 'jpg')); /* desktop: open WhatsApp with the message, the image is downloaded to attach */
-      var to = String(g.phone || '').replace(/\D/g, ''); if (to.length === 10) to = '91' + to;
-      window.open('https://wa.me/' + to + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+      window.open(waLink(g.phone, text), '_blank', 'noopener');
       toast('Image downloaded: attach it in WhatsApp');
     });
   }
@@ -211,7 +238,7 @@
     if (!fontsReady) fontsReady = Promise.all([
       document.fonts.load('italic 400 60px Bodoni'), document.fonts.load('400 60px "Great Vibes"'), document.fonts.load('500 30px Jost'), document.fonts.load('italic 400 30px Fraunces'),
       document.fonts.load('60px "Telugu Display"', 'తెలుగు'), document.fonts.load('60px "Hindi Display"', 'हिन्दी'),
-      loadImg('together'), loadImg('groom'), loadImg('bride'), loadImg('kalash', 'svg'), loadImg('kalyanam'), loadImg('us-sticker')
+      loadImg('together'), loadImg('groom'), loadImg('bride'), loadImg('kalash', 'svg'), loadImg('namam-couple-ivory'), loadImg('us-sticker'), loadImg('temple')
     ]).catch(function () {});
     return fontsReady;
   }
@@ -236,19 +263,18 @@
     bloom(ctx, 540, 560, 520, 'rgba(242,221,211,.9)'); bloom(ctx, 760, 700, 360, 'rgba(226,196,134,.35)'); bloom(ctx, 300, 520, 320, 'rgba(110,46,96,.07)');
     ctx.save(); ctx.strokeStyle = 'rgba(176,133,58,.55)'; ctx.lineWidth = 2; ctx.strokeRect(34, 34, w - 68, h - 68);
     ctx.strokeStyle = 'rgba(176,133,58,.28)'; ctx.lineWidth = 1.5; ctx.strokeRect(46, 46, w - 92, h - 92); ctx.restore();
-    text(ctx, T.blessing[P], 122, P === 'en' ? 22 : 30, function (px) { return P === 'en' ? '500 ' + px + 'px Jost' : fontFor(P, px); }, C.goldD, a(.1), 0, P === 'en' ? 6 : 0);
+    var tm = IMG.temple; if (tm) { var tmh = 150 * tm.height / tm.width; ctx.drawImage(tm, 540 - 75, 60, 150, tmh); } /* the temple from the printed cards */
+    text(ctx, T.blessing[P], 210, P === 'en' ? 22 : 30, function (px) { return P === 'en' ? '500 ' + px + 'px Jost' : fontFor(P, px); }, C.goldD, a(.1), 0, P === 'en' ? 6 : 0);
     var fam = g.family === true || g.family === 'yes', FN = fam ? T.forFamily : T.forName;
-    text(ctx, FN[P].replace('{name}', nm(P)), 196, P === 'en' ? 50 : 46, function (px) { return fontFor(P, px, P === 'en' ? 'italic 400' : ''); }, C.plum, a(.3), 14 * (1 - a(.3)));
-    if (two) text(ctx, FN.en.replace('{name}', g.name).toUpperCase(), 244, 20, function (px) { return '500 ' + px + 'px Jost'; }, C.goldD, a(.5), 0, 5);
-    /* the kalyanam painting, framed, with the two of us as a little sticker on its corner */
-    var art = IMG.kalyanam;
+    text(ctx, FN[P].replace('{name}', nm(P)), 274, P === 'en' ? 50 : 46, function (px) { return fontFor(P, px, P === 'en' ? 'italic 400' : ''); }, C.plum, a(.3), 14 * (1 - a(.3)));
+    if (two) text(ctx, FN.en.replace('{name}', g.name).toUpperCase(), 316, 20, function (px) { return '500 ' + px + 'px Jost'; }, C.goldD, a(.5), 0, 5);
+    /* the painted namam with its leaves (as on the site), with the two of us as a little sticker beside it */
+    var art = IMG['namam-couple-ivory'];
     if (art) {
-      var ah = 640, aw = ah * art.width / art.height, ax = 540 - aw / 2, ay = 290, s = .95 + .05 * a(.6, 1.6);
+      var ah = 580, aw = ah * art.width / art.height, ax = 540 - aw / 2, ay = 350, s = .95 + .05 * a(.6, 1.6);
       ctx.save(); ctx.globalAlpha = a(.6, 1.4); ctx.translate(540, ay + ah / 2); ctx.scale(s, s);
-      ctx.shadowColor = 'rgba(92,52,40,.22)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12;
-      ctx.fillStyle = '#fffaf3'; ctx.fillRect(-aw / 2 - 14, -ah / 2 - 14, aw + 28, ah + 28);
-      ctx.shadowColor = 'transparent'; ctx.drawImage(art, -aw / 2, -ah / 2, aw, ah);
-      ctx.strokeStyle = 'rgba(176,133,58,.55)'; ctx.lineWidth = 1.5; ctx.strokeRect(-aw / 2 - 7, -ah / 2 - 7, aw + 14, ah + 14);
+      ctx.shadowColor = 'rgba(92,52,40,.22)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
+      ctx.drawImage(art, -aw / 2, -ah / 2, aw, ah);
       ctx.restore();
       var st = IMG['us-sticker'];
       if (st) { /* a die-cut sticker of the two of us that pops on a beat after the painting, with a little overshoot */
@@ -261,12 +287,13 @@
     }
     /* names: Sridhar & Manasa with a copperplate ampersand */
     ctx.save(); ctx.globalAlpha = a(1.6); var ry = 20 * (1 - a(1.6)), y = 1066 + ry;
-    var NF = '400 124px Great Vibes'; ctx.font = NF; var w1 = ctx.measureText('Sridhar').width, w2 = ctx.measureText('Manasa').width;
+    var NM = hostOf(g) === 'manasa' ? ['Manasa', 'Sridhar'] : ['Sridhar', 'Manasa'], NK = NM[0] === 'Manasa' ? ['bride', 'groom'] : ['groom', 'bride'];
+    var NF = '400 124px Great Vibes'; ctx.font = NF; var w1 = ctx.measureText(NM[0]).width, w2 = ctx.measureText(NM[1]).width;
     var R = IMG.kalash, rw = R ? 96 : 0, rh = R ? rw * R.height / R.width : 0, gap = 20, total = w1 + w2 + rw + gap * 2, x = 540 - total / 2;
-    ctx.fillStyle = C.plum; ctx.textAlign = 'left'; ctx.fillText('Sridhar', x, y);
+    ctx.fillStyle = C.plum; ctx.textAlign = 'left'; ctx.fillText(NM[0], x, y);
     if (R) ctx.drawImage(R, x + w1 + gap, y - rh - 4, rw, rh); /* the gold rings, as on the engagement sign */
-    ctx.fillText('Manasa', x + w1 + rw + gap * 2, y); ctx.restore();
-    if (P !== 'en') text(ctx, T.groom[P] + '  &  ' + T.bride[P], 1116, 32, function (px) { return fontFor(P, px); }, C.goldD, a(1.9));
+    ctx.fillText(NM[1], x + w1 + rw + gap * 2, y); ctx.restore();
+    if (P !== 'en') text(ctx, T[NK[0]][P] + '  &  ' + T[NK[1]][P], 1116, 32, function (px) { return fontFor(P, px); }, C.goldD, a(1.9));
     text(ctx, T.when.en.toUpperCase(), P !== 'en' ? 1178 : 1146, 22, function (px) { return '500 ' + px + 'px Jost'; }, C.ink, a(2.2), 0, 6);
     text(ctx, T.presence[P], 1262, P === 'en' ? 36 : 32, function (px) { return fontFor(P, px, P === 'en' ? 'italic 400' : ''); }, C.plum, a(2.6));
     if (petals) drawPetals(ctx, petals);
@@ -309,7 +336,8 @@
         ctx.drawImage(br, x0 + gw - 20, 30 + H * .03, bw, H * .97);
       }
       ctx.save(); ctx.fillStyle = C.plum; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(126, 432, 260, 56, 28) : ctx.rect(126, 432, 260, 56); ctx.fill();
-      ctx.fillStyle = C.goldL; ctx.textAlign = 'center'; ctx.font = 'italic 400 30px Bodoni'; ctx.fillText('Sridhar', 196, 470); ctx.fillText('Manasa', 318, 470);
+      ctx.fillStyle = C.goldL; ctx.textAlign = 'center'; ctx.font = 'italic 400 30px Bodoni'; var sn = hostOf(g) === 'manasa' ? ['Manasa', 'Sridhar'] : ['Sridhar', 'Manasa'];
+      ctx.fillText(sn[0], 196, 470); ctx.fillText(sn[1], 318, 470);
       ctx.font = '400 30px "Great Vibes"'; ctx.fillText('&', 257, 472); ctx.restore();
       return new Promise(function (res) { c.toBlob(function (b) { res(b && b.type === 'image/webp' ? b : null); }, 'image/webp', .92); })
         .then(function (b) { return b || new Promise(function (res) { c.toBlob(res, 'image/png'); }); });
@@ -346,27 +374,77 @@
   }
 
   /* ================================================================ add many */
-  var lastBulk = [];
-  $('[data-form="bulk"]').addEventListener('submit', function (e) {
+  var lastBulk = [], bulk = $('[data-form="bulk"]');
+  /* a line is a name, then anything else about them: a WhatsApp number, their name in Telugu or Hindi, how many people (split by | , or a tab) */
+  function parseLine(line, base) {
+    var p = line.split(/\s*[|,;\t]\s*/).map(function (s) { return s.trim(); }), name = p.shift(), phone = '', native = '', max = base.max;
+    var tail = /[\s:–-]*(\+?\d[\d\s()-]{8,}\d)\s*$/.exec(name);
+    if (tail) { phone = tail[1]; name = name.slice(0, tail.index).trim(); }
+    p.forEach(function (x) {
+      if (/^\+?[\d\s()-]+$/.test(x) && x.replace(/\D/g, '').length >= 10) phone = x;
+      else if (/[\u0900-\u097F\u0C00-\u0C7F]/.test(x)) native = x;
+      else if (/^\d{1,2}$/.test(x)) max = +x || base.max;
+    });
+    if (!name) return null;
+    return { name: name, native: native, phone: phone.replace(/[^\d+]/g, ''), max: max, lang: base.lang, side: base.side, events: base.events, group: base.group,
+      family: base.family && !/family|కుటుంబ|परिवार/i.test(name + ' ' + native) };
+  }
+  function bulkLines(base) { return bulk.lines.value.split(/\r?\n/).map(function (l) { return parseLine(l, base); }).filter(Boolean); }
+  function createLabel() { var n = bulkLines(formGuest(bulk)).length; return n > 1 ? 'Create ' + n + ' invites' : n ? 'Create 1 invite' : 'Create invites'; }
+  bulk.lines.addEventListener('input', function () { $('.btn', bulk).textContent = createLabel(); });
+  bulk.addEventListener('submit', function (e) {
     e.preventDefault();
-    var f = e.target, base = formGuest(f), err = $('[data-err]', f), btn = $('.btn', f);
-    var list = f.lines.value.split(/\r?\n/).map(function (line) {
-      var p = line.split(/\s*[|\t]\s*/).map(function (s) { return s.trim(); });
-      return p[0] ? { name: p[0], native: p[1] || '', max: +p[2] || base.max, lang: base.lang, side: base.side, events: base.events, group: base.group, parents: base.parents } : null;
-    }).filter(Boolean);
+    var base = formGuest(bulk), err = $('[data-err]', bulk), btn = $('.btn', bulk), list = bulkLines(base);
     if (!list.length) return;
     if (!base.events.length) { err.textContent = 'Pick at least one event.'; err.hidden = false; return; }
     err.hidden = true; btn.disabled = true; btn.textContent = 'Creating ' + list.length + '…';
     api('admin.add', { guests: list }).then(function (j) {
       if (!j.ok) throw new Error(j.error || 'failed');
-      lastBulk = j.guests.map(norm);
-      $('[data-bulk-out]').hidden = false;
-      $('[data-bulk-title]').textContent = lastBulk.length + ' invites ready';
-      $('[data-bulk-list]').innerHTML = lastBulk.map(function (g) { return '<li><b>' + esc(g.name) + '</b> · <a href="' + linkFor(g) + '" target="_blank" rel="noopener">' + linkFor(g) + '</a></li>'; }).join('');
-      f.lines.value = ''; refresh(true);
+      var made = j.guests.map(norm);
+      made.forEach(function (g, i) { if (!g.phone && list[i]) g.phone = list[i].phone; if (!g.createdBy) g.createdBy = who; });
+      bulk.lines.value = ''; showBatch(made); refresh(true); scrollTo({ top: 0, behavior: 'smooth' });
     }).catch(function (x) { err.textContent = 'Couldn’t create them: ' + x.message; err.hidden = false; })
-      .then(function () { btn.disabled = false; btn.textContent = 'Create all invites'; });
+      .then(function () { btn.disabled = false; btn.textContent = createLabel(); });
   });
+  /* the send list: everyone just made, one tap each. It is kept so it is still there after a trip to WhatsApp reloads the page */
+  function showBatch(list) {
+    lastBulk = list;
+    sessionStorage.setItem('wed-batch', JSON.stringify(list.map(function (g) { return g.id; })));
+    bulk.hidden = !!list.length; $('[data-bulk-out]').hidden = !list.length;
+    renderBatch();
+  }
+  function restoreBatch() {
+    var ids = []; try { ids = JSON.parse(sessionStorage.getItem('wed-batch') || '[]'); } catch (e) {}
+    var list = ids.map(function (id) { return guests.filter(function (g) { return g.id === id; })[0]; }).filter(Boolean);
+    if (list.length && !lastBulk.length) showBatch(list);
+  }
+  function renderBatch() {
+    var n = lastBulk.length, sent = lastBulk.filter(function (g) { return g.sent_at; }).length;
+    var next = lastBulk.filter(function (g) { return !g.sent_at; })[0];
+    $('[data-bulk-title]').textContent = n === 1 ? '1 invite ready' : n + ' invites ready';
+    $('[data-bulk-count]').textContent = sent === n ? 'All ' + n + ' sent' : sent + ' of ' + n + ' sent. Tap WhatsApp on each one.';
+    $('[data-bulk-list]').innerHTML = lastBulk.map(function (g, i) {
+      return '<li class="b' + (g.sent_at ? ' b--sent' : '') + (g === next ? ' b--next' : '') + '">' +
+        '<div class="b__who"><span class="b__name">' + esc(g.name) + '</span>' + (g.phone ? '<span class="b__no">' + esc(g.phone) + '</span>' : '') +
+        (g.sent_at ? '<button class="b__done" type="button" data-b="unsent" data-i="' + i + '" title="Mark as not sent">✓ Sent</button>' : '') + '</div>' +
+        '<div class="b__acts"><button class="pill b__wa" type="button" data-b="wa" data-i="' + i + '">' + (g.sent_at ? 'Send again' : 'WhatsApp') + '</button>' +
+        '<button class="pill" type="button" data-b="copy" data-i="' + i + '">Copy message</button>' +
+        '<button class="pill" type="button" data-b="open" data-i="' + i + '">More</button></div></li>';
+    }).join('');
+  }
+  $('[data-bulk-list]').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-b]'); if (!b) return;
+    var g = lastBulk[+b.dataset.i];
+    if (b.dataset.b === 'copy') copy(message(g));
+    if (b.dataset.b === 'open') { tab('add'); stopEdit(); showResult(g); }
+    if (b.dataset.b === 'unsent') { setSent(g, false); renderBatch(); }
+    if (b.dataset.b === 'wa') {
+      /* with a number: straight into their chat. Without: the share sheet with the card, as for a single invite */
+      if (g.phone) window.open(waLink(g.phone, message(g)), '_blank', 'noopener'); else shareImage(g, message(g));
+      setSent(g, true); renderBatch();
+    }
+  });
+  $('[data-bulk-more]').addEventListener('click', function () { showBatch([]); $('.btn', bulk).textContent = createLabel(); bulk.lines.focus(); });
   $('[data-bulk-copy]').addEventListener('click', function () { copy(lastBulk.map(function (g) { return g.name + ': ' + linkFor(g); }).join('\n')); });
   $('[data-bulk-zip]').addEventListener('click', function () {
     if (!window.JSZip) return;
@@ -421,7 +499,7 @@
         : g.rsvp_status === 'Not coming' ? '<span class="st st--no">Not coming</span>' : '<span class="st st--wait">Waiting</span>';
       var evs = g.events.length ? g.events.map(function (e) { var a = g[e]; return '<span class="ev-chip' + (a ? ' ev-chip--' + a : '') + '">' + EV[e] + '</span>'; }).join('')
         : '<span class="ev-chip ev-chip--none">No events ticked yet</span>';
-      var meta = [g.side === 'bride' ? 'Manasa’s side' : 'Sridhar’s side', g.group, 'up to ' + (g.max || 1), W.parentsPage && (g.parents === true || g.parents === 'yes') ? 'Parents’ version' : '', g.opened_at ? 'opened' : '', g.createdBy ? 'added by ' + g.createdBy : ''].filter(Boolean).join(' · ');
+      var meta = [g.side === 'bride' ? 'Manasa’s side' : 'Sridhar’s side', g.group, 'up to ' + (g.max || 1), g.opened_at ? 'opened' : '', g.createdBy ? 'added by ' + g.createdBy : ''].filter(Boolean).join(' · ');
       var notes = (g.maybe_reason ? '<p class="g__note"><b>Maybe because</b>' + esc(g.maybe_reason) + '</p>' : '') +
         (g.message ? '<p class="g__note"><b>To ' + (g.message_to === 'families' ? 'the families' : 'you two') + '</b>' + esc(g.message) + '</p>' : '');
       return '<li class="g"><input class="g__sent" type="checkbox" title="Sent" aria-label="Sent to ' + esc(g.name) + '" data-sent="' + g.id + '"' + (g.sent_at ? ' checked' : '') + '>' +

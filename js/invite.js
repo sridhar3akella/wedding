@@ -7,6 +7,11 @@
   var params = new URLSearchParams(location.search);
   var gid = (params.get('g') || '').trim();
   var API = W.api[W.env];
+  /* 2026-12-25 (Sridhar): a parents' version: ?from=manasa or ?from=sridhar (the creator adds it). That side's child and parents are named first everywhere. */
+  var FROM = (/^(manasa|sridhar)$/i.exec(params.get('from') || '') || [''])[0].toLowerCase(), HER = FROM === 'manasa';
+  var NAMES = HER ? ['Manasa', 'Sridhar'] : ['Sridhar', 'Manasa'], WHOSE = HER ? ['bride', 'groom'] : ['groom', 'bride'];
+  if (FROM) document.documentElement.classList.add('from-' + FROM);
+  if (HER && W.trialFilm && W.herFilm) W.trialFilm = JSON.parse(W.herFilm.reduce(function (s, p) { return s.split(p[0]).join(p[1]); }, JSON.stringify(W.trialFilm))); /* her seal reads her name first */
   var guest = null, mode = 'te-en', homeMode = 'te-en', opened = false, revealed = false;
   var picked = null; /* the language mode chosen with the switch during this visit */
   if (G && ST) {
@@ -41,9 +46,18 @@
   }
   function each(fn) { return '<span class="tx">' + L().slice(0, 1).map(function (l, i) { return span(l, fn(l), i); }).join('') + '</span>'; }
   var SCRIPT = { te: /[\u0C00-\u0C7F]/, hi: /[\u0900-\u097F]/ };
+  /* 2026-12-25 (Sridhar: the "for you" line came a second late): a personal link carries its own name (js/create.js linkFor: n, m, f, l), so the card is written at once.
+     Only the card and the Dear line use it; the looked-up guest replaces it as soon as it arrives. Older links have no name and wait as before. */
+  var linkGuest = (function () {
+    var n = (params.get('n') || '').trim().slice(0, 80), l = params.get('l'), lang = MODES[l] ? l : 'te-en', base = lang === 'hi-en' ? 0x900 : 0xC00, m = params.get('m') || '';
+    if (!gid || !n) return null;
+    m = /^([0-7][0-9a-f]|_)+$/.test(m) ? m.slice(0, 200).replace(/_|../g, function (h) { return h === '_' ? ' ' : String.fromCharCode(base + parseInt(h, 16)); }) : '';
+    return { name: n, native: m, family: params.get('f') === '1', lang: lang };
+  })();
+  function named() { return guest || linkGuest; }
   function nameIn(l) { /* use the native spelling only when it is written in this language's script */
-    if (!guest) return '';
-    var n = guest.native && SCRIPT[l] && SCRIPT[l].test(guest.native) ? guest.native : guest.name;
+    var g = named(); if (!g) return '';
+    var n = g.native && SCRIPT[l] && SCRIPT[l].test(g.native) ? g.native : g.name;
     return esc(n);
   }
   function nameVars() { return { en: { name: nameIn('en') }, te: { name: nameIn('te') }, hi: { name: nameIn('hi') } }; }
@@ -96,35 +110,75 @@
     var P = L()[0], two = L().length > 1;
     document.documentElement.lang = P;
     $$('[data-t]').forEach(function (el) { el.innerHTML = tx(el.dataset.t); });
+    $('.skip').setAttribute('aria-label', T.skip[P]);
     keepLinks();
-    /* 2026-12-25: the parents' version: parts marked data-parents-only (kept hidden in index.html) show for these guests only */
-    var parents = !!W.parentsPage && (guest && (guest.parents === true || guest.parents === 'yes') || params.get('for') === 'parents');
-    document.documentElement.classList.toggle('is-parents', !!parents);
-    $$('[data-parents-only]').forEach(function (el) { el.hidden = !parents; });
     /* the blessing is the same words in every language: shown once, with its transliteration */
     $('[data-blessing]').innerHTML = '<span class="tx">' + span(P, T.blessing[P], 0) + '</span>';
-    var fam = guest && (guest.family === true || guest.family === 'yes');
-    $('[data-gate-for]').innerHTML = guest ? tx(fam ? 'forFamily' : 'forName', nameVars()) : tx('forAll');
+    var who = named(), fam = who && (who.family === true || who.family === 'yes');
+    $('[data-gate-for]').innerHTML = who ? tx(fam ? 'forFamily' : 'forName', nameVars()) : tx('forAll');
     writeWords(fam); /* the 3D test link's own invitation line */
-    $('[data-dear]').innerHTML = guest ? tx(fam ? 'dearFam' : 'dear', nameVars()) : tx('dearAll');
+    $('[data-dear]').innerHTML = who ? tx(fam ? 'dearFam' : 'dear', nameVars()) : tx('dearAll');
+    /* 2026-12-25 (Sridhar: "A and B combined"): the titles before the parents' names are set small, the names stay readable */
+    function hon(html) { return html.replace(/(Sri|Smt|శ్రీమతి|శ్రీ|श्रीमती|श्री) /g, '<span class="hon">$1</span> '); }
+    $('.letter:not(.host)').hidden = !!FROM; $('[data-host]').hidden = !FROM;
+    if (FROM) {
+      $('[data-dear-host]').innerHTML = $('[data-dear]').innerHTML;
+      $('[data-host-hosts]').innerHTML = hon(tx(WHOSE[0] === 'bride' ? 'hostBride' : 'hostGroom'));
+      $('[data-host-inv]').innerHTML = tx(WHOSE[0] === 'bride' ? 'hostInviteBride' : 'hostInviteGroom');
+      $('[data-host-par]').innerHTML = hon(tx(WHOSE[1] === 'bride' ? 'hostBride' : 'hostGroom'));
+      /* the parents of this side lead, as the ones inviting; the other child's parents stay small beneath them */
+      var when = T.when[P].split('\u00b7'), day = $('[data-host-day]'), city = $('[data-host-city]');
+      day.textContent = when[0].trim(); city.textContent = (when[1] || '').trim(); day.lang = city.lang = P;
+      var latin = P === 'en' || two;
+      $$('[data-host-name]').forEach(function (el, i) { el.innerHTML = '<span class="tx"><span class="tx__p" lang="' + (latin ? 'en' : P) + '">' + (latin ? NAMES[i] : T[WHOSE[i]][P]) + '</span></span>'; });
+      ['before', 'rel'].forEach(function (at) {
+        var el = $('[data-host-' + at + ']'), use = (at === 'before') === (P === 'en');
+        el.hidden = !use; el.innerHTML = use ? tx(WHOSE[1] === 'bride' ? 'hostDaughter' : 'hostSon') : '';
+      });
+      $$('.land__n').forEach(function (el, i) { el.textContent = NAMES[i]; });
+      $$('.seal__mono i').forEach(function (el, i) { el.textContent = NAMES[i].charAt(0); });
+      document.title = NAMES.join(' & ') + ' · 20–21 February 2027';
+    }
     var names = $('[data-names]');
     names.classList.toggle('names--native', P !== 'en' && !two);
     names.innerHTML = (P === 'en' || two)
-      ? '<span class="n" lang="en">' + chars('Sridhar') + '</span>' +
+      ? '<span class="n" lang="en">' + chars(NAMES[0]) + '</span>' +
         '<span class="amp" aria-hidden="true"><img class=\"rings\" src=\"assets/art/amp-c.svg\" alt=\"\" aria-hidden=\"true\"></span>' +
-        '<span class="n" lang="en">' + chars('Manasa') + '</span>' +
+        '<span class="n" lang="en">' + chars(NAMES[1]) + '</span>' +
         /* 2026-12-15 (Sridhar): the names in the chosen script were wedged under each English name; now one quiet line under both */
-        (two ? '<span class="nat nat--line" lang="' + P + '">' + T.groom[P] + '<span class="nat__sep" aria-hidden="true"></span>' + T.bride[P] + '</span>' : '')
-      : '<span class="n" lang="' + P + '">' + T.groom[P] + '</span><span class="amp" aria-hidden="true"><img class=\"rings\" src=\"assets/art/amp-c.svg\" alt=\"\" aria-hidden=\"true\"></span><span class="n" lang="' + P + '">' + T.bride[P] + '</span>';
-    $('[data-names-sm]').innerHTML = '<span class="tx"><span class="tx__p" lang="en">Sridhar <img class="rings" src="assets/art/amp-c.svg" alt="" aria-hidden="true"> Manasa</span></span>';
+        (two ? '<span class="nat nat--line" lang="' + P + '">' + T[WHOSE[0]][P] + '<span class="nat__sep" aria-hidden="true"></span>' + T[WHOSE[1]][P] + '</span>' : '')
+      : '<span class="n" lang="' + P + '">' + T[WHOSE[0]][P] + '</span><span class="amp" aria-hidden="true"><img class=\"rings\" src=\"assets/art/amp-c.svg\" alt=\"\" aria-hidden=\"true\"></span><span class="n" lang="' + P + '">' + T[WHOSE[1]][P] + '</span>';
+    $('[data-names-sm]').innerHTML = '<span class="tx"><span class="tx__p" lang="en">' + NAMES[0] + ' <img class="rings" src="assets/art/amp-c.svg" alt="" aria-hidden="true"> ' + NAMES[1] + '</span></span>';
     var sign = $('[data-sign]'), latin = P === 'en' || two;
     sign.lang = latin ? 'en' : P;
-    sign.innerHTML = latin ? 'Sridhar <img class="rings" src="assets/art/amp-c.svg" alt="" aria-hidden="true"> Manasa' : T.groom[P] + ' &amp; ' + T.bride[P];
+    sign.innerHTML = latin ? NAMES[0] + ' <img class="rings" src="assets/art/amp-c.svg" alt="" aria-hidden="true"> ' + NAMES[1] : T[WHOSE[0]][P] + ' &amp; ' + T[WHOSE[1]][P];
     var tv = W.venues.tivoli, here = myEvents().filter(function (e) { return e.venue === 'tivoli'; });
     $$('[data-venue-bit]').forEach(function (n) { n.hidden = !here.length; });
     var vm = $('[data-venue-map]'); vm.href = tv.map; vm.lang = P; vm.innerHTML = PIN + T.directions[P];
-    tickCount(); renderDays(); renderExtras(); renderRsvp(); renderLang(); balanceSpacing();
+    tickCount(); renderDays(); renderExtras(); renderRsvp(); renderLang(); balanceSpacing(); fitLines();
   }
+
+  /* 2026-12-25 (Sridhar's mother's phone showed "Avighnamast"): a narrow screen (Display Zoom) or large system text pushed the one-line words off the edge, and that made the
+     whole page wider than the phone, so it sat zoomed out and slid sideways. These lines shrink until they fit. Measured as drawn, so Android's text scaling is covered too. */
+  function noTween(el) { el.style.transition = 'none'; $$('*', el).forEach(function (c) { c.style.transition = 'none'; }); }
+  function fitLines() {
+    var room = document.documentElement.clientWidth - 32;
+    $$('.hero .blessing .tx__p, .hero .names .n, .names-sm .tx__p, .sign').forEach(function (el) {
+      noTween(el); /* with Reduce Motion every property has a tiny transition, and the new size would not be there to measure */
+      el.style.fontSize = '';
+      var base = parseFloat(getComputedStyle(el).fontSize), f = 1, r = document.createRange(), w, i;
+      r.selectNodeContents(el);
+      for (i = 0; i < 3; i++) {
+        w = r.getBoundingClientRect().width;
+        if (w <= room + .5) break;
+        f *= room / w * .99; el.style.fontSize = (base * f).toFixed(2) + 'px';
+      }
+    });
+    var amp = $('.hero .names .amp'); if (amp) amp.style.width = '';
+    levelTwin();
+  }
+  addEventListener('resize', fitLines);
+  if (document.fonts) { if (document.fonts.ready) document.fonts.ready.then(fitLines); if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitLines); }
 
   /* ================================================================ dates */
   function fmtDate(iso, l) {
@@ -132,9 +186,7 @@
     catch (e) { return iso; }
   }
   function fmtTime(ev, l) {
-    if (!ev.time) return (ev.part ? T[ev.part][l] + ' · ' : '') + (T.timeTba[l] || T.timeTba.en); /* until the times are fixed: the part of the day */
-    var f = function (t) { return new Intl.DateTimeFormat(l + '-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date(ev.date + 'T' + t + ':00+05:30')); };
-    return f(ev.time) + (ev.end ? ' – ' + f(ev.end) : '');
+    return ev.time ? eventWhen(ev, l) : (ev.part ? eventWhen(ev, l) + ' · ' : '') + (T.timeTba[l] || T.timeTba.en).replace(/^time to follow$/, 'time\u00a0to\u00a0follow'); /* the part of the day stays beside the time (Sridhar, 2026-12-25) */
   }
   /* a live countdown, to the second */
   var cdEls = { d: $('[data-cd="d"]'), h: $('[data-cd="h"]'), m: $('[data-cd="m"]'), s: $('[data-cd="s"]') };
@@ -156,7 +208,7 @@
   var CAL = '<svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 7 h12 M5.5 1.5 v3 M10.5 1.5 v3"/></svg>';
   function myEvents() { var ids = guest ? guest.events : W.events.map(function (e) { return e.id; }); return W.events.filter(function (e) { return ids.indexOf(e.id) > -1; }); }
   function venueOf(ev) { /* the Haldi is at each family's home: a guest sees their side's, everyone else sees both */
-    return W.venues[ev.venue === 'home' ? (guest && guest.side === 'bride' ? 'bride' : guest && guest.side === 'groom' ? 'groom' : 'homes') : ev.venue]; }
+    return W.venues[ev.venue === 'home' ? (guest && guest.side === 'bride' ? 'bride' : guest && guest.side === 'groom' ? 'groom' : FROM ? WHOSE[0] : 'homes') : ev.venue]; }
 
   function renderDays() {
     var byDate = {}, order = [], P = L()[0], script = P === 'hi' ? 'hi' : 'te', n = 0;
@@ -235,11 +287,12 @@
     var evs = all ? myEvents().filter(function (x) { return !ans || ans[x.id] === 'yes' || ans[x.id] === 'maybe'; }) : W.events.filter(function (x) { return x.id === b.dataset.ics; });
     var vevent = function (ev) {
       var v = venueOf(ev), d = ev.date.replace(/-/g, '');
+      var utc = function (t) { return new Date(ev.date + 'T' + t + ':00+05:30').toISOString().replace(/[-:]|\.000/g, ''); }; /* in UTC, so every calendar places it right */
       var when = ev.time
-        ? 'DTSTART;TZID=Asia/Kolkata:' + d + 'T' + ev.time.replace(':', '') + '00\r\nDTEND;TZID=Asia/Kolkata:' + d + 'T' + (ev.end || ev.time).replace(':', '') + '00'
+        ? 'DTSTART:' + utc(ev.time) + (ev.end ? '\r\nDTEND:' + utc(ev.end) : '')
         : 'DTSTART;VALUE=DATE:' + d + '\r\nDTEND;VALUE=DATE:' + String(+d + 1);
       return ['BEGIN:VEVENT', 'UID:' + ev.id + '-2027@manasa-sridhar', 'DTSTAMP:' + stamp, when,
-        'SUMMARY:' + T[ev.id].en + ' · Sridhar & Manasa', 'LOCATION:' + v.en.replace(/,/g, '\\,'), 'DESCRIPTION:' + location.href + (v.map ? '\\n' + v.map : ''), 'END:VEVENT'].join('\r\n');
+        'SUMMARY:' + T[ev.id].en + ' · ' + NAMES.join(' & '), 'LOCATION:' + v.en.replace(/,/g, '\\,'), 'DESCRIPTION:' + location.href + (v.map ? '\\n' + v.map : ''), 'END:VEVENT'].join('\r\n');
     };
     var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//manasa-sridhar//invite//EN'].concat(evs.map(vevent), ['END:VCALENDAR']).join('\r\n');
     var a = document.createElement('a');
@@ -314,7 +367,7 @@
     $('[data-open-only]').hidden = !!guest;
     $('[data-rsvp-events]').innerHTML = myEvents().map(function (ev) {
       var ans = fresh ? prev.answers && prev.answers[ev.id] : chosen[ev.id];
-      var when = new Intl.DateTimeFormat(P + '-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(ev.date + 'T12:00:00+05:30')) + (ev.part ? ' · ' + T[ev.part][P] : '');
+      var when = new Intl.DateTimeFormat(P + '-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(ev.date + 'T12:00:00+05:30')); /* no part of the day here: the invite above carries it (Sridhar, 2026-12-25) */
       return '<div class="rq"><span class="rq__name">' + tx(ev.id) + '<span class="rq__when" lang="' + P + '">' + when + '</span></span><span class="rq__opts">' + ['yes', 'maybe', 'no'].map(function (a) {
         return '<label><input type="radio" name="ev-' + ev.id + '" value="' + a + '"' + (ans === a ? ' checked' : '') + '><span lang="' + P + '">' + T[a][P] + '</span></label>';
       }).join('') + '</span></div>';
@@ -406,7 +459,7 @@
     if (!gid) return Promise.resolve(null);
     if (!API) {
       var g = W.demo[gid];
-      if (!g) { try { var m = JSON.parse(localStorage.getItem('demoGuests') || '{}')[gid]; if (m) g = { name: m.name, native: m.native, family: !!m.family, parents: !!m.parents, lang: m.lang, side: m.side, events: String(m.events).split(','), max: +m.max || 1 }; } catch (e) {} }
+      if (!g) { try { var m = JSON.parse(localStorage.getItem('demoGuests') || '{}')[gid]; if (m) g = { name: m.name, native: m.native, family: !!m.family, lang: m.lang, side: m.side, events: String(m.events).split(','), max: +m.max || 1 }; } catch (e) {} }
       if (!g) return Promise.resolve(null);
       g = JSON.parse(JSON.stringify(g));
       try { var saved = localStorage.getItem('rsvp:' + gid); if (saved) g.rsvp = JSON.parse(saved); } catch (e) {}
@@ -521,12 +574,12 @@
   var hero=$('.hero'), pin=$('.hero__pin'), txt=$('.hero__text'), veil=$('.hero__veil'), cue=$('.hero .cue');
   var cover=$('.cover'), land=$('.land'), hang=$('.land__hang'), landIn=$('.land__in');
   var tall=matchMedia('(max-aspect-ratio: 1/1)').matches, cut=tall?'tall':'wide';
-  /* ONE entry film per cut (W.entry in config.js: file, poster, size, where the door seam is, optional stop time) */
+  /* ONE entry film per cut (W.trialFilm in config.js: file, poster, size, where the door seam is, optional stop time) */
   var OPENING=document.documentElement.getAttribute('data-opening'); /* set in index.html's head: 'live' on phones and laptops, '3d' or '3d-light' on the test links, none on upright tablets */
   var TRIAL=OPENING&&W.trialFilm&&W.trialFilm[OPENING==='live'?(slowLine()?'3d-light':'3d'):OPENING];
   if(TRIAL&&TRIAL.wide&&!tall) TRIAL=TRIAL.wide; /* laptops, and phones held sideways */
   else if(TRIAL&&TRIAL.short&&innerWidth/Math.max(innerHeight,cover.offsetHeight)>.5) TRIAL=TRIAL.short; /* the cut whose card border fits this screen */
-  var FILM=Object.assign({stop:null},TRIAL||W.entry[cut]);
+  var FILM=Object.assign({stop:null},TRIAL);
   if(TRIAL)dusk();
   /* is this line too slow for the full-size film (13 MB for 20 s)? Android says so itself; an iPhone does not, so go by how fast this page's own files came. From the phone's own store (nothing fetched): full size. */
   function slowLine(){
@@ -586,21 +639,26 @@
     });
   }
   /* once the names are up and all is quiet, keep the film on the phone for the next visit; older films go */
-  var got=null;
+  var got=null, gotDoves=null, dovesSrc='';
   function keepFilm(){
-    if(!got||!window.caches)return; var u=got[0], b=got[1]; got=null;
-    setTimeout(function(){ caches.open('film').then(function(k){ return k.keys().then(function(old){ return Promise.all(old.map(function(q){ return k.delete(q); })); }).then(function(){ return k.put(u,new Response(b,{headers:{'content-type':'video/mp4'}})); }); }).catch(function(){}); },4000);
+    var put=[got,gotDoves].filter(Boolean), film=got; got=gotDoves=null; if(!put.length||!window.caches)return;
+    function stays(q){ return dovesSrc?q.url.slice(-dovesSrc.length)===dovesSrc:/-doves-/.test(q.url); } /* the skip's doves lie in the same store */
+    setTimeout(function(){ caches.open('film').then(function(k){
+      return (film?k.keys():Promise.resolve([])).then(function(old){ return Promise.all(old.map(function(q){ return stays(q)?0:k.delete(q); })); })
+        .then(function(){ return Promise.all(put.map(function(f){ return k.put(f[0],new Response(f[1],{headers:{'content-type':'video/mp4'}})); })); });
+    }).catch(function(){}); },4000);
   }
   /* evening on the test film (Sridhar, 2026-12-23: "Dusk falls"): the opening stays ivory and the page below it is a sky that darkens (css/trial.css). Here: which side of dusk the guest is on, for what stays put while the page moves (language button, Safari's bars) */
   function dusk(){
-    var root=document.documentElement, meta=$('meta[name="theme-color"]'), wide=root.classList.contains('wide-film'), art=$(wide?'.invite-sec':'.together__frame'), queued=false, day=null;
+    var root=document.documentElement, meta=$('meta[name="theme-color"]'), wide=root.classList.contains('wide-film'), art=$(wide?'.invite-sec':'.together__frame'), queued=false, day=null, low=null;
     if(!root.hasAttribute('data-lamp')||!art)return;
     root.classList.add('dusk');
     function look(){
       queued=false;
       var r=art.getBoundingClientRect(), now=wide?r.bottom>210:r.top+r.height*.5>60;
-      if(now===day)return; day=now;
-      root.classList.toggle('dusk-day',day); if(meta)meta.content=day?'#fbf6ee':'#47213a';
+      var dark=!wide&&r.height>0&&r.bottom<innerHeight; /* the words' plum already reaches the foot of the screen */
+      if(now===day&&dark===low)return; day=now; low=dark;
+      root.classList.toggle('dusk-day',day); root.classList.toggle('dusk-low',low); if(meta)meta.content=day&&!low?'#fbf6ee':'#47213a';
     }
     function ask(){ if(!queued){ queued=true; requestAnimationFrame(look); } }
     look(); addEventListener('scroll',ask,{passive:true}); addEventListener('resize',ask);
@@ -623,7 +681,14 @@
   var openingTimer=0, loadTimer=0, primeAt=0;
   /* Safari tints its bars from the page colour: match the film while it is on screen, then the cream */
   var barsNow='';
-  function bars(c){ if(c===barsNow)return; barsNow=c; document.documentElement.style.backgroundColor=c; document.body.style.backgroundColor=c; }
+  var barsMeta=null;
+  function bars(c){
+    if(c===barsNow)return; barsNow=c; document.documentElement.style.backgroundColor=c; document.body.style.backgroundColor=c;
+    var m=$('meta[name="theme-color"]'); if(!m)return; if(barsMeta===null)barsMeta=m.content; m.content=c||barsMeta; if(!c)barsMeta=null; /* older Safari and Android read it from here */
+  }
+  /* 2026-12-25 (their iPhone showed a flat beige strip behind the clock above the dark sky): the strip takes the colour of the film's top edge, measured from the film. [from this second of the film, colour]; a handful of steps, Safari eases between them */
+  var EDGE=[[0,'#a3bfb7'],[tall?1:1.4,'#d9cbba'],[tall?1.9:1.8,'#503f40'],[tall?2.2:2.05,'#12020d'],[5.9,'#3c281f'],[6.3,'#a38d74'],[7.2,'#ae8d4e'],[9.8,'#b59370'],[11.8,'#a88964'],[13.2,'#9f805e'],[17.2,'#cbb59e'],[17.8,'#fbf6ee']];
+  function edge(t){ for(var i=EDGE.length-1;i>0&&t<EDGE[i][0];)i--; bars(EDGE[i][1]); }
   /* where the film's pixels land on screen: 'cover' (phones) fills the screen; 'contain' (a portrait clip on a laptop) shows the whole frame, centred, over a blurred copy.
      Either way the door seam (FILM.x) is shifted onto the screen's centre line (as far as the picture allows). */
   function place(){
@@ -650,7 +715,14 @@
   /* the painting over the names rests at exactly the height it had on the card, as if it never moved (Sridhar, 2026-12-23) */
   function levelTwin(){
     if(!twinSign)return;
-    for(var y=0,n=txt;n;n=n.offsetParent)y+=n.offsetTop;
+    function at(){ for(var y=0,n=txt;n;n=n.offsetParent)y+=n.offsetTop; return y; }
+    /* large text or a short screen: the words grow upwards. Make the names a little smaller until they start below the painting, never over it */
+    var y=at(), foot=signsY+twinSign.offsetHeight+6, i, amp=$('.hero .names .amp');
+    for(i=0;i<8&&signsY&&y<foot;i++){
+      $$('.hero .names .n').forEach(function(el){ noTween(el); el.style.fontSize=(parseFloat(getComputedStyle(el).fontSize)*.93).toFixed(2)+'px'; });
+      if(amp)amp.style.width=(amp.offsetWidth*.93).toFixed(1)+'px';
+      y=at();
+    }
     twinSign.style.top=(signsY-y).toFixed(1)+'px';
   }
   function dressCard(){
@@ -673,20 +745,20 @@
     hang.insertAdjacentHTML('beforebegin','<img class="land__paper" alt="" src="'+FILM.paper[0]+'">');
     hang.insertAdjacentHTML('beforeend','<span class="land__words"><span class="land__words-lb"></span><span class="land__words-to"></span></span>');
     words=$('.land__words'); wordsLb=$('.land__words-lb'); wordsTo=$('.land__words-to'); paper=$('.land__paper');
-    writeWords(guest && (guest.family === true || guest.family === 'yes'));
+    writeWords(named() && (named().family === true || named().family === 'yes'));
     if(document.fonts&&document.fonts.ready) document.fonts.ready.then(layWords);
   }
   function writeWords(fam){
     if(!words)return;
-    var l=L()[0], n=guest?nameIn(l):'';
+    var l=L()[0], n=nameIn(l);
     wordsLb.lang=wordsTo.lang=l; wordsLb.innerHTML=T.tagTop[l];
-    wordsTo.innerHTML=!guest?T.tagYou[l]:l==='en'?n+(fam?' &amp; family':''):fill(T[fam?'forFamily':'forName'][l],{name:n});
+    wordsTo.innerHTML=!named()?T.tagYou[l]:l==='en'?n+(fam?' &amp; family':''):fill(T[fam?'forFamily':'forName'][l],{name:n});
     layWords();
   }
   /* one line if the name fits inside the gold frame, else two or three; smaller only when the gap between the seal and Enter is short */
   function layWords(){
     if(!words||opened)return;
-    var latin=wordsTo.lang==='en', most=(latin?(guest?46:60):30)*(tall?1:Math.max(1,innerHeight/800)), least=latin?31:22, wide=Math.min(320,innerWidth-84);
+    var latin=wordsTo.lang==='en', most=(latin?(named()?46:60):30)*(tall?1:Math.max(1,innerHeight/800)), least=latin?31:22, wide=Math.min(320,innerWidth-84);
     var end=hang.offsetTop, room=$('.cover__open').offsetTop+landIn.offsetTop-end, st=wordsTo.style, f;
     st.whiteSpace='nowrap'; st.maxWidth='none'; st.fontSize='20px'; words.style.width='max-content';
     f=Math.min(most,20*wide/wordsTo.offsetWidth);
@@ -802,12 +874,89 @@
       else if(left>.1&&gate.paused&&Date.now()-seenAt>1000&&!watchGate.asked){ watchGate.asked=setTimeout(function(){ watchGate.asked=0; },1000); var q=gate.play(); if(q&&q.catch)q.catch(function(){}); }
     }
     if(!tall&&!TRIAL){ var r=left<.5?Math.max(.45,left/.5):1; if(Math.abs(gate.playbackRate-r)>.04)gate.playbackRate=r; } /* the 3D film: never touch the rate */
+    if(TRIAL){ showSkip(t); if(!flying)edge(t); }
     if(left<(TRIAL?PULL:.9)&&!wordsIn){wordsIn=true;intro();}
     if(left<=.02||gate.ended){gate.pause();settle();return;}
     requestAnimationFrame(watchGate);
   }
+  /* THE SKIP (2026-12-25, Sridhar: guests who have seen the film "can skip to when the birds start coming in... play the birds wherever I am once skipped"). A lotus arrow lies low on the film. A tap sends the doves and their silk
+     across whatever the film is showing, which carries on beneath them, and the names come in on the silk as they always do. Nothing is jumped over and nothing is fetched at the tap:
+     W.doves (js/config.js) is a small video of the doves alone, fetched after the film. A video every phone can play has no transparency, so each of its pictures is two halves, the colours and how solid they are, and a canvas puts them together.
+     The arrow only shows once the doves are ready, so a tap can always be answered. */
+  var skip=$('.skip'), SKIP=[2.1,13.2], NAMES_AT=1.62; /* the film's seconds during which the arrow is there (from 15.9 the film's own doves fly); seconds into the doves when the names start */
+  var flock=null, flying=false, skipOn=false;
+  /* the canvas and its drawing program, made while the closed card is up: this is the slow part, and it must never fall on a running film */
+  function readyDoves(){
+    var d=W.doves&&W.doves[FILM.w>FILM.h?'wide':'tall']; if(flock||!TRIAL||!skip||!d||finishing||wordsIn)return;
+    var c=document.createElement('canvas'), v=document.createElement('video'), gl=null, drawn=-1;
+    try{ gl=c.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false}); }catch(e){}
+    if(!gl)return;
+    c.className='doves'; c.setAttribute('aria-hidden','true'); v.className='doves__src'; v.muted=true; v.defaultMuted=true; v.playsInline=true; v.setAttribute('playsinline',''); v.setAttribute('muted',''); v.setAttribute('aria-hidden','true'); v.preload='auto';
+    flock={v:v,c:c,ready:false,draw:draw,asked:false,d:d};
+    function shader(t,src){ var x=gl.createShader(t); gl.shaderSource(x,src); gl.compileShader(x); return x; }
+    var pr=gl.createProgram();
+    gl.attachShader(pr,shader(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x,1.-p.y);gl_Position=vec4(p*2.-1.,0.,1.);}'));
+    /* half: which way the two halves lie. The edges are held off the seam between them */
+    gl.attachShader(pr,shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 u;uniform sampler2D t;uniform vec2 h;void main(){vec2 q=clamp(u,.002,.998)*(1.-h);float a=clamp((texture2D(t,q+h).r-.012)/.976,0.,1.);gl_FragColor=vec4(min(texture2D(t,q).rgb,vec3(a)),a);}'));
+    gl.linkProgram(pr); gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
+    var at=gl.getAttribLocation(pr,'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);
+    gl.uniform2f(gl.getUniformLocation(pr,'h'),d.wide?0:.5,d.wide?.5:0);
+    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture()); [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(function(o){ gl.texParameteri(gl.TEXTURE_2D,o[0],o[1]); });
+    function draw(){
+      if(v.readyState<2||v.currentTime===drawn)return; drawn=v.currentTime;
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v); gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    }
+    /* everything the tap needs is done beforehand: the canvas is in the page and has drawn once (an empty picture) */
+    v.addEventListener('loadedmetadata',function(){ c.width=v.videoWidth/(d.wide?1:2); c.height=v.videoHeight/(d.wide?2:1); gl.viewport(0,0,c.width,c.height); try{ v.currentTime=.001; }catch(e){} flock.ready=!gl.isContextLost()&&!!gl.getProgramParameter(pr,gl.LINK_STATUS); });
+    ['loadeddata','seeked'].forEach(function(e){ v.addEventListener(e,function(){ if(!flying)try{ draw(); }catch(x){ flock.ready=false; } }); });
+    v.addEventListener('error',function(){ flock.ready=false; }); c.addEventListener('webglcontextlost',function(){ flock.ready=false; });
+    gl.getProgramParameter(pr,gl.LINK_STATUS); /* asking makes it finish now */
+    veil.insertAdjacentElement('afterend',c); c.insertAdjacentElement('afterend',v);
+  }
+  function loadDoves(){
+    readyDoves(); /* already done, unless Enter was tapped within a blink */
+    if(!flock||flock.asked||finishing||wordsIn)return; flock.asked=true;
+    var d=flock.d, v=flock.v, u=dovesSrc=Math.min(gate.videoWidth,gate.videoHeight)>=1000?d.src:d.light;
+    (window.caches?caches.open('film').then(function(k){ return k.match(u); }).then(function(r){ return r&&r.blob(); }).catch(function(){}):Promise.resolve()).then(function(b){
+      return b&&b.size>1e5?b:fetch(u).then(function(r){ if(!r.ok)throw 0; return r.blob(); }).then(function(b){ gotDoves=[u,b]; return b; });
+    }).then(function(b){
+      if(finishing||wordsIn)return;
+      v.src=URL.createObjectURL(b); v.load();
+    }).catch(function(){}); /* no doves: no arrow, and the film plays as ever */
+  }
+  function showSkip(t){
+    var on=!!(flock&&flock.ready&&!flying&&!wordsIn&&t>SKIP[0]&&t<SKIP[1]); if(on===skipOn)return;
+    skipOn=on; skip.classList.toggle('is-on',on); skip.tabIndex=on?0:-1; skip.setAttribute('aria-hidden',on?'false':'true');
+  }
+  function fly(){
+    if(!skipOn||flying||finishing||wordsIn)return;
+    flying=true; showSkip(0); skip.classList.add('is-gone');
+    var v=flock.v, c=flock.c, was=-1, since=Date.now(), over=false;
+    c.style.transform=gate.style.transform; c.style.objectPosition=gate.style.objectPosition; c.classList.add('is-on');
+    function gone(){ if(over)return; over=true; v.pause(); c.remove(); v.remove(); URL.revokeObjectURL(v.src); }
+    function broke(){ if(over)return; gone(); if(!wordsIn&&!finishing)try{ gate.currentTime=Math.max(gate.currentTime,filmEnd()-3.4); }catch(e){} } /* the doves would not fly: go to the film's own */
+    var p=v.play(); if(p&&p.catch)p.catch(function(){ if(!document.hidden)broke(); });
+    (function loop(){
+      if(over)return;
+      var t=v.currentTime, now=Date.now();
+      if(document.hidden||t!==was){ was=t; since=now; } else if(!v.ended&&now-since>1500){ broke(); return; }
+      if(v.paused&&!v.ended&&!document.hidden&&now-since>300)v.play().catch(function(){}); /* back from another app */
+      try{ flock.draw(); }catch(e){ broke(); return; }
+      if(!flock.ready){ broke(); return; }
+      if(t>=NAMES_AT&&!wordsIn&&!finishing){ wordsIn=true; intro(); }
+      if(t>1.75&&!finishing)bars('#fbf6ee'); /* the silk has reached the top edge */
+      if(v.ended){ if(c.animate)c.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'}); setTimeout(gone,320); return; }
+      requestAnimationFrame(loop);
+    })();
+  }
+  if(skip)skip.addEventListener('click',fly);
+  if(gate){ /* fetched and made ready while the closed card is being read; if Enter came first, once the film is well under way */
+    ['loadedmetadata','loadeddata'].forEach(function(e){ gate.addEventListener(e,function(){ setTimeout(function(){ if(filmIn&&!opened)loadDoves(); },250); }); });
+    gate.addEventListener('playing',function(){ if(filmStarted&&filmIn)setTimeout(loadDoves,900); });
+  }
   function settle(){
-    if(finishing)return;finishing=true;clearTimeout(openingTimer);openTl=null;
+    if(finishing)return;finishing=true;showSkip(0);clearTimeout(openingTimer);openTl=null;
     if(!wordsIn){wordsIn=true;intro();}
     document.body.classList.remove('is-closed');document.body.classList.add('is-open');
     bars('');
@@ -815,7 +964,7 @@
     setTimeout(wirePage,TRIAL?1200:350); /* the test film's words are still gliding for a second */
   }
   function fallback(){
-    if(finishing)return;finishing=true;clearTimeout(openingTimer);clearTimeout(loadTimer);dropFilm();cover.classList.remove('is-loading');
+    if(finishing)return;finishing=true;showSkip(0);clearTimeout(openingTimer);clearTimeout(loadTimer);dropFilm();cover.classList.remove('is-loading');
     if(openTl)openTl.kill();gate.pause();pin.classList.remove('has-film'); /* the hero then shows the film's last frame as a still (css .hero__still) */
     var tl=openTl=G.timeline();
     tl.to(land,{opacity:0,duration:.65},0)
@@ -833,10 +982,10 @@
     gate.addEventListener('loadeddata',function(){cover.classList.add('has-gate');},{once:true});
     if(!TRIAL)gate.load();
     else { /* the picture of the closed card first, then the film */
-      var card=new Image(), begun=false, begin=function(){ if(begun)return; begun=true; loadFilm(function(u){ if(finishing)return; gate.src=u; gate.load(); filmIn=true; if(onFilm)onFilm(); else if(!opened)wake1();  }); };
+      var card=new Image(), begun=false, begin=function(){ if(begun)return; begun=true; setTimeout(function(){ if(!filmStarted)readyDoves(); },350); loadFilm(function(u){ if(finishing)return; gate.src=u; gate.load(); filmIn=true; if(onFilm)onFilm(); else if(!opened)wake1();  }); };
       card.onload=card.onerror=begin; card.src=FILM.poster; setTimeout(begin,800);
     }
-    bars(TRIAL?'#e9dcd6':'#280019');
+    if(TRIAL)edge(0); else bars('#280019');
     if(TRIAL&&OPENING!=='live')trialReport(); /* the grey note: test links only */
   }
   else if(gate&&TRIAL) $('.hero__still').style.backgroundImage='url('+FILM.poster+')'; /* Reduce Motion: the card itself, still, until Enter */
@@ -1047,7 +1196,8 @@
     var past = y > Math.max(innerHeight * .85, hero.offsetHeight - innerHeight + 40), atEnd = innerHeight + y > document.documentElement.scrollHeight - 40;
     /* the pill steps aside while a button sits underneath it, so it never covers something a guest might tap */
     var zone = innerHeight - 96, under = $$('.page .pill, .page .flip, .venue__map, .keep__switch, .keep__p.is-on .photos__btn').some(function (b) { var q = b.getBoundingClientRect(); return q.bottom > zone && q.top < innerHeight && q.width > 0; });
-    nudge.classList.toggle('is-on', past && !nearReply && !atEnd && !under && !(replied() && y > lastY + 2));
+    var card = FROM && $('.host__card').getBoundingClientRect(), onCard = card && card.top < zone && card.bottom > zone - 20;
+    nudge.classList.toggle('is-on', past && !nearReply && !atEnd && !under && !onCard && !(replied() && y > lastY + 2));
     /* 2026-12-16: the language coin stays put all the way down to the timeline, then hides (and returns above it) */
     var dsec = document.querySelector('.days'); langBox.classList.toggle('is-beyond', !!dsec && dsec.getBoundingClientRect().top < innerHeight * .55 && !langBox.classList.contains('is-open'));
     /* 2026-12-16: the first time the piano / photo card comes into view, a quick light runs once round its edge
@@ -1133,7 +1283,7 @@
   var ready = false, wantOpen = false;
   function apply(g) {
     guest = g;
-    homeMode = g && MODES[g.lang] ? g.lang : gid ? 'te-en' : 'en';
+    homeMode = g && MODES[g.lang] ? g.lang : linkGuest ? linkGuest.lang : gid ? 'te-en' : 'en';
     /* the visitor's own switch wins on later visits, unless the guest's language was since changed in the creator.
        A failed lookup (no guest) keeps the visitor's choice. */
     var saved = savedLang();
@@ -1147,6 +1297,7 @@
   if (gid) { try { cached = JSON.parse(localStorage.getItem('guest:' + gid)); } catch (e) {} }
   if (!gid) apply(null);
   else if (cached) apply(cached);
+  else if (linkGuest) apply(null);
   else if (window.enterTapped) open(); /* tapped before this script came: do not wait for the name either */
   var late = gid && !cached ? setTimeout(function () { if (!ready) apply(null); }, 8000) : 0; /* never leave a guest staring at a blank tag */
   if (gid) load().then(function (g) {

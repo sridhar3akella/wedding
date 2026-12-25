@@ -7,8 +7,8 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#fbf6ee">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../css/style.css?v=2612251400">
-  <link rel="stylesheet" href="../css/create.css?v=2612081530">
+  <link rel="stylesheet" href="../css/style.css?v=2612251426">
+  <link rel="stylesheet" href="../css/create.css?v=2612251002">
   <script>/* decided before anything is drawn: arriving through the rings (the bloom recedes), and whether we are already unlocked (skip the lock screen) */
     try { var h = document.documentElement;
       if (sessionStorage.getItem('egg')) { sessionStorage.removeItem('egg'); h.classList.add('egg'); setTimeout(function () { h.classList.remove('egg'); }, 1500); }
@@ -45,53 +45,71 @@
       </nav>
       <button class="link top__out" type="button" data-logout>Lock</button>
     </header>
+    <div class="from" role="radiogroup" aria-labelledby="fromlbl">
+      <span class="muted small" id="fromlbl">Invites from</span>
+      <div class="seg seg--small">
+        <label><input type="radio" name="as" value="" checked><span>Me</span></label>
+        <label><input type="radio" name="as" value=" parents"><span>My parents</span></label>
+      </div>
+    </div>
 
     <datalist id="groups"></datalist>
 
     <!-- ===== add / edit one guest ===== -->
     <section class="pane" data-pane="add">
-      <form class="panel guest-form" data-form="one" autocomplete="off">
+      <form class="guest-form" data-form="one" autocomplete="off">
         <div class="form-head"><h2 data-form-title>Add a guest</h2><button class="link" type="button" data-cancel-edit hidden>Cancel editing</button></div>
-        <div class="row">
-          <label class="fld"><span>Name, as you’d write it in English</span>
-            <input class="inp" name="name" required placeholder="Ravi"></label>
-          <label class="fld"><span>Name in Telugu / Hindi <em>(optional)</em></span>
-            <input class="inp" name="native" placeholder="రవి  ·  रवि"></label>
+        <div class="panel sec">
+          <h3>Who it’s for</h3>
+          <div class="row">
+            <label class="fld"><span>Name in English</span>
+              <input class="inp" name="name" required placeholder="Ravi"></label>
+            <label class="fld"><span>In Telugu or Hindi <em>optional</em></span>
+              <input class="inp" name="native" placeholder="రవి or रवि"></label>
+          </div>
+          <label class="fld"><span>WhatsApp number <em>optional</em></span>
+            <input class="inp" name="phone" type="tel" placeholder="98xxxxxxxx" inputmode="tel"></label>
+          <label class="check"><input type="checkbox" name="family" checked> <span>Invite their <b>family</b> too<em>“For Ravi &amp; family” · “రవి గారి కుటుంబానికి”</em></span></label>
         </div>
-        <label class="check"><input type="checkbox" name="family" checked> <span>Address it to them <b>&amp; family</b> <em>(“For Ravi &amp; family” · “రవి గారి కుటుంబానికి”)</em></span></label>
-        <fieldset class="fld"><legend>Invitation language</legend>
-          <div class="seg seg--wrap">
-            <label><input type="radio" name="lang" value="te-en" checked><span lang="te">తెలుగు + English</span></label>
-            <label><input type="radio" name="lang" value="te"><span lang="te">తెలుగు</span></label>
-            <label><input type="radio" name="lang" value="hi-en"><span lang="hi">हिन्दी + English</span></label>
-            <label><input type="radio" name="lang" value="en"><span>English</span></label>
-          </div>
-        </fieldset>
-        <fieldset class="fld"><legend>Invited to</legend>
-          <div class="seg seg--wrap seg--multi">
-            <label><input type="checkbox" name="events" value="haldi"><span>Haldi</span></label>
-            <label><input type="checkbox" name="events" value="puja"><span>Puja</span></label>
-            <label><input type="checkbox" name="events" value="sangeet"><span>Sangeet</span></label>
-            <label><input type="checkbox" name="events" value="wedding" checked><span>Wedding</span></label>
-          </div>
-        </fieldset>
-        <label class="check" data-parents-opt hidden><input type="checkbox" name="parents"> <span>Parents’ version <em>(adds a page for them)</em></span></label>
-        <div class="row row--4">
-          <fieldset class="fld"><legend>Whose side</legend>
-            <div class="seg">
+        <div class="panel sec">
+          <h3>The invite</h3>
+          <fieldset class="fld"><legend>Language</legend>
+            <div class="seg seg--grid seg--four">
+              <label><input type="radio" name="lang" value="te-en" checked><span lang="te">తెలుగు + English</span></label>
+              <label><input type="radio" name="lang" value="te"><span lang="te">తెలుగు</span></label>
+              <label><input type="radio" name="lang" value="hi-en"><span lang="hi">हिन्दी + English</span></label>
+              <label><input type="radio" name="lang" value="en"><span>English</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="fld"><legend>Invited to</legend>
+            <div class="seg seg--grid seg--four seg--multi">
+              <label><input type="checkbox" name="events" value="haldi"><span>Haldi</span></label>
+              <label><input type="checkbox" name="events" value="puja"><span>Puja</span></label>
+              <label><input type="checkbox" name="events" value="sangeet"><span>Sangeet</span></label>
+              <label><input type="checkbox" name="events" value="wedding" checked><span>Wedding</span></label>
+            </div>
+          </fieldset>
+        </div>
+        <details class="panel more" open>
+          <summary><h3>Details</h3></summary>
+          <div class="sec more__body">
+          <div class="row row--2">
+          <fieldset class="fld fld--full"><legend>Whose side</legend>
+            <div class="seg seg--grid">
               <label><input type="radio" name="side" value="groom" checked><span>Sridhar’s</span></label>
               <label><input type="radio" name="side" value="bride"><span>Manasa’s</span></label>
             </div>
           </fieldset>
-          <label class="fld"><span>Up to how many people</span>
-            <input class="inp" name="max" type="number" min="1" max="30" value="2" inputmode="numeric"></label>
-          <label class="fld"><span>Group <em>(optional)</em></span>
-            <input class="inp" name="group" list="groups" placeholder="Amma’s side, Office…"></label>
-          <label class="fld"><span>WhatsApp number <em>(optional)</em></span>
-            <input class="inp" name="phone" type="tel" placeholder="98xxxxxxxx" inputmode="tel"></label>
-        </div>
-        <button class="btn" type="submit" data-submit>Create invite</button>
+            <label class="fld"><span>People, up to</span>
+              <input class="inp" name="max" type="number" min="1" max="30" value="2" inputmode="numeric"></label>
+            <label class="fld"><span>Group <em>optional</em></span>
+              <input class="inp" name="group" list="groups" placeholder="Office…"></label>
+          </div>
+          </div>
+        </details>
         <p class="err" hidden data-err></p>
+        <button class="btn" type="submit" data-submit>Create invite</button>
+        <p class="muted small alt">Need one with no name on it? <button class="link" type="button" data-pdf-general>Get the general PDF</button></p>
       </form>
 
       <div class="panel result" data-result hidden>
@@ -102,15 +120,16 @@
           <p class="eyebrow">Ready for</p>
           <h2 class="result__name" data-r-name></h2>
           <div class="linkbox"><input class="inp" readonly data-r-link><button class="pill" type="button" data-copy>Copy</button></div>
-          <div class="acts">
-            <button class="btn btn--wa" type="button" data-share>Share on WhatsApp</button>
+          <button class="btn btn--wa" type="button" data-share>Share on WhatsApp</button>
+          <div class="acts acts--grid">
+            <button class="pill" type="button" data-dl-pdf>PDF invite</button>
             <button class="pill" type="button" data-dl-img>Image</button>
             <button class="pill" type="button" data-dl-video>Video <span class="muted" data-vid-state></span></button>
             <button class="pill" type="button" data-dl-sticker>Sticker</button>
             <a class="pill" target="_blank" rel="noopener" data-open>Open invite ↗</a>
           </div>
           <label class="sent-toggle"><input type="checkbox" data-r-sent><span>Marked as sent</span></label>
-          <label class="fld"><span>Message</span><textarea class="inp" rows="7" data-r-msg></textarea></label>
+          <label class="fld"><span>Message</span><textarea class="inp" rows="12" data-r-msg></textarea></label>
           <div class="acts"><button class="link" type="button" data-another>+ Add another guest</button><button class="link" type="button" data-edit-current>Edit this guest</button></div>
         </div>
       </div>
@@ -118,47 +137,60 @@
 
     <!-- ===== add many ===== -->
     <section class="pane" data-pane="bulk" hidden>
-      <form class="panel guest-form" data-form="bulk">
-        <h2>Add many at once</h2>
-        <label class="fld"><span>One guest per line. Optional extras after a <b>|</b>: their name in Telugu or Hindi, then how many people.</span>
-          <textarea class="inp mono-txt" name="lines" rows="9" placeholder="Ravi garu &amp; family | రవి | 4&#10;Lakshmi aunty | లక్ష్మి | 2&#10;Arjun &amp; Priya | | 2&#10;Sam"></textarea></label>
-        <p class="muted small">Everyone in this batch gets the same language, events, side and group. Pasting a column straight from your planning sheet works too.</p>
-        <fieldset class="fld"><legend>Invitation language</legend>
-          <div class="seg seg--wrap">
-            <label><input type="radio" name="lang" value="te-en" checked><span lang="te">తెలుగు + English</span></label>
-            <label><input type="radio" name="lang" value="te"><span lang="te">తెలుగు</span></label>
-            <label><input type="radio" name="lang" value="hi-en"><span lang="hi">हिन्दी + English</span></label>
-            <label><input type="radio" name="lang" value="en"><span>English</span></label>
-          </div>
-        </fieldset>
-        <fieldset class="fld"><legend>Invited to</legend>
-          <div class="seg seg--wrap seg--multi">
-            <label><input type="checkbox" name="events" value="haldi"><span>Haldi</span></label>
-            <label><input type="checkbox" name="events" value="puja"><span>Puja</span></label>
-            <label><input type="checkbox" name="events" value="sangeet"><span>Sangeet</span></label>
-            <label><input type="checkbox" name="events" value="wedding" checked><span>Wedding</span></label>
-          </div>
-        </fieldset>
-        <label class="check" data-parents-opt hidden><input type="checkbox" name="parents"> <span>Parents’ version <em>(adds a page for them)</em></span></label>
-        <div class="row row--3">
-          <fieldset class="fld"><legend>Whose side</legend>
-            <div class="seg">
+      <form class="guest-form" data-form="bulk">
+        <div class="form-head"><h2>Add many at once</h2></div>
+        <div class="panel sec">
+          <h3>Your guests</h3>
+          <p class="muted small hintline">One invite per line: the name, then their WhatsApp number if you have it.</p>
+          <textarea class="inp mono-txt" name="lines" rows="8" aria-label="One invite per line" placeholder="Ravi uncle 98480 12345&#10;Lakshmi aunty&#10;Sharma family"></textarea>
+          <label class="check"><input type="checkbox" name="family" checked> <span>Invite their <b>families</b> too</span></label>
+        </div>
+        <div class="panel sec">
+          <h3>The invite <span class="muted small">same for everyone here</span></h3>
+          <fieldset class="fld"><legend>Language</legend>
+            <div class="seg seg--grid seg--four">
+              <label><input type="radio" name="lang" value="te-en" checked><span lang="te">తెలుగు + English</span></label>
+              <label><input type="radio" name="lang" value="te"><span lang="te">తెలుగు</span></label>
+              <label><input type="radio" name="lang" value="hi-en"><span lang="hi">हिन्दी + English</span></label>
+              <label><input type="radio" name="lang" value="en"><span>English</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="fld"><legend>Invited to</legend>
+            <div class="seg seg--grid seg--four seg--multi">
+              <label><input type="checkbox" name="events" value="haldi"><span>Haldi</span></label>
+              <label><input type="checkbox" name="events" value="puja"><span>Puja</span></label>
+              <label><input type="checkbox" name="events" value="sangeet"><span>Sangeet</span></label>
+              <label><input type="checkbox" name="events" value="wedding" checked><span>Wedding</span></label>
+            </div>
+          </fieldset>
+        </div>
+        <details class="panel more" open>
+          <summary><h3>Details</h3></summary>
+          <div class="sec more__body">
+          <div class="row row--2">
+          <fieldset class="fld fld--full"><legend>Whose side</legend>
+            <div class="seg seg--grid">
               <label><input type="radio" name="side" value="groom" checked><span>Sridhar’s</span></label>
               <label><input type="radio" name="side" value="bride"><span>Manasa’s</span></label>
             </div>
           </fieldset>
-          <label class="fld"><span>Default people per invite</span>
-            <input class="inp" name="max" type="number" min="1" max="30" value="2" inputmode="numeric"></label>
-          <label class="fld"><span>Group <em>(optional)</em></span>
-            <input class="inp" name="group" list="groups" placeholder="NIT friends…"></label>
-        </div>
-        <button class="btn" type="submit">Create all invites</button>
+            <label class="fld"><span>People per invite</span>
+              <input class="inp" name="max" type="number" min="1" max="30" value="2" inputmode="numeric"></label>
+            <label class="fld"><span>Group <em>optional</em></span>
+              <input class="inp" name="group" list="groups" placeholder="NIT friends…"></label>
+          </div>
+          </div>
+        </details>
         <p class="err" hidden data-err></p>
+        <button class="btn" type="submit">Create all invites</button>
       </form>
-      <div class="panel" data-bulk-out hidden>
-        <div class="bulk__head"><h2 data-bulk-title></h2>
-          <div class="acts"><button class="pill" type="button" data-bulk-copy>Copy all links</button><button class="btn" type="button" data-bulk-zip>Download all images (.zip)</button></div></div>
-        <ol class="bulk__list" data-bulk-list></ol>
+      <div class="batch" data-bulk-out hidden>
+        <div class="form-head"><h2 data-bulk-title></h2><button class="link" type="button" data-bulk-more>Add more</button></div>
+        <div class="panel">
+          <p class="batch__count" data-bulk-count></p>
+          <ol class="batch__list" data-bulk-list></ol>
+        </div>
+        <div class="batch__all"><button class="pill" type="button" data-bulk-copy>Copy all links</button><button class="pill" type="button" data-bulk-zip>Download all images (.zip)</button></div>
       </div>
     </section>
 
@@ -170,7 +202,6 @@
           <input class="inp" type="search" placeholder="Search guests" data-search>
           <select class="inp inp--sel" data-group-filter aria-label="Group"><option value="">All groups</option></select>
           <button class="pill" type="button" data-refresh>Refresh</button>
-          <button class="pill" type="button" data-previews>Copy guest list for previews</button>
         </div>
         <div class="seg seg--small seg--wrap" data-filter>
           <label><input type="radio" name="f" value="all" checked><span>All</span></label>
@@ -184,15 +215,17 @@
         </div>
         <ul class="guests" data-rows></ul>
         <p class="muted small" data-empty hidden>No guests here yet.</p>
+        <p class="list__foot"><button class="link" type="button" data-previews>Copy guest list for previews</button></p>
       </div>
     </section>
   </div>
 
   <div class="toast" role="status" aria-live="polite" data-toast></div>
 
-  <script src="../js/config.js?v=2612251430"></script>
-  <script src="../js/i18n.js?v=2612251430"></script>
-  <script src="../js/vendor/jszip.min.js?v=2612081530" defer></script>
-  <script src="../js/create.js?v=2612251400" defer></script>
+  <script src="../js/config.js?v=2612251830"></script>
+  <script src="../js/i18n.js?v=2612251426"></script>
+  <script src="../js/vendor/jszip.min.js?v=2612251002" defer></script>
+  <script src="../js/share.js?v=2612251426" defer></script>
+  <script src="../js/create.js?v=2612251002" defer></script>
 </body>
 </html>
