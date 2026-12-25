@@ -117,12 +117,10 @@
     var who = named(), fam = who && (who.family === true || who.family === 'yes');
     $('[data-gate-for]').innerHTML = who ? tx(fam ? 'forFamily' : 'forName', nameVars()) : tx('forAll');
     writeWords(fam); /* the 3D test link's own invitation line */
-    $('[data-dear]').innerHTML = who ? tx(fam ? 'dearFam' : 'dear', nameVars()) : tx('dearAll');
+    $('[data-dear-host]').innerHTML = who ? tx(fam ? 'dearFam' : 'dear', nameVars()) : tx('dearAll');
     /* 2026-12-25 (Sridhar: "A and B combined"): the titles before the parents' names are set small, the names stay readable */
     function hon(html) { return html.replace(/(Sri|Smt|శ్రీమతి|శ్రీ|श्रीमती|श्री) /g, '<span class="hon">$1</span> '); }
-    $('.letter:not(.host)').hidden = !!FROM; $('[data-host]').hidden = !FROM;
-    if (FROM) {
-      $('[data-dear-host]').innerHTML = $('[data-dear]').innerHTML;
+    {
       $('[data-host-hosts]').innerHTML = hon(tx(WHOSE[0] === 'bride' ? 'hostBride' : 'hostGroom'));
       $('[data-host-inv]').innerHTML = tx(WHOSE[0] === 'bride' ? 'hostInviteBride' : 'hostInviteGroom');
       $('[data-host-par]').innerHTML = hon(tx(WHOSE[1] === 'bride' ? 'hostBride' : 'hostGroom'));
@@ -135,9 +133,11 @@
         var el = $('[data-host-' + at + ']'), use = (at === 'before') === (P === 'en');
         el.hidden = !use; el.innerHTML = use ? tx(WHOSE[1] === 'bride' ? 'hostDaughter' : 'hostSon') : '';
       });
-      $$('.land__n').forEach(function (el, i) { el.textContent = NAMES[i]; });
-      $$('.seal__mono i').forEach(function (el, i) { el.textContent = NAMES[i].charAt(0); });
-      document.title = NAMES.join(' & ') + ' · 20–21 February 2027';
+      if (FROM) {
+        $$('.land__n').forEach(function (el, i) { el.textContent = NAMES[i]; });
+        $$('.seal__mono i').forEach(function (el, i) { el.textContent = NAMES[i].charAt(0); });
+        document.title = NAMES.join(' & ') + ' · 20–21 February 2027';
+      }
     }
     var names = $('[data-names]');
     names.classList.toggle('names--native', P !== 'en' && !two);
@@ -148,7 +148,6 @@
         /* 2026-12-15 (Sridhar): the names in the chosen script were wedged under each English name; now one quiet line under both */
         (two ? '<span class="nat nat--line" lang="' + P + '">' + T[WHOSE[0]][P] + '<span class="nat__sep" aria-hidden="true"></span>' + T[WHOSE[1]][P] + '</span>' : '')
       : '<span class="n" lang="' + P + '">' + T[WHOSE[0]][P] + '</span><span class="amp" aria-hidden="true"><img class=\"rings\" src=\"assets/art/amp-c.svg\" alt=\"\" aria-hidden=\"true\"></span><span class="n" lang="' + P + '">' + T[WHOSE[1]][P] + '</span>';
-    $('[data-names-sm]').innerHTML = '<span class="tx"><span class="tx__p" lang="en">' + NAMES[0] + ' <img class="rings" src="assets/art/amp-c.svg" alt="" aria-hidden="true"> ' + NAMES[1] + '</span></span>';
     var sign = $('[data-sign]'), latin = P === 'en' || two;
     sign.lang = latin ? 'en' : P;
     sign.innerHTML = latin ? NAMES[0] + ' <img class="rings" src="assets/art/amp-c.svg" alt="" aria-hidden="true"> ' + NAMES[1] : T[WHOSE[0]][P] + ' &amp; ' + T[WHOSE[1]][P];
@@ -1196,7 +1195,7 @@
     var past = y > Math.max(innerHeight * .85, hero.offsetHeight - innerHeight + 40), atEnd = innerHeight + y > document.documentElement.scrollHeight - 40;
     /* the pill steps aside while a button sits underneath it, so it never covers something a guest might tap */
     var zone = innerHeight - 96, under = $$('.page .pill, .page .flip, .venue__map, .keep__switch, .keep__p.is-on .photos__btn').some(function (b) { var q = b.getBoundingClientRect(); return q.bottom > zone && q.top < innerHeight && q.width > 0; });
-    var card = FROM && $('.host__card').getBoundingClientRect(), onCard = card && card.top < zone && card.bottom > zone - 20;
+    var card = $('.host__card').getBoundingClientRect(), onCard = card && card.top < zone && card.bottom > zone - 20;
     nudge.classList.toggle('is-on', past && !nearReply && !atEnd && !under && !onCard && !(replied() && y > lastY + 2));
     /* 2026-12-16: the language coin stays put all the way down to the timeline, then hides (and returns above it) */
     var dsec = document.querySelector('.days'); langBox.classList.toggle('is-beyond', !!dsec && dsec.getBoundingClientRect().top < innerHeight * .55 && !langBox.classList.contains('is-open'));

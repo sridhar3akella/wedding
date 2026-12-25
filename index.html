@@ -63,7 +63,7 @@
   <link rel="preload" href="assets/art/paper-short.webp" as="image" media="(min-aspect-ratio: 1/2) and (max-aspect-ratio: 1/1)">
   <link rel="preload" href="assets/art/paper-tall.webp" as="image" media="(max-aspect-ratio: 1/2)">
     <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("hero-wait");</script>
-  <link rel="stylesheet" href="css/style.css?v=2612251426">
+  <link rel="stylesheet" href="css/style.css?v=2612251553">
   <link rel="stylesheet" href="css/piano.css?v=2612251002">
   <link rel="stylesheet" href="css/theme.css?v=2612251002">
   <link rel="stylesheet" href="css/sections.css?v=2612251002">
@@ -143,16 +143,10 @@
         </button>
       </div>
 
-      <div class="letter">
-        <p class="eyebrow" data-t="letterH"></p>
-        <p class="dear" data-dear></p>
-        <p class="invite" data-t="invite"></p>
-        <p class="names-sm" data-names-sm></p>
-      </div>
-      <!-- 2026-12-25 (Sridhar): the parents' versions (?from=manasa / ?from=sridhar) show this page in place of the letter above: both sets of parents, that side's first -->
-      <div class="letter host" data-host hidden>
+      <!-- 2026-12-25 (Sridhar: "push it on every invite"): the arch card is the invitation for everyone, both sets of parents as hosts. ?from=manasa (or a manasa/ link) puts her side first, else Sridhar's -->
+      <div class="letter host" data-host>
         <div class="host__card">
-          <img class="host__temple" src="assets/art/temple.webp" alt="" width="640" height="509" loading="lazy" decoding="async">
+          <img class="host__temple" src="assets/art/temple-gold.webp" alt="" width="640" height="509" loading="lazy" decoding="async">
           <p class="dear" data-dear-host></p>
           <p class="host__hosts" data-host-hosts></p>
           <p class="host__inv" data-host-inv></p>
@@ -318,7 +312,7 @@
   <script src="js/i18n.js?v=2612251426"></script>
   <script src="js/vendor/gsap.min.js?v=2612251002" defer></script>
   <script src="js/vendor/ScrollTrigger.min.js?v=2612251002" defer></script>
-  <script src="js/invite.js?v=2612251426" defer></script>
+  <script src="js/invite.js?v=2612251553" defer></script>
   <script src="js/piano.js?v=2612251002" defer></script>
 </body>
 </html>

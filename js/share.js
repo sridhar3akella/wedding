@@ -9,7 +9,7 @@
   function langsOf(g) { return ({ 'te-en': ['te', 'en'], te: ['te'], 'hi-en': ['hi', 'en'], en: ['en'] })[g.lang] || ['te', 'en']; }
   function isFam(g) { return g.family === true || g.family === 'yes'; }
   /* whose name comes first: Manasa's in her parents' version (g.host, set by the creator) */
-  function brideFirst(g) { return g.host === 'manasa'; }
+  function brideFirst(g) { return g.host === 'manasa' || !!g.herFirst; }
   function couple(g, l) { var a = [T.groom[l], T.bride[l]]; return brideFirst(g) ? a.reverse() : a; }
   function nameIn(g, l) { var re = l === 'te' ? /[\u0C00-\u0C7F]/ : l === 'hi' ? /[\u0900-\u097F]/ : null; return re && g.native && re.test(g.native) ? g.native : g.name; }
   function eventsOf(g) { var ids = g.general ? null : g.events; return W.events.filter(function (e) { return !ids || ids.indexOf(e.id) > -1; }); }
@@ -80,7 +80,7 @@
     return Promise.all([
       document.fonts.load('400 60px Bodoni'), document.fonts.load('italic 400 60px Bodoni'), document.fonts.load('400 60px "Great Vibes"'), document.fonts.load('500 30px Jost'),
       document.fonts.load('60px "Telugu Display"', 'తెలుగు'), document.fonts.load('60px "Hindi Display"', 'हिन्दी'),
-      load('temple'), load('namam-couple-ivory'), load('together'), load('amp-c', 'svg'), load('v-haldi'), load('v-puja'), load('v-sangeet'), load('v-wedding')
+      load('temple-gold'), load('namam-couple-ivory'), load('together'), load('amp-c', 'svg'), load('v-haldi'), load('v-puja'), load('v-sangeet'), load('v-wedding')
     ]);
   }
   function font(l, px, style) {
@@ -123,7 +123,7 @@
   /* page one, like the printed card: the temple, the blessing, the painted namam with its leaves, the names */
   function cover(g) {
     var p = page(), x = p.x, L = langsOf(g), P = L[0], two = L.length > 1;
-    art(x, 'temple', PW / 2, 92, 270);
+    art(x, 'temple-gold', PW / 2, 92, 270);
     line(x, T.blessing[P], PW / 2, 372, P, P === 'en' ? 26 : 34, C.goldD, { label: true, track: 5 });
     if (!g.general) line(x, T[isFam(g) ? 'forFamily' : 'forName'][P].replace('{name}', nameIn(g, P)), PW / 2, 450, P, P === 'en' ? 48 : 44, C.berry, { style: 'italic 400' });
     else line(x, T.families[P], PW / 2, 450, P, P === 'en' ? 40 : 38, C.berry, { style: 'italic 400' });
