@@ -97,6 +97,17 @@ const T0 = Date.now();
     rep.push(`${W}x${H} ${(g ? g.lang + ' long name' : 'no name').padEnd(16)} worst offset ${r.off.toFixed(1)}px | words ${r.above.toFixed(0)}px below the seal, ${r.gap.toFixed(0)}px above Enter, ${r.side.toFixed(0)}px clear each side | painting level within ${r.level.toFixed(1)}px  ${ok ? 'PASS' : 'FAIL'}`);
     await ctx.close();
   }
+  /* 8. narrow screens (2026-12-25, a phone showed "Avighnamast"): at 280 and 320 wide, which is also what large system text does to a normal phone, the page is no wider than the screen and the one-line words are whole */
+  rep.push('\n== 8. NARROW SCREENS');
+  for (const W of [280, 320]) {
+    const ctx = await b.newContext({ viewport: { width: W, height: 640 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }), p = await ctx.newPage();
+    await p.goto(URL); await p.waitForTimeout(500);
+    await p.evaluate(() => document.querySelector('.cover__open').click()); await p.waitForTimeout(1500);
+    const r = await p.evaluate(() => ({ page: document.documentElement.scrollWidth, cut: [...document.querySelectorAll('.hero .blessing .tx__p, .hero .names .n, .names-sm .tx__p, .sign')].filter(e => { const g = document.createRange(); g.selectNodeContents(e); const x = g.getBoundingClientRect(); return x.width && (x.left < 0 || x.right > document.documentElement.clientWidth); }).length }));
+    const ok = r.page <= W && !r.cut; if (!ok) failed++;
+    rep.push(`${W}px  page ${r.page}px wide | lines cut off ${r.cut}  ${ok ? 'PASS' : 'FAIL'}`);
+    await ctx.close();
+  }
   /* 6. version numbers: a script or style that differs from what is live (origin/main) must be asked for with a new ?v= number, or phones may keep the old file */
   rep.push('\n== 6. VERSION NUMBERS (?v=)');
   {
