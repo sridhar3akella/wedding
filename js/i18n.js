@@ -2,7 +2,7 @@
    {name} is replaced with the guest's name. Telugu and Hindi: rewritten 2026-12-25 to read like a wedding card (Sridhar); a family elder should still read them once.
    The blessing differs on purpose: Hindi salutes Venkateswara, matching the namam painting above it. */
 window.T = {
-  blessing:  { en: 'Śrīrastu\u00a0· Śubhamastu\u00a0· Avighnamastu', te: 'శ్రీరస్తు • శుభమస్తు • అవిఘ్నమస్తు', hi: '॥ श्री वेंकटेशाय नमः ॥' },
+  blessing:  { en: 'Srirastu\u00a0· Subhamastu\u00a0· Avighnamastu', te: 'శ్రీరస్తు • శుభమస్తు • అవిఘ్నమస్తు', hi: '॥ श्री वेंकटेशाय नमः ॥' },
   forName:   { en: 'For {name}', te: '{name} గారికి', hi: '{name} के लिए' },
   forFamily: { en: 'For {name} & family', te: '{name} గారి కుటుంబానికి', hi: '{name} और परिवार के लिए' },
   forAll:    { en: 'An invitation for you', te: 'మీకు మా ఆహ్వానం', hi: 'आपको सादर निमंत्रण' },

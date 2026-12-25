@@ -24,14 +24,14 @@ function cardHtml(g) {
 @font-face{font-family:HindiD;src:url(${f('tiro-devanagari-hindi-devanagari-400-normal.woff2')})}
 *{box-sizing:border-box;margin:0}body{width:1200px;height:630px;background:linear-gradient(180deg,#fdf9f2,#f5ecdc);position:relative;overflow:hidden;color:#5c4339;font-family:Bodoni,serif}
 .fr{position:absolute;inset:18px;border:2px solid rgba(176,133,58,.55)}.fr2{position:absolute;inset:28px;border:1.5px solid rgba(176,133,58,.28)}
-.art{position:absolute;left:78px;top:62px;height:506px;padding:12px;background:#fffaf3;box-shadow:0 12px 30px rgba(92,52,40,.22);outline:1.5px solid rgba(176,133,58,.55);outline-offset:-5px}.art img{height:482px;display:block}
-.tx{position:absolute;left:470px;right:60px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.art{position:absolute;left:52px;top:128px;width:444px}.art img{width:444px;display:block;filter:drop-shadow(0 8px 12px rgba(92,52,40,.22))}
+.tx{position:absolute;left:500px;right:60px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 .b{font:500 19px Jost;letter-spacing:.3em;color:#9b5877;text-transform:uppercase}
 .for{margin-top:30px;font:italic 400 46px/1.25 Bodoni;color:#5c4339;max-width:640px}.for.te{font:400 40px/1.4 TeluguD}.for.hi{font:400 38px/1.4 HindiD}
 .nm{margin-top:18px;font:400 82px/1.2 Signature;color:#5c4339;white-space:nowrap}.nm i{font-style:normal;font-size:56px;color:#b0853a;margin:0 24px}
 .d{margin-top:22px;font:500 21px Jost;letter-spacing:.28em;color:#2b1a27}.p{margin-top:16px;font:italic 400 30px Bodoni;color:#5c4339}
 </style><div class="fr"></div><div class="fr2"></div>
-<div class="art"><img src="file://${path.join(ROOT, 'assets/art/kalyanam.webp')}"></div>
+<div class="art"><img src="file://${path.join(ROOT, 'assets/art/namam-couple-ivory.webp')}"></div>
 <div class="tx"><div class="b">Together with their families</div>
 <div class="for ${nat ? lang : ''}">${esc(line)}</div>
 <div class="nm">${g && g.from === 'manasa' ? 'Manasa<i>&amp;</i>Sridhar' : 'Sridhar<i>&amp;</i>Manasa'}</div>
