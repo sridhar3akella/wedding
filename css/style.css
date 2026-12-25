@@ -274,6 +274,9 @@ button.cue { padding: 0; background: none; border-radius: 0; -webkit-appearance:
   background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 148, 120, .16), transparent 70%), radial-gradient(ellipse 70% 50% at 50% 100%, rgba(240, 138, 166, .14), transparent 70%), #fffaf5;
   box-shadow: 0 30px 60px -34px rgba(106, 33, 69, .45), inset 0 0 0 1px rgba(194, 154, 82, .45); } /* 2026-12-08: outer ring (outline) removed */
 .tl__star::before { content: ""; position: absolute; left: 50%; top: -1px; width: 40%; height: 2px; translate: -50% 0; border-radius: 2px; background: var(--nat); }
+/* 2026-12-26 (Sridhar picked "A"): a woven gold zari edge along the top and bottom of the wedding card, and no other card. Drawn over the card so its own fill (day, evening, dusk) is untouched. */
+.tl__star::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; --zari: repeating-linear-gradient(115deg, #8a6426 0 2px, #e9cd8a 2px 4px, #b58a3c 4px 6px);
+  background: var(--zari) 0 0 / 100% 8px no-repeat, var(--zari) 0 100% / 100% 8px no-repeat; }
 .tl__badge { position: relative; overflow: hidden; display: inline-block; margin: 0 0 10px; padding: 7px 14px; border-radius: 999px; background: var(--nat); color: #fff;
   font: 500 10px/1 var(--label); letter-spacing: .28em; text-transform: uppercase; box-shadow: 0 6px 14px -6px rgba(255, 111, 150, .6); }
 .tl__badge::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%); translate: -120% 0; animation: sheen 5.5s ease-in-out 1.5s infinite; }
@@ -1141,3 +1144,6 @@ html.trial-film .cover::after { background-image: radial-gradient(circle, #5a1f4
 @media (min-width: 1000px) {
   .invite-sec .together { align-self: start; position: sticky; top: max(16px, calc(50svh - min(19vw, 264px))); }
 }
+
+/* 2026-12-26: on an upright tablet the soft bloom behind the painting stuck out 11px past the screen, so the page slid sideways. Not on laptops, where the section is narrower than the screen and its background bleeds past it. */
+@media (max-width: 899px) { .invite-sec { overflow-x: clip; } }

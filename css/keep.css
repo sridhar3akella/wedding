@@ -69,3 +69,11 @@ html[data-lamp] .photos__soon { color: inherit; }
     .btn.photos__btn:active { transform: scale(.96); }
   }
 }
+
+/* 2026-12-26 (Sridhar: "the rest should follow and end cards there"): on phones and upright tablets every card ends on the same line as the arch card, on the garland's flower strings. --card-w is set in css/style.css after .host__card. */
+@media (max-width: 899px) {
+  .tl__star, .reply__card, .today__card { max-width: var(--card-w); margin-left: auto; margin-right: auto; }
+  .keep { max-width: var(--card-w); }
+  .keep__switch, .keep__p .photos__card, .fig--venue { width: var(--card-w); }
+}
+@media (max-width: 899px) { .reply__card { padding-left: 16px; padding-right: 16px; } .reply__card > .h2 { font-size: min(8.2vw, 36px); text-wrap: balance; } }
