@@ -105,12 +105,13 @@ window.T = {
   /* 2026-12-23: the poem and verses that once crawled over the film were removed here (git history has them, with Sridhar's own Telugu lines) */,
 
   /* 2026-12-25 (Sridhar): the parents' versions (?from=manasa or ?from=sridhar): the invitation page that names both sets of parents. */
-  hostBless:  { en: 'With the blessings of our elders', te: 'పెద్దల ఆశీస్సులతో', hi: 'बड़ों के आशीर्वाद से' },
+  hostBless:  { en: 'With the grace of God', te: 'భగవంతుని ఆశీస్సులతో', hi: 'ईश्वर की कृपा से' },
   hostGroom:  { en: 'Sri Ravi Shankar Akella<br>&amp; Smt Udaya Lakshmi', te: 'శ్రీ ఆకెళ్ల రవిశంకర్<br>&amp; శ్రీమతి ఉదయలక్ష్మి', hi: 'श्री आकेल्ला रवि शंकर<br>एवं श्रीमती उदय लक्ष्मी' },
   hostBride:  { en: 'Sri Kavali Manohar Rao<br>&amp; Smt Kalyani Rao', te: 'శ్రీ కావలి మనోహర్ రావు<br>&amp; శ్రీమతి కళ్యాణి రావు', hi: 'श्री कावली मनोहर राव<br>एवं श्रीमती कल्याणी राव' },
   hostAnd:    { en: 'and', te: 'మరియు', hi: 'तथा' },
-  hostInvite: { en: 'you and your family are warmly invited to the wedding of', te: '', hi: '' },
-  hostAfter:  { en: '', te: 'వీరి వివాహ మహోత్సవానికి సకుటుంబ సమేతంగా విచ్చేసి ఆశీర్వదించవలసిందిగా కోరుతున్నాము', hi: 'इनके शुभ विवाह में आप सपरिवार सादर आमंत्रित हैं' },
+  hostInviteBride: { en: 'warmly invite you and your family to the wedding of their daughter', te: 'మా కుమార్తె వివాహ మహోత్సవానికి మిమ్మల్ని సకుటుంబ సమేతంగా సాదరంగా ఆహ్వానిస్తున్నాము', hi: 'अपनी सुपुत्री के शुभ विवाह में आपको सपरिवार सादर आमंत्रित करते हैं' },
+  hostInviteGroom: { en: 'warmly invite you and your family to the wedding of their son', te: 'మా కుమారుని వివాహ మహోత్సవానికి మిమ్మల్ని సకుటుంబ సమేతంగా సాదరంగా ఆహ్వానిస్తున్నాము', hi: 'अपने सुपुत्र के शुभ विवाह में आपको सपरिवार सादर आमंत्रित करते हैं' },
+  hostAfter:  { en: 'Do come and bless the couple', te: 'తప్పక విచ్చేసి వధూవరులను ఆశీర్వదించగలరు', hi: 'पधारकर वर-वधू को अपना आशीर्वाद दें' },
   hostDaughter: { en: 'Daughter of', te: 'గార్ల కుమార్తె', hi: 'की सुपुत्री' },
   hostSon:    { en: 'Son of', te: 'గార్ల కుమారుడు', hi: 'के सुपुत्र' }
 };

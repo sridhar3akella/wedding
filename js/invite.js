@@ -110,14 +110,16 @@
     $('.letter:not(.host)').hidden = !!FROM; $('[data-host]').hidden = !FROM;
     if (FROM) {
       $('[data-dear-host]').innerHTML = $('[data-dear]').innerHTML;
-      $$('[data-host-par]').forEach(function (el, i) { el.innerHTML = tx(WHOSE[i] === 'bride' ? 'hostBride' : 'hostGroom'); });
-      /* each name once, that side's child first, their own parents small beneath them ("Daughter of" reads before the parents in English, after them in Telugu and Hindi) */
+      $('[data-host-hosts]').innerHTML = tx(WHOSE[0] === 'bride' ? 'hostBride' : 'hostGroom');
+      $('[data-host-inv]').innerHTML = tx(WHOSE[0] === 'bride' ? 'hostInviteBride' : 'hostInviteGroom');
+      $('[data-host-par]').innerHTML = tx(WHOSE[1] === 'bride' ? 'hostBride' : 'hostGroom');
+      /* the parents of this side lead, as the ones inviting; the other child's parents stay small beneath them */
       var latin = P === 'en' || two;
       $$('[data-host-name]').forEach(function (el, i) { el.innerHTML = '<span class="tx"><span class="tx__p" lang="' + (latin ? 'en' : P) + '">' + (latin ? NAMES[i] : T[WHOSE[i]][P]) + '</span></span>'; });
       ['before', 'rel'].forEach(function (at) {
-        $$('[data-host-' + at + ']').forEach(function (el, i) { var use = (at === 'before') === (P === 'en'); el.hidden = !use; el.innerHTML = use ? tx(WHOSE[i] === 'bride' ? 'hostDaughter' : 'hostSon') : ''; });
+        var el = $('[data-host-' + at + ']'), use = (at === 'before') === (P === 'en');
+        el.hidden = !use; el.innerHTML = use ? tx(WHOSE[1] === 'bride' ? 'hostDaughter' : 'hostSon') : '';
       });
-      $('[data-host-inv]').hidden = !T.hostInvite[P]; $('[data-host-after]').hidden = !T.hostAfter[P];
       $$('.land__n').forEach(function (el, i) { el.textContent = NAMES[i]; });
       $$('.seal__mono i').forEach(function (el, i) { el.textContent = NAMES[i].charAt(0); });
       document.title = NAMES.join(' & ') + ' · 20–21 February 2027';
