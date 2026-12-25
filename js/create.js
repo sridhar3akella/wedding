@@ -42,7 +42,7 @@
     if (action === 'admin.add') {
       var out = (d.guests || []).filter(function (g) { return g.name; }).map(function (g) {
         var id = Math.random().toString(36).slice(2, 9);
-        var x = { id: id, name: g.name, native: g.native || '', lang: g.lang, side: g.side, events: g.events.join(','), max: g.max, phone: g.phone || '', group: g.group || '', family: g.family ? 'yes' : '', created: new Date().toISOString(), createdBy: who };
+        var x = { id: id, name: g.name, native: g.native || '', lang: g.lang, side: g.side, events: g.events.join(','), max: g.max, phone: g.phone || '', group: g.group || '', family: g.family ? 'yes' : '', parents: g.parents ? 'yes' : '', created: new Date().toISOString(), createdBy: who };
         st[id] = x; return x;
       });
       demoStore(st); return { ok: true, guests: out };
@@ -53,6 +53,7 @@
       ['name', 'native', 'lang', 'side', 'max', 'phone', 'group'].forEach(function (k) { if (k in f) g[k] = f[k]; });
       if ('events' in f) g.events = f.events.join(',');
       if ('family' in f) g.family = f.family ? 'yes' : '';
+      if ('parents' in f) g.parents = f.parents ? 'yes' : '';
       if ('sent' in f) g.sent_at = f.sent ? new Date().toISOString() : '';
       demoStore(st); return { ok: true };
     }
@@ -73,6 +74,7 @@
   }
 
   /* ================================================================ lock + tabs */
+  $$('[data-parents-opt]').forEach(function (el) { el.hidden = !W.parentsPage; });
   $('[data-demo-hint]').hidden = !!API;
   $$('input[name="who"]').forEach(function (r) { r.checked = r.value === who; });
   function unlock() { $('[data-view="lock"]').hidden = true; $('[data-view="app"]').hidden = false; refresh(true); }
@@ -104,11 +106,12 @@
       name: (f.name ? f.name.value : '').trim(), native: (f.native ? f.native.value : '').trim(), group: (f.group ? f.group.value : '').trim(),
       lang: f.lang.value, side: f.side.value, max: +f.max.value || 1, phone: f.phone ? f.phone.value.replace(/[^\d+]/g, '') : '',
       events: $$('input[name="events"]:checked', f).map(function (c) { return c.value; }),
-      family: !!(f.family && f.family.checked)
+      family: !!(f.family && f.family.checked),
+      parents: !!(f.parents && f.parents.checked)
     };
   }
   function fillForm(g) {
-    one.name.value = g.name || ''; one.native.value = g.native || ''; one.group.value = g.group || ''; one.phone.value = g.phone || ''; one.max.value = g.max || 1; one.family.checked = g.family === true || g.family === 'yes';
+    one.name.value = g.name || ''; one.native.value = g.native || ''; one.group.value = g.group || ''; one.phone.value = g.phone || ''; one.max.value = g.max || 1; one.family.checked = g.family === true || g.family === 'yes'; one.parents.checked = g.parents === true || g.parents === 'yes';
     $$('input[name="lang"]', one).forEach(function (r) { r.checked = r.value === g.lang; });
     $$('input[name="side"]', one).forEach(function (r) { r.checked = r.value === g.side; });
     $$('input[name="events"]', one).forEach(function (c) { c.checked = g.events.indexOf(c.value) > -1; });
@@ -349,7 +352,7 @@
     var f = e.target, base = formGuest(f), err = $('[data-err]', f), btn = $('.btn', f);
     var list = f.lines.value.split(/\r?\n/).map(function (line) {
       var p = line.split(/\s*[|\t]\s*/).map(function (s) { return s.trim(); });
-      return p[0] ? { name: p[0], native: p[1] || '', max: +p[2] || base.max, lang: base.lang, side: base.side, events: base.events, group: base.group } : null;
+      return p[0] ? { name: p[0], native: p[1] || '', max: +p[2] || base.max, lang: base.lang, side: base.side, events: base.events, group: base.group, parents: base.parents } : null;
     }).filter(Boolean);
     if (!list.length) return;
     if (!base.events.length) { err.textContent = 'Pick at least one event.'; err.hidden = false; return; }
@@ -418,7 +421,7 @@
         : g.rsvp_status === 'Not coming' ? '<span class="st st--no">Not coming</span>' : '<span class="st st--wait">Waiting</span>';
       var evs = g.events.length ? g.events.map(function (e) { var a = g[e]; return '<span class="ev-chip' + (a ? ' ev-chip--' + a : '') + '">' + EV[e] + '</span>'; }).join('')
         : '<span class="ev-chip ev-chip--none">No events ticked yet</span>';
-      var meta = [g.side === 'bride' ? 'Manasa’s side' : 'Sridhar’s side', g.group, 'up to ' + (g.max || 1), g.opened_at ? 'opened' : '', g.createdBy ? 'added by ' + g.createdBy : ''].filter(Boolean).join(' · ');
+      var meta = [g.side === 'bride' ? 'Manasa’s side' : 'Sridhar’s side', g.group, 'up to ' + (g.max || 1), W.parentsPage && (g.parents === true || g.parents === 'yes') ? 'Parents’ version' : '', g.opened_at ? 'opened' : '', g.createdBy ? 'added by ' + g.createdBy : ''].filter(Boolean).join(' · ');
       var notes = (g.maybe_reason ? '<p class="g__note"><b>Maybe because</b>' + esc(g.maybe_reason) + '</p>' : '') +
         (g.message ? '<p class="g__note"><b>To ' + (g.message_to === 'families' ? 'the families' : 'you two') + '</b>' + esc(g.message) + '</p>' : '');
       return '<li class="g"><input class="g__sent" type="checkbox" title="Sent" aria-label="Sent to ' + esc(g.name) + '" data-sent="' + g.id + '"' + (g.sent_at ? ' checked' : '') + '>' +

@@ -8,6 +8,11 @@ window.WED = {
   /* which backend to use, decided by the address the site is opened on */
   env: /github\.io$/.test(location.hostname) || /^(localhost|127\.)/.test(location.hostname) ? 'staging' : 'live',
 
+  /* 2026-12-25 (Sridhar's dad: the invite reads as made for the young): the parents' version, an extra page for chosen guests. OFF until that page is written.
+     On: the creator shows the "Parents' version" tick, a guest ticked there (or anyone opening ?for=parents) sees whatever in index.html carries data-parents-only.
+     Before turning it on, redeploy backend/Code.gs (backend/SETUP.md), or the tick is not saved. */
+  parentsPage: false,
+
   /* 2026-12-17: the ONE entry film (plays once after the tap, holds on its last frame = the hero). To swap in a new clip: replace the file (keep the name, or change src),
      replace its poster (first frame), and set w/h = video size, x/y = the centre between the door handles in video pixels (where the ribbon sits), door = half the doors' width.
      stop = seconds to hold at (null = the film's last frame). Placeholders for now: Sridhar's earlier 1080p doors clips, native size, no crop. */

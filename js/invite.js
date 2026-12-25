@@ -97,6 +97,10 @@
     document.documentElement.lang = P;
     $$('[data-t]').forEach(function (el) { el.innerHTML = tx(el.dataset.t); });
     keepLinks();
+    /* 2026-12-25: the parents' version: parts marked data-parents-only (kept hidden in index.html) show for these guests only */
+    var parents = !!W.parentsPage && (guest && (guest.parents === true || guest.parents === 'yes') || params.get('for') === 'parents');
+    document.documentElement.classList.toggle('is-parents', !!parents);
+    $$('[data-parents-only]').forEach(function (el) { el.hidden = !parents; });
     /* the blessing is the same words in every language: shown once, with its transliteration */
     $('[data-blessing]').innerHTML = '<span class="tx">' + span(P, T.blessing[P], 0) + '</span>';
     var fam = guest && (guest.family === true || guest.family === 'yes');
@@ -366,7 +370,7 @@
     if (!gid) return Promise.resolve(null);
     if (!API) {
       var g = W.demo[gid];
-      if (!g) { try { var m = JSON.parse(localStorage.getItem('demoGuests') || '{}')[gid]; if (m) g = { name: m.name, native: m.native, family: !!m.family, lang: m.lang, side: m.side, events: String(m.events).split(','), max: +m.max || 1 }; } catch (e) {} }
+      if (!g) { try { var m = JSON.parse(localStorage.getItem('demoGuests') || '{}')[gid]; if (m) g = { name: m.name, native: m.native, family: !!m.family, parents: !!m.parents, lang: m.lang, side: m.side, events: String(m.events).split(','), max: +m.max || 1 }; } catch (e) {} }
       if (!g) return Promise.resolve(null);
       g = JSON.parse(JSON.stringify(g));
       try { var saved = localStorage.getItem('rsvp:' + gid); if (saved) g.rsvp = JSON.parse(saved); } catch (e) {}
