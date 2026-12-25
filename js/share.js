@@ -38,11 +38,16 @@
     manasa: { en: 'our daughter *Manasa* with *Sridhar*', te: 'మా అమ్మాయి *మానస* వివాహం శ్రీధర్‌తో', hi: 'हमारी बेटी *मानसा* का विवाह *श्रीधर* के साथ' },
     sridhar: { en: 'our son *Sridhar* with *Manasa*', te: 'మా అబ్బాయి *శ్రీధర్* వివాహం మానసతో', hi: 'हमारे बेटे *श्रीधर* का विवाह *मानसा* के साथ' }
   };
+  /* the PDF's front page: the parents are named as the ones inviting */
+  var COVER = {
+    manasa: { en: 'invite you to the wedding of their daughter', te: 'మా కుమార్తె వివాహ మహోత్సవానికి ఆహ్వానం', hi: 'हमारी सुपुत्री के शुभ विवाह का निमंत्रण' },
+    sridhar: { en: 'invite you to the wedding of their son', te: 'మా కుమారుని వివాహ మహోత్సవానికి ఆహ్వానం', hi: 'हमारे सुपुत्र के शुभ विवाह का निमंत्रण' }
+  };
   function hostAsk(g, l) {
     var who = HOST[g.host][l], fam = isFam(g);
-    if (l === 'te') return 'పెద్దల ఆశీస్సులతో ' + who + ' నిశ్చయమైంది. మీరు ' + (fam ? 'సకుటుంబ సమేతంగా ' : '') + 'విచ్చేసి ఆశీర్వదించగలరు.';
-    if (l === 'hi') return 'बड़ों के आशीर्वाद से ' + who + ' तय हुआ है। आप ' + (fam ? 'सपरिवार ' : '') + 'पधारकर आशीर्वाद दें।';
-    return 'With the blessings of our elders, we invite you ' + (fam ? 'and your family ' : '') + 'to the wedding of ' + who + '.';
+    if (l === 'te') return 'భగవంతుని ఆశీస్సులతో ' + who + ' నిశ్చయమైంది. మీరు ' + (fam ? 'సకుటుంబ సమేతంగా ' : '') + 'విచ్చేసి వధూవరులను ఆశీర్వదించగలరు.';
+    if (l === 'hi') return 'ईश्वर की कृपा से ' + who + ' तय हुआ है। आप ' + (fam ? 'सपरिवार ' : '') + 'पधारकर वर-वधू को आशीर्वाद दें।';
+    return 'With the grace of God, we are delighted to invite you ' + (fam ? 'and your family ' : '') + 'to the wedding of ' + who + '.';
   }
   function parents(side, l) { return T[side === 'bride' ? 'hostBride' : 'hostGroom'][l].replace('<br>', ' ').replace(/&amp;/g, '&'); }
   function mySide(g) { return g.host === 'manasa' ? 'bride' : 'groom'; }
@@ -123,17 +128,18 @@
     if (!g.general) line(x, T[isFam(g) ? 'forFamily' : 'forName'][P].replace('{name}', nameIn(g, P)), PW / 2, 450, P, P === 'en' ? 48 : 44, C.berry, { style: 'italic 400' });
     else line(x, T.families[P], PW / 2, 450, P, P === 'en' ? 40 : 38, C.berry, { style: 'italic 400' });
     if (g.host) {
-      art(x, 'namam-couple-ivory', PW / 2, 510, 640); /* 640 x 538 */
-      names(x, g, 1204, 130);
-      if (P !== 'en') line(x, couple(g, P).join('  ◆  '), PW / 2, 1274, P, 36, C.goldD);
-      var sides = g.host === 'manasa' ? ['bride', 'groom'] : ['groom', 'bride'];
-      sides.forEach(function (side, i) {
-        var cx = i ? 900 : 340, rows = T[side === 'bride' ? 'hostBride' : 'hostGroom'][P].replace(/&amp;/g, '&').split('<br>');
-        rows.forEach(function (r, j) { line(x, r, cx, 1372 + j * 44, P, 27, C.plum, { max: 500 }); });
-      });
-      line(x, T.hostAnd[P], PW / 2, 1394, P, 24, C.goldD, { style: 'italic 400', max: 70 });
-      line(x, T.when[P], PW / 2, 1540, P, 36, C.ink);
-      line(x, place(g, P), PW / 2, 1610, P, 30, C.plum);
+      art(x, 'namam-couple-ivory', PW / 2, 500, 560); /* 560 x 471 */
+      var mine = mySide(g), other = mine === 'bride' ? 'groom' : 'bride';
+      var rows = function (side) { return T[side === 'bride' ? 'hostBride' : 'hostGroom'][P].replace(/&amp;/g, '&').split('<br>'); };
+      rows(mine).forEach(function (r, j) { line(x, r, PW / 2, 1028 + j * 44, P, 32, C.plum, { max: 900 }); });
+      line(x, COVER[g.host][P], PW / 2, 1124, P, 27, C.goldD, { style: 'italic 400', max: 900 });
+      names(x, g, 1262, 124);
+      if (P !== 'en') line(x, couple(g, P).join('  ◆  '), PW / 2, 1322, P, 32, C.goldD);
+      var rel = T[other === 'bride' ? 'hostDaughter' : 'hostSon'][P], p2 = rows(other);
+      var who = T[other][P];
+      (P === 'en' ? [who + ', ' + rel.toLowerCase()].concat(p2) : p2.concat(rel + ' ' + who)).forEach(function (r, j) { line(x, r, PW / 2, 1382 + j * 38, P, 25, C.plum, { max: 900 }); });
+      line(x, T.when[P], PW / 2, 1552, P, 34, C.ink);
+      line(x, place(g, P), PW / 2, 1614, P, 30, C.plum);
       return p;
     }
     art(x, 'namam-couple-ivory', PW / 2, 525, 720); /* 720 x 605 */
