@@ -816,12 +816,14 @@
     var m='radial-gradient(ellipse '+(w*.5+58).toFixed(0)+'px '+(h*.5+34).toFixed(0)+'px at '+(innerWidth/2-px).toFixed(1)+'px '+(end+y+h/2-py).toFixed(1)+'px, #000 58%, rgba(0,0,0,.55) 76%, transparent 100%)';
     paper.style.webkitMaskImage=m; paper.style.maskImage=m;
   }
+  function behind(on){ $$('.page, .lang, .nudge').forEach(function(e){ e.inert=on; }); }
   function open(){
     if(!ready){ /* a personal link whose guest is still being looked up (1 to 3 s): open now, the name is on the pages after the film by then. The words nobody has seen yet stay away: no flash of "for you" */
       wantOpen=true; cover.classList.add('is-early'); apply(null); return;
     }
     if(opened){ if(openTl&&!finishing) openTl.timeScale(2.5); return; } /* a second tap hurries it along */
     opened=true;
+    behind(false);
     scrollTo(0,0); /* a refresh can put back the old scroll position: the film is at the top */
     if(API&&gid)post({action:'opened',id:gid}).catch(function(){});
     if(!G||reduce){document.body.classList.remove('is-closed');document.body.classList.add('is-open');afterOpen();return;}
@@ -1035,6 +1037,8 @@
   }
   else if(gate&&TRIAL) $('.hero__still').style.backgroundImage='url('+FILM.poster+')'; /* Reduce Motion: the card itself, still, until Enter */
   alignRibbon();
+  /* until Enter, the page behind the card takes no focus: a keyboard's Tab walked into it, scrolled it and left a blank screen for the card */
+  if(!opened&&!wantOpen)behind(true);
   $('.cover__open').addEventListener('click',open);
   /* first visit (2026-12-24, Sridhar: "the painting jumps and appears"): the card, the painting, the words and Enter come up together in one soft fade, once all of them are ready to draw.
      html.card-wait is set in index.html's head, which also lifts it by itself after 3 s, so nothing can stay hidden. */
