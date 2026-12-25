@@ -11,6 +11,7 @@
   var FROM = (/^(manasa|sridhar)$/i.exec(params.get('from') || '') || [''])[0].toLowerCase(), HER = FROM === 'manasa';
   var NAMES = HER ? ['Manasa', 'Sridhar'] : ['Sridhar', 'Manasa'], WHOSE = HER ? ['bride', 'groom'] : ['groom', 'bride'];
   if (FROM) document.documentElement.classList.add('from-' + FROM);
+  if (HER && W.trialFilm && W.herFilm) W.trialFilm = JSON.parse(W.herFilm.reduce(function (s, p) { return s.split(p[0]).join(p[1]); }, JSON.stringify(W.trialFilm))); /* her seal reads her name first */
   var guest = null, mode = 'te-en', homeMode = 'te-en', opened = false, revealed = false;
   var picked = null; /* the language mode chosen with the switch during this visit */
   if (G && ST) {
