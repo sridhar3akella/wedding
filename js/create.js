@@ -19,7 +19,9 @@
   var HOSTS = { 'Manasa parents': 'manasa', 'Sridhar parents': 'sridhar' };
   function hostOf(g) { return (g && HOSTS[g.createdBy]) || HOSTS[who] || ''; }
   var SITE = /^(localhost|127\.|$)/.test(location.hostname) ? BASE : W.site || BASE; /* what guests are sent: W.site; while testing, this copy */
-  function linkFor(g) { var h = hostOf(g); return SITE + (h ? h + '/' : '') + (g.general ? '' : '?g=' + g.id + nameBits(g)); }
+  /* whose side the invite names first: Manasa's for anything made from her login, parents or not (Sridhar's on the plain link) */
+  function herFirst(g) { return /^Manasa/.test((g && g.createdBy) || who); }
+  function linkFor(g) { var h = hostOf(g) || (herFirst(g) ? 'manasa' : ''); return SITE + (h ? h + '/' : '') + (g.general ? '' : '?g=' + g.id + nameBits(g)); }
   /* the link carries the guest's name, so their card shows it the moment it opens (read by js/invite.js, linkGuest). n = name, m = Telugu or Hindi spelling (two hex digits a letter, far shorter than
      percent codes), f = and family, l = language when not Telugu + English. Punctuation is coded, or WhatsApp cuts a full stop or bracket off the end of the link. */
   function nameBits(g) {
@@ -32,7 +34,7 @@
   /* guests who have a link-preview card (made by tools/make-previews.js, listed in s/index.json) get the preview link in their message: WhatsApp then shows their own picture */
   var previews = [];
   try { fetch(BASE + 's/index.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : []; }).then(function (a) { if (Array.isArray(a)) previews = a; }).catch(function () {}); } catch (e) {}
-  function shareLinkFor(g) { return !hostOf(g) && previews.indexOf(g.id) > -1 ? SITE + 's/' + g.id + '.html' : linkFor(g); }
+  function shareLinkFor(g) { return !hostOf(g) && !herFirst(g) && previews.indexOf(g.id) > -1 ? SITE + 's/' + g.id + '.html' : linkFor(g); }
   function norm(g) {
     var o = {}; for (var k in g) o[k] = g[k];
     o.events = Array.isArray(g.events) ? g.events : String(g.events || '').split(',').filter(Boolean);
@@ -211,7 +213,7 @@
   }
 
   /* the WhatsApp message and the PDF invite: js/share.js (host = whose parents are inviting, if it is a parents' version) */
-  function hosted(g) { var o = { host: hostOf(g) }; for (var k in g) o[k] = g[k]; return o; }
+  function hosted(g) { var o = { host: hostOf(g), herFirst: herFirst(g) }; for (var k in g) o[k] = g[k]; return o; }
   function message(g) { return window.Share.message(hosted(g), shareLinkFor(g)); }
   function sharePdf(g, name, text) {
     return window.Share.pdf(hosted(g), linkFor(g)).then(function (blob) {
@@ -238,7 +240,7 @@
     if (!fontsReady) fontsReady = Promise.all([
       document.fonts.load('italic 400 60px Bodoni'), document.fonts.load('400 60px "Great Vibes"'), document.fonts.load('500 30px Jost'), document.fonts.load('italic 400 30px Fraunces'),
       document.fonts.load('60px "Telugu Display"', 'తెలుగు'), document.fonts.load('60px "Hindi Display"', 'हिन्दी'),
-      loadImg('together'), loadImg('groom'), loadImg('bride'), loadImg('kalash', 'svg'), loadImg('namam-couple-ivory'), loadImg('us-sticker'), loadImg('temple')
+      loadImg('together'), loadImg('groom'), loadImg('bride'), loadImg('kalash', 'svg'), loadImg('namam-couple-ivory'), loadImg('us-sticker'), loadImg('temple-gold')
     ]).catch(function () {});
     return fontsReady;
   }
@@ -263,7 +265,7 @@
     bloom(ctx, 540, 560, 520, 'rgba(242,221,211,.9)'); bloom(ctx, 760, 700, 360, 'rgba(226,196,134,.35)'); bloom(ctx, 300, 520, 320, 'rgba(110,46,96,.07)');
     ctx.save(); ctx.strokeStyle = 'rgba(176,133,58,.55)'; ctx.lineWidth = 2; ctx.strokeRect(34, 34, w - 68, h - 68);
     ctx.strokeStyle = 'rgba(176,133,58,.28)'; ctx.lineWidth = 1.5; ctx.strokeRect(46, 46, w - 92, h - 92); ctx.restore();
-    var tm = IMG.temple; if (tm) { var tmh = 150 * tm.height / tm.width; ctx.drawImage(tm, 540 - 75, 60, 150, tmh); } /* the temple from the printed cards */
+    var tm = IMG['temple-gold']; if (tm) { var tmh = 150 * tm.height / tm.width; ctx.drawImage(tm, 540 - 75, 60, 150, tmh); } /* the temple from the printed cards */
     text(ctx, T.blessing[P], 210, P === 'en' ? 22 : 30, function (px) { return P === 'en' ? '500 ' + px + 'px Jost' : fontFor(P, px); }, C.goldD, a(.1), 0, P === 'en' ? 6 : 0);
     var fam = g.family === true || g.family === 'yes', FN = fam ? T.forFamily : T.forName;
     text(ctx, FN[P].replace('{name}', nm(P)), 274, P === 'en' ? 50 : 46, function (px) { return fontFor(P, px, P === 'en' ? 'italic 400' : ''); }, C.plum, a(.3), 14 * (1 - a(.3)));
@@ -287,7 +289,7 @@
     }
     /* names: Sridhar & Manasa with a copperplate ampersand */
     ctx.save(); ctx.globalAlpha = a(1.6); var ry = 20 * (1 - a(1.6)), y = 1066 + ry;
-    var NM = hostOf(g) === 'manasa' ? ['Manasa', 'Sridhar'] : ['Sridhar', 'Manasa'], NK = NM[0] === 'Manasa' ? ['bride', 'groom'] : ['groom', 'bride'];
+    var NM = herFirst(g) ? ['Manasa', 'Sridhar'] : ['Sridhar', 'Manasa'], NK = NM[0] === 'Manasa' ? ['bride', 'groom'] : ['groom', 'bride'];
     var NF = '400 124px Great Vibes'; ctx.font = NF; var w1 = ctx.measureText(NM[0]).width, w2 = ctx.measureText(NM[1]).width;
     var R = IMG.kalash, rw = R ? 96 : 0, rh = R ? rw * R.height / R.width : 0, gap = 20, total = w1 + w2 + rw + gap * 2, x = 540 - total / 2;
     ctx.fillStyle = C.plum; ctx.textAlign = 'left'; ctx.fillText(NM[0], x, y);
@@ -336,7 +338,7 @@
         ctx.drawImage(br, x0 + gw - 20, 30 + H * .03, bw, H * .97);
       }
       ctx.save(); ctx.fillStyle = C.plum; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(126, 432, 260, 56, 28) : ctx.rect(126, 432, 260, 56); ctx.fill();
-      ctx.fillStyle = C.goldL; ctx.textAlign = 'center'; ctx.font = 'italic 400 30px Bodoni'; var sn = hostOf(g) === 'manasa' ? ['Manasa', 'Sridhar'] : ['Sridhar', 'Manasa'];
+      ctx.fillStyle = C.goldL; ctx.textAlign = 'center'; ctx.font = 'italic 400 30px Bodoni'; var sn = herFirst(g) ? ['Manasa', 'Sridhar'] : ['Sridhar', 'Manasa'];
       ctx.fillText(sn[0], 196, 470); ctx.fillText(sn[1], 318, 470);
       ctx.font = '400 30px "Great Vibes"'; ctx.fillText('&', 257, 472); ctx.restore();
       return new Promise(function (res) { c.toBlob(function (b) { res(b && b.type === 'image/webp' ? b : null); }, 'image/webp', .92); })
