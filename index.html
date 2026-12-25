@@ -64,7 +64,7 @@
   <link rel="preload" href="assets/art/paper-short.webp" as="image" media="(max-width: 600px) and (min-aspect-ratio: 1/2) and (max-aspect-ratio: 1/1)">
   <link rel="preload" href="assets/art/paper-tall.webp" as="image" media="(max-width: 600px) and (max-aspect-ratio: 1/2)">
     <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("hero-wait");</script>
-  <link rel="stylesheet" href="css/style.css?v=2612251545">
+  <link rel="stylesheet" href="css/style.css?v=2612251445">
   <link rel="stylesheet" href="css/piano.css?v=2612211400">
   <link rel="stylesheet" href="css/theme.css?v=2612251345">
   <link rel="stylesheet" href="css/sections.css?v=2612232300">
@@ -152,11 +152,10 @@
       <div class="letter host" data-host hidden>
         <p class="dear" data-dear-host></p>
         <p class="eyebrow host__bless" data-t="hostBless"></p>
-        <p class="host__par" data-host-par></p>
-        <p class="host__and" data-t="hostAnd"></p>
-        <p class="host__par" data-host-par></p>
-        <p class="invite host__inv" data-t="hostInvite"></p>
-        <p class="names-sm host__names" data-host-names></p>
+        <p class="invite host__inv" data-t="hostInvite" data-host-inv></p>
+        <div class="host__child"><p class="names-sm host__name" data-host-name></p><p class="host__rel" data-host-before></p><p class="host__par" data-host-par></p><p class="host__rel" data-host-rel></p></div>
+        <p class="host__amp" aria-hidden="true"><img class="rings" src="assets/art/amp-c.svg" alt=""></p>
+        <div class="host__child"><p class="names-sm host__name" data-host-name></p><p class="host__rel" data-host-before></p><p class="host__par" data-host-par></p><p class="host__rel" data-host-rel></p></div>
         <p class="invite host__after" data-t="hostAfter" data-host-after></p>
         <p class="host__date" data-t="when"></p>
       </div>
@@ -312,10 +311,10 @@
 
   <script src="js/theme.js?v=2612251340"></script>
   <script src="js/config.js?v=2612251600"></script>
-  <script src="js/i18n.js?v=2612251610"></script>
+  <script src="js/i18n.js?v=2612251445"></script>
   <script src="js/vendor/gsap.min.js?v=2612090300" defer></script>
   <script src="js/vendor/ScrollTrigger.min.js?v=2612090300" defer></script>
-  <script src="js/invite.js?v=2612251545" defer></script>
+  <script src="js/invite.js?v=2612251445" defer></script>
   <script src="js/piano.js?v=2612231900" defer></script>
 </body>
 </html>

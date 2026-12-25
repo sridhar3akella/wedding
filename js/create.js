@@ -79,16 +79,21 @@
 
   /* ================================================================ lock + tabs */
   $('[data-demo-hint]').hidden = !!API;
-  $$('input[name="who"]').forEach(function (r) { r.checked = r.value === who; });
+  $$('input[name="who"]').forEach(function (r) { r.checked = r.value === who.split(' ')[0]; });
   function ownSide() { /* a new guest starts on the side of whoever is making invites */
     var side = /^Manasa/.test(who) ? 'bride' : 'groom';
     $$('input[name="side"]').forEach(function (r) { r.checked = r.defaultChecked = r.value === side; });
   }
-  function unlock() { ownSide(); $('[data-view="lock"]').hidden = true; $('[data-view="app"]').hidden = false; refresh(true); }
+  /* each of the two can also invite in their parents' name: the switch sits inside their own login */
+  function showFrom() { $$('input[name="as"]').forEach(function (r) { r.checked = r.value === (HOSTS[who] ? ' parents' : ''); }); }
+  $$('input[name="as"]').forEach(function (r) {
+    r.addEventListener('change', function () { who = who.split(' ')[0] + r.value; localStorage.setItem('wed-who', who); refresh(true); });
+  });
+  function unlock() { showFrom(); ownSide(); $('[data-view="lock"]').hidden = true; $('[data-view="app"]').hidden = false; refresh(true); }
   $('.lock__form').addEventListener('submit', function (e) {
     e.preventDefault();
     var f = e.target, btn = $('.btn', f);
-    key = f.key.value; who = f.who.value; localStorage.setItem('wed-who', who);
+    key = f.key.value; if (who.split(' ')[0] !== f.who.value) who = f.who.value; localStorage.setItem('wed-who', who);
     btn.disabled = true; $('[data-lock-err]').hidden = true;
     api('admin.check').then(function (j) { if (j.ok) { sessionStorage.setItem('wed-key', key); unlock(); } else $('[data-lock-err]').hidden = false; })
       .catch(function () { $('[data-lock-err]').hidden = false; }).then(function () { btn.disabled = false; });

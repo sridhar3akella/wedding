@@ -64,6 +64,7 @@ textarea.inp { resize: vertical; }
 .badge { display: inline-block; min-width: 20px; margin-left: 4px; padding: 2px 6px; border-radius: 999px; background: var(--plum-s); font-size: 11px; text-align: center; font-variant-numeric: lining-nums; }
 .tabs button.is-on .badge { background: rgba(255, 255, 255, .2); }
 .top__out { margin-left: auto; }
+.from { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 .pane { display: grid; gap: 14px; }
 
 /* result */

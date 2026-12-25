@@ -1094,14 +1094,17 @@ html.trial-film .cover::after { background-image: radial-gradient(circle, #5a1f4
 @keyframes filmWait { 50% { opacity: .75; } }
 
 /* ============================================================ 2026-12-25 (Sridhar): the parents' versions: the invitation page with both sets of parents */
-.host .dear { margin: 0 0 22px; }
-.host__bless { margin: 0 0 18px; }
-.host__par { margin: 0 auto; font: 400 clamp(21px, 5.6vw, 27px)/1.55 var(--display); color: var(--plum); text-wrap: balance; }
-.host__par:lang(te), .host__par .tx__p:lang(te), .host__par .tx__p:lang(hi) { font-style: normal; line-height: 1.75; }
-.host__and { margin: 10px 0; font: 400 17px/1.4 var(--display); color: var(--gold-d); }
-.host__inv { margin-top: 26px; text-wrap: balance; }
-.host__names { margin: 14px 0 0; }
-.host__after { margin-top: 14px; text-wrap: balance; }
+.host .dear { margin: 0 0 20px; }
+.host__bless { margin: 0 0 14px; }
+.host__inv { text-wrap: balance; }
+.host__child { margin: 0; }
+.host__name { margin: 26px 0 6px; }
+.host__rel { margin: 0; font: 400 15px/1.7 var(--display); color: var(--gold-d); }
+.host__par { margin: 0 auto; font: 400 clamp(17px, 4.5vw, 20px)/1.6 var(--display); color: var(--plum); text-wrap: balance; }
+.host__par .tx__p:lang(te), .host__par .tx__p:lang(hi) { font-style: normal; line-height: 1.75; }
+.host__amp { margin: 18px 0 -10px; font-size: 34px; line-height: 1; }
+.host__amp .rings { height: 1em; width: auto; }
+.host__after { margin-top: 30px; text-wrap: balance; }
 .host__date { margin: 22px 0 0; font: 500 12px/1.6 var(--label); letter-spacing: .22em; text-transform: uppercase; color: var(--ink); }
 .host__date .tx__p:lang(te), .host__date .tx__p:lang(hi) { font-size: 15px; letter-spacing: 0; }
-.host__par .tx__p:lang(te), .host__par .tx__p:lang(hi), .host__and .tx__p:lang(te), .host__and .tx__p:lang(hi) { font-family: "Telugu Text", "Hindi Text", "Bodoni", serif; } /* the parents' names in the book hand, like the names elsewhere */
+.host__par .tx__p:lang(te), .host__par .tx__p:lang(hi), .host__rel .tx__p:lang(te), .host__rel .tx__p:lang(hi) { font-family: "Telugu Text", "Hindi Text", "Bodoni", serif; } /* the parents' names in the book hand, like the names elsewhere */
