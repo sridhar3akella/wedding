@@ -558,12 +558,12 @@
   var hero=$('.hero'), pin=$('.hero__pin'), txt=$('.hero__text'), veil=$('.hero__veil'), cue=$('.hero .cue');
   var cover=$('.cover'), land=$('.land'), hang=$('.land__hang'), landIn=$('.land__in');
   var tall=matchMedia('(max-aspect-ratio: 1/1)').matches, cut=tall?'tall':'wide';
-  /* ONE entry film per cut (W.entry in config.js: file, poster, size, where the door seam is, optional stop time) */
+  /* ONE entry film per cut (W.trialFilm in config.js: file, poster, size, where the door seam is, optional stop time) */
   var OPENING=document.documentElement.getAttribute('data-opening'); /* set in index.html's head: 'live' on phones and laptops, '3d' or '3d-light' on the test links, none on upright tablets */
   var TRIAL=OPENING&&W.trialFilm&&W.trialFilm[OPENING==='live'?(slowLine()?'3d-light':'3d'):OPENING];
   if(TRIAL&&TRIAL.wide&&!tall) TRIAL=TRIAL.wide; /* laptops, and phones held sideways */
   else if(TRIAL&&TRIAL.short&&innerWidth/Math.max(innerHeight,cover.offsetHeight)>.5) TRIAL=TRIAL.short; /* the cut whose card border fits this screen */
-  var FILM=Object.assign({stop:null},TRIAL||W.entry[cut]);
+  var FILM=Object.assign({stop:null},TRIAL);
   if(TRIAL)dusk();
   /* is this line too slow for the full-size film (13 MB for 20 s)? Android says so itself; an iPhone does not, so go by how fast this page's own files came. From the phone's own store (nothing fetched): full size. */
   function slowLine(){

@@ -12,15 +12,7 @@ window.WED = {
   /* which backend to use, decided by the address the site is opened on */
   env: /github\.io$/.test(location.hostname) || /^(localhost|127\.)/.test(location.hostname) ? 'staging' : 'live',
 
-  /* 2026-12-17: the ONE entry film (plays once after the tap, holds on its last frame = the hero). To swap in a new clip: replace the file (keep the name, or change src),
-     replace its poster (first frame), and set w/h = video size, x/y = the centre between the door handles in video pixels (where the ribbon sits), door = half the doors' width.
-     stop = seconds to hold at (null = the film's last frame). Placeholders for now: Sridhar's earlier 1080p doors clips, native size, no crop. */
-  entry: {
-    tall: { src: 'assets/intro/entry-globe.mp4', poster: 'assets/intro/entry-globe.jpg', w: 1080, h: 1850, x: 540, y: 925, door: 200, stop: null } /* 2026-12-21: Sridhar's snow-globe curtain film (1080x1920, Veo mark cropped off the bottom, audio stripped) */,
-    wide: { src: 'assets/intro/entry-globe.mp4', poster: 'assets/intro/entry-globe.jpg', w: 1080, h: 1850, x: 540, y: 925, door: 200, stop: null, mode: 'contain' } /* laptops: the same portrait film, whole frame, centred on its own berry background */
-  },
-
-  /* 2026-12-23, evening: LIVE ON PHONES (Sridhar). index.html's head decides who gets it (and how to go back to W.entry); js/invite.js picks 3d (full size) or 3d-light (slow lines).
+  /* 2026-12-23, evening: LIVE ON PHONES (Sridhar). every screen gets it; js/invite.js picks 3d (full size) or 3d-light (slow lines).
      A better film takes over by changing the names below. ?intro=3d and ?intro=3d-light still force one and show the grey timing note. Now version 17 (git history has the older ones; same first frame as version 8, whose posters it keeps) in a tall 9:19.5 cut, so the card's border is not cropped on tall iPhones.
      short = the 9:16 cut of the same film, used when the visible screen is wider than 1:2 (iPhone Safari with its bars showing), so the card's top and bottom border show too.
      wide = the same film made for laptops (its own camera, 16:9), used whenever the window is wider than it is tall.
@@ -36,7 +28,7 @@ window.WED = {
     /* very slow lines: 540 wide. The page picks the size by itself (loadFilm() in js/invite.js) */
     '3d-mini': { src: 'assets/intro/trial-3d-v17-540.mp4', w: 540, h: 1170, mb: 2.3, wide: { src: 'assets/intro/trial-3d-v17-wide-540.mp4', w: 960, h: 540, mb: 2.2 }, short: { src: 'assets/intro/trial-3d-v17-916-540.mp4', w: 540, h: 960, mb: 2.2 } }
     /* 2026-12-24: film version 17 is live above (Sridhar: Charminar starts at the same size and ends 5% smaller; its base is warm stone, not white), on laptops too.
-       Version 16 of the phone film is still in assets/intro (trial-3d-v16-*): the way back is the name in the six phone lines above. Older films: git history, and their masters are kept with the film's source. */
+       Older films: git history, and their masters are kept with the film's source. */
   },
 
   /* 2026-12-22: the wedding registry. Paste the registry link (Hazlnut) between the quotes and the "View our registry" button appears. Empty = the card says it is coming soon, with no button. */
