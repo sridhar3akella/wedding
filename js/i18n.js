@@ -64,6 +64,7 @@ window.T = {
   evening:   { en: 'Evening', te: 'సాయంత్రం', hi: 'शाम' },
   night:     { en: 'Night', te: 'రాత్రి', hi: 'रात' },
   timeTba:   { en: 'time to follow', te: 'సమయం త్వరలో తెలియజేస్తాం', hi: 'समय जल्द बताएँगे' },
+  skip:      { en: 'Skip to the names', te: 'పేర్లకు వెళ్ళండి', hi: 'सीधे नामों पर जाएँ' }, /* read out only: the lotus arrow on the film */
   directions:{ en: 'Directions', te: 'దారి చూడండి', hi: 'रास्ता देखें' },
   calendar:  { en: 'Add to calendar', te: 'క్యాలెండర్‌లో చేర్చండి', hi: 'कैलेंडर में जोड़ें' },
   calAll:    { en: 'Save every date to your calendar', te: 'అన్ని వేడుకలూ క్యాలెండర్‌లో చేర్చండి', hi: 'सभी कार्यक्रम कैलेंडर में जोड़ें' },

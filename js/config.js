@@ -31,6 +31,13 @@ window.WED = {
        Older films: git history, and their masters are kept with the film's source. */
   },
 
+  /* 2026-12-25 (Sridhar): the lotus arrow on the film. A tap plays these doves over whatever the film is showing (fly() in js/invite.js). They are the film's own doves and silk, with no names on them, so every film shares them.
+     Each picture is two halves, colours and how solid they are: side by side, or one above the other (wide). light = for the smaller films. Made by skip.py in the film's source. */
+  doves: {
+    tall: { src: 'assets/intro/trial-3d-doves-v17-tall-810.mp4', light: 'assets/intro/trial-3d-doves-v17-tall-540.mp4' },
+    wide: { src: 'assets/intro/trial-3d-doves-v17-wide-900.mp4', light: 'assets/intro/trial-3d-doves-v17-wide-540.mp4', wide: true }
+  },
+
   /* 2026-12-25 (Sridhar: her name first everywhere on her parents' side): guests of Manasa's parents (?from=manasa) get the same film with "Manasa & Sridhar" on the wax seal.
      Each pair = a piece of a file name above and what replaces it. A new film needs its Manasa-first cut too (only the seal's face is rendered again; see the film's source notes). */
   herFilm: [['-v17-', '-v17m-'], ['trial-3d-v8', 'trial-3d-v8m'], ['trial-3d-wide.jpg', 'trial-3d-widem.jpg']],

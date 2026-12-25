@@ -110,6 +110,7 @@
     var P = L()[0], two = L().length > 1;
     document.documentElement.lang = P;
     $$('[data-t]').forEach(function (el) { el.innerHTML = tx(el.dataset.t); });
+    $('.skip').setAttribute('aria-label', T.skip[P]);
     keepLinks();
     /* the blessing is the same words in every language: shown once, with its transliteration */
     $('[data-blessing]').innerHTML = '<span class="tx">' + span(P, T.blessing[P], 0) + '</span>';
@@ -634,10 +635,14 @@
     });
   }
   /* once the names are up and all is quiet, keep the film on the phone for the next visit; older films go */
-  var got=null;
+  var got=null, gotDoves=null, dovesSrc='';
   function keepFilm(){
-    if(!got||!window.caches)return; var u=got[0], b=got[1]; got=null;
-    setTimeout(function(){ caches.open('film').then(function(k){ return k.keys().then(function(old){ return Promise.all(old.map(function(q){ return k.delete(q); })); }).then(function(){ return k.put(u,new Response(b,{headers:{'content-type':'video/mp4'}})); }); }).catch(function(){}); },4000);
+    var put=[got,gotDoves].filter(Boolean), film=got; got=gotDoves=null; if(!put.length||!window.caches)return;
+    function stays(q){ return dovesSrc?q.url.slice(-dovesSrc.length)===dovesSrc:/-doves-/.test(q.url); } /* the skip's doves lie in the same store */
+    setTimeout(function(){ caches.open('film').then(function(k){
+      return (film?k.keys():Promise.resolve([])).then(function(old){ return Promise.all(old.map(function(q){ return stays(q)?0:k.delete(q); })); })
+        .then(function(){ return Promise.all(put.map(function(f){ return k.put(f[0],new Response(f[1],{headers:{'content-type':'video/mp4'}})); })); });
+    }).catch(function(){}); },4000);
   }
   /* evening on the test film (Sridhar, 2026-12-23: "Dusk falls"): the opening stays ivory and the page below it is a sky that darkens (css/trial.css). Here: which side of dusk the guest is on, for what stays put while the page moves (language button, Safari's bars) */
   function dusk(){
@@ -857,12 +862,88 @@
       else if(left>.1&&gate.paused&&Date.now()-seenAt>1000&&!watchGate.asked){ watchGate.asked=setTimeout(function(){ watchGate.asked=0; },1000); var q=gate.play(); if(q&&q.catch)q.catch(function(){}); }
     }
     if(!tall&&!TRIAL){ var r=left<.5?Math.max(.45,left/.5):1; if(Math.abs(gate.playbackRate-r)>.04)gate.playbackRate=r; } /* the 3D film: never touch the rate */
+    if(TRIAL)showSkip(t);
     if(left<(TRIAL?PULL:.9)&&!wordsIn){wordsIn=true;intro();}
     if(left<=.02||gate.ended){gate.pause();settle();return;}
     requestAnimationFrame(watchGate);
   }
+  /* THE SKIP (2026-12-25, Sridhar: guests who have seen the film "can skip to when the birds start coming in... play the birds wherever I am once skipped"). A lotus arrow lies low on the film. A tap sends the doves and their silk
+     across whatever the film is showing, which carries on beneath them, and the names come in on the silk as they always do. Nothing is jumped over and nothing is fetched at the tap:
+     W.doves (js/config.js) is a small video of the doves alone, fetched after the film. A video every phone can play has no transparency, so each of its pictures is two halves, the colours and how solid they are, and a canvas puts them together.
+     The arrow only shows once the doves are ready, so a tap can always be answered. */
+  var skip=$('.skip'), SKIP=[2.1,13.2], NAMES_AT=1.62; /* the film's seconds during which the arrow is there (from 15.9 the film's own doves fly); seconds into the doves when the names start */
+  var flock=null, flying=false, skipOn=false;
+  /* the canvas and its drawing program, made while the closed card is up: this is the slow part, and it must never fall on a running film */
+  function readyDoves(){
+    var d=W.doves&&W.doves[FILM.w>FILM.h?'wide':'tall']; if(flock||!TRIAL||!skip||!d||finishing||wordsIn)return;
+    var c=document.createElement('canvas'), v=document.createElement('video'), gl=null, drawn=-1;
+    try{ gl=c.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false}); }catch(e){}
+    if(!gl)return;
+    c.className='doves'; c.setAttribute('aria-hidden','true'); v.className='doves__src'; v.muted=true; v.defaultMuted=true; v.playsInline=true; v.setAttribute('playsinline',''); v.setAttribute('muted',''); v.setAttribute('aria-hidden','true'); v.preload='auto';
+    flock={v:v,c:c,ready:false,draw:draw,asked:false,d:d};
+    function shader(t,src){ var x=gl.createShader(t); gl.shaderSource(x,src); gl.compileShader(x); return x; }
+    var pr=gl.createProgram();
+    gl.attachShader(pr,shader(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x,1.-p.y);gl_Position=vec4(p*2.-1.,0.,1.);}'));
+    /* half: which way the two halves lie. The edges are held off the seam between them */
+    gl.attachShader(pr,shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 u;uniform sampler2D t;uniform vec2 h;void main(){vec2 q=clamp(u,.002,.998)*(1.-h);float a=clamp((texture2D(t,q+h).r-.012)/.976,0.,1.);gl_FragColor=vec4(min(texture2D(t,q).rgb,vec3(a)),a);}'));
+    gl.linkProgram(pr); gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
+    var at=gl.getAttribLocation(pr,'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);
+    gl.uniform2f(gl.getUniformLocation(pr,'h'),d.wide?0:.5,d.wide?.5:0);
+    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture()); [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(function(o){ gl.texParameteri(gl.TEXTURE_2D,o[0],o[1]); });
+    function draw(){
+      if(v.readyState<2||v.currentTime===drawn)return; drawn=v.currentTime;
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,v); gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    }
+    /* everything the tap needs is done beforehand: the canvas is in the page and has drawn once (an empty picture) */
+    v.addEventListener('loadedmetadata',function(){ c.width=v.videoWidth/(d.wide?1:2); c.height=v.videoHeight/(d.wide?2:1); gl.viewport(0,0,c.width,c.height); try{ v.currentTime=.001; }catch(e){} flock.ready=!gl.isContextLost()&&!!gl.getProgramParameter(pr,gl.LINK_STATUS); });
+    ['loadeddata','seeked'].forEach(function(e){ v.addEventListener(e,function(){ if(!flying)try{ draw(); }catch(x){ flock.ready=false; } }); });
+    v.addEventListener('error',function(){ flock.ready=false; }); c.addEventListener('webglcontextlost',function(){ flock.ready=false; });
+    gl.getProgramParameter(pr,gl.LINK_STATUS); /* asking makes it finish now */
+    veil.insertAdjacentElement('afterend',c); c.insertAdjacentElement('afterend',v);
+  }
+  function loadDoves(){
+    readyDoves(); /* already done, unless Enter was tapped within a blink */
+    if(!flock||flock.asked||finishing||wordsIn)return; flock.asked=true;
+    var d=flock.d, v=flock.v, u=dovesSrc=Math.min(gate.videoWidth,gate.videoHeight)>=1000?d.src:d.light;
+    (window.caches?caches.open('film').then(function(k){ return k.match(u); }).then(function(r){ return r&&r.blob(); }).catch(function(){}):Promise.resolve()).then(function(b){
+      return b&&b.size>1e5?b:fetch(u).then(function(r){ if(!r.ok)throw 0; return r.blob(); }).then(function(b){ gotDoves=[u,b]; return b; });
+    }).then(function(b){
+      if(finishing||wordsIn)return;
+      v.src=URL.createObjectURL(b); v.load();
+    }).catch(function(){}); /* no doves: no arrow, and the film plays as ever */
+  }
+  function showSkip(t){
+    var on=!!(flock&&flock.ready&&!flying&&!wordsIn&&t>SKIP[0]&&t<SKIP[1]); if(on===skipOn)return;
+    skipOn=on; skip.classList.toggle('is-on',on); skip.tabIndex=on?0:-1; skip.setAttribute('aria-hidden',on?'false':'true');
+  }
+  function fly(){
+    if(!skipOn||flying||finishing||wordsIn)return;
+    flying=true; showSkip(0); skip.classList.add('is-gone');
+    var v=flock.v, c=flock.c, was=-1, since=Date.now(), over=false;
+    c.style.transform=gate.style.transform; c.style.objectPosition=gate.style.objectPosition; c.classList.add('is-on');
+    function gone(){ if(over)return; over=true; v.pause(); c.remove(); v.remove(); URL.revokeObjectURL(v.src); }
+    function broke(){ if(over)return; gone(); if(!wordsIn&&!finishing)try{ gate.currentTime=Math.max(gate.currentTime,filmEnd()-3.4); }catch(e){} } /* the doves would not fly: go to the film's own */
+    var p=v.play(); if(p&&p.catch)p.catch(function(){ if(!document.hidden)broke(); });
+    (function loop(){
+      if(over)return;
+      var t=v.currentTime, now=Date.now();
+      if(document.hidden||t!==was){ was=t; since=now; } else if(!v.ended&&now-since>1500){ broke(); return; }
+      if(v.paused&&!v.ended&&!document.hidden&&now-since>300)v.play().catch(function(){}); /* back from another app */
+      try{ flock.draw(); }catch(e){ broke(); return; }
+      if(!flock.ready){ broke(); return; }
+      if(t>=NAMES_AT&&!wordsIn&&!finishing){ wordsIn=true; intro(); }
+      if(v.ended){ if(c.animate)c.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'}); setTimeout(gone,320); return; }
+      requestAnimationFrame(loop);
+    })();
+  }
+  if(skip)skip.addEventListener('click',fly);
+  if(gate){ /* fetched and made ready while the closed card is being read; if Enter came first, once the film is well under way */
+    ['loadedmetadata','loadeddata'].forEach(function(e){ gate.addEventListener(e,function(){ setTimeout(function(){ if(filmIn&&!opened)loadDoves(); },250); }); });
+    gate.addEventListener('playing',function(){ if(filmStarted&&filmIn)setTimeout(loadDoves,900); });
+  }
   function settle(){
-    if(finishing)return;finishing=true;clearTimeout(openingTimer);openTl=null;
+    if(finishing)return;finishing=true;showSkip(0);clearTimeout(openingTimer);openTl=null;
     if(!wordsIn){wordsIn=true;intro();}
     document.body.classList.remove('is-closed');document.body.classList.add('is-open');
     bars('');
@@ -870,7 +951,7 @@
     setTimeout(wirePage,TRIAL?1200:350); /* the test film's words are still gliding for a second */
   }
   function fallback(){
-    if(finishing)return;finishing=true;clearTimeout(openingTimer);clearTimeout(loadTimer);dropFilm();cover.classList.remove('is-loading');
+    if(finishing)return;finishing=true;showSkip(0);clearTimeout(openingTimer);clearTimeout(loadTimer);dropFilm();cover.classList.remove('is-loading');
     if(openTl)openTl.kill();gate.pause();pin.classList.remove('has-film'); /* the hero then shows the film's last frame as a still (css .hero__still) */
     var tl=openTl=G.timeline();
     tl.to(land,{opacity:0,duration:.65},0)
@@ -888,7 +969,7 @@
     gate.addEventListener('loadeddata',function(){cover.classList.add('has-gate');},{once:true});
     if(!TRIAL)gate.load();
     else { /* the picture of the closed card first, then the film */
-      var card=new Image(), begun=false, begin=function(){ if(begun)return; begun=true; loadFilm(function(u){ if(finishing)return; gate.src=u; gate.load(); filmIn=true; if(onFilm)onFilm(); else if(!opened)wake1();  }); };
+      var card=new Image(), begun=false, begin=function(){ if(begun)return; begun=true; setTimeout(function(){ if(!filmStarted)readyDoves(); },350); loadFilm(function(u){ if(finishing)return; gate.src=u; gate.load(); filmIn=true; if(onFilm)onFilm(); else if(!opened)wake1();  }); };
       card.onload=card.onerror=begin; card.src=FILM.poster; setTimeout(begin,800);
     }
     bars(TRIAL?'#e9dcd6':'#280019');
