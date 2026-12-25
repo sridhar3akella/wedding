@@ -63,7 +63,7 @@
   function nameVars() { return { en: { name: nameIn('en') }, te: { name: nameIn('te') }, hi: { name: nameIn('hi') } }; }
   function chars(s) { return s.split('').map(function (c) { return '<span class="ch">' + esc(c) + '</span>'; }).join(''); }
 
-  /* 2026-12-22: the last section: Registry and Photos, one card at a time. The slider follows the finger (swipe the card) or a tap on either name. */
+  /* 2026-12-22: the last section: Registry, Photos and (2026-12-25) Us, one card at a time. The slider follows the finger (swipe the card) or a tap on either name. */
   var keepAt = 0;
   function keepLinks() {
     var w = window.WED || {}, reg = $('[data-registry-link]'), pic = $('[data-photos-link]');
@@ -73,20 +73,39 @@
   }
   (function keepsake() {
     var w = window.WED || {}, box = $('[data-keep]'), sw = $('[data-keep-switch]'), sec = $('#photos');
-    if (!w.photos) { sw.hidden = true; $('[data-keep-panel="photos"]').hidden = true; return; }
-    if (w.keepFirst === 'photos') { sw.insertBefore($('[data-keep-tab="photos"]'), $('[data-keep-tab="registry"]')); box.insertBefore($('[data-keep-panel="photos"]'), $('[data-keep-panel="registry"]')); }
-    var tabs = $$('[data-keep-tab]'), panels = $$('[data-keep-panel]');
+    if (!w.photos) { $('[data-keep-tab="photos"]').remove(); $('[data-keep-panel="photos"]').remove(); }
+    var lead = $('[data-keep-tab="' + w.keepFirst + '"]');
+    if (lead) { sw.insertBefore(lead, $('[data-keep-tab]')); box.insertBefore($('[data-keep-panel="' + w.keepFirst + '"]'), box.firstElementChild); }
+    var tabs = $$('[data-keep-tab]'), panels = $$('[data-keep-panel]'), last = tabs.length - 1;
+    sw.style.setProperty('--n', tabs.length);
+    function clamp(k) { return Math.min(last, Math.max(0, k)); }
     /* 2026-12-23 (Sridhar: it opened on Photos on his phone): the cards are moved by this script, not by a scrolling box, so no browser can restore or re-snap them to the second card.
        spring = a tap or arrow key; a finger drag stays glued to the finger. */
     function show(k, spring) { sw.classList.toggle('is-spring', !!spring); box.classList.toggle('is-spring', !!spring); box.style.setProperty('--k', k); sw.style.setProperty('--k', k); }
+    /* the tab's drawing drops onto its card: one copy of the bookmark, moved by transform only, then the real one takes its place */
+    var flying = null;
+    function land() { if (!flying) return; flying.copy.remove(); flying.mark.classList.remove('is-away'); flying = null; }
+    function fly(i) {
+      var ico = tabs[i].querySelector('svg'), mark = panels[i].querySelector('.photos__ico');
+      land();
+      if (reduce || !ico || !mark || !mark.animate) return;
+      var a = ico.getBoundingClientRect(), m = mark.getBoundingClientRect(), p = panels[i].getBoundingClientRect();
+      if (!a.width || !a.height) return;
+      var left = box.getBoundingClientRect().left + (m.left - p.left), copy = mark.cloneNode(true); /* where the card will come to rest */
+      copy.classList.add('is-flying'); copy.style.left = left + 'px'; copy.style.top = m.top + 'px';
+      document.body.appendChild(copy); mark.classList.add('is-away'); flying = { copy: copy, mark: mark };
+      var k = a.width / m.width, go = copy.animate([{ transform: 'translate(' + (a.left - left) + 'px,' + (a.top - m.top) + 'px) scale(' + k + ')' }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.3, .7, .2, 1)', fill: 'both' });
+      go.onfinish = function () { if (flying && flying.copy === copy) land(); };
+    }
     function pick(i, spring) {
+      if (spring && i !== keepAt) fly(i); else if (i !== keepAt) land();
       keepAt = i; show(i, spring);
       tabs.forEach(function (t, k) { t.setAttribute('aria-selected', k === i ? 'true' : 'false'); t.tabIndex = k === i ? 0 : -1; });
       panels.forEach(function (p, k) { p.classList.toggle('is-on', k === i); p.inert = k !== i; });
     }
     tabs.forEach(function (b) {
       b.addEventListener('click', function () { pick($$('[data-keep-tab]').indexOf(b), true); });
-      b.addEventListener('keydown', function (e) { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); var i = keepAt ? 0 : 1; pick(i, true); $$('[data-keep-tab]')[i].focus(); });
+      b.addEventListener('keydown', function (e) { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); var i = (keepAt + (e.key === 'ArrowRight' ? 1 : last)) % tabs.length; pick(i, true); $$('[data-keep-tab]')[i].focus(); });
     });
     var x0 = null, y0 = 0, dx = 0, drag = false, dragged = false;
     box.addEventListener('pointerdown', function (e) { if (e.button) return; x0 = e.clientX; y0 = e.clientY; dx = 0; drag = dragged = false; });
@@ -94,9 +113,9 @@
       if (x0 === null) return;
       dx = e.clientX - x0;
       if (!drag) { if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - y0) * 1.5) return; drag = dragged = true; box.setPointerCapture(e.pointerId); }
-      show(Math.min(1, Math.max(0, keepAt - dx / box.clientWidth)));
+      show(clamp(keepAt - dx / box.clientWidth));
     });
-    function end(e) { if (x0 === null) return; x0 = null; if (!drag) return; drag = false; var go = e.type === 'pointerup' && Math.abs(dx) > 48; pick(go ? (dx < 0 ? 1 : 0) : keepAt, true); }
+    function end(e) { if (x0 === null) return; x0 = null; if (!drag) return; drag = false; var go = e.type === 'pointerup' && Math.abs(dx) > 48; pick(clamp(keepAt + (go ? (dx < 0 ? 1 : -1) : 0)), true); }
     box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
     box.addEventListener('dragstart', function (e) { e.preventDefault(); });
     box.addEventListener('click', function (e) { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true); /* a swipe that starts on a button must not open it */
@@ -104,6 +123,41 @@
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (!es[es.length - 1].isIntersecting) pick(0); }).observe(sec);
     addEventListener('pageshow', function (e) { if (e.persisted) pick(0); });
     pick(0);
+  })();
+
+  /* 2026-12-25: the Us card. With one picture it is just the picture; from two on it swipes (a tap goes on too) and the card's own swipe is kept from the tabs behind it. */
+  (function ours() {
+    var box = $('.ours'), win = $('.ours__win'), slides = $$('.ours__s'), dotBox = $('.ours__dots'), at = 0;
+    if (slides.length < 2) return;
+    box.classList.add('is-many');
+    function slideTo(k, spring) { box.classList.toggle('is-spring', !!spring); box.style.setProperty('--s', k); }
+    function pickPic(i) { at = i; slideTo(i, true); dots.forEach(function (d, k) { d.setAttribute('aria-current', k === i ? 'true' : 'false'); }); }
+    var dots = slides.map(function (s, i) {
+      var d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', 'Picture ' + (i + 1) + ' of ' + slides.length);
+      d.addEventListener('click', function () { pickPic(i); }); dotBox.appendChild(d); return d;
+    });
+    var x0 = null, y0 = 0, dx = 0, drag = false, moved = false;
+    box.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    win.addEventListener('pointerdown', function (e) { if (e.button) return; x0 = e.clientX; y0 = e.clientY; dx = 0; drag = moved = false; });
+    win.addEventListener('pointermove', function (e) {
+      if (x0 === null) return;
+      dx = e.clientX - x0;
+      if (!drag) {
+        if (Math.abs(e.clientY - y0) > 10) moved = true;
+        if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - y0) * 1.5) return;
+        drag = moved = true; win.setPointerCapture(e.pointerId);
+      }
+      slideTo(Math.min(slides.length - 1, Math.max(0, at - dx / win.clientWidth)));
+    });
+    function lift(e) {
+      if (x0 === null) return; x0 = null; if (!drag) return; drag = false;
+      var step = e.type === 'pointerup' && Math.abs(dx) > 40 ? (dx < 0 ? 1 : -1) : 0;
+      pickPic(Math.min(slides.length - 1, Math.max(0, at + step)));
+    }
+    win.addEventListener('pointerup', lift); win.addEventListener('pointercancel', lift);
+    win.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    win.addEventListener('click', function () { if (!moved) pickPic((at + 1) % slides.length); });
+    pickPic(0);
   })();
 
   function render() {
@@ -301,52 +355,16 @@
 
   /* ================================================================ the painting ↔ the real us */
   var together = $('.together'), vid = $('.together__vid'), flip = $('.flip'), vidVisible = true;
-  var us = $('.us'), win = $('.us__win'), slides = $$('.us__s'), dotBox = $('.us__dots'), at = 0;
-  /* the clip plays only while it is the thing on show */
-  function playUs() {
-    if (together.classList.contains('is-real') && vidVisible && slides[at] === vid) vid.play().catch(function () {});
-    else vid.pause();
-  }
-  function slideTo(k, spring) { us.classList.toggle('is-spring', !!spring); us.style.setProperty('--k', k); }
-  function pickUs(i, spring) {
-    at = i; slideTo(i, spring); playUs();
-    dots.forEach(function (d, k) { d.setAttribute('aria-current', k === i ? 'true' : 'false'); });
-  }
-  var dots = slides.map(function (s, i) {
-    var d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', 'Picture ' + (i + 1) + ' of ' + slides.length);
-    d.addEventListener('click', function () { pickUs(i, true); }); dotBox.appendChild(d); return d;
-  });
-  /* a swipe follows the finger; a plain tap (or click) goes to the next picture */
-  var x0 = null, y0 = 0, dx = 0, drag = false, moved = false;
-  win.addEventListener('pointerdown', function (e) { if (e.button) return; x0 = e.clientX; y0 = e.clientY; dx = 0; drag = moved = false; });
-  win.addEventListener('pointermove', function (e) {
-    if (x0 === null) return;
-    dx = e.clientX - x0;
-    if (!drag) {
-      if (Math.abs(e.clientY - y0) > 10) moved = true;
-      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - y0) * 1.5) return;
-      drag = moved = true; win.setPointerCapture(e.pointerId);
-    }
-    slideTo(Math.min(slides.length - 1, Math.max(0, at - dx / win.clientWidth)));
-  });
-  function lift(e) {
-    if (x0 === null) return; x0 = null; if (!drag) return; drag = false;
-    var step = e.type === 'pointerup' && Math.abs(dx) > 40 ? (dx < 0 ? 1 : -1) : 0;
-    pickUs(Math.min(slides.length - 1, Math.max(0, at + step)), true);
-  }
-  win.addEventListener('pointerup', lift); win.addEventListener('pointercancel', lift);
-  win.addEventListener('dragstart', function (e) { e.preventDefault(); });
-  win.addEventListener('click', function () { if (!moved) pickUs((at + 1) % slides.length, true); });
   flip.addEventListener('click', function () {
     var on = flip.getAttribute('aria-checked') !== 'true';
-    flip.setAttribute('aria-checked', on); together.classList.toggle('is-real', on); us.inert = !on;
-    if (on) { vid.preload = 'auto'; pickUs(0); }
-    else setTimeout(function () { if (!together.classList.contains('is-real')) pickUs(0); else playUs(); }, 900);
+    flip.setAttribute('aria-checked', on); together.classList.toggle('is-real', on);
+    if (on) { vid.preload = 'auto'; if (vidVisible) vid.play().catch(function () {}); }
+    else setTimeout(function () { if (!together.classList.contains('is-real')) vid.pause(); }, 900);
   });
-  pickUs(0);
   new IntersectionObserver(function (es) { /* pause the clip when it scrolls away */
     vidVisible = es[0].isIntersecting;
-    playUs();
+    if (!together.classList.contains('is-real')) return;
+    if (vidVisible) vid.play().catch(function () {}); else vid.pause();
   }).observe(together);
 
   /* ================================================================ rsvp */

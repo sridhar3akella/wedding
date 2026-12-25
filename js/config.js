@@ -46,8 +46,8 @@ window.WED = {
   /* 2026-12-23: use the guest /wishlist/ link, never the /hostpage/ one (that one sends visitors to a login page) */
   registry: 'https://hazlnut.in/wishlist/Manasa-sridhar-21022027',
 
-  /* which card the last section opens on: 'registry' for now (nobody has photos yet), 'photos' once the celebrations start. It also moves that card to the left of the slider. */
-  keepFirst: 'registry',
+  /* which card the last section opens on, and so sits first: 'ours' (the Us photographs, Sridhar 2026-12-25), 'registry' or 'photos' (guests' uploads, once the celebrations start). */
+  keepFirst: 'ours',
 
   /* guests add event photos here: swap this one URL (e.g. for a Google Photos shared album later). Empty = the Photos card and the slider are hidden. */
   photos: 'https://drive.google.com/drive/folders/11xM8xSYfJVHdqwp6IFBXcC0Fvbf2yInp',

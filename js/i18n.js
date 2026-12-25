@@ -94,6 +94,7 @@ window.T = {
   failed:    { en: 'That didn’t go through. Please try again.', te: 'పంపడం కుదరలేదు. మళ్లీ ప్రయత్నించండి.', hi: 'भेज नहीं पाए। कृपया दोबारा कोशिश करें।' },
   tabRegistry: { en: 'Registry', te: 'కానుకలు', hi: 'उपहार' },
   tabPhotos:   { en: 'Photos', te: 'ఫోటోలు', hi: 'तस्वीरें' },
+  tabOurs:     { en: 'Us', te: 'మేము', hi: 'हम' },
   registryH:   { en: 'Thinking of a gift?', te: 'కానుక ఇవ్వాలనుకుంటున్నారా?', hi: 'तोहफ़ा देना चाहते हैं?' },
   registrySub: { en: 'Your blessings come first. The list is only to help, so please don’t feel bound by it.', te: 'మీ ఆశీస్సులే మాకు ముఖ్యం. ఈ జాబితా మీ సౌలభ్యం కోసమే, తప్పనిసరి కాదు.', hi: 'आपका आशीर्वाद सबसे पहले। यह सूची बस आपकी सुविधा के लिए है, ज़रूरी नहीं।' },
   registryBtn: { en: 'View our registry', te: 'మా గిఫ్ట్ లిస్ట్ చూడండి', hi: 'हमारी गिफ़्ट लिस्ट देखें' },
