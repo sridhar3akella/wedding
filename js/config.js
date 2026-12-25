@@ -1,5 +1,9 @@
 /* Wedding site configuration: one place to change dates, times, venues and the backend URL. */
 window.WED = {
+  /* The invite's public address: every guest link in the creator, the WhatsApp message and the PDF use it. Change it here when the site gets its own domain
+     (the link-preview picture tags at the top of index.html, and SITE_URL in tools/make-previews.js, carry the address too). */
+  site: 'https://sridhar3akella.github.io/wedding/',
+
   /* Google Apps Script web-app URLs. Empty = demo mode (sample guests, RSVPs kept in this browser). */
   api: {
     staging: 'https://script.google.com/macros/s/AKfycbyD4RJJcVluIMaem2GwuccTS45BQ8ibYNTDNWpqBhPScPsy0C2GeBSPYz0fUZnIt_HA/exec',

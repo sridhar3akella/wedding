@@ -18,11 +18,12 @@
      gets their link: its own preview picture, their child and names first. */
   var HOSTS = { 'Manasa parents': 'manasa', 'Sridhar parents': 'sridhar' };
   function hostOf(g) { return (g && HOSTS[g.createdBy]) || HOSTS[who] || ''; }
-  function linkFor(g) { var h = hostOf(g); return BASE + (h ? h + '/' : '') + '?g=' + g.id; }
+  var SITE = /^(localhost|127\.|$)/.test(location.hostname) ? BASE : W.site || BASE; /* what guests are sent: W.site; while testing, this copy */
+  function linkFor(g) { var h = hostOf(g); return SITE + (h ? h + '/' : '') + (g.general ? '' : '?g=' + g.id); }
   /* guests who have a link-preview card (made by tools/make-previews.js, listed in s/index.json) get the preview link in their message: WhatsApp then shows their own picture */
   var previews = [];
   try { fetch(BASE + 's/index.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : []; }).then(function (a) { if (Array.isArray(a)) previews = a; }).catch(function () {}); } catch (e) {}
-  function shareLinkFor(g) { return !hostOf(g) && previews.indexOf(g.id) > -1 ? BASE + 's/' + g.id + '.html' : linkFor(g); }
+  function shareLinkFor(g) { return !hostOf(g) && previews.indexOf(g.id) > -1 ? SITE + 's/' + g.id + '.html' : linkFor(g); }
   function norm(g) {
     var o = {}; for (var k in g) o[k] = g[k];
     o.events = Array.isArray(g.events) ? g.events : String(g.events || '').split(',').filter(Boolean);
@@ -163,6 +164,9 @@
   $('[data-copy]').addEventListener('click', function () { copy($('[data-r-link]').value); });
   $('[data-share]').addEventListener('click', function () { shareImage(current, $('[data-r-msg]').value).then(function () { setSent(current, true); }); });
   $('[data-dl-img]').addEventListener('click', function () { cardBlob(current).then(function (b) { download(b, fileName(current, 'jpg')); }); });
+  $('[data-dl-pdf]').addEventListener('click', function () { var b = this; b.disabled = true; sharePdf(current, fileName(current, 'pdf'), $('[data-r-msg]').value).then(function () { b.disabled = false; }); });
+  /* the same PDF with no name on it, for every event, linking to the main invite */
+  $('[data-pdf-general]').addEventListener('click', function () { var b = this, lang = one.lang.value; b.disabled = true; sharePdf({ general: true, name: '', lang: current && !$('[data-result]').hidden ? current.lang : lang, events: [] }, 'invite-manasa-sridhar.pdf').then(function () { b.disabled = false; }); });
   $('[data-dl-sticker]').addEventListener('click', function () { stickerBlob(current).then(function (b) { download(b, fileName(current, b.type === 'image/webp' ? 'webp' : 'png').replace('invite-', 'sticker-')); }); });
   $('[data-dl-video]').addEventListener('click', function () { makeVideo(current, $('[data-preview]')); });
   $('[data-r-sent]').addEventListener('change', function () { setSent(current, this.checked); });
@@ -185,27 +189,15 @@
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
 
-  /* the WhatsApp message, in the guest's languages */
-  function message(g) {
-    var link = shareLinkFor(g), nat = g.native || g.name, fam = g.family === true || g.family === 'yes', en = g.name + (fam ? ' & family' : '');
-    var te = 'నమస్తే ' + nat + ' గారు 🙏\nమా పెళ్లికి మిమ్మల్ని ' + (fam ? 'కుటుంబంతో సహా ' : '') + 'పిలుస్తున్నాం, తప్పకుండా రండి! మీ శుభలేఖ ఇక్కడ:\n' + link;
-    var hi = 'नमस्ते ' + nat + ' जी 🙏\nहमारी शादी में आप' + (fam ? ' परिवार के साथ' : '') + ' ज़रूर आइए! आपका न्योता यहाँ है:\n' + link;
-    var enLong = 'Dear ' + en + ',\nWith the blessings of our elders, we would love for you to join us at our wedding in Hyderabad, 20–21 February 2027. Your invitation is here:\n' + link;
-    var enShort = 'Dear ' + en + ', we would be so happy to have you with us. Your invitation is at the link above.';
-    var sign = '\n\nWith love,\nSridhar & Manasa', signTe = '\n\nప్రేమతో,\nమానస & శ్రీధర్';
-    var h = hostOf(g);
-    if (h) { /* the parents' own words and names */
-      var her = h === 'manasa';
-      te = 'నమస్తే ' + nat + ' గారు 🙏\nమా ' + (her ? 'అమ్మాయి మానస' : 'అబ్బాయి శ్రీధర్') + ' పెళ్లికి మిమ్మల్ని ' + (fam ? 'సకుటుంబంగా ' : '') + 'ఆహ్వానిస్తున్నాం. తప్పకుండా రండి! శుభలేఖ ఇక్కడ:\n' + link;
-      hi = 'नमस्ते ' + nat + ' जी 🙏\nहमारे ' + (her ? 'यहाँ बिटिया मानसा' : 'बेटे श्रीधर') + ' की शादी में आप' + (fam ? ' परिवार के साथ' : '') + ' ज़रूर आइए! आपका न्योता यहाँ है:\n' + link;
-      enLong = 'Dear ' + en + ',\nWith the blessings of our elders, we would love for you to join us at the wedding of our ' + (her ? 'daughter Manasa with Sridhar' : 'son Sridhar with Manasa') + ' in Hyderabad, 20–21 February 2027. Your invitation is here:\n' + link;
-      sign = '\n\nWith warm regards,\n' + (her ? 'Kavali Manohar Rao & Kalyani Rao' : 'Ravi Shankar Akella & Udaya Lakshmi');
-      signTe = '\n\nఅభిమానంతో,\n' + (her ? 'కావలి మనోహర్ రావు & కళ్యాణి రావు' : 'ఆకెళ్ల రవిశంకర్ & ఉదయలక్ష్మి');
-    }
-    if (g.lang === 'te') return te + signTe;
-    if (g.lang === 'te-en') return te + '\n\n' + enShort + sign;
-    if (g.lang === 'hi-en') return hi + '\n\n' + enShort + sign;
-    return enLong + sign;
+  /* the WhatsApp message and the PDF invite: js/share.js (host = whose parents are inviting, if it is a parents' version) */
+  function hosted(g) { var o = { host: hostOf(g) }; for (var k in g) o[k] = g[k]; return o; }
+  function message(g) { return window.Share.message(hosted(g), shareLinkFor(g)); }
+  function sharePdf(g, name, text) {
+    return window.Share.pdf(hosted(g), linkFor(g)).then(function (blob) {
+      var file = new File([blob], name, { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], text: text || '' }).catch(function (e) { if (e && e.name !== 'AbortError') download(blob, name); });
+      download(blob, name);
+    }).catch(function () { toast('Couldn’t make the PDF. Please try again.'); });
   }
   function shareImage(g, text) {
     return cardBlob(g).then(function (blob) {
@@ -225,7 +217,7 @@
     if (!fontsReady) fontsReady = Promise.all([
       document.fonts.load('italic 400 60px Bodoni'), document.fonts.load('400 60px "Great Vibes"'), document.fonts.load('500 30px Jost'), document.fonts.load('italic 400 30px Fraunces'),
       document.fonts.load('60px "Telugu Display"', 'తెలుగు'), document.fonts.load('60px "Hindi Display"', 'हिन्दी'),
-      loadImg('together'), loadImg('groom'), loadImg('bride'), loadImg('kalash', 'svg'), loadImg('kalyanam'), loadImg('us-sticker')
+      loadImg('together'), loadImg('groom'), loadImg('bride'), loadImg('kalash', 'svg'), loadImg('kalyanam'), loadImg('us-sticker'), loadImg('temple')
     ]).catch(function () {});
     return fontsReady;
   }
@@ -250,14 +242,15 @@
     bloom(ctx, 540, 560, 520, 'rgba(242,221,211,.9)'); bloom(ctx, 760, 700, 360, 'rgba(226,196,134,.35)'); bloom(ctx, 300, 520, 320, 'rgba(110,46,96,.07)');
     ctx.save(); ctx.strokeStyle = 'rgba(176,133,58,.55)'; ctx.lineWidth = 2; ctx.strokeRect(34, 34, w - 68, h - 68);
     ctx.strokeStyle = 'rgba(176,133,58,.28)'; ctx.lineWidth = 1.5; ctx.strokeRect(46, 46, w - 92, h - 92); ctx.restore();
-    text(ctx, T.blessing[P], 122, P === 'en' ? 22 : 30, function (px) { return P === 'en' ? '500 ' + px + 'px Jost' : fontFor(P, px); }, C.goldD, a(.1), 0, P === 'en' ? 6 : 0);
+    var tm = IMG.temple; if (tm) { var tmh = 150 * tm.height / tm.width; ctx.drawImage(tm, 540 - 75, 60, 150, tmh); } /* the temple from the printed cards */
+    text(ctx, T.blessing[P], 210, P === 'en' ? 22 : 30, function (px) { return P === 'en' ? '500 ' + px + 'px Jost' : fontFor(P, px); }, C.goldD, a(.1), 0, P === 'en' ? 6 : 0);
     var fam = g.family === true || g.family === 'yes', FN = fam ? T.forFamily : T.forName;
-    text(ctx, FN[P].replace('{name}', nm(P)), 196, P === 'en' ? 50 : 46, function (px) { return fontFor(P, px, P === 'en' ? 'italic 400' : ''); }, C.plum, a(.3), 14 * (1 - a(.3)));
-    if (two) text(ctx, FN.en.replace('{name}', g.name).toUpperCase(), 244, 20, function (px) { return '500 ' + px + 'px Jost'; }, C.goldD, a(.5), 0, 5);
+    text(ctx, FN[P].replace('{name}', nm(P)), 274, P === 'en' ? 50 : 46, function (px) { return fontFor(P, px, P === 'en' ? 'italic 400' : ''); }, C.plum, a(.3), 14 * (1 - a(.3)));
+    if (two) text(ctx, FN.en.replace('{name}', g.name).toUpperCase(), 316, 20, function (px) { return '500 ' + px + 'px Jost'; }, C.goldD, a(.5), 0, 5);
     /* the kalyanam painting, framed, with the two of us as a little sticker on its corner */
     var art = IMG.kalyanam;
     if (art) {
-      var ah = 640, aw = ah * art.width / art.height, ax = 540 - aw / 2, ay = 290, s = .95 + .05 * a(.6, 1.6);
+      var ah = 580, aw = ah * art.width / art.height, ax = 540 - aw / 2, ay = 350, s = .95 + .05 * a(.6, 1.6);
       ctx.save(); ctx.globalAlpha = a(.6, 1.4); ctx.translate(540, ay + ah / 2); ctx.scale(s, s);
       ctx.shadowColor = 'rgba(92,52,40,.22)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12;
       ctx.fillStyle = '#fffaf3'; ctx.fillRect(-aw / 2 - 14, -ah / 2 - 14, aw + 28, ah + 28);
