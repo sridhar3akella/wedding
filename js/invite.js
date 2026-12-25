@@ -181,9 +181,7 @@
     catch (e) { return iso; }
   }
   function fmtTime(ev, l) {
-    if (!ev.time) return (ev.part ? T[ev.part][l] + ' · ' : '') + (T.timeTba[l] || T.timeTba.en); /* until the times are fixed: the part of the day */
-    var f = function (t) { return new Intl.DateTimeFormat(l + '-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date(ev.date + 'T' + t + ':00+05:30')); };
-    return f(ev.time) + (ev.end ? ' – ' + f(ev.end) : '');
+    return ev.time ? eventWhen(ev, l) : (ev.part ? eventWhen(ev, l) + ' · ' : '') + (T.timeTba[l] || T.timeTba.en).replace(/^time to follow$/, 'time\u00a0to\u00a0follow'); /* the part of the day stays beside the time (Sridhar, 2026-12-25) */
   }
   /* a live countdown, to the second */
   var cdEls = { d: $('[data-cd="d"]'), h: $('[data-cd="h"]'), m: $('[data-cd="m"]'), s: $('[data-cd="s"]') };
@@ -284,8 +282,9 @@
     var evs = all ? myEvents().filter(function (x) { return !ans || ans[x.id] === 'yes' || ans[x.id] === 'maybe'; }) : W.events.filter(function (x) { return x.id === b.dataset.ics; });
     var vevent = function (ev) {
       var v = venueOf(ev), d = ev.date.replace(/-/g, '');
+      var utc = function (t) { return new Date(ev.date + 'T' + t + ':00+05:30').toISOString().replace(/[-:]|\.000/g, ''); }; /* in UTC, so every calendar places it right */
       var when = ev.time
-        ? 'DTSTART;TZID=Asia/Kolkata:' + d + 'T' + ev.time.replace(':', '') + '00\r\nDTEND;TZID=Asia/Kolkata:' + d + 'T' + (ev.end || ev.time).replace(':', '') + '00'
+        ? 'DTSTART:' + utc(ev.time) + (ev.end ? '\r\nDTEND:' + utc(ev.end) : '')
         : 'DTSTART;VALUE=DATE:' + d + '\r\nDTEND;VALUE=DATE:' + String(+d + 1);
       return ['BEGIN:VEVENT', 'UID:' + ev.id + '-2027@manasa-sridhar', 'DTSTAMP:' + stamp, when,
         'SUMMARY:' + T[ev.id].en + ' · ' + NAMES.join(' & '), 'LOCATION:' + v.en.replace(/,/g, '\\,'), 'DESCRIPTION:' + location.href + (v.map ? '\\n' + v.map : ''), 'END:VEVENT'].join('\r\n');
@@ -363,7 +362,7 @@
     $('[data-open-only]').hidden = !!guest;
     $('[data-rsvp-events]').innerHTML = myEvents().map(function (ev) {
       var ans = fresh ? prev.answers && prev.answers[ev.id] : chosen[ev.id];
-      var when = new Intl.DateTimeFormat(P + '-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(ev.date + 'T12:00:00+05:30')) + (ev.part ? ' · ' + T[ev.part][P] : '');
+      var when = new Intl.DateTimeFormat(P + '-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(ev.date + 'T12:00:00+05:30')); /* no part of the day here: the invite above carries it (Sridhar, 2026-12-25) */
       return '<div class="rq"><span class="rq__name">' + tx(ev.id) + '<span class="rq__when" lang="' + P + '">' + when + '</span></span><span class="rq__opts">' + ['yes', 'maybe', 'no'].map(function (a) {
         return '<label><input type="radio" name="ev-' + ev.id + '" value="' + a + '"' + (ans === a ? ' checked' : '') + '><span lang="' + P + '">' + T[a][P] + '</span></label>';
       }).join('') + '</span></div>';

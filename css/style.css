@@ -339,6 +339,7 @@ button.cue { padding: 0; background: none; border-radius: 0; -webkit-appearance:
 .rq__opts label { position: relative; }
 .rq__opts input { position: absolute; opacity: 0; pointer-events: none; }
 .rq__opts { flex-wrap: wrap; }
+@media (max-width: 600px) { .rq__opts { flex-basis: 100%; } } /* phones: every event's answers sit on their own line, whatever the name's length */
 .rq__opts span {
   display: inline-block; padding: 9px 13px; border-radius: 999px; border: 1px solid rgba(176, 133, 58, .5); background: var(--paper);
   font: 500 11.5px/1.1 var(--label); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; white-space: nowrap;

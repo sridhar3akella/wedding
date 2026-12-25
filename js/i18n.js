@@ -115,3 +115,16 @@ window.T = {
   hostDaughter: { en: 'Daughter of', te: 'గార్ల కుమార్తె', hi: 'की सुपुत्री' },
   hostSon:    { en: 'Son of', te: 'గార్ల కుమారుడు', hi: 'के सुपुत्र' }
 };
+
+/* a fixed time as guests read it: '17:00' is "5:00 pm" in English. Telugu and Hindi say the part of the day instead of am/pm, so they get the plain clock. */
+window.clockTime = function (t, l) {
+  var h = +t.slice(0, 2), c = (h % 12 || 12) + ':' + t.slice(3);
+  return l === 'te' || l === 'hi' ? c : c + (h < 12 ? ' am' : ' pm');
+};
+/* an event's part of the day and its time, the same on the invite, its calendar card and the PDF; the part alone while the time is not fixed */
+window.eventWhen = function (ev, l) {
+  var part = ev.part ? window.T[ev.part][l] : '';
+  if (!ev.time) return part;
+  var time = window.clockTime(ev.time, l) + (ev.end ? ' – ' + window.clockTime(ev.end, l) : '') + (l === 'te' ? ' గంటలకు' : l === 'hi' ? ' बजे' : '');
+  return part ? part + ' · ' + time : time;
+};

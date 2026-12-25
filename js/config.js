@@ -48,7 +48,7 @@ window.WED = {
   /* 2026-12-21 jackpot #12: the engagement strip. 3-4 photos only (no how-we-met, no proposal). src = path of a photo (portrait or square, ~1200px wide webp/jpg). Empty src = a quiet 'photo coming soon' frame. */
   story: [{ src: '', alt: 'Sridhar and Manasa at their engagement' }, { src: '', alt: 'The exchange of rings' }, { src: '', alt: 'With family at the engagement' }, { src: '', alt: 'Manasa and Sridhar, engaged' }],
 
-  muhurtham: '2027-02-21T00:00:00+05:30', /* countdown target; set the exact time once fixed */
+  muhurtham: '2027-02-21T10:42:00+05:30', /* countdown target: the muhurtham */
 
   venues: {
     tivoli: { en: 'Tivoli Gardens, Secunderabad', te: 'టివోలి గార్డెన్స్, సికింద్రాబాద్', hi: 'टिवोली गार्डन्स, सिकंदराबाद',
@@ -60,10 +60,10 @@ window.WED = {
 
   /* order here is the order on the invite. time: 'HH:MM' (24h) or null while not fixed */
   events: [
-    { id: 'haldi',   date: '2027-02-20', time: null, end: null, venue: 'home',   icon: 'haldi',   part: 'morning' },
-    { id: 'puja',    date: '2027-02-20', time: null, end: null, venue: 'tivoli', icon: 'puja',    part: 'evening' },
+    { id: 'haldi',   date: '2027-02-20', time: '05:45', end: null, venue: 'home',   icon: 'haldi',   part: 'morning' },
+    { id: 'puja',    date: '2027-02-20', time: '17:00', end: null, venue: 'tivoli', icon: 'puja',    part: 'evening' },
     { id: 'sangeet', date: '2027-02-20', time: null, end: null, venue: 'tivoli', icon: 'sangeet', part: 'night' },
-    { id: 'wedding', date: '2027-02-21', time: null, end: null, venue: 'tivoli', icon: 'wedding', part: 'morning' }
+    { id: 'wedding', date: '2027-02-21', time: '10:42', end: null, venue: 'tivoli', icon: 'wedding', part: 'morning' }
   ],
 
   /* demo guests, used only when no backend URL is set */

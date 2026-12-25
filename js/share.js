@@ -60,7 +60,7 @@
     out.push(T[fam ? 'dearFam' : 'dear'][P].replace('{name}', nameIn(g, P)));
     if (g.host) out.push(hostAsk(g, P), '');
     else out.push((fam ? S.askFam : S.ask)[P], names(P), '');
-    days(g).forEach(function (d) { out.push('🗓 *' + dayName(d.date, P, true) + '*', d.evs.map(function (e) { return T[e.id][P]; }).join(' · ')); });
+    days(g).forEach(function (d) { out.push('🗓 *' + dayName(d.date, P, true) + '*', d.evs.map(function (e) { return T[e.id][P] + (e.time ? ' · ' + (P === 'en' ? clockTime(e.time, P) : eventWhen(e, P).replace(' · ', ' ')) : ''); }).join('\n')); });
     out.push('📍 ' + place(g, P), '');
     out.push('✨ ' + S.link[P] + ':', link, '');
     if (two) out.push('Dear ' + g.name + (fam ? ' & family' : '') + ', we would be so happy to have you with us' + (g.host ? ' at the wedding of ' + HOST[g.host].en.replace(/\*/g, '') : '') + ', ' + (atTivoli(g) ? 'at ' + W.venues.tivoli.en : 'in Hyderabad') + ', 20–21 February 2027.', '');
@@ -180,7 +180,7 @@
     x.fillStyle = 'rgba(176,133,58,.45)'; x.fillRect(PW / 2 - 60, 398, 120, 2);
     var i = IMG['v-' + e.id]; if (i) { var h = Math.min(540, 860 * i.height / i.width), w = h * i.width / i.height; x.drawImage(i, (PW - w) / 2, 455 + (540 - h) / 2, w, h); }
     line(x, T[e.id][P], PW / 2, 1100, P, 72, EVC[e.id], { style: 'italic 400' });
-    line(x, (e.part ? T[e.part][P] : '') + (e.time ? ' · ' + e.time : ''), PW / 2, 1168, P, 36, C.muted);
+    line(x, eventWhen(e, P), PW / 2, 1168, P, 36, C.muted);
     line(x, v[P], PW / 2, 1230, P, 38, C.ink);
     if (v.map) p.links.push({ url: v.map, box: [PW / 2 - 400, 1190, 800, 52] });
   }
@@ -201,7 +201,7 @@
         var img = IMG['v-' + e.id], flip = (W.events.indexOf(e) % 2) === 1, mid = y + row / 2;
         var iw = 0, ih = 0; if (img) { ih = row - 36; iw = ih * img.width / img.height; if (iw > 400) { iw = 400; ih = iw * img.height / img.width; } x.drawImage(img, (flip ? 850 : 390) - iw / 2, mid - ih / 2, iw, ih); }
         var tx = flip ? 370 : 870, o = { max: 540 };
-        var when = (e.part ? T[e.part][P] : '') + (e.time ? ' · ' + e.time : '');
+        var when = eventWhen(e, P);
         line(x, T[e.id][P], tx, mid - 30, P, P === 'en' ? 54 : 48, EVC[e.id], { style: 'italic 400', max: 540 });
         line(x, when + (two ? '  ·  ' + T[e.id].en : ''), tx, mid + 22, P, 30, C.muted, o);
         var v = venueOf(g, e);
