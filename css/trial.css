@@ -104,6 +104,7 @@ html.dusk { --dusk-a: 100lvh; --dusk-h: calc(var(--sp) + (100vw - 36px) * .74); 
 html.dusk main { background: linear-gradient(180deg, #fbf6ee var(--dusk-a), #fbeedf calc(var(--dusk-a) + var(--dusk-h) * .1), #f9e6d3 calc(var(--dusk-a) + var(--dusk-h) * .23), #f0c3a6 calc(var(--dusk-a) + var(--dusk-h) * .44), #d08f8d calc(var(--dusk-a) + var(--dusk-h) * .64), #8d4f66 calc(var(--dusk-a) + var(--dusk-h) * .84), #643450 calc(var(--dusk-a) + var(--dusk-h)), #522944 calc(var(--dusk-a) + var(--dusk-h) + 30svh), #47213a calc(var(--dusk-a) + var(--dusk-h) + 90svh)); }
 html.dusk body { background: #47213a; }
 html.dusk.dusk-day body { background: #fbf6ee; }
+html.dusk.dusk-day.dusk-low body { background: #47213a; } /* Safari's bar (Sridhar's screenshot showed an ivory strip under the plum page) */
 html.dusk .hero, html.dusk.dusk-day .lang { --ivory: #fbf6ee; --paper: #fffdf8; --plum: #5c4339; --ink: #2b1a27; --muted: #6f5b68; --berry: #8c2f5b; --gold-d: #9b5877; }
 html.dusk .land img, html.dusk .land__still, html.dusk .hero img { filter: none; } /* the opening is never dimmed in the evening: the card's picture must match the film under it and the paper behind the words */
 html.dusk .together__frame::before { display: none; }
