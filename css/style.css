@@ -290,6 +290,7 @@ button.cue { padding: 0; background: none; border-radius: 0; -webkit-appearance:
 .tl__star .tl__vis img { width: min(64vw, 330px); }
 .tl__star .tl__name { margin-top: 8px; font-size: clamp(36px, 9vw, 50px); }
 .tl__star .tl__time { font-size: 11.5px; color: var(--berry); }
+.tl__star .tl__time:lang(te), .tl__star .tl__time:lang(hi) { font-size: 16.5px; } /* 2026-12-25: the line above also shrank the Telugu and Hindi time, to 11.5px beside 15px on the other events */
 .tl__star .tl__acts { justify-content: center; }
 .tl__item--star .tl__dot { position: relative; z-index: 2; display: block; width: 14px; height: 14px; margin: 0 auto -7px; background: var(--nat); box-shadow: 0 0 0 5px var(--ivory), 0 0 0 7px rgba(255, 148, 120, .35), 0 0 22px 6px rgba(255, 148, 120, .35); }
 .tl__acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
