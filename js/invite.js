@@ -226,6 +226,7 @@
         if (w <= room + .5) break;
         f *= room / w * .99; el.style.fontSize = (base * f).toFixed(2) + 'px';
       }
+      el.dataset.fit = el.style.fontSize; /* levelTwin() starts from this size every time */
     });
     var amp = $('.hero .names .amp'); if (amp) amp.style.width = '';
     levelTwin();
@@ -667,12 +668,12 @@
   }
   /* evening on the test film (Sridhar, 2026-12-23: "Dusk falls"): the opening stays ivory and the page below it is a sky that darkens (css/trial.css). Here: which side of dusk the guest is on, for what stays put while the page moves (language button, Safari's bars) */
   function dusk(){
-    var root=document.documentElement, meta=$('meta[name="theme-color"]'), wide=root.classList.contains('wide-film'), art=$(wide?'.invite-sec':'.together__frame'), queued=false, day=null, low=null;
-    if(!root.hasAttribute('data-lamp')||!art)return;
+    var root=document.documentElement, meta=$('meta[name="theme-color"]'), queued=false, day=null, low=null;
+    if(!root.hasAttribute('data-lamp'))return;
     root.classList.add('dusk');
     function look(){
       queued=false;
-      var r=art.getBoundingClientRect(), now=wide?r.bottom>210:r.top+r.height*.5>60;
+      var wide=root.classList.contains('wide-film'), r=$(wide?'.invite-sec':'.together__frame').getBoundingClientRect(), now=wide?r.bottom>210:r.top+r.height*.5>60;
       var dark=!wide&&r.height>0&&r.bottom<innerHeight; /* the words' plum already reaches the foot of the screen */
       if(now===day&&dark===low)return; day=now; low=dark;
       root.classList.toggle('dusk-day',day); root.classList.toggle('dusk-low',low); if(meta)meta.content=day&&!low?'#fbf6ee':'#47213a';
@@ -733,14 +734,25 @@
   function levelTwin(){
     if(!twinSign)return;
     function at(){ for(var y=0,n=txt;n;n=n.offsetParent)y+=n.offsetTop; return y; }
-    /* large text or a short screen: the words grow upwards. Make the names a little smaller until they start below the painting, never over it */
-    var y=at(), foot=signsY+twinSign.offsetHeight+6, i, amp=$('.hero .names .amp');
-    for(i=0;i<8&&signsY&&y<foot;i++){
-      $$('.hero .names .n').forEach(function(el){ noTween(el); el.style.fontSize=(parseFloat(getComputedStyle(el).fontSize)*.93).toFixed(2)+'px'; });
+    /* large text or a short screen: the words grow upwards. Make the names a little smaller until they start below the painting; if that is not enough, the painting gives way instead.
+       Always from the fitted size: shrinking what was already shrunk ran the names down to nothing when a phone was turned sideways (2026-12-26). */
+    var amp=$('.hero .names .amp'), names=$$('.hero .names .n'), st=twinSign.style, i, y, h;
+    names.forEach(function(el){ noTween(el); el.style.fontSize=el.dataset.fit||''; });
+    if(amp)amp.style.width='';
+    st.width=st.marginLeft=st.visibility='';
+    y=at(); h=twinSign.offsetHeight;
+    for(i=0;i<16&&signsY&&y<signsY+h+6&&names.length&&parseFloat(getComputedStyle(names[0]).fontSize)>28;i++){ /* never below a size that reads */
+      names.forEach(function(el){ el.style.fontSize=(parseFloat(getComputedStyle(el).fontSize)*.93).toFixed(2)+'px'; });
       if(amp)amp.style.width=(amp.offsetWidth*.93).toFixed(1)+'px';
       y=at();
     }
-    twinSign.style.top=(signsY-y).toFixed(1)+'px';
+    var top=signsY;
+    if(signsY&&y<signsY+h+6){ /* still no room at the card's height: just above the words, smaller if it must be, away if there is no room at all */
+      var room=y-14;
+      if(room<h){ var w=twinSign.offsetWidth*Math.max(0,room)/h; if(room<40)st.visibility='hidden'; else { st.width=w.toFixed(1)+'px'; st.marginLeft=(-w/2).toFixed(1)+'px'; h=room; } }
+      top=Math.max(8,y-h-6);
+    }
+    st.top=(top-y).toFixed(1)+'px';
   }
   function dressCard(){
     if(!TRIAL||opened)return;
@@ -1024,6 +1036,18 @@
   });
 
   addEventListener('resize',function(){alignRibbon();fit();});
+  /* 2026-12-26: a phone turned over (or a window dragged from tall to wide). The film's cut and the card's layout are chosen once, for one shape of screen:
+     before Enter the page simply starts again in the right one; after Enter only the words' layout follows the screen. */
+  var shape=matchMedia('(max-aspect-ratio: 1/1)'), turned=0;
+  function onTurn(){
+    clearTimeout(turned);
+    turned=setTimeout(function(){
+      if(!opened&&!wantOpen&&!window.enterTapped){ if(shape.matches!==tall)location.reload(); return; }
+      gate.style.transform=land.style.transform=''; /* the film was scaled for the old screen: it left the turned page sliding sideways */
+      document.documentElement.classList.toggle('wide-film',!shape.matches); fitLines(); dispatchEvent(new Event('scroll'));
+    },250);
+  }
+  if(TRIAL){ if(shape.addEventListener)shape.addEventListener('change',onTurn); else if(shape.addListener)shape.addListener(onTurn); }
   /* 2026-12-23 (Sridhar's screenshot, "it struggled and broke"): iPhone Safari can move the page under the cover even while it is locked. Scrolled away while the film was still loading or playing,
      the page was never set up: no wreath, no reply pill, no language button, on the film's background colour. So leaving the top finishes the opening at once; before Enter the page stays at the top. */
   if(gate) addEventListener('scroll',function(){
