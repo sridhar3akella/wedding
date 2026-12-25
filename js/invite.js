@@ -249,16 +249,52 @@
 
   /* ================================================================ the painting ↔ the real us */
   var together = $('.together'), vid = $('.together__vid'), flip = $('.flip'), vidVisible = true;
+  var us = $('.us'), win = $('.us__win'), slides = $$('.us__s'), dotBox = $('.us__dots'), at = 0;
+  /* the clip plays only while it is the thing on show */
+  function playUs() {
+    if (together.classList.contains('is-real') && vidVisible && slides[at] === vid) vid.play().catch(function () {});
+    else vid.pause();
+  }
+  function slideTo(k, spring) { us.classList.toggle('is-spring', !!spring); us.style.setProperty('--k', k); }
+  function pickUs(i, spring) {
+    at = i; slideTo(i, spring); playUs();
+    dots.forEach(function (d, k) { d.setAttribute('aria-current', k === i ? 'true' : 'false'); });
+  }
+  var dots = slides.map(function (s, i) {
+    var d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', 'Picture ' + (i + 1) + ' of ' + slides.length);
+    d.addEventListener('click', function () { pickUs(i, true); }); dotBox.appendChild(d); return d;
+  });
+  /* a swipe follows the finger; a plain tap (or click) goes to the next picture */
+  var x0 = null, y0 = 0, dx = 0, drag = false, moved = false;
+  win.addEventListener('pointerdown', function (e) { if (e.button) return; x0 = e.clientX; y0 = e.clientY; dx = 0; drag = moved = false; });
+  win.addEventListener('pointermove', function (e) {
+    if (x0 === null) return;
+    dx = e.clientX - x0;
+    if (!drag) {
+      if (Math.abs(e.clientY - y0) > 10) moved = true;
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - y0) * 1.5) return;
+      drag = moved = true; win.setPointerCapture(e.pointerId);
+    }
+    slideTo(Math.min(slides.length - 1, Math.max(0, at - dx / win.clientWidth)));
+  });
+  function lift(e) {
+    if (x0 === null) return; x0 = null; if (!drag) return; drag = false;
+    var step = e.type === 'pointerup' && Math.abs(dx) > 40 ? (dx < 0 ? 1 : -1) : 0;
+    pickUs(Math.min(slides.length - 1, Math.max(0, at + step)), true);
+  }
+  win.addEventListener('pointerup', lift); win.addEventListener('pointercancel', lift);
+  win.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  win.addEventListener('click', function () { if (!moved) pickUs((at + 1) % slides.length, true); });
   flip.addEventListener('click', function () {
     var on = flip.getAttribute('aria-checked') !== 'true';
-    flip.setAttribute('aria-checked', on); together.classList.toggle('is-real', on);
-    if (on) { vid.preload = 'auto'; if (vidVisible) vid.play().catch(function () {}); }
-    else setTimeout(function () { if (!together.classList.contains('is-real')) vid.pause(); }, 900);
+    flip.setAttribute('aria-checked', on); together.classList.toggle('is-real', on); us.inert = !on;
+    if (on) { vid.preload = 'auto'; pickUs(0); }
+    else setTimeout(function () { if (!together.classList.contains('is-real')) pickUs(0); else playUs(); }, 900);
   });
+  pickUs(0);
   new IntersectionObserver(function (es) { /* pause the clip when it scrolls away */
     vidVisible = es[0].isIntersecting;
-    if (!together.classList.contains('is-real')) return;
-    if (vidVisible) vid.play().catch(function () {}); else vid.pause();
+    playUs();
   }).observe(together);
 
   /* ================================================================ rsvp */
