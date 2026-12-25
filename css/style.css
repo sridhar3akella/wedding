@@ -1118,3 +1118,9 @@ html.trial-film .cover::after { background-image: radial-gradient(circle, #5a1f4
 .host__rel .tx__p:lang(te), .host__rel .tx__p:lang(hi), .host__city:lang(te), .host__city:lang(hi) { font-size: 14px; text-transform: none; }
 .host__city:lang(te), .host__city:lang(hi) { font-family: "Telugu Text", "Hindi Text", "Bodoni", serif; letter-spacing: 0; padding-left: 0; }
 .host__name .tx__p:lang(te), .host__name .tx__p:lang(hi) { font-size: .72em; line-height: 1.5; }
+/* 2026-12-26: the map pin stays with the venue's last word */
+.tl__nb { white-space: nowrap; }
+/* 2026-12-26: Telugu names on the arch card. శ్రీధర్ hangs low in its line and మానస sits high, so the ampersand crowded one name and stood far off the other */
+.host__inv + .host__name[data-te="groom"] { margin-bottom: .23em; }
+.host__amp + .host__name[data-te="bride"] { margin-top: calc(20px - .4em); }
+.host__amp + .host__name[data-te="groom"] { margin-top: calc(20px - .17em); }
