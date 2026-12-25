@@ -222,7 +222,7 @@
     if (!fontsReady) fontsReady = Promise.all([
       document.fonts.load('italic 400 60px Bodoni'), document.fonts.load('400 60px "Great Vibes"'), document.fonts.load('500 30px Jost'), document.fonts.load('italic 400 30px Fraunces'),
       document.fonts.load('60px "Telugu Display"', 'తెలుగు'), document.fonts.load('60px "Hindi Display"', 'हिन्दी'),
-      loadImg('together'), loadImg('groom'), loadImg('bride'), loadImg('kalash', 'svg'), loadImg('kalyanam'), loadImg('us-sticker'), loadImg('temple')
+      loadImg('together'), loadImg('groom'), loadImg('bride'), loadImg('kalash', 'svg'), loadImg('namam-couple-ivory'), loadImg('us-sticker'), loadImg('temple')
     ]).catch(function () {});
     return fontsReady;
   }
@@ -252,15 +252,13 @@
     var fam = g.family === true || g.family === 'yes', FN = fam ? T.forFamily : T.forName;
     text(ctx, FN[P].replace('{name}', nm(P)), 274, P === 'en' ? 50 : 46, function (px) { return fontFor(P, px, P === 'en' ? 'italic 400' : ''); }, C.plum, a(.3), 14 * (1 - a(.3)));
     if (two) text(ctx, FN.en.replace('{name}', g.name).toUpperCase(), 316, 20, function (px) { return '500 ' + px + 'px Jost'; }, C.goldD, a(.5), 0, 5);
-    /* the kalyanam painting, framed, with the two of us as a little sticker on its corner */
-    var art = IMG.kalyanam;
+    /* the painted namam with its leaves (as on the site), with the two of us as a little sticker beside it */
+    var art = IMG['namam-couple-ivory'];
     if (art) {
       var ah = 580, aw = ah * art.width / art.height, ax = 540 - aw / 2, ay = 350, s = .95 + .05 * a(.6, 1.6);
       ctx.save(); ctx.globalAlpha = a(.6, 1.4); ctx.translate(540, ay + ah / 2); ctx.scale(s, s);
-      ctx.shadowColor = 'rgba(92,52,40,.22)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12;
-      ctx.fillStyle = '#fffaf3'; ctx.fillRect(-aw / 2 - 14, -ah / 2 - 14, aw + 28, ah + 28);
-      ctx.shadowColor = 'transparent'; ctx.drawImage(art, -aw / 2, -ah / 2, aw, ah);
-      ctx.strokeStyle = 'rgba(176,133,58,.55)'; ctx.lineWidth = 1.5; ctx.strokeRect(-aw / 2 - 7, -ah / 2 - 7, aw + 14, ah + 14);
+      ctx.shadowColor = 'rgba(92,52,40,.22)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8;
+      ctx.drawImage(art, -aw / 2, -ah / 2, aw, ah);
       ctx.restore();
       var st = IMG['us-sticker'];
       if (st) { /* a die-cut sticker of the two of us that pops on a beat after the painting, with a little overshoot */

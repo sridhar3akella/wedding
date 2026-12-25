@@ -63,7 +63,7 @@
     return out.join('\n');
   }
 
-  /* ================================================================ the PDF: two A5 pages */
+  /* ================================================================ the PDF: three A5 pages */
   var PW = 1240, PH = 1754;
   var C = { ivory: '#fbf6ee', plum: '#5c4339', berry: '#8c2f5b', gold: '#b0853a', goldD: '#8a6526', ink: '#2b1a27', muted: '#6f5b68' };
   var EVC = { haldi: '#8f5d00', puja: '#a3161d', sangeet: '#6b3fa0', wedding: '#8c2f5b' };
@@ -75,7 +75,7 @@
     return Promise.all([
       document.fonts.load('400 60px Bodoni'), document.fonts.load('italic 400 60px Bodoni'), document.fonts.load('400 60px "Great Vibes"'), document.fonts.load('500 30px Jost'),
       document.fonts.load('60px "Telugu Display"', 'తెలుగు'), document.fonts.load('60px "Hindi Display"', 'हिन्दी'),
-      load('temple'), load('together'), load('amp-c', 'svg'), load('v-haldi'), load('v-puja'), load('v-sangeet'), load('v-wedding')
+      load('temple'), load('namam-couple-ivory'), load('together'), load('amp-c', 'svg'), load('v-haldi'), load('v-puja'), load('v-sangeet'), load('v-wedding')
     ]);
   }
   function font(l, px, style) {
@@ -115,37 +115,46 @@
   }
   function art(x, name, cx, top, w) { var i = IMG[name]; if (!i) return 0; var h = w * i.height / i.width; x.drawImage(i, cx - w / 2, top, w, h); return h; }
 
+  /* page one, like the printed card: the temple, the blessing, the painted namam with its leaves, the names */
   function cover(g) {
     var p = page(), x = p.x, L = langsOf(g), P = L[0], two = L.length > 1;
     art(x, 'temple', PW / 2, 92, 270);
     line(x, T.blessing[P], PW / 2, 372, P, P === 'en' ? 26 : 34, C.goldD, { label: true, track: 5 });
-    var y = 450;
-    if (!g.general) { line(x, T[isFam(g) ? 'forFamily' : 'forName'][P].replace('{name}', nameIn(g, P)), PW / 2, y, P, P === 'en' ? 48 : 44, C.berry, { style: 'italic 400' }); }
-    else line(x, T.families[P], PW / 2, y, P, P === 'en' ? 40 : 38, C.berry, { style: 'italic 400' });
-    if (g.host) return hostedCover(p, g);
-    art(x, 'together', PW / 2, 500, 1000); /* 1000 x 739 */
-    var fade = x.createLinearGradient(0, 1150, 0, 1240); fade.addColorStop(0, 'rgba(251,246,238,0)'); fade.addColorStop(1, C.ivory); x.fillStyle = fade; x.fillRect(100, 1150, 1040, 92);
-    names(x, g, 1378, 138);
-    if (P !== 'en') line(x, couple(g, P).join('  ◆  '), PW / 2, 1450, P, 38, C.goldD);
-    line(x, T.when[P], PW / 2, P === 'en' ? 1505 : 1532, P, 36, C.ink);
-    if (two) line(x, T.when.en.toUpperCase(), PW / 2, 1584, 'en', 21, C.muted, { label: true, track: 5 });
-    line(x, place(g, P), PW / 2, two ? 1646 : P === 'en' ? 1590 : 1610, P, P === 'en' ? 28 : 30, C.plum, {});
+    if (!g.general) line(x, T[isFam(g) ? 'forFamily' : 'forName'][P].replace('{name}', nameIn(g, P)), PW / 2, 450, P, P === 'en' ? 48 : 44, C.berry, { style: 'italic 400' });
+    else line(x, T.families[P], PW / 2, 450, P, P === 'en' ? 40 : 38, C.berry, { style: 'italic 400' });
+    if (g.host) {
+      art(x, 'namam-couple-ivory', PW / 2, 510, 640); /* 640 x 538 */
+      names(x, g, 1204, 130);
+      if (P !== 'en') line(x, couple(g, P).join('  ◆  '), PW / 2, 1274, P, 36, C.goldD);
+      var sides = g.host === 'manasa' ? ['bride', 'groom'] : ['groom', 'bride'];
+      sides.forEach(function (side, i) {
+        var cx = i ? 900 : 340, rows = T[side === 'bride' ? 'hostBride' : 'hostGroom'][P].replace(/&amp;/g, '&').split('<br>');
+        rows.forEach(function (r, j) { line(x, r, cx, 1372 + j * 44, P, 27, C.plum, { max: 500 }); });
+      });
+      line(x, T.hostAnd[P], PW / 2, 1394, P, 24, C.goldD, { style: 'italic 400', max: 70 });
+      line(x, T.when[P], PW / 2, 1540, P, 36, C.ink);
+      line(x, place(g, P), PW / 2, 1610, P, 30, C.plum);
+      return p;
+    }
+    art(x, 'namam-couple-ivory', PW / 2, 525, 720); /* 720 x 605 */
+    names(x, g, 1320, 138);
+    if (P !== 'en') line(x, couple(g, P).join('  ◆  '), PW / 2, 1400, P, 38, C.goldD);
+    line(x, T.when[P], PW / 2, P === 'en' ? 1455 : 1496, P, 36, C.ink);
+    if (two) line(x, T.when.en.toUpperCase(), PW / 2, 1556, 'en', 21, C.muted, { label: true, track: 5 });
+    line(x, place(g, P), PW / 2, two ? 1630 : P === 'en' ? 1550 : 1575, P, P === 'en' ? 28 : 30, C.plum);
     return p;
   }
-  function hostedCover(p, g) {
-    var x = p.x, L = langsOf(g), P = L[0];
-    art(x, 'together', PW / 2, 500, 820); /* 820 x 606 */
-    var fade = x.createLinearGradient(0, 1032, 0, 1108); fade.addColorStop(0, 'rgba(251,246,238,0)'); fade.addColorStop(1, C.ivory); x.fillStyle = fade; x.fillRect(100, 1032, 1040, 78);
-    names(x, g, 1244, 130);
-    if (P !== 'en') line(x, couple(g, P).join('  ◆  '), PW / 2, 1310, P, 36, C.goldD);
-    var sides = g.host === 'manasa' ? ['bride', 'groom'] : ['groom', 'bride'];
-    sides.forEach(function (side, i) {
-      var cx = i ? 900 : 340, rows = T[side === 'bride' ? 'hostBride' : 'hostGroom'][P].replace(/&amp;/g, '&').split('<br>');
-      rows.forEach(function (r, j) { line(x, r, cx, 1390 + j * 44, P, 27, C.plum, { max: 500 }); });
-    });
-    line(x, T.hostAnd[P], PW / 2, 1412, P, 24, C.goldD, { style: 'italic 400', max: 70 });
-    line(x, T.when[P], PW / 2, 1544, P, 36, C.ink);
-    line(x, place(g, P), PW / 2, 1610, P, 30, C.plum);
+  /* page two: the painting of the two of us, with the words of the invitation */
+  function letter(g) {
+    var p = page(), x = p.x, L = langsOf(g), P = L[0], fam = isFam(g);
+    var dear = g.general ? T.dearAll[P] : T[fam ? 'dearFam' : 'dear'][P].replace('{name}', nameIn(g, P));
+    var ask = g.host ? hostAsk(g, P).replace(/\*/g, '') : (g.general || fam ? S.askFam : S.ask)[P];
+    art(x, 'together', PW / 2, 150, 1100); /* 1100 x 813 */
+    var fade = x.createLinearGradient(0, 865, 0, 965); fade.addColorStop(0, 'rgba(251,246,238,0)'); fade.addColorStop(1, C.ivory); x.fillStyle = fade; x.fillRect(60, 865, 1120, 100);
+    line(x, dear, PW / 2, 1070, P, P === 'en' ? 46 : 40, C.berry, { style: 'italic 400' });
+    var end = para(x, ask, 1150, P, P === 'en' ? 36 : 34, C.ink, 900, 60);
+    names(x, g, end + 180, 118);
+    line(x, T.presence[P], PW / 2, 1610, P, P === 'en' ? 34 : 32, C.plum, { style: 'italic 400' });
     return p;
   }
 
@@ -237,7 +246,7 @@
     put('trailer\n<< /Size ' + (n + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
     return new Blob(parts, { type: 'application/pdf' });
   }
-  function pages(g, link) { return ready(g).then(function () { return [cover(g), celebrations(g, link)]; }); }
+  function pages(g, link) { return ready(g).then(function () { return [cover(g), letter(g), celebrations(g, link)]; }); }
 
   window.Share = { message: message, pages: pages, pdf: function (g, link) { return pages(g, link).then(makePdf); }, brideFirst: brideFirst };
 })();
