@@ -64,7 +64,7 @@
   <link rel="preload" href="assets/art/paper-short.webp" as="image" media="(max-width: 600px) and (min-aspect-ratio: 1/2) and (max-aspect-ratio: 1/1)">
   <link rel="preload" href="assets/art/paper-tall.webp" as="image" media="(max-width: 600px) and (max-aspect-ratio: 1/2)">
     <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("hero-wait");</script>
-  <link rel="stylesheet" href="css/style.css?v=2612241800">
+  <link rel="stylesheet" href="css/style.css?v=2612251400">
   <link rel="stylesheet" href="css/piano.css?v=2612211400">
   <link rel="stylesheet" href="css/theme.css?v=2612251345">
   <link rel="stylesheet" href="css/sections.css?v=2612232300">
@@ -125,13 +125,20 @@
       <div class="together">
         <div class="together__frame">
           <img decoding="async" class="together__art" data-src="assets/art/together.webp" data-srcset="assets/art/together-sm.webp 760w, assets/art/together.webp 1358w" sizes="(max-width: 760px) 100vw, 720px" alt="An illustration of Manasa and Sridhar lighting a lamp together" width="1358" height="1004" loading="lazy">
-          <video class="together__vid" muted loop playsinline preload="none" data-poster="assets/art/us-poster.jpg" aria-label="Sridhar and Manasa, smiling">
-            <source src="assets/art/us.mp4" type="video/mp4">
-          </video>
+          <!-- 2026-12-25 (Sridhar): "the real us" is a slider, only on that side of the switch: the clip first, then photographs. One more photo = one more <img class="us__s"> here; the dots count them. -->
+          <div class="us" inert>
+            <div class="us__win">
+              <video class="us__s together__vid" muted loop playsinline preload="none" data-poster="assets/art/us-poster.jpg" aria-label="Sridhar and Manasa, smiling">
+                <source src="assets/art/us.mp4" type="video/mp4">
+              </video>
+              <img class="us__s" decoding="async" draggable="false" data-src="assets/art/us-engagement.webp" alt="Sridhar and Manasa looking at each other at their engagement" width="960" height="1200">
+            </div>
+            <div class="us__dots"></div>
+          </div>
         </div>
-        <button class="flip" type="button" role="switch" aria-checked="false" aria-label="Painting or video of us">
+        <button class="flip" type="button" role="switch" aria-checked="false" aria-label="Painting or photos of us">
           <span class="flip__ic flip__ic--a"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2c-5 0-9 3.7-9 8.4 0 4.6 3.7 8.6 8.3 8.6 1.5 0 2-.9 1.5-2-.6-1.2.1-2.4 1.5-2.4h2.2c2.1 0 3.5-1.2 3.5-3.2C20 6.4 16.6 3.2 12 3.2z"/><circle cx="7.6" cy="11.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.2" cy="7.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></svg></span>
-          <span class="flip__ic flip__ic--b"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.6" y="6" width="13.4" height="12" rx="3.2"/><path d="M16 10.4l3.9-2.5a1 1 0 0 1 1.5.8v6.6a1 1 0 0 1-1.5.8L16 13.6"/><path d="M7.7 9.6v4.8l3.9-2.4z" fill="currentColor" stroke="none"/></svg></span>
+          <span class="flip__ic flip__ic--b"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.2h11a2.8 2.8 0 0 1 2.8 2.8v9"/><rect x="3.2" y="7.4" width="14.2" height="12.4" rx="2.8"/><path d="M5.6 17.4l3.6-3.8 2.6 2.6 1.6-1.5 2 2.1"/><circle cx="13.6" cy="11" r="1.2" fill="currentColor" stroke="none"/></svg></span>
         </button>
       </div>
 
@@ -296,7 +303,7 @@
   <script src="js/i18n.js?v=2612232300"></script>
   <script src="js/vendor/gsap.min.js?v=2612090300" defer></script>
   <script src="js/vendor/ScrollTrigger.min.js?v=2612090300" defer></script>
-  <script src="js/invite.js?v=2612251400" defer></script>
+  <script src="js/invite.js?v=2612251420" defer></script>
   <script src="js/piano.js?v=2612231900" defer></script>
 </body>
 </html>
