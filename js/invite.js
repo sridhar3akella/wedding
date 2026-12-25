@@ -118,12 +118,14 @@
     $('[data-gate-for]').innerHTML = who ? tx(fam ? 'forFamily' : 'forName', nameVars()) : tx('forAll');
     writeWords(fam); /* the 3D test link's own invitation line */
     $('[data-dear]').innerHTML = who ? tx(fam ? 'dearFam' : 'dear', nameVars()) : tx('dearAll');
+    /* 2026-12-25 (Sridhar: "A and B combined"): the titles before the parents' names are set small, the names stay readable */
+    function hon(html) { return html.replace(/(Sri|Smt|శ్రీమతి|శ్రీ|श्रीमती|श्री) /g, '<span class="hon">$1</span> '); }
     $('.letter:not(.host)').hidden = !!FROM; $('[data-host]').hidden = !FROM;
     if (FROM) {
       $('[data-dear-host]').innerHTML = $('[data-dear]').innerHTML;
-      $('[data-host-hosts]').innerHTML = tx(WHOSE[0] === 'bride' ? 'hostBride' : 'hostGroom');
+      $('[data-host-hosts]').innerHTML = hon(tx(WHOSE[0] === 'bride' ? 'hostBride' : 'hostGroom'));
       $('[data-host-inv]').innerHTML = tx(WHOSE[0] === 'bride' ? 'hostInviteBride' : 'hostInviteGroom');
-      $('[data-host-par]').innerHTML = tx(WHOSE[1] === 'bride' ? 'hostBride' : 'hostGroom');
+      $('[data-host-par]').innerHTML = hon(tx(WHOSE[1] === 'bride' ? 'hostBride' : 'hostGroom'));
       /* the parents of this side lead, as the ones inviting; the other child's parents stay small beneath them */
       var when = T.when[P].split('\u00b7'), day = $('[data-host-day]'), city = $('[data-host-city]');
       day.textContent = when[0].trim(); city.textContent = (when[1] || '').trim(); day.lang = city.lang = P;

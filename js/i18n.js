@@ -111,7 +111,6 @@ window.T = {
   hostAnd:    { en: 'and', te: 'మరియు', hi: 'तथा' },
   hostInviteBride: { en: 'warmly invite you and your family to the wedding of their daughter', te: 'మా కుమార్తె వివాహ మహోత్సవానికి మిమ్మల్ని సకుటుంబ సమేతంగా సాదరంగా ఆహ్వానిస్తున్నాము', hi: 'अपनी सुपुत्री के शुभ विवाह में आपको सपरिवार सादर आमंत्रित करते हैं' },
   hostInviteGroom: { en: 'warmly invite you and your family to the wedding of their son', te: 'మా కుమారుని వివాహ మహోత్సవానికి మిమ్మల్ని సకుటుంబ సమేతంగా సాదరంగా ఆహ్వానిస్తున్నాము', hi: 'अपने सुपुत्र के शुभ विवाह में आपको सपरिवार सादर आमंत्रित करते हैं' },
-  hostAfter:  { en: 'Do come and bless the couple', te: 'తప్పక విచ్చేసి వధూవరులను ఆశీర్వదించగలరు', hi: 'पधारकर वर-वधू को अपना आशीर्वाद दें' },
   hostDaughter: { en: 'Daughter of', te: 'గార్ల కుమార్తె', hi: 'की सुपुत्री' },
   hostSon:    { en: 'Son of', te: 'గార్ల కుమారుడు', hi: 'के सुपुत्र' }
 };
