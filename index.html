@@ -63,7 +63,7 @@
   <link rel="preload" href="assets/art/paper-short.webp" as="image" media="(min-aspect-ratio: 1/2) and (max-aspect-ratio: 1/1)">
   <link rel="preload" href="assets/art/paper-tall.webp" as="image" media="(max-aspect-ratio: 1/2)">
     <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("hero-wait");</script>
-  <link rel="stylesheet" href="css/style.css?v=2612251811">
+  <link rel="stylesheet" href="css/style.css?v=2612251404">
   <link rel="stylesheet" href="css/piano.css?v=2612251002">
   <link rel="stylesheet" href="css/theme.css?v=2612251002">
   <link rel="stylesheet" href="css/sections.css?v=2612251002">
@@ -151,15 +151,19 @@
       </div>
       <!-- 2026-12-25 (Sridhar): the parents' versions (?from=manasa / ?from=sridhar) show this page in place of the letter above: both sets of parents, that side's first -->
       <div class="letter host" data-host hidden>
-        <p class="dear" data-dear-host></p>
-        <p class="eyebrow host__bless" data-t="hostBless"></p>
-        <p class="host__hosts" data-host-hosts></p>
-        <p class="invite host__inv" data-host-inv></p>
-        <div class="host__child"><p class="names-sm host__name" data-host-name></p></div>
-        <p class="host__amp" aria-hidden="true"><img class="rings" src="assets/art/amp-c.svg" alt=""></p>
-        <div class="host__child"><p class="names-sm host__name" data-host-name></p><p class="host__rel" data-host-before></p><p class="host__par" data-host-par></p><p class="host__rel" data-host-rel></p></div>
-        <p class="invite host__after" data-t="hostAfter" data-host-after></p>
-        <p class="host__date" data-t="when"></p>
+        <div class="host__card">
+          <img class="host__temple" src="assets/art/temple.webp" alt="" width="640" height="509" loading="lazy" decoding="async">
+          <p class="host__bless" data-t="hostBless"></p>
+          <p class="dear" data-dear-host></p>
+          <p class="host__hosts" data-host-hosts></p>
+          <p class="host__inv" data-host-inv></p>
+          <p class="names-sm host__name" data-host-name></p>
+          <p class="host__amp" aria-hidden="true"><img class="rings" src="assets/art/amp-c.svg" alt=""></p>
+          <p class="names-sm host__name" data-host-name></p>
+          <p class="host__rel" data-host-before></p><p class="host__par" data-host-par></p><p class="host__rel" data-host-rel></p>
+          <p class="host__after" data-t="hostAfter" data-host-after></p>
+          <p class="host__date"><span class="host__day" data-host-day></span><span class="host__city" data-host-city></span></p>
+        </div>
       </div>
     </section>
 

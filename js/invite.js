@@ -125,6 +125,8 @@
       $('[data-host-inv]').innerHTML = tx(WHOSE[0] === 'bride' ? 'hostInviteBride' : 'hostInviteGroom');
       $('[data-host-par]').innerHTML = tx(WHOSE[1] === 'bride' ? 'hostBride' : 'hostGroom');
       /* the parents of this side lead, as the ones inviting; the other child's parents stay small beneath them */
+      var when = T.when[P].split('\u00b7'), day = $('[data-host-day]'), city = $('[data-host-city]');
+      day.textContent = when[0].trim(); city.textContent = (when[1] || '').trim(); day.lang = city.lang = P;
       var latin = P === 'en' || two;
       $$('[data-host-name]').forEach(function (el, i) { el.innerHTML = '<span class="tx"><span class="tx__p" lang="' + (latin ? 'en' : P) + '">' + (latin ? NAMES[i] : T[WHOSE[i]][P]) + '</span></span>'; });
       ['before', 'rel'].forEach(function (at) {
@@ -646,14 +648,15 @@
   }
   /* evening on the test film (Sridhar, 2026-12-23: "Dusk falls"): the opening stays ivory and the page below it is a sky that darkens (css/trial.css). Here: which side of dusk the guest is on, for what stays put while the page moves (language button, Safari's bars) */
   function dusk(){
-    var root=document.documentElement, meta=$('meta[name="theme-color"]'), wide=root.classList.contains('wide-film'), art=$(wide?'.invite-sec':'.together__frame'), queued=false, day=null;
+    var root=document.documentElement, meta=$('meta[name="theme-color"]'), wide=root.classList.contains('wide-film'), art=$(wide?'.invite-sec':'.together__frame'), queued=false, day=null, low=null;
     if(!root.hasAttribute('data-lamp')||!art)return;
     root.classList.add('dusk');
     function look(){
       queued=false;
       var r=art.getBoundingClientRect(), now=wide?r.bottom>210:r.top+r.height*.5>60;
-      if(now===day)return; day=now;
-      root.classList.toggle('dusk-day',day); if(meta)meta.content=day?'#fbf6ee':'#47213a';
+      var dark=!wide&&r.height>0&&r.bottom<innerHeight; /* the words' plum already reaches the foot of the screen */
+      if(now===day&&dark===low)return; day=now; low=dark;
+      root.classList.toggle('dusk-day',day); root.classList.toggle('dusk-low',low); if(meta)meta.content=day&&!low?'#fbf6ee':'#47213a';
     }
     function ask(){ if(!queued){ queued=true; requestAnimationFrame(look); } }
     look(); addEventListener('scroll',ask,{passive:true}); addEventListener('resize',ask);
@@ -1191,7 +1194,8 @@
     var past = y > Math.max(innerHeight * .85, hero.offsetHeight - innerHeight + 40), atEnd = innerHeight + y > document.documentElement.scrollHeight - 40;
     /* the pill steps aside while a button sits underneath it, so it never covers something a guest might tap */
     var zone = innerHeight - 96, under = $$('.page .pill, .page .flip, .venue__map, .keep__switch, .keep__p.is-on .photos__btn').some(function (b) { var q = b.getBoundingClientRect(); return q.bottom > zone && q.top < innerHeight && q.width > 0; });
-    nudge.classList.toggle('is-on', past && !nearReply && !atEnd && !under && !(replied() && y > lastY + 2));
+    var card = FROM && $('.host__card').getBoundingClientRect(), onCard = card && card.top < zone && card.bottom > zone - 20;
+    nudge.classList.toggle('is-on', past && !nearReply && !atEnd && !under && !onCard && !(replied() && y > lastY + 2));
     /* 2026-12-16: the language coin stays put all the way down to the timeline, then hides (and returns above it) */
     var dsec = document.querySelector('.days'); langBox.classList.toggle('is-beyond', !!dsec && dsec.getBoundingClientRect().top < innerHeight * .55 && !langBox.classList.contains('is-open'));
     /* 2026-12-16: the first time the piano / photo card comes into view, a quick light runs once round its edge
