@@ -182,7 +182,8 @@
       var when = T.when[P].split('\u00b7'), day = $('[data-host-day]'), city = $('[data-host-city]');
       day.textContent = when[0].trim(); city.textContent = (when[1] || '').trim(); day.lang = city.lang = P;
       var latin = P === 'en' || two;
-      $$('[data-host-name]').forEach(function (el, i) { el.innerHTML = '<span class="tx"><span class="tx__p" lang="' + (latin ? 'en' : P) + '">' + (latin ? NAMES[i] : T[WHOSE[i]][P]) + '</span></span>'; });
+      $$('[data-host-name]').forEach(function (el, i) { el.innerHTML = '<span class="tx"><span class="tx__p" lang="' + (latin ? 'en' : P) + '">' + (latin ? NAMES[i] : T[WHOSE[i]][P]) + '</span></span>';
+        el.setAttribute('data-te', !latin && P === 'te' ? WHOSE[i] : ''); }); /* Telugu letters sit unevenly in their lines: css/style.css evens the space round the ampersand */
       ['before', 'rel'].forEach(function (at) {
         var el = $('[data-host-' + at + ']'), use = (at === 'before') === (P === 'en');
         el.hidden = !use; el.innerHTML = use ? tx(WHOSE[1] === 'bride' ? 'hostDaughter' : 'hostSon') : '';
@@ -240,7 +241,8 @@
     catch (e) { return iso; }
   }
   function fmtTime(ev, l) {
-    return ev.time ? eventWhen(ev, l) : (ev.part ? eventWhen(ev, l) + ' · ' : '') + (T.timeTba[l] || T.timeTba.en).replace(/^time to follow$/, 'time\u00a0to\u00a0follow'); /* the part of the day stays beside the time (Sridhar, 2026-12-25) */
+    var s = ev.time ? eventWhen(ev, l) : (ev.part ? eventWhen(ev, l) + ' · ' : '') + (T.timeTba[l] || T.timeTba.en).replace(/^time to follow$/, 'time\u00a0to\u00a0follow'); /* the part of the day stays beside the time (Sridhar, 2026-12-25) */
+    return s.replace(/(\d) /g, '$1\u00a0').replace(/ · /g, '\u00a0· '); /* a narrow column never leaves "pm" or గంటలకు alone on a line */
   }
   /* a live countdown, to the second */
   var cdEls = { d: $('[data-cd="d"]'), h: $('[data-cd="h"]'), m: $('[data-cd="m"]'), s: $('[data-cd="s"]') };
@@ -249,6 +251,7 @@
     var ms = Math.max(0, new Date(W.muhurtham) - new Date()), sec = Math.floor(ms / 1000);
     setCd('d', String(Math.floor(sec / 86400))); setCd('h', pad(Math.floor(sec % 86400 / 3600)));
     setCd('m', pad(Math.floor(sec % 3600 / 60))); setCd('s', pad(sec % 60));
+    $('.countdown').hidden = !ms || istToday() > '2027-02-21'; /* from the muhurtham on there is nothing to count: no row of noughts for guests who come back for the photos */
   }
   function setCd(k, v) {
     var el = cdEls[k]; if (el.textContent === v) return;
@@ -264,6 +267,11 @@
   function venueOf(ev) { /* the Haldi is at each family's home: a guest sees their side's, everyone else sees both */
     return W.venues[ev.venue === 'home' ? (guest && guest.side === 'bride' ? 'bride' : guest && guest.side === 'groom' ? 'groom' : FROM ? WHOSE[0] : 'homes') : ev.venue]; }
 
+  function whereLine(v, P) { /* the venue, with its map pin held to the last word so the pin never sits on a line by itself */
+    return '<p class="tl__where">' + (v.map ? '<a class="tl__loc" href="' + v.map + '" target="_blank" rel="noopener" aria-label="' + T.directions[P] + '">' : '') +
+      each(function (l) { var s = v[l] || v.en; if (!v.map) return s; var i = s.lastIndexOf(' ') + 1; return s.slice(0, i) + '<span class="tl__nb">' + s.slice(i) + '<span class="tl__pin">' + PIN + '</span></span>'; }) +
+      (v.map ? '</a>' : '') + '</p>';
+  }
   function renderDays() {
     var byDate = {}, order = [], P = L()[0], script = P === 'hi' ? 'hi' : 'te', n = 0;
     myEvents().forEach(function (e) { if (!byDate[e.date]) { byDate[e.date] = []; order.push(e.date); } byDate[e.date].push(e); });
@@ -277,7 +285,7 @@
             '<div class="tl__vis"><img data-src="assets/art/v-wedding.webp" alt="" width="720" height="429"></div>' +
             '<h3 class="tl__name">' + tx(ev.id) + '</h3>' +
             '<p class="tl__time" lang="' + P + '">' + fmtTime(ev, P) + '</p>' +
-            '<p class="tl__where">' + (v.map ? '<a class="tl__loc" href="' + v.map + '" target="_blank" rel="noopener" aria-label="' + T.directions[P] + '">' : '') + each(function (l) { return v[l] || v.en; }) + (v.map ? '<span class="tl__pin">' + PIN + '</span></a>' : '') + '</p>' +
+            whereLine(v, P) +
             '<p class="tl__desc" lang="' + P + '">' + (T.weddingD[P] || T.weddingD.en) + '</p>' +
             (many ? '' : '<div class="tl__acts">') + (many ? '' : '<button class="pill" lang="' + P + '" type="button" data-ics="wedding">' + CAL + T.calendar[P] + '</button></div>') + '</div></div>';
           return '<div class="tl__item" data-ev="' + ev.id + '" data-rv>' +
@@ -285,7 +293,7 @@
             '<span class="tl__dot" aria-hidden="true"></span>' +
             '<div class="tl__txt"><h3 class="tl__name">' + tx(ev.id) + '</h3>' +
               '<p class="tl__time" lang="' + P + '">' + fmtTime(ev, P) + '</p>' +
-              '<p class="tl__where">' + (v.map ? '<a class="tl__loc" href="' + v.map + '" target="_blank" rel="noopener" aria-label="' + T.directions[P] + '">' : '') + each(function (l) { return v[l] || v.en; }) + (v.map ? '<span class="tl__pin">' + PIN + '</span></a>' : '') + '</p>' +
+              whereLine(v, P) +
               '<p class="tl__desc" lang="' + P + '">' + (T[ev.id + 'D'][P] || T[ev.id + 'D'].en) + '</p>' +
               (many ? '' : '<div class="tl__acts">') + (many ? '' : '<button class="pill" lang="' + P + '" type="button" data-ics="' + ev.id + '">' + CAL + T.calendar[P] + '</button></div>') + '</div></div>';
         }).join('') + '</div></div>';
@@ -328,6 +336,7 @@
         '<p class="today__w">' + each(function (l) { return v[l] || v.en; }) + '</p></div>';
     }).join('');
     var m = $('[data-today-map]'); m.href = vm; m.lang = P; m.innerHTML = T.directions[P];
+    m.hidden = $('.today__how').hidden = !evs.some(function (e) { return e.venue === 'tivoli'; }); /* a guest asked only to the Haldi at home must not be sent to Tivoli */
   }
   function two() { return L().length > 1; }
   document.addEventListener('click', function (e) { /* the Today card's link opens the folded note */
@@ -342,13 +351,14 @@
     var vevent = function (ev) {
       var v = venueOf(ev), d = ev.date.replace(/-/g, '');
       var utc = function (t) { return new Date(ev.date + 'T' + t + ':00+05:30').toISOString().replace(/[-:]|\.000/g, ''); }; /* in UTC, so every calendar places it right */
+      var hourOn = function () { return new Date(Date.parse(ev.date + 'T' + ev.time + ':00+05:30') + 3600e3).toISOString().replace(/[-:]|\.000/g, ''); }; /* no end time set: an hour, not an event of no length */
       var when = ev.time
-        ? 'DTSTART:' + utc(ev.time) + (ev.end ? '\r\nDTEND:' + utc(ev.end) : '')
+        ? 'DTSTART:' + utc(ev.time) + '\r\nDTEND:' + (ev.end ? utc(ev.end) : hourOn())
         : 'DTSTART;VALUE=DATE:' + d + '\r\nDTEND;VALUE=DATE:' + String(+d + 1);
       return ['BEGIN:VEVENT', 'UID:' + ev.id + '-2027@manasa-sridhar', 'DTSTAMP:' + stamp, when,
         'SUMMARY:' + T[ev.id].en + ' · ' + NAMES.join(' & '), 'LOCATION:' + v.en.replace(/,/g, '\\,'), 'DESCRIPTION:' + location.href + (v.map ? '\\n' + v.map : ''), 'END:VEVENT'].join('\r\n');
     };
-    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//manasa-sridhar//invite//EN'].concat(evs.map(vevent), ['END:VCALENDAR']).join('\r\n');
+    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//manasa-sridhar//invite//EN'].concat(evs.map(vevent), ['END:VCALENDAR']).join('\r\n') + '\r\n';
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = (all ? 'wedding' : evs[0].id) + '-manasa-sridhar.ics';
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -741,7 +751,8 @@
     if(amp)amp.style.width='';
     st.width=st.marginLeft=st.visibility='';
     y=at(); h=twinSign.offsetHeight;
-    for(i=0;i<16&&signsY&&y<signsY+h+6&&names.length&&parseFloat(getComputedStyle(names[0]).fontSize)>28;i++){ /* never below a size that reads */
+    var over=matchMedia('(max-aspect-ratio: 1/1)').matches!==tall; /* turned since the card: its height no longer means anything, so the names give up less */
+    for(i=0;i<(over?3:16)&&signsY&&y<signsY+h+6&&names.length&&parseFloat(getComputedStyle(names[0]).fontSize)>28;i++){ /* never below a size that reads */
       names.forEach(function(el){ el.style.fontSize=(parseFloat(getComputedStyle(el).fontSize)*.93).toFixed(2)+'px'; });
       if(amp)amp.style.width=(amp.offsetWidth*.93).toFixed(1)+'px';
       y=at();

@@ -37,6 +37,7 @@
   function shareLinkFor(g) { return !hostOf(g) && !herFirst(g) && previews.indexOf(g.id) > -1 ? SITE + 's/' + g.id + '.html' : linkFor(g); }
   function norm(g) {
     var o = {}; for (var k in g) o[k] = g[k];
+    ['name', 'native', 'phone', 'group'].forEach(function (k) { if (typeof o[k] === 'string') o[k] = o[k].replace(/^'(?=[=+\-@])/, ''); }); /* the sheet script's guard against formulas is not part of the value */
     o.events = Array.isArray(g.events) ? g.events : String(g.events || '').split(',').filter(Boolean);
     return o;
   }
@@ -112,8 +113,9 @@
     var f = e.target, btn = $('.btn', f);
     key = f.key.value; if (who.split(' ')[0] !== f.who.value) who = f.who.value; localStorage.setItem('wed-who', who);
     btn.disabled = true; $('[data-lock-err]').hidden = true;
-    api('admin.check').then(function (j) { if (j.ok) { sessionStorage.setItem('wed-key', key); unlock(); } else $('[data-lock-err]').hidden = false; })
-      .catch(function () { $('[data-lock-err]').hidden = false; }).then(function () { btn.disabled = false; });
+    var fail = function (msg) { var p = $('[data-lock-err]'); p.textContent = msg; p.hidden = false; };
+    api('admin.check').then(function (j) { if (j.ok) { sessionStorage.setItem('wed-key', key); unlock(); } else fail('That passphrase didn’t work.'); })
+      .catch(function () { fail('Couldn’t reach the guest sheet. Check the internet and try again.'); }).then(function () { btn.disabled = false; });
   });
   if (key) { /* already unlocked this session: straight to the app, and only fall back to the lock if the key stopped working */
     unlock();
@@ -162,7 +164,7 @@
     err.hidden = true; btn.disabled = true;
     var job = editingId
       ? api('admin.update', { id: editingId, fields: g }).then(function (j) { if (!j.ok) throw new Error(j.error); var note = j.note; var old = guests.filter(function (x) { return x.id === editingId; })[0] || {}; var o = norm(old); for (var k in g) o[k] = g[k]; o.id = editingId; if (note === 'side') { o.side = old.side; o._note = 'side'; } return o; })
-      : api('admin.add', { guests: [g] }).then(function (j) { if (!j.ok || !j.guests.length) throw new Error(j.error || 'failed'); var m = norm(j.guests[0]); m.phone = g.phone; return m; });
+      : api('admin.add', { guests: [g] }).then(function (j) { if (!j.ok || !j.guests.length) throw new Error(j.error || 'failed'); var m = norm(j.guests[0]); m.phone = g.phone; m.createdBy = who; return m; }); /* so flipping "Invites from" afterwards cannot change this invite's voice */
     btn.textContent = editingId ? 'Saving…' : 'Creating…';
     job.then(function (made) { var wasEdit = !!editingId; stopEdit(); showResult(made); refresh(true); toast(made._note === 'side' ? 'Saved. To move them to the other side, move their row to the other tab in the sheet.' : wasEdit ? 'Saved. Their link stays the same.' : 'Invite ready'); })
       .catch(function (x) { err.textContent = 'That didn’t work: ' + x.message; err.hidden = false; btn.textContent = editingId ? 'Save changes' : 'Create invite'; })
@@ -184,7 +186,7 @@
   $('[data-another]').addEventListener('click', function () { $('[data-result]').hidden = true; one.hidden = false; stopEdit(); one.name.focus(); });
   $('[data-edit-current]').addEventListener('click', function () { if (current) startEdit(current); });
   $('[data-copy]').addEventListener('click', function () { copy($('[data-r-link]').value); });
-  $('[data-share]').addEventListener('click', function () { shareImage(current, $('[data-r-msg]').value).then(function () { setSent(current, true); }); });
+  $('[data-share]').addEventListener('click', function () { var g = current; shareImage(g, $('[data-r-msg]').value).then(function (went) { if (went) setSent(g, true); }); });
   $('[data-dl-img]').addEventListener('click', function () { cardBlob(current).then(function (b) { download(b, fileName(current, 'jpg')); }); });
   $('[data-dl-pdf]').addEventListener('click', function () { var b = this; b.disabled = true; sharePdf(current, fileName(current, 'pdf'), $('[data-r-msg]').value).then(function () { b.disabled = false; }); });
   /* the same PDF with no name on it, for every event, linking to the main invite */
@@ -201,7 +203,8 @@
     api('admin.update', { id: g.id, fields: { sent: on } }).then(function () { refresh(true); });
   }
 
-  function fileName(g, ext) { return 'invite-' + String(g.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.' + ext; }
+  /* letters of any script stay in the name (a Telugu or Hindi name used to leave just "invite-.jpg") */
+  function fileName(g, ext) { return 'invite-' + String(g.name).toLowerCase().replace(/[\u0000-\u002f\u003a-\u0040\u005b-\u0060\u007b-\u00bf]+/g, '-').replace(/^-|-$/g, '') + '.' + ext; }
   function copy(text) {
     (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { toast('Copied'); }, function () {
       var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); toast('Copied');
@@ -222,14 +225,19 @@
       download(blob, name);
     }).catch(function () { toast('Couldn’t make the PDF. Please try again.'); });
   }
-  function waLink(phone, text) { var to = String(phone || '').replace(/\D/g, ''); if (to.length === 11 && to.charAt(0) === '0') to = to.slice(1); if (to.length === 10) to = '91' + to; return 'https://wa.me/' + to + '?text=' + encodeURIComponent(text); }
+  /* a number written with + or 00 already has its country code (+65 and eight digits is ten in all: it must not get India's 91 in front) */
+  function waLink(phone, text) { var raw = String(phone || '').replace(/[^\d+]/g, ''), to = raw.replace(/\D/g, '');
+    if (/^(\+|00)/.test(raw)) to = to.replace(/^00/, ''); else { if (to.length === 11 && to.charAt(0) === '0') to = to.slice(1); if (to.length === 10) to = '91' + to; }
+    return 'https://wa.me/' + to + '?text=' + encodeURIComponent(text); }
   function shareImage(g, text) {
     return cardBlob(g).then(function (blob) {
       var file = new File([blob], fileName(g, 'jpg'), { type: 'image/jpeg' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], text: text }).catch(function () {});
+      /* true = it went; closing the share sheet must not tick the guest off as sent */
+      if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], text: text }).then(function () { return true; }, function (e) { if (!e || e.name !== 'AbortError') toast('Couldn’t open sharing. Tap once more.'); return false; });
       download(blob, fileName(g, 'jpg')); /* desktop: open WhatsApp with the message, the image is downloaded to attach */
       window.open(waLink(g.phone, text), '_blank', 'noopener');
       toast('Image downloaded: attach it in WhatsApp');
+      return true;
     });
   }
 
@@ -379,6 +387,8 @@
   var lastBulk = [], bulk = $('[data-form="bulk"]');
   /* a line is a name, then anything else about them: a WhatsApp number, their name in Telugu or Hindi, how many people (split by | , or a tab) */
   function parseLine(line, base) {
+    /* a number copied from Contacts or WhatsApp carries invisible direction marks and odd hyphens; a pasted list carries its bullets and numbering */
+    line = line.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '').replace(/[\u2010-\u2012]/g, '-').trim().replace(/^(?:\d{1,3}[.)]|[-•*▪●])\s+/, '');
     var p = line.split(/\s*[|,;\t]\s*/).map(function (s) { return s.trim(); }), name = p.shift(), phone = '', native = '', max = base.max;
     var tail = /[\s:–-]*(\+?\d[\d\s()-]{8,}\d)\s*$/.exec(name);
     if (tail) { phone = tail[1]; name = name.slice(0, tail.index).trim(); }
@@ -411,6 +421,7 @@
   /* the send list: everyone just made, one tap each. It is kept so it is still there after a trip to WhatsApp reloads the page */
   function showBatch(list) {
     lastBulk = list;
+    if (list.length) ready(); /* the pictures are in hand before the first tap: a phone only opens its share sheet promptly after a tap */
     sessionStorage.setItem('wed-batch', JSON.stringify(list.map(function (g) { return g.id; })));
     bulk.hidden = !!list.length; $('[data-bulk-out]').hidden = !list.length;
     renderBatch();
@@ -442,8 +453,8 @@
     if (b.dataset.b === 'unsent') { setSent(g, false); renderBatch(); }
     if (b.dataset.b === 'wa') {
       /* with a number: straight into their chat. Without: the share sheet with the card, as for a single invite */
-      if (g.phone) window.open(waLink(g.phone, message(g)), '_blank', 'noopener'); else shareImage(g, message(g));
-      setSent(g, true); renderBatch();
+      if (g.phone) { window.open(waLink(g.phone, message(g)), '_blank', 'noopener'); setSent(g, true); }
+      else shareImage(g, message(g)).then(function (went) { if (went) setSent(g, true); });
     }
   });
   $('[data-bulk-more]').addEventListener('click', function () { showBatch([]); $('.btn', bulk).textContent = createLabel(); bulk.lines.focus(); });
@@ -451,14 +462,16 @@
   $('[data-bulk-zip]').addEventListener('click', function () {
     if (!window.JSZip) return;
     var b = this; b.disabled = true; b.textContent = 'Drawing 0 / ' + lastBulk.length;
-    var zip = new JSZip(), i = 0;
+    var zip = new JSZip(), i = 0, taken = {};
     (function next() {
       if (i >= lastBulk.length) {
         zip.file('messages.txt', lastBulk.map(function (g) { return g.name + '\n' + message(g); }).join('\n\n----\n\n'));
         return zip.generateAsync({ type: 'blob' }).then(function (z) { download(z, 'invites.zip'); b.disabled = false; b.textContent = 'Download all images (.zip)'; });
       }
       var g = lastBulk[i++];
-      cardBlob(g).then(function (bl) { zip.file(fileName(g, 'jpg'), bl); b.textContent = 'Drawing ' + i + ' / ' + lastBulk.length; next(); });
+      var name = fileName(g, 'jpg'), n = taken[name] = (taken[name] || 0) + 1; /* two Lakshmis: the second picture must not replace the first */
+      if (n > 1) name = name.replace(/\.jpg$/, '-' + n + '.jpg');
+      cardBlob(g).then(function (bl) { zip.file(name, bl); b.textContent = 'Drawing ' + i + ' / ' + lastBulk.length; next(); });
     })();
   });
 

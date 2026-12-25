@@ -66,6 +66,7 @@ html.is-day .countdown { display: none; }
 
 /* the Directions buttons carry lang on the link itself, so the script-size rule in .btn (descendants only) does not reach them */
 .today__go { text-decoration: none; text-align: center; }
+.today__go[hidden], .today__how[hidden] { display: none; }
 .today__go:lang(te), .today__go:lang(hi) { font: 400 17px/1 var(--text); letter-spacing: .02em; text-transform: none; }
 
 /* 2026-12-22 (Sridhar: a beautiful ampersand between the names): assets/art/amp-c.svg (the Bodoni "&" in gold, Sridhar's pick C) replaces the kalash. Sized so the gap between the names is as before. */

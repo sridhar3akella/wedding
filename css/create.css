@@ -81,6 +81,9 @@ textarea.inp { resize: vertical; }
 .badge { display: inline-block; min-width: 20px; margin-left: 4px; padding: 2px 6px; border-radius: 999px; background: var(--plum-s); font-size: 11px; text-align: center; font-variant-numeric: lining-nums; }
 .tabs button.is-on .badge { background: rgba(255, 255, 255, .2); }
 .top__out { justify-self: end; }
+/* 320px (a phone on Display Zoom): all three tabs fit, and the small links stay on one line */
+@media (max-width: 359px) { .tabs button { padding-inline: 7px; letter-spacing: .03em; font-size: 11px; } .tabs .badge { margin-left: 2px; } }
+.form-head .link { white-space: nowrap; }
 .from { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
 .pane { display: grid; gap: 14px; }
 

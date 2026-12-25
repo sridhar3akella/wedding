@@ -53,7 +53,9 @@ html[data-lamp]:not(.dusk-day) .lang__menu button:not(.is-on) { color: var(--ink
 html[data-lamp] .pill { background: rgba(255, 255, 255, .08); color: var(--ink); }
 html[data-lamp] .pill--gold { background: linear-gradient(180deg, #3a2024, #2d1519); color: var(--plum); }
 html[data-lamp] .reply__card { background: radial-gradient(110% 80% at 50% 0%, #3d2419, var(--paper) 70%); box-shadow: 0 30px 60px -44px #000, 0 0 0 1px rgba(227, 184, 120, .35); }
-html[data-lamp] .rq, html[data-lamp] .crew__card, html[data-lamp] .msg, html[data-lamp] .rq__opts span, html[data-lamp] .msg__to span { background-color: transparent; color: var(--ink); }
+html[data-lamp] .rq, html[data-lamp] .crew__card, html[data-lamp] .msg, html[data-lamp] .rq__opts input:not(:checked) + span, html[data-lamp] .msg__to input:not(:checked) + span { background-color: transparent; color: var(--ink); }
+/* 2026-12-26: the rule above used to hit the chosen answers too, so in the evening a chosen Yes looked unchosen. The evening's berry and muted are pale, so what is chosen or ticked wears dark ink on them */
+html[data-lamp] .rq__opts input:checked + span, html[data-lamp] .msg__to input:checked + span, html[data-lamp] .crew input:checked + .crew__card .crew__btn { color: #3b1a2a; }
 html[data-lamp] .photos__card { background: radial-gradient(110% 80% at 50% 0%, #3d2419, var(--paper) 70%); }
 html[data-lamp] .flip { background: rgba(38, 18, 20, .9); }
 
