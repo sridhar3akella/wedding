@@ -27,7 +27,7 @@
     askFam:{ en: 'With the blessings of our elders, we invite you and your family to the wedding of',
              te: 'పెద్దల ఆశీస్సులతో మా వివాహం నిశ్చయమైంది. మీరు సకుటుంబ సమేతంగా విచ్చేసి మమ్మల్ని ఆశీర్వదించగలరు.',
              hi: 'बड़ों के आशीर्वाद से हमारा विवाह तय हुआ है। आप सपरिवार पधारकर हमें आशीर्वाद दें।' },
-    link:  { en: 'Your invitation, with directions and your reply', te: 'మీ శుభలేఖ, దారి, మీ సమాధానం ఇక్కడ', hi: 'आपका निमंत्रण, रास्ता और आपका जवाब यहाँ' },
+    link:  { en: 'Your invitation, with directions and your reply', te: 'శుభలేఖ, దారి, మీ సమాధానం కోసం ఇక్కడ చూడండి', hi: 'निमंत्रण, रास्ता और जवाब देने के लिए यहाँ देखें' },
     open:  { en: 'Open your invitation and reply', te: 'శుభలేఖ తెరిచి, మీ రాక తెలియజేయండి', hi: 'निमंत्रण खोलें और अपना जवाब दें' },
     openAll: { en: 'Open the invitation online', te: 'శుభలేఖ ఆన్‌లైన్‌లో చూడండి', hi: 'निमंत्रण ऑनलाइन देखें' },
     love:  { en: 'With love', te: 'ప్రేమతో', hi: 'सप्रेम' },
