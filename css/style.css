@@ -270,13 +270,15 @@ button.cue { padding: 0; background: none; border-radius: 0; -webkit-appearance:
 .tl__where .tx__s { font-size: .85em; font-style: italic; color: var(--muted); }
 .tl__desc { margin: 6px 0 0; font: italic 400 15px/1.5 var(--text); color: var(--muted); }
 .tl__item--star { display: block; margin: 10px auto clamp(30px, 6vw, 50px); max-width: 520px; }
-.tl__star { position: relative; z-index: 1; margin: 0 6px; padding: 34px 22px 28px; text-align: center; border-radius: 20px;
+.tl__star { position: relative; z-index: 1; margin: 0 6px; padding: 46px 22px 44px; text-align: center; border-radius: 20px;
   background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 148, 120, .16), transparent 70%), radial-gradient(ellipse 70% 50% at 50% 100%, rgba(240, 138, 166, .14), transparent 70%), #fffaf5;
   box-shadow: 0 30px 60px -34px rgba(106, 33, 69, .45), inset 0 0 0 1px rgba(194, 154, 82, .45); } /* 2026-12-08: outer ring (outline) removed */
-.tl__star::before { content: ""; position: absolute; left: 50%; top: -1px; width: 40%; height: 2px; translate: -50% 0; border-radius: 2px; background: var(--nat); }
-/* 2026-12-26 (Sridhar picked "A"): a woven gold zari edge along the top and bottom of the wedding card, and no other card. Drawn over the card so its own fill (day, evening, dusk) is untouched. */
-.tl__star::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; --zari: repeating-linear-gradient(115deg, #8a6426 0 2px, #e9cd8a 2px 4px, #b58a3c 4px 6px);
-  background: var(--zari) 0 0 / 100% 8px no-repeat, var(--zari) 0 100% / 100% 8px no-repeat; }
+/* 2026-12-26 (Sridhar: zari, "more beautifully than the random glitchy liney looking border"): a woven temple border, stepped gopuram peaks with lamp buds between two gold rules, drawn (SVG) so it stays sharp.
+   On the wedding card only, inset so the rounded corners never cut it. The bottom one is the same band turned over. "round" fits a whole number of peaks, so none is sliced at the ends. */
+.tl__star { --zari: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='60' viewBox='0 0 64 60'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='60' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23946a22'/%3E%3Cstop offset='.3' stop-color='%23d6b262'/%3E%3Cstop offset='.55' stop-color='%23a67a2e'/%3E%3Cstop offset='.8' stop-color='%23c59d4b'/%3E%3Cstop offset='1' stop-color='%23855f20'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23g)'%3E%3Cpath d='M0 1h64v5H0zM0 10h64v2H0z'/%3E%3Cpath d='M4 12H60V18H52V24H46V30H40V36H36L32 45L28 36H24V30H18V24H12V18H4Z'/%3E%3Cpath d='M32 17L37 23L32 29L27 23Z' fill='%23fdf0cf' fill-opacity='.8'/%3E%3Ccircle cx='32' cy='50' r='2.6'/%3E%3Ccircle cx='0' cy='33' r='3.4'/%3E%3Ccircle cx='64' cy='33' r='3.4'/%3E%3Cpath d='M0 39l3 6l-3 6l-3-6zM64 39l3 6l-3 6l-3-6z'/%3E%3Cpath d='M0 56h64v2.4H0z'/%3E%3C/g%3E%3C/svg%3E"); }
+.tl__star::before, .tl__star::after { content: ""; position: absolute; left: 16px; right: 16px; height: 19px; pointer-events: none; background: var(--zari) 0 0 / 20.27px 19px round no-repeat; }
+.tl__star::after { top: 14px; }
+.tl__star::before { bottom: 11px; transform: scaleY(-1); }
 .tl__badge { position: relative; overflow: hidden; display: inline-block; margin: 0 0 10px; padding: 7px 14px; border-radius: 999px; background: var(--nat); color: #fff;
   font: 500 10px/1 var(--label); letter-spacing: .28em; text-transform: uppercase; box-shadow: 0 6px 14px -6px rgba(255, 111, 150, .6); }
 .tl__badge::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%); translate: -120% 0; animation: sheen 5.5s ease-in-out 1.5s infinite; }
@@ -517,7 +519,7 @@ html.wait .cover__tap { visibility: hidden; }
   .tl__name { font-size: 40px; }
   .tl__where, .tl__desc { font-size: 17px; }
   .tl__item--star { max-width: 860px; }
-  .tl__star { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; column-gap: 34px; padding: 34px 40px; text-align: left; }
+  .tl__star { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; column-gap: 34px; padding: 46px 40px 44px; text-align: left; }
   .tl__item--star .tl__star > .tl__vis { grid-column: 2; grid-row: 1 / span 7; }
   .tl__item--star .tl__star > :not(.tl__vis) { grid-column: 1; }
   .tl__star .tl__badge { justify-self: start; }
