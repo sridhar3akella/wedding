@@ -92,7 +92,7 @@
       var a = ico.getBoundingClientRect(), m = mark.getBoundingClientRect(), p = panels[i].getBoundingClientRect();
       if (!a.width || !a.height) return;
       var left = box.getBoundingClientRect().left + (m.left - p.left), copy = mark.cloneNode(true); /* where the card will come to rest */
-      copy.classList.add('is-flying'); copy.style.left = left + 'px'; copy.style.top = m.top + 'px';
+      copy.classList.add('is-flying'); copy.style.left = (left + scrollX) + 'px'; copy.style.top = (m.top + scrollY) + 'px';
       document.body.appendChild(copy); mark.classList.add('is-away'); flying = { copy: copy, mark: mark };
       var k = a.width / m.width, go = copy.animate([{ transform: 'translate(' + (a.left - left) + 'px,' + (a.top - m.top) + 'px) scale(' + k + ')' }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.3, .7, .2, 1)', fill: 'both' });
       go.onfinish = function () { if (flying && flying.copy === copy) land(); };
@@ -399,7 +399,6 @@
         return '<label><input type="radio" name="ev-' + ev.id + '" value="' + a + '"' + (ans === a ? ' checked' : '') + '><span lang="' + P + '">' + T[a][P] + '</span></label>';
       }).join('') + '</span></div>';
     }).join('');
-    dodged.forEach(function (id) { var sp = $('input[name="ev-' + id + '"][value="no"] + span'); if (sp) sp.style.transform = 'translateX(' + (sp.dataset.dx || 26) + 'px)'; });
     countIn.max = g.max || 10;
     if (fresh) {
       if (!guest && prev.name) form.gname.value = prev.name;
@@ -476,6 +475,7 @@
     send(payload).then(function () {
       rg().rsvp = { answers: answers, count: payload.count, maybeReason: payload.maybeReason, message: payload.message, messageTo: payload.messageTo, helper: payload.helper, name: gname };
       if (!guest) try { localStorage.setItem('rsvp:_open', JSON.stringify(rg().rsvp)); } catch (e) {}
+      else try { localStorage.setItem('guest:' + gid, JSON.stringify(guest)); } catch (e) {} /* the next visit shows the thanks at once, not an empty form */
       editing = false; showDone(true, true);
     }).catch(function () { err.hidden = false; })
       .then(function () { btn.disabled = false; label(btn, 'send'); });
@@ -1222,7 +1222,7 @@
     var y = scrollY, r = replySec.getBoundingClientRect(), nearReply = r.top < innerHeight * .9 && r.bottom > 0;
     var past = y > Math.max(innerHeight * .85, hero.offsetHeight - innerHeight + 40), atEnd = innerHeight + y > document.documentElement.scrollHeight - 40;
     /* the pill steps aside while a button sits underneath it, so it never covers something a guest might tap */
-    var zone = innerHeight - 96, under = $$('.page .pill, .page .flip, .venue__map, .keep__switch, .keep__p.is-on .photos__btn').some(function (b) { var q = b.getBoundingClientRect(); return q.bottom > zone && q.top < innerHeight && q.width > 0; });
+    var zone = innerHeight - 96, under = $$('.page .pill, .page .flip, .venue__map, .keep__switch, .keep__p.is-on .photos__btn, .keep__p.is-on .ours__dots').some(function (b) { var q = b.getBoundingClientRect(); return q.bottom > zone && q.top < innerHeight && q.width > 0; });
     var card = $('.host__card').getBoundingClientRect(), onCard = card && card.top < zone && card.bottom > zone - 20;
     nudge.classList.toggle('is-on', past && !nearReply && !atEnd && !under && !onCard && !(replied() && y > lastY + 2));
     /* 2026-12-16: the language coin stays put all the way down to the timeline, then hides (and returns above it) */
@@ -1296,7 +1296,7 @@
     var id = inp.name.slice(3); if (dodged.has(id)) return; /* second time: let it register */
     e.preventDefault(); dodged.add(id);
     var sp = lab.querySelector('span'), row = lab.closest('.rq'), r = sp.getBoundingClientRect(), rr = row.getBoundingClientRect();
-    var dx = Math.max(30, Math.min(96, rr.right - 6 - r.right)); sp.dataset.dx = dx; /* as far right as the card allows */
+    var dx = Math.max(0, Math.min(96, rr.right - 6 - r.right)); /* as far right as the card allows: on laptops that is only a few pixels, so it mostly hops */
     if (!G || reduce) { sp.style.transform = 'translateX(' + dx + 'px)'; return; }
     G.timeline()
       .to(sp, { x: dx * .6, y: -11, rotate: 9, duration: .12, ease: 'power2.out' })
