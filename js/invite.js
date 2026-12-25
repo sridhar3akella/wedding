@@ -676,7 +676,14 @@
   var openingTimer=0, loadTimer=0, primeAt=0;
   /* Safari tints its bars from the page colour: match the film while it is on screen, then the cream */
   var barsNow='';
-  function bars(c){ if(c===barsNow)return; barsNow=c; document.documentElement.style.backgroundColor=c; document.body.style.backgroundColor=c; }
+  var barsMeta=null;
+  function bars(c){
+    if(c===barsNow)return; barsNow=c; document.documentElement.style.backgroundColor=c; document.body.style.backgroundColor=c;
+    var m=$('meta[name="theme-color"]'); if(!m)return; if(barsMeta===null)barsMeta=m.content; m.content=c||barsMeta; if(!c)barsMeta=null; /* older Safari and Android read it from here */
+  }
+  /* 2026-12-25 (their iPhone showed a flat beige strip behind the clock above the dark sky): the strip takes the colour of the film's top edge, measured from the film. [from this second of the film, colour]; a handful of steps, Safari eases between them */
+  var EDGE=[[0,'#a3bfb7'],[tall?1:1.4,'#d9cbba'],[tall?1.9:1.8,'#503f40'],[tall?2.2:2.05,'#12020d'],[5.9,'#3c281f'],[6.3,'#a38d74'],[7.2,'#ae8d4e'],[9.8,'#b59370'],[11.8,'#a88964'],[13.2,'#9f805e'],[17.2,'#cbb59e'],[17.8,'#fbf6ee']];
+  function edge(t){ for(var i=EDGE.length-1;i>0&&t<EDGE[i][0];)i--; bars(EDGE[i][1]); }
   /* where the film's pixels land on screen: 'cover' (phones) fills the screen; 'contain' (a portrait clip on a laptop) shows the whole frame, centred, over a blurred copy.
      Either way the door seam (FILM.x) is shifted onto the screen's centre line (as far as the picture allows). */
   function place(){
@@ -862,7 +869,7 @@
       else if(left>.1&&gate.paused&&Date.now()-seenAt>1000&&!watchGate.asked){ watchGate.asked=setTimeout(function(){ watchGate.asked=0; },1000); var q=gate.play(); if(q&&q.catch)q.catch(function(){}); }
     }
     if(!tall&&!TRIAL){ var r=left<.5?Math.max(.45,left/.5):1; if(Math.abs(gate.playbackRate-r)>.04)gate.playbackRate=r; } /* the 3D film: never touch the rate */
-    if(TRIAL)showSkip(t);
+    if(TRIAL){ showSkip(t); if(!flying)edge(t); }
     if(left<(TRIAL?PULL:.9)&&!wordsIn){wordsIn=true;intro();}
     if(left<=.02||gate.ended){gate.pause();settle();return;}
     requestAnimationFrame(watchGate);
@@ -933,6 +940,7 @@
       try{ flock.draw(); }catch(e){ broke(); return; }
       if(!flock.ready){ broke(); return; }
       if(t>=NAMES_AT&&!wordsIn&&!finishing){ wordsIn=true; intro(); }
+      if(t>1.75&&!finishing)bars('#fbf6ee'); /* the silk has reached the top edge */
       if(v.ended){ if(c.animate)c.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'}); setTimeout(gone,320); return; }
       requestAnimationFrame(loop);
     })();
@@ -972,7 +980,7 @@
       var card=new Image(), begun=false, begin=function(){ if(begun)return; begun=true; setTimeout(function(){ if(!filmStarted)readyDoves(); },350); loadFilm(function(u){ if(finishing)return; gate.src=u; gate.load(); filmIn=true; if(onFilm)onFilm(); else if(!opened)wake1();  }); };
       card.onload=card.onerror=begin; card.src=FILM.poster; setTimeout(begin,800);
     }
-    bars(TRIAL?'#e9dcd6':'#280019');
+    if(TRIAL)edge(0); else bars('#280019');
     if(TRIAL&&OPENING!=='live')trialReport(); /* the grey note: test links only */
   }
   else if(gate&&TRIAL) $('.hero__still').style.backgroundImage='url('+FILM.poster+')'; /* Reduce Motion: the card itself, still, until Enter */
