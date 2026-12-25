@@ -19,7 +19,16 @@
   var HOSTS = { 'Manasa parents': 'manasa', 'Sridhar parents': 'sridhar' };
   function hostOf(g) { return (g && HOSTS[g.createdBy]) || HOSTS[who] || ''; }
   var SITE = /^(localhost|127\.|$)/.test(location.hostname) ? BASE : W.site || BASE; /* what guests are sent: W.site; while testing, this copy */
-  function linkFor(g) { var h = hostOf(g); return SITE + (h ? h + '/' : '') + (g.general ? '' : '?g=' + g.id); }
+  function linkFor(g) { var h = hostOf(g); return SITE + (h ? h + '/' : '') + (g.general ? '' : '?g=' + g.id + nameBits(g)); }
+  /* the link carries the guest's name, so their card shows it the moment it opens (read by js/invite.js, linkGuest). n = name, m = Telugu or Hindi spelling (two hex digits a letter, far shorter than
+     percent codes), f = and family, l = language when not Telugu + English. Punctuation is coded, or WhatsApp cuts a full stop or bracket off the end of the link. */
+  function nameBits(g) {
+    var n = String(g.name || '').trim(); if (!n) return '';
+    var lang = g.lang || 'te-en', base = lang === 'te' || lang === 'te-en' ? 0xC00 : lang === 'hi-en' ? 0x900 : 0, m = '';
+    var q = '&n=' + encodeURIComponent(n).replace(/[!'()*._~-]/g, function (c) { return '%' + c.charCodeAt(0).toString(16).toUpperCase(); }).replace(/%20/g, '+');
+    if (base) m = String(g.native || '').trim().split('').map(function (c) { var d = c.charCodeAt(0) - base; return c === ' ' ? '_' : d >= 0 && d < 128 ? (d < 16 ? '0' : '') + d.toString(16) : '?'; }).join('');
+    return q + (m && m.indexOf('?') < 0 ? '&m=' + m : '') + (g.family === true || g.family === 'yes' ? '&f=1' : '') + (lang !== 'te-en' ? '&l=' + lang : '');
+  }
   /* guests who have a link-preview card (made by tools/make-previews.js, listed in s/index.json) get the preview link in their message: WhatsApp then shows their own picture */
   var previews = [];
   try { fetch(BASE + 's/index.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : []; }).then(function (a) { if (Array.isArray(a)) previews = a; }).catch(function () {}); } catch (e) {}

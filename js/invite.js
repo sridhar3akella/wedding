@@ -45,9 +45,18 @@
   }
   function each(fn) { return '<span class="tx">' + L().slice(0, 1).map(function (l, i) { return span(l, fn(l), i); }).join('') + '</span>'; }
   var SCRIPT = { te: /[\u0C00-\u0C7F]/, hi: /[\u0900-\u097F]/ };
+  /* 2026-12-25 (Sridhar: the "for you" line came a second late): a personal link carries its own name (js/create.js linkFor: n, m, f, l), so the card is written at once.
+     Only the card and the Dear line use it; the looked-up guest replaces it as soon as it arrives. Older links have no name and wait as before. */
+  var linkGuest = (function () {
+    var n = (params.get('n') || '').trim().slice(0, 80), l = params.get('l'), lang = MODES[l] ? l : 'te-en', base = lang === 'hi-en' ? 0x900 : 0xC00, m = params.get('m') || '';
+    if (!gid || !n) return null;
+    m = /^([0-7][0-9a-f]|_)+$/.test(m) ? m.slice(0, 200).replace(/_|../g, function (h) { return h === '_' ? ' ' : String.fromCharCode(base + parseInt(h, 16)); }) : '';
+    return { name: n, native: m, family: params.get('f') === '1', lang: lang };
+  })();
+  function named() { return guest || linkGuest; }
   function nameIn(l) { /* use the native spelling only when it is written in this language's script */
-    if (!guest) return '';
-    var n = guest.native && SCRIPT[l] && SCRIPT[l].test(guest.native) ? guest.native : guest.name;
+    var g = named(); if (!g) return '';
+    var n = g.native && SCRIPT[l] && SCRIPT[l].test(g.native) ? g.native : g.name;
     return esc(n);
   }
   function nameVars() { return { en: { name: nameIn('en') }, te: { name: nameIn('te') }, hi: { name: nameIn('hi') } }; }
@@ -103,10 +112,10 @@
     keepLinks();
     /* the blessing is the same words in every language: shown once, with its transliteration */
     $('[data-blessing]').innerHTML = '<span class="tx">' + span(P, T.blessing[P], 0) + '</span>';
-    var fam = guest && (guest.family === true || guest.family === 'yes');
-    $('[data-gate-for]').innerHTML = guest ? tx(fam ? 'forFamily' : 'forName', nameVars()) : tx('forAll');
+    var who = named(), fam = who && (who.family === true || who.family === 'yes');
+    $('[data-gate-for]').innerHTML = who ? tx(fam ? 'forFamily' : 'forName', nameVars()) : tx('forAll');
     writeWords(fam); /* the 3D test link's own invitation line */
-    $('[data-dear]').innerHTML = guest ? tx(fam ? 'dearFam' : 'dear', nameVars()) : tx('dearAll');
+    $('[data-dear]').innerHTML = who ? tx(fam ? 'dearFam' : 'dear', nameVars()) : tx('dearAll');
     $('.letter:not(.host)').hidden = !!FROM; $('[data-host]').hidden = !FROM;
     if (FROM) {
       $('[data-dear-host]').innerHTML = $('[data-dear]').innerHTML;
@@ -688,20 +697,20 @@
     hang.insertAdjacentHTML('beforebegin','<img class="land__paper" alt="" src="'+FILM.paper[0]+'">');
     hang.insertAdjacentHTML('beforeend','<span class="land__words"><span class="land__words-lb"></span><span class="land__words-to"></span></span>');
     words=$('.land__words'); wordsLb=$('.land__words-lb'); wordsTo=$('.land__words-to'); paper=$('.land__paper');
-    writeWords(guest && (guest.family === true || guest.family === 'yes'));
+    writeWords(named() && (named().family === true || named().family === 'yes'));
     if(document.fonts&&document.fonts.ready) document.fonts.ready.then(layWords);
   }
   function writeWords(fam){
     if(!words)return;
-    var l=L()[0], n=guest?nameIn(l):'';
+    var l=L()[0], n=nameIn(l);
     wordsLb.lang=wordsTo.lang=l; wordsLb.innerHTML=T.tagTop[l];
-    wordsTo.innerHTML=!guest?T.tagYou[l]:l==='en'?n+(fam?' &amp; family':''):fill(T[fam?'forFamily':'forName'][l],{name:n});
+    wordsTo.innerHTML=!named()?T.tagYou[l]:l==='en'?n+(fam?' &amp; family':''):fill(T[fam?'forFamily':'forName'][l],{name:n});
     layWords();
   }
   /* one line if the name fits inside the gold frame, else two or three; smaller only when the gap between the seal and Enter is short */
   function layWords(){
     if(!words||opened)return;
-    var latin=wordsTo.lang==='en', most=(latin?(guest?46:60):30)*(tall?1:Math.max(1,innerHeight/800)), least=latin?31:22, wide=Math.min(320,innerWidth-84);
+    var latin=wordsTo.lang==='en', most=(latin?(named()?46:60):30)*(tall?1:Math.max(1,innerHeight/800)), least=latin?31:22, wide=Math.min(320,innerWidth-84);
     var end=hang.offsetTop, room=$('.cover__open').offsetTop+landIn.offsetTop-end, st=wordsTo.style, f;
     st.whiteSpace='nowrap'; st.maxWidth='none'; st.fontSize='20px'; words.style.width='max-content';
     f=Math.min(most,20*wide/wordsTo.offsetWidth);
@@ -1148,7 +1157,7 @@
   var ready = false, wantOpen = false;
   function apply(g) {
     guest = g;
-    homeMode = g && MODES[g.lang] ? g.lang : gid ? 'te-en' : 'en';
+    homeMode = g && MODES[g.lang] ? g.lang : linkGuest ? linkGuest.lang : gid ? 'te-en' : 'en';
     /* the visitor's own switch wins on later visits, unless the guest's language was since changed in the creator.
        A failed lookup (no guest) keeps the visitor's choice. */
     var saved = savedLang();
@@ -1162,6 +1171,7 @@
   if (gid) { try { cached = JSON.parse(localStorage.getItem('guest:' + gid)); } catch (e) {} }
   if (!gid) apply(null);
   else if (cached) apply(cached);
+  else if (linkGuest) apply(null);
   else if (window.enterTapped) open(); /* tapped before this script came: do not wait for the name either */
   var late = gid && !cached ? setTimeout(function () { if (!ready) apply(null); }, 8000) : 0; /* never leave a guest staring at a blank tag */
   if (gid) load().then(function (g) {

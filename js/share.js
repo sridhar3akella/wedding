@@ -206,7 +206,7 @@
     });
     if (atTivoli(g)) button(p, T.directions[P] + '  ·  ' + W.venues.tivoli[P].split(',')[0], P, 1426, W.venues.tivoli.map, false);
     button(p, (g.general ? S.openAll : S.open)[P], P, 1536, link, true);
-    line(x, link.replace(/^https?:\/\//, ''), PW / 2, 1616, 'en', 22, C.muted, { label: true });
+    line(x, link.replace(/^https?:\/\//, '').replace(/&[nmfl]=[^&]*/g, ''), PW / 2, 1616, 'en', 22, C.muted, { label: true });
     p.links.push({ url: link, box: [200, 1592, 840, 36] });
     line(x, T.presence[P], PW / 2, 1668, P, 30, C.plum, { style: 'italic 400' });
     return p;
