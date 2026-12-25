@@ -377,6 +377,10 @@
     if (!together.classList.contains('is-real')) return;
     if (vidVisible) vid.play().catch(function () {}); else vid.pause();
   }).observe(together);
+  /* leaving the browser pauses the clip, and nothing above fires on the way back */
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && vidVisible && together.classList.contains('is-real')) vid.play().catch(function () {});
+  });
 
   /* ================================================================ rsvp */
   var form = $('.reply__form'), done = $('.reply__done'), countIn = document.getElementById('rs-count'), editing = false;
@@ -803,7 +807,8 @@
     st.whiteSpace='nowrap'; st.maxWidth='none'; st.fontSize='20px'; words.style.width='max-content';
     f=Math.min(most,20*wide/wordsTo.offsetWidth);
     if(f<least){ st.whiteSpace='normal'; st.maxWidth=wide+'px'; f=latin?38:26; }
-    for(;f>14;f--){ st.fontSize=f.toFixed(1)+'px'; if(words.offsetHeight<=room-26&&wordsTo.offsetWidth<=wide+1)break; }
+    for(;f>14;f--){ st.fontSize=f.toFixed(1)+'px'; if(words.offsetHeight<=room-26&&wordsTo.scrollWidth<=wide+1)break; } /* scrollWidth: one very long word sticks out of its box and was cut off at the card's edge */
+    st.overflowWrap=wordsTo.scrollWidth>wide+1?'anywhere':''; /* longer still than the smallest size allows: break it */
     var h=words.offsetHeight, w=Math.max(wordsTo.offsetWidth,wordsLb.offsetWidth), y=Math.max(12,(room-h)*.47);
     words.style.top=y.toFixed(1)+'px';
     var P=FILM.paper, g=place(), u=g.sc*(P[3]?FILM.w/1920:FILM.w/1080), px=g.left+(P[2]||84)*u, py=g.top+P[1]*u;
