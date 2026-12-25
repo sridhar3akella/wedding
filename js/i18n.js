@@ -106,9 +106,9 @@ window.T = {
 
   /* 2026-12-25 (Sridhar): the parents' versions (?from=manasa or ?from=sridhar): the invitation page that names both sets of parents. */
   hostBless:  { en: 'With the blessings of our elders', te: 'పెద్దల ఆశీస్సులతో', hi: 'बड़ों के आशीर्वाद से' },
-  hostGroom:  { en: 'Sri Ravi Shankar Akella<br>&amp; Smt Udaya Lakshmi', te: 'శ్రీ ఆకెళ్ల రవిశంకర్<br>&amp; శ్రీమతి ఉదయలక్ష్మి', hi: 'श्री आकेला रवि शंकर<br>एवं श्रीमती उदय लक्ष्मी' },
+  hostGroom:  { en: 'Sri Ravi Shankar Akella<br>&amp; Smt Udaya Lakshmi', te: 'శ్రీ ఆకెళ్ల రవిశంకర్<br>&amp; శ్రీమతి ఉదయలక్ష్మి', hi: 'श्री आकेल्ला रवि शंकर<br>एवं श्रीमती उदय लक्ष्मी' },
   hostBride:  { en: 'Sri Kavali Manohar Rao<br>&amp; Smt Kalyani Rao', te: 'శ్రీ కావలి మనోహర్ రావు<br>&amp; శ్రీమతి కళ్యాణి రావు', hi: 'श्री कावली मनोहर राव<br>एवं श्रीमती कल्याणी राव' },
   hostAnd:    { en: 'and', te: 'మరియు', hi: 'तथा' },
-  hostInvite: { en: 'joyfully invite you and your family to the wedding of their children', te: 'తమ పిల్లలైన', hi: 'अपने बच्चों' },
-  hostAfter:  { en: '', te: 'వివాహ మహోత్సవానికి సకుటుంబంగా విచ్చేసి ఆశీర్వదించవలసిందిగా కోరుతున్నారు', hi: 'के शुभ विवाह में आपको सपरिवार पधारने का सादर निमंत्रण देते हैं' }
+  hostInvite: { en: 'joyfully invite you and your family to the wedding of their children', te: 'తమ చిరంజీవులైన', hi: 'अपने बच्चों' },
+  hostAfter:  { en: '', te: 'వివాహ మహోత్సవానికి సకుటుంబ సమేతంగా విచ్చేసి ఆశీర్వదించవలసిందిగా కోరుతున్నారు', hi: 'के शुभ विवाह में आपको सपरिवार पधारने का सादर निमंत्रण देते हैं' }
 };
