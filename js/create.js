@@ -94,11 +94,17 @@
     $$('input[name="side"]').forEach(function (r) { r.checked = r.defaultChecked = r.value === side; });
   }
   /* each of the two can also invite in their parents' name: the switch sits inside their own login */
-  function showFrom() { $$('input[name="as"]').forEach(function (r) { r.checked = r.value === (HOSTS[who] ? ' parents' : ''); }); }
+  function showFrom() { $$('input[name="as"]').forEach(function (r) { r.checked = r.value === (HOSTS[who] ? ' parents' : ''); }); simpler(); }
+  /* the parents' invites ask less: the side is their child's, and the extras stay folded away */
+  function simpler() {
+    var p = !!HOSTS[who];
+    $$('details.more').forEach(function (d) { d.open = !p; $('h3', d).textContent = p ? 'More, if you need it' : 'Details'; });
+    $$('input[name="side"]').forEach(function (r) { r.closest('fieldset').hidden = p; });
+  }
   $$('input[name="as"]').forEach(function (r) {
-    r.addEventListener('change', function () { who = who.split(' ')[0] + r.value; localStorage.setItem('wed-who', who); refresh(true); });
+    r.addEventListener('change', function () { who = who.split(' ')[0] + r.value; localStorage.setItem('wed-who', who); simpler(); refresh(true); });
   });
-  function unlock() { showFrom(); ownSide(); $('[data-view="lock"]').hidden = true; $('[data-view="app"]').hidden = false; refresh(true); }
+  function unlock() { showFrom(); ownSide(); $('[data-view="lock"]').hidden = true; $('[data-view="app"]').hidden = false; refresh(true).then(restoreBatch); }
   $('.lock__form').addEventListener('submit', function (e) {
     e.preventDefault();
     var f = e.target, btn = $('.btn', f);
@@ -139,10 +145,10 @@
   function startEdit(g) {
     editingId = g.id; tab('add'); fillForm(g);
     $('[data-form-title]').textContent = 'Edit ' + g.name; $('[data-submit]').textContent = 'Save changes'; $('[data-cancel-edit]').hidden = false;
-    one.hidden = false; $('[data-result]').hidden = true;
+    one.hidden = false; $('[data-result]').hidden = true; if (g.group) $('details.more', one).open = true;
   }
   function stopEdit() {
-    editingId = null; one.reset();
+    editingId = null; one.reset(); simpler();
     $('[data-form-title]').textContent = 'Add a guest'; $('[data-submit]').textContent = 'Create invite'; $('[data-cancel-edit]').hidden = true;
   }
   $('[data-cancel-edit]').addEventListener('click', stopEdit);
@@ -188,6 +194,7 @@
   function setSent(g, on) {
     if (!g) return;
     g.sent_at = on ? new Date().toISOString() : '';
+    var same = lastBulk.filter(function (x) { return x.id === g.id; })[0]; if (same) { same.sent_at = g.sent_at; renderBatch(); }
     if (current && current.id === g.id) $('[data-r-sent]').checked = on;
     api('admin.update', { id: g.id, fields: { sent: on } }).then(function () { refresh(true); });
   }
@@ -213,13 +220,13 @@
       download(blob, name);
     }).catch(function () { toast('Couldn’t make the PDF. Please try again.'); });
   }
+  function waLink(phone, text) { var to = String(phone || '').replace(/\D/g, ''); if (to.length === 11 && to.charAt(0) === '0') to = to.slice(1); if (to.length === 10) to = '91' + to; return 'https://wa.me/' + to + '?text=' + encodeURIComponent(text); }
   function shareImage(g, text) {
     return cardBlob(g).then(function (blob) {
       var file = new File([blob], fileName(g, 'jpg'), { type: 'image/jpeg' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], text: text }).catch(function () {});
       download(blob, fileName(g, 'jpg')); /* desktop: open WhatsApp with the message, the image is downloaded to attach */
-      var to = String(g.phone || '').replace(/\D/g, ''); if (to.length === 10) to = '91' + to;
-      window.open('https://wa.me/' + to + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+      window.open(waLink(g.phone, text), '_blank', 'noopener');
       toast('Image downloaded: attach it in WhatsApp');
     });
   }
@@ -367,27 +374,77 @@
   }
 
   /* ================================================================ add many */
-  var lastBulk = [];
-  $('[data-form="bulk"]').addEventListener('submit', function (e) {
+  var lastBulk = [], bulk = $('[data-form="bulk"]');
+  /* a line is a name, then anything else about them: a WhatsApp number, their name in Telugu or Hindi, how many people (split by | , or a tab) */
+  function parseLine(line, base) {
+    var p = line.split(/\s*[|,;\t]\s*/).map(function (s) { return s.trim(); }), name = p.shift(), phone = '', native = '', max = base.max;
+    var tail = /[\s:–-]*(\+?\d[\d\s()-]{8,}\d)\s*$/.exec(name);
+    if (tail) { phone = tail[1]; name = name.slice(0, tail.index).trim(); }
+    p.forEach(function (x) {
+      if (/^\+?[\d\s()-]+$/.test(x) && x.replace(/\D/g, '').length >= 10) phone = x;
+      else if (/[\u0900-\u097F\u0C00-\u0C7F]/.test(x)) native = x;
+      else if (/^\d{1,2}$/.test(x)) max = +x || base.max;
+    });
+    if (!name) return null;
+    return { name: name, native: native, phone: phone.replace(/[^\d+]/g, ''), max: max, lang: base.lang, side: base.side, events: base.events, group: base.group,
+      family: base.family && !/family|కుటుంబ|परिवार/i.test(name + ' ' + native) };
+  }
+  function bulkLines(base) { return bulk.lines.value.split(/\r?\n/).map(function (l) { return parseLine(l, base); }).filter(Boolean); }
+  function createLabel() { var n = bulkLines(formGuest(bulk)).length; return n > 1 ? 'Create ' + n + ' invites' : n ? 'Create 1 invite' : 'Create invites'; }
+  bulk.lines.addEventListener('input', function () { $('.btn', bulk).textContent = createLabel(); });
+  bulk.addEventListener('submit', function (e) {
     e.preventDefault();
-    var f = e.target, base = formGuest(f), err = $('[data-err]', f), btn = $('.btn', f);
-    var list = f.lines.value.split(/\r?\n/).map(function (line) {
-      var p = line.split(/\s*[|\t]\s*/).map(function (s) { return s.trim(); });
-      return p[0] ? { name: p[0], native: p[1] || '', max: +p[2] || base.max, lang: base.lang, side: base.side, events: base.events, group: base.group } : null;
-    }).filter(Boolean);
+    var base = formGuest(bulk), err = $('[data-err]', bulk), btn = $('.btn', bulk), list = bulkLines(base);
     if (!list.length) return;
     if (!base.events.length) { err.textContent = 'Pick at least one event.'; err.hidden = false; return; }
     err.hidden = true; btn.disabled = true; btn.textContent = 'Creating ' + list.length + '…';
     api('admin.add', { guests: list }).then(function (j) {
       if (!j.ok) throw new Error(j.error || 'failed');
-      lastBulk = j.guests.map(norm);
-      $('[data-bulk-out]').hidden = false;
-      $('[data-bulk-title]').textContent = lastBulk.length + ' invites ready';
-      $('[data-bulk-list]').innerHTML = lastBulk.map(function (g) { return '<li><b>' + esc(g.name) + '</b> · <a href="' + linkFor(g) + '" target="_blank" rel="noopener">' + linkFor(g) + '</a></li>'; }).join('');
-      f.lines.value = ''; refresh(true);
+      var made = j.guests.map(norm);
+      made.forEach(function (g, i) { if (!g.phone && list[i]) g.phone = list[i].phone; if (!g.createdBy) g.createdBy = who; });
+      bulk.lines.value = ''; showBatch(made); refresh(true); scrollTo({ top: 0, behavior: 'smooth' });
     }).catch(function (x) { err.textContent = 'Couldn’t create them: ' + x.message; err.hidden = false; })
-      .then(function () { btn.disabled = false; btn.textContent = 'Create all invites'; });
+      .then(function () { btn.disabled = false; btn.textContent = createLabel(); });
   });
+  /* the send list: everyone just made, one tap each. It is kept so it is still there after a trip to WhatsApp reloads the page */
+  function showBatch(list) {
+    lastBulk = list;
+    sessionStorage.setItem('wed-batch', JSON.stringify(list.map(function (g) { return g.id; })));
+    bulk.hidden = !!list.length; $('[data-bulk-out]').hidden = !list.length;
+    renderBatch();
+  }
+  function restoreBatch() {
+    var ids = []; try { ids = JSON.parse(sessionStorage.getItem('wed-batch') || '[]'); } catch (e) {}
+    var list = ids.map(function (id) { return guests.filter(function (g) { return g.id === id; })[0]; }).filter(Boolean);
+    if (list.length && !lastBulk.length) showBatch(list);
+  }
+  function renderBatch() {
+    var n = lastBulk.length, sent = lastBulk.filter(function (g) { return g.sent_at; }).length;
+    var next = lastBulk.filter(function (g) { return !g.sent_at; })[0];
+    $('[data-bulk-title]').textContent = n === 1 ? '1 invite ready' : n + ' invites ready';
+    $('[data-bulk-count]').textContent = sent === n ? 'All ' + n + ' sent' : sent + ' of ' + n + ' sent. Tap WhatsApp on each one.';
+    $('[data-bulk-list]').innerHTML = lastBulk.map(function (g, i) {
+      return '<li class="b' + (g.sent_at ? ' b--sent' : '') + (g === next ? ' b--next' : '') + '">' +
+        '<div class="b__who"><span class="b__name">' + esc(g.name) + '</span>' + (g.phone ? '<span class="b__no">' + esc(g.phone) + '</span>' : '') +
+        (g.sent_at ? '<button class="b__done" type="button" data-b="unsent" data-i="' + i + '" title="Mark as not sent">✓ Sent</button>' : '') + '</div>' +
+        '<div class="b__acts"><button class="pill b__wa" type="button" data-b="wa" data-i="' + i + '">' + (g.sent_at ? 'Send again' : 'WhatsApp') + '</button>' +
+        '<button class="pill" type="button" data-b="copy" data-i="' + i + '">Copy message</button>' +
+        '<button class="pill" type="button" data-b="open" data-i="' + i + '">More</button></div></li>';
+    }).join('');
+  }
+  $('[data-bulk-list]').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-b]'); if (!b) return;
+    var g = lastBulk[+b.dataset.i];
+    if (b.dataset.b === 'copy') copy(message(g));
+    if (b.dataset.b === 'open') { tab('add'); stopEdit(); showResult(g); }
+    if (b.dataset.b === 'unsent') { setSent(g, false); renderBatch(); }
+    if (b.dataset.b === 'wa') {
+      /* with a number: straight into their chat. Without: the share sheet with the card, as for a single invite */
+      if (g.phone) window.open(waLink(g.phone, message(g)), '_blank', 'noopener'); else shareImage(g, message(g));
+      setSent(g, true); renderBatch();
+    }
+  });
+  $('[data-bulk-more]').addEventListener('click', function () { showBatch([]); $('.btn', bulk).textContent = createLabel(); bulk.lines.focus(); });
   $('[data-bulk-copy]').addEventListener('click', function () { copy(lastBulk.map(function (g) { return g.name + ': ' + linkFor(g); }).join('\n')); });
   $('[data-bulk-zip]').addEventListener('click', function () {
     if (!window.JSZip) return;
