@@ -140,8 +140,30 @@
     var tv = W.venues.tivoli, here = myEvents().filter(function (e) { return e.venue === 'tivoli'; });
     $$('[data-venue-bit]').forEach(function (n) { n.hidden = !here.length; });
     var vm = $('[data-venue-map]'); vm.href = tv.map; vm.lang = P; vm.innerHTML = PIN + T.directions[P];
-    tickCount(); renderDays(); renderExtras(); renderRsvp(); renderLang(); balanceSpacing();
+    tickCount(); renderDays(); renderExtras(); renderRsvp(); renderLang(); balanceSpacing(); fitLines();
   }
+
+  /* 2026-12-25 (Sridhar's mother's phone showed "Avighnamast"): a narrow screen (Display Zoom) or large system text pushed the one-line words off the edge, and that made the
+     whole page wider than the phone, so it sat zoomed out and slid sideways. These lines shrink until they fit. Measured as drawn, so Android's text scaling is covered too. */
+  function noTween(el) { el.style.transition = 'none'; $$('*', el).forEach(function (c) { c.style.transition = 'none'; }); }
+  function fitLines() {
+    var room = document.documentElement.clientWidth - 32;
+    $$('.hero .blessing .tx__p, .hero .names .n, .names-sm .tx__p, .sign').forEach(function (el) {
+      noTween(el); /* with Reduce Motion every property has a tiny transition, and the new size would not be there to measure */
+      el.style.fontSize = '';
+      var base = parseFloat(getComputedStyle(el).fontSize), f = 1, r = document.createRange(), w, i;
+      r.selectNodeContents(el);
+      for (i = 0; i < 3; i++) {
+        w = r.getBoundingClientRect().width;
+        if (w <= room + .5) break;
+        f *= room / w * .99; el.style.fontSize = (base * f).toFixed(2) + 'px';
+      }
+    });
+    var amp = $('.hero .names .amp'); if (amp) amp.style.width = '';
+    levelTwin();
+  }
+  addEventListener('resize', fitLines);
+  if (document.fonts) { if (document.fonts.ready) document.fonts.ready.then(fitLines); if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitLines); }
 
   /* ================================================================ dates */
   function fmtDate(iso, l) {
@@ -667,7 +689,14 @@
   /* the painting over the names rests at exactly the height it had on the card, as if it never moved (Sridhar, 2026-12-23) */
   function levelTwin(){
     if(!twinSign)return;
-    for(var y=0,n=txt;n;n=n.offsetParent)y+=n.offsetTop;
+    function at(){ for(var y=0,n=txt;n;n=n.offsetParent)y+=n.offsetTop; return y; }
+    /* large text or a short screen: the words grow upwards. Make the names a little smaller until they start below the painting, never over it */
+    var y=at(), foot=signsY+twinSign.offsetHeight+6, i, amp=$('.hero .names .amp');
+    for(i=0;i<8&&signsY&&y<foot;i++){
+      $$('.hero .names .n').forEach(function(el){ noTween(el); el.style.fontSize=(parseFloat(getComputedStyle(el).fontSize)*.93).toFixed(2)+'px'; });
+      if(amp)amp.style.width=(amp.offsetWidth*.93).toFixed(1)+'px';
+      y=at();
+    }
     twinSign.style.top=(signsY-y).toFixed(1)+'px';
   }
   function dressCard(){

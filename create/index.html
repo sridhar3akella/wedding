@@ -7,8 +7,8 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#fbf6ee">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../css/style.css?v=2612250933">
-  <link rel="stylesheet" href="../css/create.css?v=2612250933">
+  <link rel="stylesheet" href="../css/style.css?v=2612250939">
+  <link rel="stylesheet" href="../css/create.css?v=2612250939">
   <script>/* decided before anything is drawn: arriving through the rings (the bloom recedes), and whether we are already unlocked (skip the lock screen) */
     try { var h = document.documentElement;
       if (sessionStorage.getItem('egg')) { sessionStorage.removeItem('egg'); h.classList.add('egg'); setTimeout(function () { h.classList.remove('egg'); }, 1500); }
@@ -67,6 +67,8 @@
             <label class="fld"><span>In Telugu or Hindi <em>optional</em></span>
               <input class="inp" name="native" placeholder="రవి or रवि"></label>
           </div>
+          <label class="fld"><span>WhatsApp number <em>optional</em></span>
+            <input class="inp" name="phone" type="tel" placeholder="98xxxxxxxx" inputmode="tel"></label>
           <label class="check"><input type="checkbox" name="family" checked> <span>Invite their <b>family</b> too<em>“For Ravi &amp; family” · “రవి గారి కుటుంబానికి”</em></span></label>
         </div>
         <div class="panel sec">
@@ -88,8 +90,9 @@
             </div>
           </fieldset>
         </div>
-        <div class="panel sec">
-          <h3>Details</h3>
+        <details class="panel more" open>
+          <summary><h3>Details</h3></summary>
+          <div class="sec more__body">
           <div class="row row--2">
           <fieldset class="fld fld--full"><legend>Whose side</legend>
             <div class="seg seg--grid">
@@ -101,10 +104,9 @@
               <input class="inp" name="max" type="number" min="1" max="30" value="2" inputmode="numeric"></label>
             <label class="fld"><span>Group <em>optional</em></span>
               <input class="inp" name="group" list="groups" placeholder="Office…"></label>
-            <label class="fld fld--full"><span>WhatsApp number <em>optional</em></span>
-              <input class="inp" name="phone" type="tel" placeholder="98xxxxxxxx" inputmode="tel"></label>
           </div>
-        </div>
+          </div>
+        </details>
         <p class="err" hidden data-err></p>
         <button class="btn" type="submit" data-submit>Create invite</button>
         <p class="muted small alt">Need one with no name on it? <button class="link" type="button" data-pdf-general>Get the general PDF</button></p>
@@ -139,8 +141,9 @@
         <div class="form-head"><h2>Add many at once</h2></div>
         <div class="panel sec">
           <h3>Your guests</h3>
-          <p class="muted small hintline">One guest per line. You can add <b>|</b> and their name in Telugu or Hindi, then <b>|</b> and how many people. A column pasted from your planning sheet works too.</p>
-          <textarea class="inp mono-txt" name="lines" rows="9" aria-label="One guest per line" placeholder="Ravi garu &amp; family | రవి | 4&#10;Lakshmi aunty | లక్ష్మి | 2&#10;Arjun &amp; Priya | | 2&#10;Sam"></textarea>
+          <p class="muted small hintline">One invite per line: the name, then their WhatsApp number if you have it.</p>
+          <textarea class="inp mono-txt" name="lines" rows="8" aria-label="One invite per line" placeholder="Ravi uncle 98480 12345&#10;Lakshmi aunty&#10;Sharma family"></textarea>
+          <label class="check"><input type="checkbox" name="family" checked> <span>Invite their <b>families</b> too</span></label>
         </div>
         <div class="panel sec">
           <h3>The invite <span class="muted small">same for everyone here</span></h3>
@@ -161,8 +164,9 @@
             </div>
           </fieldset>
         </div>
-        <div class="panel sec">
-          <h3>Details</h3>
+        <details class="panel more" open>
+          <summary><h3>Details</h3></summary>
+          <div class="sec more__body">
           <div class="row row--2">
           <fieldset class="fld fld--full"><legend>Whose side</legend>
             <div class="seg seg--grid">
@@ -175,14 +179,18 @@
             <label class="fld"><span>Group <em>optional</em></span>
               <input class="inp" name="group" list="groups" placeholder="NIT friends…"></label>
           </div>
-        </div>
+          </div>
+        </details>
         <p class="err" hidden data-err></p>
         <button class="btn" type="submit">Create all invites</button>
       </form>
-      <div class="panel" data-bulk-out hidden>
-        <div class="bulk__head"><h2 data-bulk-title></h2>
-          <div class="acts"><button class="pill" type="button" data-bulk-copy>Copy all links</button><button class="btn" type="button" data-bulk-zip>Download all images (.zip)</button></div></div>
-        <ol class="bulk__list" data-bulk-list></ol>
+      <div class="batch" data-bulk-out hidden>
+        <div class="form-head"><h2 data-bulk-title></h2><button class="link" type="button" data-bulk-more>Add more</button></div>
+        <div class="panel">
+          <p class="batch__count" data-bulk-count></p>
+          <ol class="batch__list" data-bulk-list></ol>
+        </div>
+        <div class="batch__all"><button class="pill" type="button" data-bulk-copy>Copy all links</button><button class="pill" type="button" data-bulk-zip>Download all images (.zip)</button></div>
       </div>
     </section>
 
@@ -214,10 +222,10 @@
 
   <div class="toast" role="status" aria-live="polite" data-toast></div>
 
-  <script src="../js/config.js?v=2612250933"></script>
-  <script src="../js/i18n.js?v=2612250933"></script>
-  <script src="../js/vendor/jszip.min.js?v=2612250933" defer></script>
-  <script src="../js/share.js?v=2612250933" defer></script>
-  <script src="../js/create.js?v=2612250933" defer></script>
+  <script src="../js/config.js?v=2612250939"></script>
+  <script src="../js/i18n.js?v=2612250939"></script>
+  <script src="../js/vendor/jszip.min.js?v=2612250939" defer></script>
+  <script src="../js/share.js?v=2612250939" defer></script>
+  <script src="../js/create.js?v=2612250939" defer></script>
 </body>
 </html>

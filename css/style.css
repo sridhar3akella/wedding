@@ -1101,6 +1101,7 @@ html.trial-film .cover::after { background-image: radial-gradient(circle, #5a1f4
 .host__inv { text-wrap: balance; }
 .host__child { margin: 0; }
 .host__name { margin: 26px 0 6px; }
+.host__name .tx__p:lang(te), .host__name .tx__p:lang(hi) { font-family: "Telugu Text", "Hindi Text", "Bodoni", serif; font-style: normal; font-size: .8em; line-height: 1.4; } /* the script face has no Telugu or Hindi letters */
 .host__rel { margin: 0; font: 400 15px/1.7 var(--display); color: var(--gold-d); }
 .host__par { margin: 0 auto; font: 400 clamp(17px, 4.5vw, 20px)/1.6 var(--display); color: var(--plum); text-wrap: balance; }
 .host__par .tx__p:lang(te), .host__par .tx__p:lang(hi) { font-style: normal; line-height: 1.75; }
