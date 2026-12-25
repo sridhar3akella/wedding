@@ -1134,3 +1134,8 @@ html.trial-film .cover::after { background-image: radial-gradient(circle, #5a1f4
 .host__inv + .host__name[data-te="groom"] { margin-bottom: .23em; }
 .host__amp + .host__name[data-te="bride"] { margin-top: calc(20px - .4em); }
 .host__amp + .host__name[data-te="groom"] { margin-top: calc(20px - .17em); }
+
+/* 2026-12-26 (Sridhar picked jackpot idea 3): on laptops the painting stays in view, about mid-screen, while the arch card scrolls past beside it; it lets go where the section ends. Phones and upright tablets are stacked, so not there. */
+@media (min-width: 1000px) {
+  .invite-sec .together { align-self: start; position: sticky; top: max(16px, calc(50svh - min(19vw, 264px))); }
+}
