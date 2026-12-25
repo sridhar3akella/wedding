@@ -106,7 +106,6 @@ window.T = {
   /* 2026-12-23: the poem and verses that once crawled over the film were removed here (git history has them, with Sridhar's own Telugu lines) */,
 
   /* 2026-12-25 (Sridhar): the parents' versions (?from=manasa or ?from=sridhar): the invitation page that names both sets of parents. */
-  hostBless:  { en: 'With the grace of God', te: 'భగవంతుని ఆశీస్సులతో', hi: 'ईश्वर की कृपा से' },
   hostGroom:  { en: 'Sri Ravi Shankar Akella<br>&amp; Smt Udaya Lakshmi', te: 'శ్రీ ఆకెళ్ల రవిశంకర్<br>&amp; శ్రీమతి ఉదయలక్ష్మి', hi: 'श्री आकेल्ला रवि शंकर<br>एवं श्रीमती उदय लक्ष्मी' },
   hostBride:  { en: 'Sri Kavali Manohar Rao<br>&amp; Smt Kalyani Rao', te: 'శ్రీ కావలి మనోహర్ రావు<br>&amp; శ్రీమతి కళ్యాణి రావు', hi: 'श्री कावली मनोहर राव<br>एवं श्रीमती कल्याणी राव' },
   hostAnd:    { en: 'and', te: 'మరియు', hi: 'तथा' },

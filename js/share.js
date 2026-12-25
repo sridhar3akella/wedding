@@ -45,9 +45,9 @@
   };
   function hostAsk(g, l) {
     var who = HOST[g.host][l], fam = isFam(g);
-    if (l === 'te') return 'భగవంతుని ఆశీస్సులతో ' + who + ' నిశ్చయమైంది. మీరు ' + (fam ? 'సకుటుంబ సమేతంగా ' : '') + 'విచ్చేసి వధూవరులను ఆశీర్వదించగలరు.';
-    if (l === 'hi') return 'ईश्वर की कृपा से ' + who + ' तय हुआ है। आप ' + (fam ? 'सपरिवार ' : '') + 'पधारकर वर-वधू को आशीर्वाद दें।';
-    return 'With the grace of God, we are delighted to invite you ' + (fam ? 'and your family ' : '') + 'to the wedding of ' + who + '.';
+    if (l === 'te') return who + ' నిశ్చయమైంది. మీరు ' + (fam ? 'సకుటుంబ సమేతంగా ' : '') + 'విచ్చేసి వధూవరులను ఆశీర్వదించగలరు.';
+    if (l === 'hi') return who + ' तय हुआ है। आप ' + (fam ? 'सपरिवार ' : '') + 'पधारकर वर-वधू को आशीर्वाद दें।';
+    return 'We are delighted to invite you ' + (fam ? 'and your family ' : '') + 'to the wedding of ' + who + '.';
   }
   function parents(side, l) { return T[side === 'bride' ? 'hostBride' : 'hostGroom'][l].replace('<br>', ' ').replace(/&amp;/g, '&'); }
   function mySide(g) { return g.host === 'manasa' ? 'bride' : 'groom'; }
