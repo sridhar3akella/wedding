@@ -62,3 +62,6 @@ html[data-lamp] .today__card { background: radial-gradient(110% 70% at 50% 0%, #
 html[data-lamp] .story__ph { background: radial-gradient(90% 70% at 50% 35%, #43281c, #2a1418); color: var(--plum-2); }
 html[data-lamp] .today__how { color: #f0c98a; }
 html[data-lamp] ::placeholder { color: #cdb3b3; opacity: 1; }
+
+/* the piano's tab and dock stay cream in the evening, so they keep the day inks: the evening's pale gold and ivory could not be read on them (Sridhar, 2026-12-25) */
+html[data-lamp] .ptab, html[data-lamp] .pdock { --plum: #5c4339; --plum-2: #7d6158; --gold-d: #9b5877; --berry: #8c2f5b; }
