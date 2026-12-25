@@ -1065,9 +1065,8 @@ html.wait .land__card, html.wait .cover__tap { visibility: hidden; }
 .names .ch { padding: .4em .5em .35em; margin: -.4em -.5em -.35em; }
 .names .is-glint .ch::after, .names--native .n.is-glint::after { content: attr(data-c); position: absolute; inset: 0; padding: inherit; pointer-events: none; color: transparent; -webkit-text-fill-color: transparent; text-shadow: none;
   background: linear-gradient(108deg, rgba(242, 200, 103, 0) 28%, rgba(236, 186, 84, .9) 43%, #fff3c9 50%, rgba(236, 186, 84, .9) 57%, rgba(242, 200, 103, 0) 72%) calc(var(--glint, -999px) - var(--at, 0px)) 0 / 1.2em 100% no-repeat; -webkit-background-clip: text; background-clip: text; }
-/* 2026-12-23: the hero without the playing film (Reduce Motion on the phone, or a film that would not load) shows the CURRENT film's last frame, dimmed and soft like the playing hero.
-   It used to show pictures left over from earlier openings. A new film needs a new assets/intro/entry-globe-end.jpg (its last frame). */
-.hero__still { position: absolute; inset: 0; z-index: -3; background: url("../assets/intro/entry-globe-end.jpg") center / cover no-repeat; filter: blur(14px) brightness(.5) saturate(1.1); }
+/* 2026-12-23: the hero without the playing film (Reduce Motion, or a film that would not load). Its picture and background are set in css/trial.css and js/invite.js. */
+.hero__still { position: absolute; inset: 0; z-index: -3; }
 @media (min-aspect-ratio: 1/1) { .hero__still { background-size: contain; } }
 .hero__pin.has-film .hero__still { display: none; }
 .hero__pin:not(.has-film) { background: #280019; }
