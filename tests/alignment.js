@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
 const path = require('path');
 const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
 const TOL = 2;
-const SIZES = [[375, 812, true], [390, 844, true], [430, 932, true], [768, 1024, true], [1024, 768, false], [1280, 800, false], [1440, 900, false], [1920, 1080, false]];
+const SIZES = [[375, 812, true], [390, 844, true], [430, 932, true], [768, 1024, true], [1024, 768, false], [1280, 800, false], [1440, 900, false], [1920, 1080, false], [390, 844, true, '?from=manasa'], [1440, 900, false, '?from=manasa']]; /* the last two: a parents' version */
 const STILL = '*,*::before,*::after{animation-play-state:paused!important;animation-delay:0s!important;animation-name:none!important}';
 
 /* in the page: ink centre of every line inside a block that centres its text, and of flex-centred items */
@@ -72,10 +72,10 @@ function measurePage(scope) {
   const rows = []; let fails = 0;
   const add = (w, stage, el, off) => { const bad = Math.abs(off) > TOL; if (bad) fails++; rows.push({ w, stage, el, off, bad }); };
   /* the widths are independent pages, so they run side by side (4 at a time; ALIGN_JOBS=n to change). Rows are sorted back into width order below. */
-  const one = async ([W, H, mobile]) => {
+  const one = async ([W, H, mobile, query]) => {
     const ctx = await b.newContext({ viewport: { width: W, height: H }, isMobile: mobile && W < 700, hasTouch: mobile, deviceScaleFactor: 1 });
     const p = await ctx.newPage(); p.on('pageerror', e => console.log('PAGE ERROR', W, e.message));
-    await p.goto(URL);
+    await p.goto(URL + (query || ''));
     await p.waitForSelector('.cover.has-gate', { state: 'attached', timeout: 20000 });
     await p.waitForTimeout(500);
     /* ---- cover */

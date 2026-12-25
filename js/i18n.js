@@ -102,5 +102,13 @@ window.T = {
   photosBtn: { en: 'Add your photos', te: 'ఫోటోలు జోడించండి', hi: 'तस्वीरें जोड़ें' },
   presence:  { en: 'Your presence is our blessing', te: 'మీ రాకే మాకు ఆశీర్వాదం', hi: 'आपका आना ही हमारे लिए आशीर्वाद है' },
   withLove:  { en: 'With love, from both our families', te: 'ప్రేమతో, మా ఇరు కుటుంబాలు', hi: 'सप्रेम, दोनों परिवारों की ओर से' }
-  /* 2026-12-23: the poem and verses that once crawled over the film were removed here (git history has them, with Sridhar's own Telugu lines) */
+  /* 2026-12-23: the poem and verses that once crawled over the film were removed here (git history has them, with Sridhar's own Telugu lines) */,
+
+  /* 2026-12-25 (Sridhar): the parents' versions (?from=manasa or ?from=sridhar): the invitation page that names both sets of parents. */
+  hostBless:  { en: 'With the blessings of our elders', te: 'పెద్దల ఆశీస్సులతో', hi: 'बड़ों के आशीर्वाद से' },
+  hostGroom:  { en: 'Sri Ravi Shankar Akella<br>&amp; Smt Udaya Lakshmi', te: 'శ్రీ ఆకెళ్ల రవిశంకర్<br>&amp; శ్రీమతి ఉదయలక్ష్మి', hi: 'श्री आकेला रवि शंकर<br>एवं श्रीमती उदय लक्ष्मी' },
+  hostBride:  { en: 'Sri Kavali Manohar Rao<br>&amp; Smt Kalyani Rao', te: 'శ్రీ కావలి మనోహర్ రావు<br>&amp; శ్రీమతి కళ్యాణి రావు', hi: 'श्री कावली मनोहर राव<br>एवं श्रीमती कल्याणी राव' },
+  hostAnd:    { en: 'and', te: 'మరియు', hi: 'तथा' },
+  hostInvite: { en: 'joyfully invite you and your family to the wedding of their children', te: 'తమ పిల్లలైన', hi: 'अपने बच्चों' },
+  hostAfter:  { en: '', te: 'వివాహ మహోత్సవానికి సకుటుంబంగా విచ్చేసి ఆశీర్వదించవలసిందిగా కోరుతున్నారు', hi: 'के शुभ विवाह में आपको सपरिवार पधारने का सादर निमंत्रण देते हैं' }
 };

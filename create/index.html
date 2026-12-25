@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#fbf6ee">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../css/style.css?v=2612241800">
+  <link rel="stylesheet" href="../css/style.css?v=2612251530">
   <link rel="stylesheet" href="../css/create.css?v=2612081530">
   <script>/* decided before anything is drawn: arriving through the rings (the bloom recedes), and whether we are already unlocked (skip the lock screen) */
     try { var h = document.documentElement;
@@ -23,9 +23,11 @@
       <h1>Invite creator</h1>
       <p class="muted">Just for the two of you.</p>
       <form class="lock__form">
-        <div class="seg" role="radiogroup" aria-label="Who is this?">
+        <div class="seg seg--wrap" role="radiogroup" aria-label="Who is this?" style="display:grid;grid-template-columns:auto auto;justify-content:center">
           <label><input type="radio" name="who" value="Sridhar" checked><span>Sridhar</span></label>
           <label><input type="radio" name="who" value="Manasa"><span>Manasa</span></label>
+          <label><input type="radio" name="who" value="Sridhar parents"><span>Sridhar’s parents</span></label>
+          <label><input type="radio" name="who" value="Manasa parents"><span>Manasa’s parents</span></label>
         </div>
         <input class="inp" type="password" name="key" placeholder="Passphrase" autocomplete="current-password" required>
         <button class="btn" type="submit">Open</button>
@@ -75,7 +77,6 @@
             <label><input type="checkbox" name="events" value="wedding" checked><span>Wedding</span></label>
           </div>
         </fieldset>
-        <label class="check" data-parents-opt hidden><input type="checkbox" name="parents"> <span>Parents’ version <em>(adds a page for them)</em></span></label>
         <div class="row row--4">
           <fieldset class="fld"><legend>Whose side</legend>
             <div class="seg">
@@ -139,7 +140,6 @@
             <label><input type="checkbox" name="events" value="wedding" checked><span>Wedding</span></label>
           </div>
         </fieldset>
-        <label class="check" data-parents-opt hidden><input type="checkbox" name="parents"> <span>Parents’ version <em>(adds a page for them)</em></span></label>
         <div class="row row--3">
           <fieldset class="fld"><legend>Whose side</legend>
             <div class="seg">
@@ -190,9 +190,9 @@
 
   <div class="toast" role="status" aria-live="polite" data-toast></div>
 
-  <script src="../js/config.js?v=2612251430"></script>
-  <script src="../js/i18n.js?v=2612251430"></script>
+  <script src="../js/config.js?v=2612251530"></script>
+  <script src="../js/i18n.js?v=2612251530"></script>
   <script src="../js/vendor/jszip.min.js?v=2612081530" defer></script>
-  <script src="../js/create.js?v=2612251400" defer></script>
+  <script src="../js/create.js?v=2612251530" defer></script>
 </body>
 </html>

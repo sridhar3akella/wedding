@@ -14,7 +14,7 @@ const FOR_FAM = { en: n => 'For ' + n + ' & family', te: n => n + ' గారి
 function cardHtml(g) {
   const lang = g && g.lang ? g.lang.split('-')[0] : 'en', nat = g && g.native && (lang === 'te' ? /[\u0C00-\u0C7F]/ : lang === 'hi' ? /[\u0900-\u097F]/ : /$^/).test(g.native);
   const fam = g && (g.family === true || g.family === 'yes');
-  const line = !g ? 'You are invited' : (fam ? FOR_FAM : FOR)[nat ? lang : 'en'](nat ? g.native : g.name);
+  const line = !g || g.from ? 'You are invited' : (fam ? FOR_FAM : FOR)[nat ? lang : 'en'](nat ? g.native : g.name);
   const f = n => 'file://' + path.join(ROOT, 'fonts', n);
   return `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:Bodoni;src:url(${f('bodoni-moda-latin-400-italic.woff2')});font-style:italic}
@@ -34,7 +34,7 @@ function cardHtml(g) {
 <div class="art"><img src="file://${path.join(ROOT, 'assets/art/kalyanam.webp')}"></div>
 <div class="tx"><div class="b">Together with their families</div>
 <div class="for ${nat ? lang : ''}">${esc(line)}</div>
-<div class="nm">Sridhar<i>&amp;</i>Manasa</div>
+<div class="nm">${g && g.from === 'manasa' ? 'Manasa<i>&amp;</i>Sridhar' : 'Sridhar<i>&amp;</i>Manasa'}</div>
 <div class="d">20–21 FEBRUARY 2027 · HYDERABAD</div><div class="p">Your presence is our blessing</div></div>`;
 }
 
@@ -45,6 +45,7 @@ async function main() {
   const shot = async (g, out) => { const tmp = path.join(ROOT, 'tools', '.card.html'); fs.writeFileSync(tmp, cardHtml(g)); await pg.goto('file://' + tmp); await pg.evaluate(() => document.fonts.ready); await pg.waitForTimeout(150);
     await pg.screenshot({ path: out, type: 'jpeg', quality: 88 }); };
   await shot(null, path.join(ROOT, 'assets/share/default.jpg'));
+  await shot({ from: 'manasa', lang: 'en' }, path.join(ROOT, 'assets/share/manasa.jpg')); /* the preview for Manasa's parents' link (manasa/) */
   const idxPath = path.join(ROOT, 's/index.json'); let ids = [];
   try { ids = JSON.parse(fs.readFileSync(idxPath, 'utf8')); } catch (e) {}
   for (const g of guests) {

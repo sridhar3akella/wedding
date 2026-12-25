@@ -14,11 +14,15 @@
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function toast(msg) { var t = $('[data-toast]'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('show'); }, 2200); }
-  function linkFor(g) { return BASE + '?g=' + g.id; }
+  /* 2026-12-25 (Sridhar): parents' versions. An invite made by "Manasa's parents" or "Sridhar's parents" (kept in the sheet as Added By), or opened here by them,
+     gets their link: its own preview picture, their child and names first. */
+  var HOSTS = { 'Manasa parents': 'manasa', 'Sridhar parents': 'sridhar' };
+  function hostOf(g) { return (g && HOSTS[g.createdBy]) || HOSTS[who] || ''; }
+  function linkFor(g) { var h = hostOf(g); return BASE + (h ? h + '/' : '') + '?g=' + g.id; }
   /* guests who have a link-preview card (made by tools/make-previews.js, listed in s/index.json) get the preview link in their message: WhatsApp then shows their own picture */
   var previews = [];
   try { fetch(BASE + 's/index.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : []; }).then(function (a) { if (Array.isArray(a)) previews = a; }).catch(function () {}); } catch (e) {}
-  function shareLinkFor(g) { return previews.indexOf(g.id) > -1 ? BASE + 's/' + g.id + '.html' : linkFor(g); }
+  function shareLinkFor(g) { return !hostOf(g) && previews.indexOf(g.id) > -1 ? BASE + 's/' + g.id + '.html' : linkFor(g); }
   function norm(g) {
     var o = {}; for (var k in g) o[k] = g[k];
     o.events = Array.isArray(g.events) ? g.events : String(g.events || '').split(',').filter(Boolean);
@@ -42,7 +46,7 @@
     if (action === 'admin.add') {
       var out = (d.guests || []).filter(function (g) { return g.name; }).map(function (g) {
         var id = Math.random().toString(36).slice(2, 9);
-        var x = { id: id, name: g.name, native: g.native || '', lang: g.lang, side: g.side, events: g.events.join(','), max: g.max, phone: g.phone || '', group: g.group || '', family: g.family ? 'yes' : '', parents: g.parents ? 'yes' : '', created: new Date().toISOString(), createdBy: who };
+        var x = { id: id, name: g.name, native: g.native || '', lang: g.lang, side: g.side, events: g.events.join(','), max: g.max, phone: g.phone || '', group: g.group || '', family: g.family ? 'yes' : '', created: new Date().toISOString(), createdBy: who };
         st[id] = x; return x;
       });
       demoStore(st); return { ok: true, guests: out };
@@ -53,7 +57,6 @@
       ['name', 'native', 'lang', 'side', 'max', 'phone', 'group'].forEach(function (k) { if (k in f) g[k] = f[k]; });
       if ('events' in f) g.events = f.events.join(',');
       if ('family' in f) g.family = f.family ? 'yes' : '';
-      if ('parents' in f) g.parents = f.parents ? 'yes' : '';
       if ('sent' in f) g.sent_at = f.sent ? new Date().toISOString() : '';
       demoStore(st); return { ok: true };
     }
@@ -74,10 +77,13 @@
   }
 
   /* ================================================================ lock + tabs */
-  $$('[data-parents-opt]').forEach(function (el) { el.hidden = !W.parentsPage; });
   $('[data-demo-hint]').hidden = !!API;
   $$('input[name="who"]').forEach(function (r) { r.checked = r.value === who; });
-  function unlock() { $('[data-view="lock"]').hidden = true; $('[data-view="app"]').hidden = false; refresh(true); }
+  function ownSide() { /* a new guest starts on the side of whoever is making invites */
+    var side = /^Manasa/.test(who) ? 'bride' : 'groom';
+    $$('input[name="side"]').forEach(function (r) { r.checked = r.defaultChecked = r.value === side; });
+  }
+  function unlock() { ownSide(); $('[data-view="lock"]').hidden = true; $('[data-view="app"]').hidden = false; refresh(true); }
   $('.lock__form').addEventListener('submit', function (e) {
     e.preventDefault();
     var f = e.target, btn = $('.btn', f);
@@ -106,12 +112,11 @@
       name: (f.name ? f.name.value : '').trim(), native: (f.native ? f.native.value : '').trim(), group: (f.group ? f.group.value : '').trim(),
       lang: f.lang.value, side: f.side.value, max: +f.max.value || 1, phone: f.phone ? f.phone.value.replace(/[^\d+]/g, '') : '',
       events: $$('input[name="events"]:checked', f).map(function (c) { return c.value; }),
-      family: !!(f.family && f.family.checked),
-      parents: !!(f.parents && f.parents.checked)
+      family: !!(f.family && f.family.checked)
     };
   }
   function fillForm(g) {
-    one.name.value = g.name || ''; one.native.value = g.native || ''; one.group.value = g.group || ''; one.phone.value = g.phone || ''; one.max.value = g.max || 1; one.family.checked = g.family === true || g.family === 'yes'; one.parents.checked = g.parents === true || g.parents === 'yes';
+    one.name.value = g.name || ''; one.native.value = g.native || ''; one.group.value = g.group || ''; one.phone.value = g.phone || ''; one.max.value = g.max || 1; one.family.checked = g.family === true || g.family === 'yes';
     $$('input[name="lang"]', one).forEach(function (r) { r.checked = r.value === g.lang; });
     $$('input[name="side"]', one).forEach(function (r) { r.checked = r.value === g.side; });
     $$('input[name="events"]', one).forEach(function (c) { c.checked = g.events.indexOf(c.value) > -1; });
@@ -187,8 +192,17 @@
     var hi = 'नमस्ते ' + nat + ' जी 🙏\nहमारी शादी में आप' + (fam ? ' परिवार के साथ' : '') + ' ज़रूर आइए! आपका न्योता यहाँ है:\n' + link;
     var enLong = 'Dear ' + en + ',\nWith the blessings of our elders, we would love for you to join us at our wedding in Hyderabad, 20–21 February 2027. Your invitation is here:\n' + link;
     var enShort = 'Dear ' + en + ', we would be so happy to have you with us. Your invitation is at the link above.';
-    var sign = '\n\nWith love,\nSridhar & Manasa';
-    if (g.lang === 'te') return te + '\n\nప్రేమతో,\nమానస & శ్రీధర్';
+    var sign = '\n\nWith love,\nSridhar & Manasa', signTe = '\n\nప్రేమతో,\nమానస & శ్రీధర్';
+    var h = hostOf(g);
+    if (h) { /* the parents' own words and names */
+      var her = h === 'manasa';
+      te = 'నమస్తే ' + nat + ' గారు 🙏\nమా ' + (her ? 'అమ్మాయి మానస' : 'అబ్బాయి శ్రీధర్') + ' పెళ్లికి మిమ్మల్ని ' + (fam ? 'సకుటుంబంగా ' : '') + 'ఆహ్వానిస్తున్నాం. తప్పకుండా రండి! శుభలేఖ ఇక్కడ:\n' + link;
+      hi = 'नमस्ते ' + nat + ' जी 🙏\nहमारे ' + (her ? 'यहाँ बिटिया मानसा' : 'बेटे श्रीधर') + ' की शादी में आप' + (fam ? ' परिवार के साथ' : '') + ' ज़रूर आइए! आपका न्योता यहाँ है:\n' + link;
+      enLong = 'Dear ' + en + ',\nWith the blessings of our elders, we would love for you to join us at the wedding of our ' + (her ? 'daughter Manasa with Sridhar' : 'son Sridhar with Manasa') + ' in Hyderabad, 20–21 February 2027. Your invitation is here:\n' + link;
+      sign = '\n\nWith warm regards,\n' + (her ? 'Kavali Manohar Rao & Kalyani Rao' : 'Ravi Shankar Akella & Udaya Lakshmi');
+      signTe = '\n\nఅభిమానంతో,\n' + (her ? 'కావలి మనోహర్ రావు & కళ్యాణి రావు' : 'ఆకెళ్ల రవిశంకర్ & ఉదయలక్ష్మి');
+    }
+    if (g.lang === 'te') return te + signTe;
     if (g.lang === 'te-en') return te + '\n\n' + enShort + sign;
     if (g.lang === 'hi-en') return hi + '\n\n' + enShort + sign;
     return enLong + sign;
@@ -261,12 +275,13 @@
     }
     /* names: Sridhar & Manasa with a copperplate ampersand */
     ctx.save(); ctx.globalAlpha = a(1.6); var ry = 20 * (1 - a(1.6)), y = 1066 + ry;
-    var NF = '400 124px Great Vibes'; ctx.font = NF; var w1 = ctx.measureText('Sridhar').width, w2 = ctx.measureText('Manasa').width;
+    var NM = hostOf(g) === 'manasa' ? ['Manasa', 'Sridhar'] : ['Sridhar', 'Manasa'], NK = NM[0] === 'Manasa' ? ['bride', 'groom'] : ['groom', 'bride'];
+    var NF = '400 124px Great Vibes'; ctx.font = NF; var w1 = ctx.measureText(NM[0]).width, w2 = ctx.measureText(NM[1]).width;
     var R = IMG.kalash, rw = R ? 96 : 0, rh = R ? rw * R.height / R.width : 0, gap = 20, total = w1 + w2 + rw + gap * 2, x = 540 - total / 2;
-    ctx.fillStyle = C.plum; ctx.textAlign = 'left'; ctx.fillText('Sridhar', x, y);
+    ctx.fillStyle = C.plum; ctx.textAlign = 'left'; ctx.fillText(NM[0], x, y);
     if (R) ctx.drawImage(R, x + w1 + gap, y - rh - 4, rw, rh); /* the gold rings, as on the engagement sign */
-    ctx.fillText('Manasa', x + w1 + rw + gap * 2, y); ctx.restore();
-    if (P !== 'en') text(ctx, T.groom[P] + '  &  ' + T.bride[P], 1116, 32, function (px) { return fontFor(P, px); }, C.goldD, a(1.9));
+    ctx.fillText(NM[1], x + w1 + rw + gap * 2, y); ctx.restore();
+    if (P !== 'en') text(ctx, T[NK[0]][P] + '  &  ' + T[NK[1]][P], 1116, 32, function (px) { return fontFor(P, px); }, C.goldD, a(1.9));
     text(ctx, T.when.en.toUpperCase(), P !== 'en' ? 1178 : 1146, 22, function (px) { return '500 ' + px + 'px Jost'; }, C.ink, a(2.2), 0, 6);
     text(ctx, T.presence[P], 1262, P === 'en' ? 36 : 32, function (px) { return fontFor(P, px, P === 'en' ? 'italic 400' : ''); }, C.plum, a(2.6));
     if (petals) drawPetals(ctx, petals);
@@ -309,7 +324,8 @@
         ctx.drawImage(br, x0 + gw - 20, 30 + H * .03, bw, H * .97);
       }
       ctx.save(); ctx.fillStyle = C.plum; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(126, 432, 260, 56, 28) : ctx.rect(126, 432, 260, 56); ctx.fill();
-      ctx.fillStyle = C.goldL; ctx.textAlign = 'center'; ctx.font = 'italic 400 30px Bodoni'; ctx.fillText('Sridhar', 196, 470); ctx.fillText('Manasa', 318, 470);
+      ctx.fillStyle = C.goldL; ctx.textAlign = 'center'; ctx.font = 'italic 400 30px Bodoni'; var sn = hostOf(g) === 'manasa' ? ['Manasa', 'Sridhar'] : ['Sridhar', 'Manasa'];
+      ctx.fillText(sn[0], 196, 470); ctx.fillText(sn[1], 318, 470);
       ctx.font = '400 30px "Great Vibes"'; ctx.fillText('&', 257, 472); ctx.restore();
       return new Promise(function (res) { c.toBlob(function (b) { res(b && b.type === 'image/webp' ? b : null); }, 'image/webp', .92); })
         .then(function (b) { return b || new Promise(function (res) { c.toBlob(res, 'image/png'); }); });
@@ -352,7 +368,7 @@
     var f = e.target, base = formGuest(f), err = $('[data-err]', f), btn = $('.btn', f);
     var list = f.lines.value.split(/\r?\n/).map(function (line) {
       var p = line.split(/\s*[|\t]\s*/).map(function (s) { return s.trim(); });
-      return p[0] ? { name: p[0], native: p[1] || '', max: +p[2] || base.max, lang: base.lang, side: base.side, events: base.events, group: base.group, parents: base.parents } : null;
+      return p[0] ? { name: p[0], native: p[1] || '', max: +p[2] || base.max, lang: base.lang, side: base.side, events: base.events, group: base.group } : null;
     }).filter(Boolean);
     if (!list.length) return;
     if (!base.events.length) { err.textContent = 'Pick at least one event.'; err.hidden = false; return; }
@@ -421,7 +437,7 @@
         : g.rsvp_status === 'Not coming' ? '<span class="st st--no">Not coming</span>' : '<span class="st st--wait">Waiting</span>';
       var evs = g.events.length ? g.events.map(function (e) { var a = g[e]; return '<span class="ev-chip' + (a ? ' ev-chip--' + a : '') + '">' + EV[e] + '</span>'; }).join('')
         : '<span class="ev-chip ev-chip--none">No events ticked yet</span>';
-      var meta = [g.side === 'bride' ? 'Manasa’s side' : 'Sridhar’s side', g.group, 'up to ' + (g.max || 1), W.parentsPage && (g.parents === true || g.parents === 'yes') ? 'Parents’ version' : '', g.opened_at ? 'opened' : '', g.createdBy ? 'added by ' + g.createdBy : ''].filter(Boolean).join(' · ');
+      var meta = [g.side === 'bride' ? 'Manasa’s side' : 'Sridhar’s side', g.group, 'up to ' + (g.max || 1), g.opened_at ? 'opened' : '', g.createdBy ? 'added by ' + g.createdBy : ''].filter(Boolean).join(' · ');
       var notes = (g.maybe_reason ? '<p class="g__note"><b>Maybe because</b>' + esc(g.maybe_reason) + '</p>' : '') +
         (g.message ? '<p class="g__note"><b>To ' + (g.message_to === 'families' ? 'the families' : 'you two') + '</b>' + esc(g.message) + '</p>' : '');
       return '<li class="g"><input class="g__sent" type="checkbox" title="Sent" aria-label="Sent to ' + esc(g.name) + '" data-sent="' + g.id + '"' + (g.sent_at ? ' checked' : '') + '>' +

@@ -1085,3 +1085,16 @@ body.is-open .hero__pin.is-contained { -webkit-mask-image: none; mask-image: non
 html.trial-film .cover::after { background-image: radial-gradient(circle, #5a1f45 0 3px, transparent 3.6px); }
 .cover.is-loading::after { animation: filmWait 1.8s ease-in-out 1.5s infinite; }
 @keyframes filmWait { 50% { opacity: .75; } }
+
+/* ============================================================ 2026-12-25 (Sridhar): the parents' versions: the invitation page with both sets of parents */
+.host .dear { margin: 0 0 22px; }
+.host__bless { margin: 0 0 18px; }
+.host__par { margin: 0 auto; font: 400 clamp(21px, 5.6vw, 27px)/1.55 var(--display); color: var(--plum); text-wrap: balance; }
+.host__par:lang(te), .host__par .tx__p:lang(te), .host__par .tx__p:lang(hi) { font-style: normal; line-height: 1.75; }
+.host__and { margin: 10px 0; font: 400 17px/1.4 var(--display); color: var(--gold-d); }
+.host__inv { margin-top: 26px; text-wrap: balance; }
+.host__names { margin: 14px 0 0; }
+.host__after { margin-top: 14px; text-wrap: balance; }
+.host__date { margin: 22px 0 0; font: 500 12px/1.6 var(--label); letter-spacing: .22em; text-transform: uppercase; color: var(--ink); }
+.host__date .tx__p:lang(te), .host__date .tx__p:lang(hi) { font-size: 15px; letter-spacing: 0; }
+.host__par .tx__p:lang(te), .host__par .tx__p:lang(hi), .host__and .tx__p:lang(te), .host__and .tx__p:lang(hi) { font-family: "Telugu Text", "Hindi Text", "Bodoni", serif; } /* the parents' names in the book hand, like the names elsewhere */

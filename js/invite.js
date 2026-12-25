@@ -7,6 +7,10 @@
   var params = new URLSearchParams(location.search);
   var gid = (params.get('g') || '').trim();
   var API = W.api[W.env];
+  /* 2026-12-25 (Sridhar): a parents' version: ?from=manasa or ?from=sridhar (the creator adds it). That side's child and parents are named first everywhere. */
+  var FROM = (/^(manasa|sridhar)$/i.exec(params.get('from') || '') || [''])[0].toLowerCase(), HER = FROM === 'manasa';
+  var NAMES = HER ? ['Manasa', 'Sridhar'] : ['Sridhar', 'Manasa'], WHOSE = HER ? ['bride', 'groom'] : ['groom', 'bride'];
+  if (FROM) document.documentElement.classList.add('from-' + FROM);
   var guest = null, mode = 'te-en', homeMode = 'te-en', opened = false, revealed = false;
   var picked = null; /* the language mode chosen with the switch during this visit */
   if (G && ST) {
@@ -97,29 +101,36 @@
     document.documentElement.lang = P;
     $$('[data-t]').forEach(function (el) { el.innerHTML = tx(el.dataset.t); });
     keepLinks();
-    /* 2026-12-25: the parents' version: parts marked data-parents-only (kept hidden in index.html) show for these guests only */
-    var parents = !!W.parentsPage && (guest && (guest.parents === true || guest.parents === 'yes') || params.get('for') === 'parents');
-    document.documentElement.classList.toggle('is-parents', !!parents);
-    $$('[data-parents-only]').forEach(function (el) { el.hidden = !parents; });
     /* the blessing is the same words in every language: shown once, with its transliteration */
     $('[data-blessing]').innerHTML = '<span class="tx">' + span(P, T.blessing[P], 0) + '</span>';
     var fam = guest && (guest.family === true || guest.family === 'yes');
     $('[data-gate-for]').innerHTML = guest ? tx(fam ? 'forFamily' : 'forName', nameVars()) : tx('forAll');
     writeWords(fam); /* the 3D test link's own invitation line */
     $('[data-dear]').innerHTML = guest ? tx(fam ? 'dearFam' : 'dear', nameVars()) : tx('dearAll');
+    $('.letter:not(.host)').hidden = !!FROM; $('[data-host]').hidden = !FROM;
+    if (FROM) {
+      $('[data-dear-host]').innerHTML = $('[data-dear]').innerHTML;
+      $$('[data-host-par]').forEach(function (el, i) { el.innerHTML = tx(WHOSE[i] === 'bride' ? 'hostBride' : 'hostGroom'); });
+      var both = P === 'en' || two ? [NAMES[0], NAMES[1]] : [T[WHOSE[0]][P], T[WHOSE[1]][P]];
+      $('[data-host-names]').innerHTML = '<span class="tx"><span class="tx__p" lang="' + (P === 'en' || two ? 'en' : P) + '">' + both[0] + ' <img class="rings" src="assets/art/amp-c.svg" alt="" aria-hidden="true"> ' + both[1] + '</span></span>';
+      $('[data-host-after]').hidden = !T.hostAfter[P];
+      $$('.land__n').forEach(function (el, i) { el.textContent = NAMES[i]; });
+      $$('.seal__mono i').forEach(function (el, i) { el.textContent = NAMES[i].charAt(0); });
+      document.title = NAMES.join(' & ') + ' · 20–21 February 2027';
+    }
     var names = $('[data-names]');
     names.classList.toggle('names--native', P !== 'en' && !two);
     names.innerHTML = (P === 'en' || two)
-      ? '<span class="n" lang="en">' + chars('Sridhar') + '</span>' +
+      ? '<span class="n" lang="en">' + chars(NAMES[0]) + '</span>' +
         '<span class="amp" aria-hidden="true"><img class=\"rings\" src=\"assets/art/amp-c.svg\" alt=\"\" aria-hidden=\"true\"></span>' +
-        '<span class="n" lang="en">' + chars('Manasa') + '</span>' +
+        '<span class="n" lang="en">' + chars(NAMES[1]) + '</span>' +
         /* 2026-12-15 (Sridhar): the names in the chosen script were wedged under each English name; now one quiet line under both */
-        (two ? '<span class="nat nat--line" lang="' + P + '">' + T.groom[P] + '<span class="nat__sep" aria-hidden="true"></span>' + T.bride[P] + '</span>' : '')
-      : '<span class="n" lang="' + P + '">' + T.groom[P] + '</span><span class="amp" aria-hidden="true"><img class=\"rings\" src=\"assets/art/amp-c.svg\" alt=\"\" aria-hidden=\"true\"></span><span class="n" lang="' + P + '">' + T.bride[P] + '</span>';
-    $('[data-names-sm]').innerHTML = '<span class="tx"><span class="tx__p" lang="en">Sridhar <img class="rings" src="assets/art/amp-c.svg" alt="" aria-hidden="true"> Manasa</span></span>';
+        (two ? '<span class="nat nat--line" lang="' + P + '">' + T[WHOSE[0]][P] + '<span class="nat__sep" aria-hidden="true"></span>' + T[WHOSE[1]][P] + '</span>' : '')
+      : '<span class="n" lang="' + P + '">' + T[WHOSE[0]][P] + '</span><span class="amp" aria-hidden="true"><img class=\"rings\" src=\"assets/art/amp-c.svg\" alt=\"\" aria-hidden=\"true\"></span><span class="n" lang="' + P + '">' + T[WHOSE[1]][P] + '</span>';
+    $('[data-names-sm]').innerHTML = '<span class="tx"><span class="tx__p" lang="en">' + NAMES[0] + ' <img class="rings" src="assets/art/amp-c.svg" alt="" aria-hidden="true"> ' + NAMES[1] + '</span></span>';
     var sign = $('[data-sign]'), latin = P === 'en' || two;
     sign.lang = latin ? 'en' : P;
-    sign.innerHTML = latin ? 'Sridhar <img class="rings" src="assets/art/amp-c.svg" alt="" aria-hidden="true"> Manasa' : T.groom[P] + ' &amp; ' + T.bride[P];
+    sign.innerHTML = latin ? NAMES[0] + ' <img class="rings" src="assets/art/amp-c.svg" alt="" aria-hidden="true"> ' + NAMES[1] : T[WHOSE[0]][P] + ' &amp; ' + T[WHOSE[1]][P];
     var tv = W.venues.tivoli, here = myEvents().filter(function (e) { return e.venue === 'tivoli'; });
     $$('[data-venue-bit]').forEach(function (n) { n.hidden = !here.length; });
     var vm = $('[data-venue-map]'); vm.href = tv.map; vm.lang = P; vm.innerHTML = PIN + T.directions[P];
@@ -156,7 +167,7 @@
   var CAL = '<svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 7 h12 M5.5 1.5 v3 M10.5 1.5 v3"/></svg>';
   function myEvents() { var ids = guest ? guest.events : W.events.map(function (e) { return e.id; }); return W.events.filter(function (e) { return ids.indexOf(e.id) > -1; }); }
   function venueOf(ev) { /* the Haldi is at each family's home: a guest sees their side's, everyone else sees both */
-    return W.venues[ev.venue === 'home' ? (guest && guest.side === 'bride' ? 'bride' : guest && guest.side === 'groom' ? 'groom' : 'homes') : ev.venue]; }
+    return W.venues[ev.venue === 'home' ? (guest && guest.side === 'bride' ? 'bride' : guest && guest.side === 'groom' ? 'groom' : FROM ? WHOSE[0] : 'homes') : ev.venue]; }
 
   function renderDays() {
     var byDate = {}, order = [], P = L()[0], script = P === 'hi' ? 'hi' : 'te', n = 0;
@@ -239,7 +250,7 @@
         ? 'DTSTART;TZID=Asia/Kolkata:' + d + 'T' + ev.time.replace(':', '') + '00\r\nDTEND;TZID=Asia/Kolkata:' + d + 'T' + (ev.end || ev.time).replace(':', '') + '00'
         : 'DTSTART;VALUE=DATE:' + d + '\r\nDTEND;VALUE=DATE:' + String(+d + 1);
       return ['BEGIN:VEVENT', 'UID:' + ev.id + '-2027@manasa-sridhar', 'DTSTAMP:' + stamp, when,
-        'SUMMARY:' + T[ev.id].en + ' · Sridhar & Manasa', 'LOCATION:' + v.en.replace(/,/g, '\\,'), 'DESCRIPTION:' + location.href + (v.map ? '\\n' + v.map : ''), 'END:VEVENT'].join('\r\n');
+        'SUMMARY:' + T[ev.id].en + ' · ' + NAMES.join(' & '), 'LOCATION:' + v.en.replace(/,/g, '\\,'), 'DESCRIPTION:' + location.href + (v.map ? '\\n' + v.map : ''), 'END:VEVENT'].join('\r\n');
     };
     var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//manasa-sridhar//invite//EN'].concat(evs.map(vevent), ['END:VCALENDAR']).join('\r\n');
     var a = document.createElement('a');
@@ -370,7 +381,7 @@
     if (!gid) return Promise.resolve(null);
     if (!API) {
       var g = W.demo[gid];
-      if (!g) { try { var m = JSON.parse(localStorage.getItem('demoGuests') || '{}')[gid]; if (m) g = { name: m.name, native: m.native, family: !!m.family, parents: !!m.parents, lang: m.lang, side: m.side, events: String(m.events).split(','), max: +m.max || 1 }; } catch (e) {} }
+      if (!g) { try { var m = JSON.parse(localStorage.getItem('demoGuests') || '{}')[gid]; if (m) g = { name: m.name, native: m.native, family: !!m.family, lang: m.lang, side: m.side, events: String(m.events).split(','), max: +m.max || 1 }; } catch (e) {} }
       if (!g) return Promise.resolve(null);
       g = JSON.parse(JSON.stringify(g));
       try { var saved = localStorage.getItem('rsvp:' + gid); if (saved) g.rsvp = JSON.parse(saved); } catch (e) {}
