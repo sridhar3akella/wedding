@@ -26,7 +26,7 @@
      percent codes), f = and family, l = language when not Telugu + English. Punctuation is coded, or WhatsApp cuts a full stop or bracket off the end of the link. */
   function nameBits(g) {
     var n = String(g.name || '').trim(); if (!n) return '';
-    var lang = g.lang || 'te-en', base = lang === 'te' || lang === 'te-en' ? 0xC00 : lang === 'hi-en' ? 0x900 : 0, m = '';
+    var lang = g.lang || 'en', base = lang === 'te' || lang === 'te-en' ? 0xC00 : lang === 'hi-en' ? 0x900 : 0, m = '';
     var q = '&n=' + encodeURIComponent(n).replace(/[!'()*._~-]/g, function (c) { return '%' + c.charCodeAt(0).toString(16).toUpperCase(); }).replace(/%20/g, '+');
     if (base) m = String(g.native || '').trim().split('').map(function (c) { var d = c.charCodeAt(0) - base; return c === ' ' ? '_' : d >= 0 && d < 128 ? (d < 16 ? '0' : '') + d.toString(16) : '?'; }).join('');
     return q + (m && m.indexOf('?') < 0 ? '&m=' + m : '') + (g.family === true || g.family === 'yes' ? '&f=1' : '') + (lang !== 'te-en' ? '&l=' + lang : '');
@@ -96,6 +96,9 @@
     var side = /^Manasa/.test(who) ? 'bride' : 'groom';
     $$('input[name="side"]').forEach(function (r) { r.checked = r.defaultChecked = r.value === side; });
   }
+  /* English until another language is picked; what is picked then stays, in both forms, after every invite (Sridhar, 2026-12-27) */
+  function keepLang(v) { $$('input[name="lang"]').forEach(function (r) { r.checked = r.defaultChecked = r.value === v; }); }
+  $$('input[name="lang"]').forEach(function (r) { r.addEventListener('change', function () { if (!editingId) keepLang(r.value); }); });
   /* each of the two can also invite in their parents' name: the switch sits inside their own login */
   function showFrom() { $$('input[name="as"]').forEach(function (r) { r.checked = r.value === (HOSTS[who] ? ' parents' : ''); }); simpler(); }
   /* the parents' invites ask less: the side is their child's, and the extras stay folded away */
@@ -247,13 +250,13 @@
   function ready() {
     if (!fontsReady) fontsReady = Promise.all([
       document.fonts.load('italic 400 60px Bodoni'), document.fonts.load('400 60px "Great Vibes"'), document.fonts.load('500 30px Jost'),
-      document.fonts.load('60px "Telugu Display"', 'తెలుగు'), document.fonts.load('60px "Hindi Display"', 'हिन्दी'),
+      document.fonts.load('60px "Telugu Display"', 'తెలుగు'), document.fonts.load('60px "Hindi Display"', 'हिन्दी'), document.fonts.load('30px "Telugu Text"', 'తెలుగు'), document.fonts.load('30px "Hindi Text"', 'हिन्दी'),
       loadImg('together'), loadImg('groom'), loadImg('bride'), loadImg('kalash', 'svg'), loadImg('namam-couple-ivory'), loadImg('us-sticker'), loadImg('temple-gold')
     ]).catch(function () {});
     return fontsReady;
   }
   var C = { plum: '#5c4339', gold: '#b0853a', goldD: '#9b5877', berry: '#8c2f5b', rose: '#f08aa6', goldL: '#e2c486', ink: '#2b1a27', muted: '#6f5b68' };
-  function langsOf(g) { return ({ 'te-en': ['te', 'en'], te: ['te'], 'hi-en': ['hi', 'en'], en: ['en'] })[g.lang] || ['te', 'en']; }
+  function langsOf(g) { return ({ 'te-en': ['te', 'en'], te: ['te'], 'hi-en': ['hi', 'en'], en: ['en'] })[g.lang] || ['en']; }
   function fontFor(l, px, style) { return (style || '') + ' ' + px + 'px ' + (l === 'te' ? '"Telugu Display"' : l === 'hi' ? '"Hindi Display"' : 'Bodoni'); }
   function ease(x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); }
   function text(ctx, s, y, px, font, color, alpha, rise, spacing) {
@@ -297,14 +300,15 @@
     }
     /* names: Sridhar & Manasa with a copperplate ampersand */
     ctx.save(); ctx.globalAlpha = a(1.6); var ry = 20 * (1 - a(1.6)), y = 1066 + ry;
-    var NM = herFirst(g) ? ['Manasa', 'Sridhar'] : ['Sridhar', 'Manasa'], NK = NM[0] === 'Manasa' ? ['bride', 'groom'] : ['groom', 'bride'];
-    var NF = '400 124px Great Vibes'; ctx.font = NF; var w1 = ctx.measureText(NM[0]).width, w2 = ctx.measureText(NM[1]).width;
+    var NK = herFirst(g) ? ['bride', 'groom'] : ['groom', 'bride'], only = !two && P !== 'en'; /* Telugu alone: the names in Telugu, as on the site */
+    var NM = NK.map(function (k) { return T[k][only ? P : 'en']; });
+    var NF = only ? fontFor(P, 80) : '400 124px Great Vibes'; ctx.font = NF; var w1 = ctx.measureText(NM[0]).width, w2 = ctx.measureText(NM[1]).width;
     var R = IMG.kalash, rw = R ? 96 : 0, rh = R ? rw * R.height / R.width : 0, gap = 20, total = w1 + w2 + rw + gap * 2, x = 540 - total / 2;
     ctx.fillStyle = C.plum; ctx.textAlign = 'left'; ctx.fillText(NM[0], x, y);
     if (R) ctx.drawImage(R, x + w1 + gap, y - rh - 4, rw, rh); /* the gold rings, as on the engagement sign */
     ctx.fillText(NM[1], x + w1 + rw + gap * 2, y); ctx.restore();
-    if (P !== 'en') text(ctx, T[NK[0]][P] + '  &  ' + T[NK[1]][P], 1116, 32, function (px) { return fontFor(P, px); }, C.goldD, a(1.9));
-    text(ctx, T.when.en.toUpperCase(), P !== 'en' ? 1178 : 1146, 22, function (px) { return '500 ' + px + 'px Jost'; }, C.ink, a(2.2), 0, 6);
+    if (two) text(ctx, T[NK[0]][P] + '  &  ' + T[NK[1]][P], 1116, 32, function (px) { return fontFor(P, px); }, C.goldD, a(1.9));
+    text(ctx, P === 'en' ? T.when.en.toUpperCase() : T.when[P], two ? 1178 : 1150, P === 'en' ? 22 : 30, function (px) { return P === 'en' ? '500 ' + px + 'px Jost' : px + 'px Bodoni, "' + (P === 'te' ? 'Telugu' : 'Hindi') + ' Text"'; }, C.ink, a(2.2), 0, P === 'en' ? 6 : 0); /* Bodoni first: the other faces have no figures */
     text(ctx, T.presence[P], 1262, P === 'en' ? 36 : 32, function (px) { return fontFor(P, px, P === 'en' ? 'italic 400' : ''); }, C.plum, a(2.6));
     if (petals) drawPetals(ctx, petals);
   }
@@ -346,9 +350,10 @@
         ctx.drawImage(br, x0 + gw - 20, 30 + H * .03, bw, H * .97);
       }
       ctx.save(); ctx.fillStyle = C.plum; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(126, 432, 260, 56, 28) : ctx.rect(126, 432, 260, 56); ctx.fill();
-      ctx.fillStyle = C.goldL; ctx.textAlign = 'center'; ctx.font = 'italic 400 30px Bodoni'; var sn = herFirst(g) ? ['Manasa', 'Sridhar'] : ['Sridhar', 'Manasa'];
-      ctx.fillText(sn[0], 196, 470); ctx.fillText(sn[1], 318, 470);
-      ctx.font = '400 30px "Great Vibes"'; ctx.fillText('&', 257, 472); ctx.restore();
+      ctx.fillStyle = C.goldL; ctx.textAlign = 'center'; var SL = langsOf(g)[0]; ctx.font = SL === 'en' ? 'italic 400 30px Bodoni' : fontFor(SL, 28);
+      var sn = (herFirst(g) ? ['bride', 'groom'] : ['groom', 'bride']).map(function (k) { return T[k][SL]; });
+      ctx.fillText(sn[0], 190, 470, 100); ctx.fillText(sn[1], 322, 470, 100);
+      ctx.font = '400 30px "Great Vibes"'; ctx.fillText('&', 253, 472); ctx.restore();
       return new Promise(function (res) { c.toBlob(function (b) { res(b && b.type === 'image/webp' ? b : null); }, 'image/webp', .92); })
         .then(function (b) { return b || new Promise(function (res) { c.toBlob(res, 'image/png'); }); });
     });

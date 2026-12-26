@@ -11,7 +11,7 @@
   var NAMES = HER ? ['Manasa', 'Sridhar'] : ['Sridhar', 'Manasa'], WHOSE = HER ? ['bride', 'groom'] : ['groom', 'bride'];
   if (FROM) document.documentElement.classList.add('from-' + FROM);
   if (HER && W.trialFilm && W.herFilm) W.trialFilm = JSON.parse(W.herFilm.reduce(function (s, p) { return s.split(p[0]).join(p[1]); }, JSON.stringify(W.trialFilm))); /* her seal reads her name first */
-  var guest = null, mode = 'te-en', homeMode = 'te-en', opened = false, revealed = false;
+  var guest = null, mode = 'en', homeMode = 'en', opened = false, revealed = false;
   var picked = null; /* the language mode chosen with the switch during this visit */
   if (G && ST) {
     G.registerPlugin(ST);
@@ -928,7 +928,7 @@
      across whatever the film is showing, which carries on beneath them, and the names come in on the silk as they always do. Nothing is jumped over and nothing is fetched at the tap:
      W.doves (js/config.js) is a small video of the doves alone, fetched after the film. A video every phone can play has no transparency, so each of its pictures is two halves, the colours and how solid they are, and a canvas puts them together.
      The arrow only shows once the doves are ready, so a tap can always be answered. */
-  var skip=$('.skip'), SKIP=[5,13.2], NAMES_AT=1.62; /* the film's seconds during which the arrow is there; it starts as the whole of India comes into view (2026-12-26, Sridhar's screenshot, about 5.2 s; before, 2.1) (from 15.9 the film's own doves fly); seconds into the doves when the names start */
+  var skip=$('.skip'), SKIP=[4,13.2], NAMES_AT=1.62; /* the film's seconds during which the arrow is there; it starts a second before the whole of India is in view (2026-12-27, Sridhar: "1 more second" earlier than 5; before that, 2.1) (from 15.9 the film's own doves fly); seconds into the doves when the names start */
   var flock=null, flying=false, skipOn=false;
   /* the canvas and its drawing program, made while the closed card is up: this is the slow part, and it must never fall on a running film */
   function readyDoves(){
@@ -1330,7 +1330,7 @@
   function apply(g) {
     listed(g);
     guest = g;
-    homeMode = g && MODES[g.lang] ? g.lang : linkGuest ? linkGuest.lang : gid ? 'te-en' : 'en';
+    homeMode = g && MODES[g.lang] ? g.lang : linkGuest ? linkGuest.lang : 'en';
     /* the visitor's own switch wins on later visits, unless the guest's language was since changed in the creator.
        A failed lookup (no guest) keeps the visitor's choice. */
     var saved = savedLang();

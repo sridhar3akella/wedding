@@ -83,7 +83,7 @@ function onEdit(e) {
       var i = row - hr - 1; if (!t.v[i] || !String(get(t, i, C.name)).trim() || get(t, i, W.code)) continue;
       var id = newId(taken);
       put(t, row, W.code, id); put(t, row, W.link, site() + '?g=' + id);
-      if (!get(t, i, W.lang)) put(t, row, W.lang, LANG_LABEL['te-en']);
+      if (!get(t, i, W.lang)) put(t, row, W.lang, LANG_LABEL.en);
       if (!get(t, i, C.rsvp)) put(t, row, C.rsvp, 'Pending');
       if (!get(t, i, C.pax)) put(t, row, C.pax, 1);
     }
@@ -170,7 +170,7 @@ function langOf(v) {
   if (hi) return 'hi-en';
   if (te) return en ? 'te-en' : 'te';
   if (en) return 'en';
-  return 'te-en';
+  return 'en';
 }
 function answerOf(v) { v = String(v || '').trim().toLowerCase(); return ANSWERS.indexOf(v) > -1 ? v : ''; }
 function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
@@ -271,7 +271,7 @@ function listGuests() {
       if (!get(t, i, W.code)) {
         var id = newId(taken);
         put(t, row, W.code, id); put(t, row, W.link, site() + '?g=' + id);
-        if (!get(t, i, W.lang)) put(t, row, W.lang, LANG_LABEL['te-en']);
+        if (!get(t, i, W.lang)) put(t, row, W.lang, LANG_LABEL.en);
       }
       out.push(guestAt(t, i));
     });
@@ -305,7 +305,7 @@ function addGuests(list, by) {
     var name = clean(x.name); if (!name) return;
     var side = x.side === 'bride' ? 'bride' : 'groom', t = tabs[side], row = freeRow(t, used[side]); used[side][row] = 1;
     var id = newId(taken), events = (x.events || []).filter(function (e) { return EVENTS.indexOf(e) > -1; });
-    var lang = LANG_LABEL[x.lang] ? x.lang : 'te-en', max = Math.max(1, Math.min(30, Number(x.max) || 1));
+    var lang = LANG_LABEL[x.lang] ? x.lang : 'en', max = Math.max(1, Math.min(30, Number(x.max) || 1));
     put(t, row, C.name, name);
     if (x.group) put(t, row, C.group, clean(x.group, 40));
     if (x.phone) put(t, row, C.phone, clean(x.phone, 20));

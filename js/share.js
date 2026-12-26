@@ -6,7 +6,7 @@
   var W = window.WED, T = window.T;
   var ART = location.href.replace(/create\/.*$/, '').split('?')[0] + 'assets/art/';
 
-  function langsOf(g) { return ({ 'te-en': ['te', 'en'], te: ['te'], 'hi-en': ['hi', 'en'], en: ['en'] })[g.lang] || ['te', 'en']; }
+  function langsOf(g) { return ({ 'te-en': ['te', 'en'], te: ['te'], 'hi-en': ['hi', 'en'], en: ['en'] })[g.lang] || ['en']; }
   function isFam(g) { return g.family === true || g.family === 'yes'; }
   /* whose name comes first: Manasa's in her parents' version (g.host, set by the creator) */
   function brideFirst(g) { return g.host === 'manasa' || !!g.herFirst; }
@@ -24,7 +24,7 @@
     ask:   { en: 'With the blessings of our elders, we invite you to the wedding of',
              te: 'పెద్దల ఆశీస్సులతో మా వివాహం నిశ్చయమైంది. మీరు విచ్చేసి మమ్మల్ని ఆశీర్వదించగలరు.',
              hi: 'बड़ों के आशीर्वाद से हमारा विवाह तय हुआ है। आप पधारकर हमें आशीर्वाद दें।' },
-    link:  { en: 'Your invitation, with directions and your reply', te: 'శుభలేఖ, దారి, మీ సమాధానం కోసం ఇక్కడ చూడండి', hi: 'निमंत्रण, रास्ता और जवाब देने के लिए यहाँ देखें' },
+    link:  { en: 'An invitation made just for you. Do open it', te: 'మీ కోసం ప్రత్యేకంగా చేసిన శుభలేఖ, ఒకసారి తెరిచి చూడండి', hi: 'आपके लिए खास निमंत्रण, एक बार खोलकर ज़रूर देखें' },
     open:  { en: 'Open your invitation and reply', te: 'శుభలేఖ తెరిచి, మీ రాక తెలియజేయండి', hi: 'निमंत्रण खोलें और अपना जवाब दें' },
     openAll: { en: 'Open the invitation online', te: 'శుభలేఖ ఆన్‌లైన్‌లో చూడండి', hi: 'निमंत्रण ऑनलाइन देखें' },
     love:  { en: 'With love', te: 'ప్రేమతో', hi: 'सप्रेम' },
@@ -119,7 +119,9 @@
   function amp(x, cx, mid, h) { var i = IMG['amp-c'], w = i ? h * i.width / i.height : 0; if (i) x.drawImage(i, cx - w / 2, mid - h / 2, w, h); }
   /* "Sridhar & Manasa" in the site's script, with its gold ampersand */
   function names(x, g, y, px) {
-    var a = couple(g, 'en'), i = IMG['amp-c']; x.save(); x.font = '400 ' + px + 'px "Great Vibes"';
+    var L = langsOf(g), l = L.length === 1 ? L[0] : 'en', a = couple(g, l), i = IMG['amp-c']; x.save();
+    var set = function (s) { x.font = l === 'en' ? '400 ' + s + 'px "Great Vibes"' : font(l, Math.round(s * .66), 'head'); }; set(px);
+    while (x.measureText(a[0]).width + x.measureText(a[1]).width + px * 1.3 > 960 && px > 60) set(px -= 4);
     var w1 = x.measureText(a[0]).width, w2 = x.measureText(a[1]).width, ah = px * .52, aw = i ? ah * i.width / i.height : 0, gap = px * .24;
     var left = (PW - (w1 + w2 + aw + gap * 2)) / 2; x.fillStyle = C.plum; x.textAlign = 'left';
     x.fillText(a[0], left, y); if (i) x.drawImage(i, left + w1 + gap, y - ah - px * .02, aw, ah); x.fillText(a[1], left + w1 + aw + gap * 2, y); x.restore();
