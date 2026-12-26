@@ -12,7 +12,7 @@
   function brideFirst(g) { return g.host === 'manasa' || !!g.herFirst; }
   function couple(g, l) { var a = [T.groom[l], T.bride[l]]; return brideFirst(g) ? a.reverse() : a; }
   function nameIn(g, l) { var re = l === 'te' ? /[\u0C00-\u0C7F]/ : l === 'hi' ? /[\u0900-\u097F]/ : null; return re && g.native && re.test(g.native) ? g.native : g.name; }
-  function eventsOf(g) { var ids = g.general ? null : g.events; return W.events.filter(function (e) { return !ids || ids.indexOf(e.id) > -1; }); }
+  function eventsOf(g) { var ids = g.general ? null : g.events && g.events.length ? g.events : ['wedding']; /* no event ticked: the wedding, as on the site (js/invite.js listed) */ return W.events.filter(function (e) { return !ids || ids.indexOf(e.id) > -1; }); }
   function venueOf(g, ev) { return W.venues[ev.venue === 'home' ? (g.side === 'bride' ? 'bride' : g.side === 'groom' ? 'groom' : 'homes') : ev.venue]; }
   function days(g) { var out = []; eventsOf(g).forEach(function (e) { var d = out[out.length - 1]; if (!d || d.date !== e.date) out.push(d = { date: e.date, evs: [] }); d.evs.push(e); }); return out; }
   function dayName(date, l, long) { return new Intl.DateTimeFormat(l + '-IN', { weekday: long ? 'long' : 'short', day: 'numeric', month: long ? 'long' : 'short', timeZone: 'Asia/Kolkata' }).format(new Date(date + 'T12:00:00+05:30')); }

@@ -133,6 +133,9 @@ function measurePage(scope) {
       if (l) { const g = document.createRange(); g.selectNodeContents(l); const q = [...g.getClientRects()].filter(x => x.width > .5); o.push(['.venue__lead letters vs screen', (Math.min(...q.map(x => x.left)) + Math.max(...q.map(x => x.right))) / 2 - innerWidth / 2]); }
       if (m) o.push(['.venue__map vs screen', c(m)]);
       return o; })).forEach(([e, o]) => add(W, 'page', e, o));
+    /* the reply card's questions (2026-12-26, Sridhar): the letters of each on the centre of the form (phones) or of its own column (laptops) */
+    (await p.evaluate(() => [...document.querySelectorAll('.reply__form .field > label, .reply__form .msg__h')].filter(l => l.offsetWidth).map(l => { const g = document.createRange(); g.selectNodeContents(l); const q = [...g.getClientRects()].filter(x => x.width > .5), box = l.parentElement.getBoundingClientRect();
+      return [l.textContent.trim().slice(0, 24) + ' letters vs its column', (Math.min(...q.map(x => x.left)) + Math.max(...q.map(x => x.right))) / 2 - (box.left + box.width / 2)]; }))).forEach(([e, o]) => add(W, 'page', e, o));
     /* the reply card after answering yes (2026-12-21): the seal, the thanks line and the 'save every date' calendar button on the card's centre */
     await p.route(/script\.google\.com/, r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }));
     await p.evaluate(() => { const f = document.querySelector('.reply form'); if (f.gname) f.gname.value = 'Test'; f.querySelectorAll('.rq').forEach(r => { r.querySelector('input[value="yes"]').checked = true; }); f.requestSubmit(); });

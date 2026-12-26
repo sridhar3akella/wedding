@@ -20,6 +20,9 @@ var TABS = { groom: 'Guests - Sridhar', bride: 'Guests - Manasa' };
 var C = { name: 'Guest / Family Name', group: 'Group', phone: 'Phone', pax: 'Total Pax', sent: 'Invite Sent', rsvp: 'RSVP', notes: 'Notes' };
 /* which planner column decides whether a guest is invited to each website event */
 var EVENT_COL = { haldi: 'Home Functions', puja: 'Wedding Day 1', sangeet: 'Wedding Day 1', wedding: 'Wedding Day 2' };
+/* 2026-12-26: a tab may name the days differently (Manasa's does). Any of these saying Yes invites; the last one is what the creator page writes. */
+var EVENT_COL_ALSO = { puja: ['20th Evening'], sangeet: ['20th Evening'], wedding: ['21st Morning Breakfast', '21st Afternoon Lunch'] };
+function eventCols(have, e) { return have[EVENT_COL[e]] ? [EVENT_COL[e]] : (EVENT_COL_ALSO[e] || [EVENT_COL[e]]).filter(function (x) { return have[x]; }); }
 /* Puja and Sangeet are both on Saturday evening (Wedding Day 1); this column says which of the two. Blank = both. */
 var SAT = 'Sat Evening', SAT_BOTH = 'Puja + Sangeet', SAT_PUJA = 'Puja only', SAT_SANGEET = 'Sangeet only';
 
@@ -53,8 +56,11 @@ function setup() {
         SpreadsheetApp.newDataValidation().requireValueInList([SAT_BOTH, SAT_PUJA, SAT_SANGEET], true).build());
     }
     var have = headers(sh);
-    [C.name, C.pax, C.rsvp, C.sent, EVENT_COL.haldi, EVENT_COL.puja, EVENT_COL.wedding, W.code, W.link, W.lang].forEach(function (x) {
+    [C.name, C.pax, C.rsvp, C.sent, EVENT_COL.haldi, W.code, W.link, W.lang].forEach(function (x) {
       if (!have[x]) throw new Error('"' + TABS[side] + '" has no "' + x + '" column in row ' + h);
+    });
+    ['puja', 'wedding'].forEach(function (e) {
+      if (!eventCols(have, e).length) throw new Error('"' + TABS[side] + '" has no "' + EVENT_COL[e] + '" column in row ' + h);
     });
   });
   if (!ss.getSheetByName(LOG)) { var log = ss.insertSheet(LOG); log.appendRow(LOG_COLS); log.setFrozenRows(1); }
@@ -181,7 +187,7 @@ function stamp(v) { return v instanceof Date ? v.toISOString() : String(v || '')
 function guestAt(t, i) {
   var sat = String(get(t, i, SAT)).toLowerCase();
   var events = EVENTS.filter(function (e) {
-    if (!yes(get(t, i, EVENT_COL[e]))) return false;
+    if (!eventCols(t.c, e).some(function (x) { return yes(get(t, i, x)); })) return false;
     if (e === 'puja') return sat.indexOf('sangeet only') < 0;
     if (e === 'sangeet') return sat.indexOf('puja only') < 0;
     return true;
@@ -285,9 +291,11 @@ function freeRow(t, used) {
 function writeEvents(t, row, events) {
   put(t, row, EVENT_COL.haldi, events.indexOf('haldi') > -1 ? 'Yes' : 'No');
   var p = events.indexOf('puja') > -1, s = events.indexOf('sangeet') > -1;
-  put(t, row, EVENT_COL.puja, p || s ? 'Yes' : 'No');
+  put(t, row, eventCols(t.c, 'puja').pop(), p || s ? 'Yes' : 'No');
   put(t, row, SAT, p && s ? SAT_BOTH : p ? SAT_PUJA : s ? SAT_SANGEET : '');
-  put(t, row, EVENT_COL.wedding, events.indexOf('wedding') > -1 ? 'Yes' : 'No');
+  var wed = events.indexOf('wedding') > -1, days = eventCols(t.c, 'wedding');
+  if (!wed) days.forEach(function (x) { put(t, row, x, 'No'); });
+  else if (!days.some(function (x) { return yes(get(t, row - t.h - 1, x)); })) put(t, row, days[days.length - 1], 'Yes'); /* a breakfast-only tick stays as it is */
 }
 function writeMax(t, row, max) { put(t, row, C.pax, max); }
 function addGuests(list, by) {

@@ -470,7 +470,8 @@
       return;
     }
     var maybe = anyIs(answers, 'maybe');
-    var payload = { action: 'rsvp', id: guest ? gid : '', name: gname, answers: answers, count: clampCount(), lang: mode,
+    var byName = guest && guest.unlisted; /* see listed() */
+    var payload = { action: 'rsvp', id: guest && !byName ? gid : '', name: byName ? guest.name : gname, answers: answers, count: clampCount(), lang: mode,
       maybeReason: maybe ? form.maybeReason.value.trim().slice(0, 400) : '', message: form.message.value.trim().slice(0, 800),
       messageTo: form.querySelector('input[name="messageTo"]:checked').value, helper: form.helper.checked };
     var btn = form.querySelector('.btn'), err = form.querySelector('.reply__err');
@@ -478,7 +479,7 @@
     send(payload).then(function () {
       rg().rsvp = { answers: answers, count: payload.count, maybeReason: payload.maybeReason, message: payload.message, messageTo: payload.messageTo, helper: payload.helper, name: gname };
       if (!guest) try { localStorage.setItem('rsvp:_open', JSON.stringify(rg().rsvp)); } catch (e) {}
-      else try { localStorage.setItem('guest:' + gid, JSON.stringify(guest)); } catch (e) {} /* the next visit shows the thanks at once, not an empty form */
+      else try { localStorage.setItem('guest:' + gid, JSON.stringify(guest)); if (byName) localStorage.setItem('rsvp:unlisted:' + gid, JSON.stringify(rg().rsvp)); } catch (e) {} /* the next visit shows the thanks at once, not an empty form */
       editing = false; showDone(true, true);
     }).catch(function () { err.hidden = false; })
       .then(function () { btn.disabled = false; label(btn, 'send'); });
@@ -1317,7 +1318,17 @@
   /* a personal link waits for its guest before showing any words, so it never flashes the wrong language.
      The guest is remembered on this device, so a second visit shows instantly. The main link opens in English. */
   var ready = false, wantOpen = false;
+  /* 2026-12-26 (Sridhar: "Tivoli Gardens not appearing for people specific invites"): a guest whose row has no event ticked (Manasa's tab names its day columns
+     differently, so the sheet script read none of them) got an invite with no Wedding, no venue and nothing to reply to. Such a guest is shown the wedding.
+     Their reply goes in by name, as from the main link: the script would file a reply for a row with no events as "Not Attending". */
+  function listed(g) {
+    if (!g || (g.events && g.events.length && !g.unlisted)) return g;
+    g.events = ['wedding']; g.unlisted = true;
+    if (!g.rsvp) try { g.rsvp = JSON.parse(localStorage.getItem('rsvp:unlisted:' + gid)); } catch (e) {}
+    return g;
+  }
   function apply(g) {
+    listed(g);
     guest = g;
     homeMode = g && MODES[g.lang] ? g.lang : linkGuest ? linkGuest.lang : gid ? 'te-en' : 'en';
     /* the visitor's own switch wins on later visits, unless the guest's language was since changed in the creator.
