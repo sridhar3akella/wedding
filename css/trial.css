@@ -115,7 +115,7 @@ html.dusk .warm { transition: opacity .8s; }
 html.dusk.dusk-day .warm { opacity: 0; }
 
 /* later the same day (Sridhar: "a shade too dark"): dusk ends on a rich plum, not near black, and holds it to the foot of the page. The cards, fields and buttons of the evening look follow it here, on the test link only */
-html.dusk { --ivory: #47213a; --paper: #562b47; --cream: #522842; --blush: #63354f; --muted: #e6d2cf; --plum-2: #e6cfc0; --berry: #f0aecb; --gold-d: #ecc588; --kumkum: #ff9088; }
+html.dusk { --ivory: #47213a; --paper: #562b47; --cream: #522842; --muted: #e6d2cf; --plum-2: #e6cfc0; --berry: #f0aecb; --gold-d: #ecc588; --kumkum: #ff9088; }
 html.dusk .warm { display: none; } /* its amber glow turned the plum brown towards the foot */
 html.dusk .tl__star { background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 170, 150, .14), transparent 70%), #562b47; }
 html.dusk .field input, html.dusk .field textarea, html.dusk .field select, html.dusk .field--name input { background: #3b1a30; }

@@ -246,7 +246,7 @@
   function loadImg(name, ext) { return new Promise(function (res) { var i = new Image(); i.onload = function () { IMG[name] = i; res(); }; i.onerror = res; i.src = ART + name + '.' + (ext || 'webp'); }); }
   function ready() {
     if (!fontsReady) fontsReady = Promise.all([
-      document.fonts.load('italic 400 60px Bodoni'), document.fonts.load('400 60px "Great Vibes"'), document.fonts.load('500 30px Jost'), document.fonts.load('italic 400 30px Fraunces'),
+      document.fonts.load('italic 400 60px Bodoni'), document.fonts.load('400 60px "Great Vibes"'), document.fonts.load('500 30px Jost'),
       document.fonts.load('60px "Telugu Display"', 'తెలుగు'), document.fonts.load('60px "Hindi Display"', 'हिन्दी'),
       loadImg('together'), loadImg('groom'), loadImg('bride'), loadImg('kalash', 'svg'), loadImg('namam-couple-ivory'), loadImg('us-sticker'), loadImg('temple-gold')
     ]).catch(function () {});

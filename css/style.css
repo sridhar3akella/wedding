@@ -25,11 +25,11 @@
 :root {
   --sp: clamp(44px, 7vw, 76px); /* the one gap between sections (2026-12-08: tighter; was clamp(56px, 11vw, 104px)) */
   --ivory: #fbf6ee; --paper: #fffdf8; --cream: #f4ead9;
-  --plum: #5c4339; --plum-2: #7d6158; --plum-s: rgba(92, 67, 57, .08); --champ: #e9d3a4; --champ-d: #b8904d;
+  --plum: #5c4339; --plum-2: #7d6158; --plum-s: rgba(92, 67, 57, .08);
   --gold: #c29a52; --gold-l: #e6cf9c; --gold-d: #9b5877; /* gold-d now a dusty berry for small labels: gold is kept for fine lines only */
-  --berry: #8c2f5b; --berry-d: #6a2145; --berry-l: #c46a93; --rose: #f08aa6; --coral: #f59a76; --sun: #f2c14e; --leaf: #6d7a3a;
+  --berry: #8c2f5b; --berry-d: #6a2145; --berry-l: #c46a93; --rose: #f08aa6; --coral: #f59a76;
   --nat: linear-gradient(100deg, #ff6f96, #ff9466 52%, #f2c14e); /* Natasha's pink -> coral -> sun */
-  --ink: #2b1a27; --muted: #6f5b68; --blush: #f2ddd3; --kumkum: #a3161d; --turmeric: #e3a11a;
+  --ink: #2b1a27; --muted: #6f5b68; --kumkum: #a3161d;
   --display: "Bodoni", "Telugu Display", "Hindi Display", Didot, serif;
   --text: "Old Numerals", "Bodoni", "Telugu Text", "Hindi Text", Georgia, serif;
   --label: "Old Numerals", "Jost", "Telugu Text", "Hindi Text", system-ui, sans-serif;
@@ -69,8 +69,6 @@ button { font: inherit; color: inherit; }
 /* ============================================================ the entrance: the painting is the envelope */
 .cover { position: fixed; inset: 0; z-index: 50; overflow: hidden; }
 .cover { background: var(--ivory); }
-/* wide, short screens (laptops): lift the knot so the bow, string and tag always clear 'tap to open' */
-@media (min-aspect-ratio: 1/1) { .cover { --ky: 42%; } } /* exactly the page colour, so it runs seamlessly under the phone's status bar and toolbar */
 
 /* 2026-12-08: the intro film (assets/intro/), under the ribbon; fades in as the ribbon melts */
 .gate { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; background: transparent; }
@@ -554,7 +552,7 @@ html.wait .cover__tap { visibility: hidden; }
 @media(prefers-reduced-motion:reduce){ .hero { height:auto; } .invite-sec { margin-top:0!important; } }
 
 /* Full original clip, complete scroll traversal, no cropped doorway. */
-.cover { --ky:48%; --knot-x:50%; }
+.cover { --knot-x:50%; }
 .gate,.gate.gate--hero{ object-fit:contain; object-position:center; }
 .hero { height:280svh; }
 .invite-sec { margin-top:0; background:var(--ivory); }
@@ -641,7 +639,6 @@ html.hero-wait .hero .cue { animation: none; visibility: hidden; } /* its pulse 
    Supersedes the flying-bow cover above. The ribbon sits small and faded on the doors between the handles; on the tap it unties and falls away
    (js: untie). The film holds in the courtyard as the hero; scrolling walks on to the passage, the light rises into ivory, a verse is written on it
    (.hq), and then the painting. */
-.cover { --rw: 90px; }
 .cover__tap { color: var(--berry-d); text-shadow: 0 0 14px rgba(251, 246, 238, .95), 0 0 4px rgba(251, 246, 238, .9); }
 .hero { height: 380svh; }
 .invite-sec { margin-top: 0 !important; --end: rgb(241, 231, 214); }
@@ -705,13 +702,11 @@ html.hero-wait .hero .cue { animation: none; visibility: hidden; } /* its pulse 
 
 /* round 9: the script goes back to its light weight; legibility comes from the shade (darker in the roof band where the poem dwells) */
 /* ============================================================ 2026-12-15: the language toggle is a zari coin (Sridhar: "a better pill")
-   Ivory with a double gold hairline ring, the current script in plum; opened, the chosen language sits on gold. It steps aside (.is-aside, js: langAside)
-   whenever words, a picture or a button are under it, so it never covers the page. */
+   Ivory with a double gold hairline ring, the current script in plum; opened, the chosen language sits on gold. */
 .lang { background: radial-gradient(circle at 34% 28%, #fffcf4, #f2e4c6 78%);
   box-shadow: inset 0 0 0 1px #c49a4c, inset 0 0 0 3px #fffaf0, inset 0 0 0 3.6px rgba(196, 154, 76, .55), 0 6px 16px -6px rgba(36, 18, 10, .6);
   transition: opacity .35s, translate .6s var(--ease), background .3s; }
 body.is-open .lang { opacity: 1; }
-body.is-open .lang.is-aside:not(.is-open) { opacity: 0; pointer-events: none; }
 .lang__cur { width: 40px; height: 40px; color: #6d2347; font: 500 19px/1 var(--display); }
 .lang__cur :lang(en) { font-size: 20px; }
 .lang.is-open { background: linear-gradient(180deg, #fffcf4, #f4e8cf); }
@@ -824,8 +819,7 @@ html:lang(te) .hero .names:has(.nat--line) + .date { margin-top: 36px; }
 }
 
 /* 2026-12-16: poem in an upright, light serif (Sridhar: the slanted script was far too italic); glow on the letters only, no overlay change */
-.lang, .lang.is-aside:not(.is-open){ transition: opacity .35s, translate .6s var(--ease), background .3s; }
-body.is-open .lang.is-aside:not(.is-open){ opacity: 1; translate: 0 0; pointer-events: auto; }
+.lang { transition: opacity .35s, translate .6s var(--ease), background .3s; }
 body.is-open .lang.is-beyond:not(.is-open) { opacity: 0; translate: 0 -12px; pointer-events: none; }
 
 /* ============================================================ 2026-12-16: the venue, a tiny third character at the close

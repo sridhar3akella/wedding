@@ -3,7 +3,6 @@
 
   var W = window.WED, T = window.T, G = window.gsap, ST = window.ScrollTrigger;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var fine = matchMedia('(pointer: fine)').matches;
   var params = new URLSearchParams(location.search);
   var gid = (params.get('g') || '').trim();
   var API = W.api[W.env];
@@ -273,7 +272,7 @@
       (v.map ? '</a>' : '') + '</p>';
   }
   function renderDays() {
-    var byDate = {}, order = [], P = L()[0], script = P === 'hi' ? 'hi' : 'te', n = 0;
+    var byDate = {}, order = [], P = L()[0], script = P === 'hi' ? 'hi' : 'te';
     myEvents().forEach(function (e) { if (!byDate[e.date]) { byDate[e.date] = []; order.push(e.date); } byDate[e.date].push(e); });
     $('[data-days-list]').innerHTML = order.map(function (date) {
       return '<div class="tl__grp"><div class="tl__day" data-rv><p class="eyebrow">' + tx(date === '2027-02-21' ? 'day2' : 'day1') + '</p>' +
@@ -338,7 +337,6 @@
     var m = $('[data-today-map]'); m.href = vm; m.lang = P; m.innerHTML = T.directions[P];
     m.hidden = $('.today__how').hidden = !evs.some(function (e) { return e.venue === 'tivoli'; }); /* a guest asked only to the Haldi at home must not be sent to Tivoli */
   }
-  function two() { return L().length > 1; }
   document.addEventListener('click', function (e) { /* the Today card's link opens the folded note */
     var h = e.target.closest('[data-how]'); if (h) { var d = $('#how'); if (d) d.open = true; }
   });
@@ -524,18 +522,17 @@
     for (var i = 0; i < n; i++) { var a = -Math.PI / 2 + (Math.random() - .5) * 2.4, sp = 3 + Math.random() * 7; parts.push(make(x, y, Math.cos(a) * sp, Math.sin(a) * sp)); }
     go();
   }
-  function shower(n) { if (reduce) return; for (var i = 0; i < n; i++) parts.push(make(Math.random() * innerWidth, -20 - Math.random() * innerHeight * .7, (Math.random() - .5), 1 + Math.random() * 1.5)); go(); }
   function go() { if (!raf) { lastT = 0; raf = requestAnimationFrame(tick); } }
   /* petals pass behind the hero's words, never over them: the letters' own boxes are kept clear (read a few times a second) */
-  var keep = [], keepAt = 0;
+  var clear = [], clearAt = 0; /* names of their own: as 'keepAt' this once overwrote the last section's open card, and a swipe there went to the wrong one while petals fell (2026-12-26) */
   function keepOut() {
-    var now = performance.now(); if (now - keepAt < 250) return keep; keepAt = now; keep = [];
-    var t = document.querySelector('.hero__text'); if (!t || +getComputedStyle(t).opacity < .02) return keep;
-    var r = t.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return keep;
+    var now = performance.now(); if (now - clearAt < 250) return clear; clearAt = now; clear = [];
+    var t = document.querySelector('.hero__text'); if (!t || +getComputedStyle(t).opacity < .02) return clear;
+    var r = t.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return clear;
     var w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT), n, rg = document.createRange();
-    while ((n = w.nextNode())) { if (!n.data.trim()) continue; rg.selectNodeContents(n); var rs = rg.getClientRects(); for (var i = 0; i < rs.length; i++) keep.push(rs[i]); }
-    var a = t.querySelector('.amp'); if (a) keep.push(a.getBoundingClientRect());
-    return keep;
+    while ((n = w.nextNode())) { if (!n.data.trim()) continue; rg.selectNodeContents(n); var rs = rg.getClientRects(); for (var i = 0; i < rs.length; i++) clear.push(rs[i]); }
+    var a = t.querySelector('.amp'); if (a) clear.push(a.getBoundingClientRect());
+    return clear;
   }
   /* 2026-12-23: petals move by elapsed time, not by frame, so they fall at the same speed on 60 Hz and 120 Hz screens (k = 1 is one 60 Hz frame) */
   var lastT = 0;
@@ -602,10 +599,10 @@
   }
 
   /* ================================================================ opening: the cover is see-through over the film's first frame; Enter plays the one film, which holds on its last frame as the hero */
-  var openTl=null, gate=$('.gate'), finishing=false, filmStarted=false, filmReady=false, wordsIn=false;
+  var openTl=null, gate=$('.gate'), finishing=false, filmStarted=false, wordsIn=false;
   var hero=$('.hero'), pin=$('.hero__pin'), txt=$('.hero__text'), veil=$('.hero__veil'), cue=$('.hero .cue');
   var cover=$('.cover'), land=$('.land'), hang=$('.land__hang'), landIn=$('.land__in');
-  var tall=matchMedia('(max-aspect-ratio: 1/1)').matches, cut=tall?'tall':'wide';
+  var tall=matchMedia('(max-aspect-ratio: 1/1)').matches;
   /* ONE entry film per cut (W.trialFilm in config.js: file, poster, size, where the door seam is, optional stop time) */
   var OPENING=document.documentElement.getAttribute('data-opening'); /* set in index.html's head: 'live' on phones and laptops, '3d' or '3d-light' on the test links, none on upright tablets */
   var TRIAL=OPENING&&W.trialFilm&&W.trialFilm[OPENING==='live'?(slowLine()?'3d-light':'3d'):OPENING];
@@ -1269,32 +1266,10 @@
     });
     lastY = y; ticking = false;
   }
-  /* 2026-12-15: the language coin steps aside whenever words, a picture or a button sit under it, so it never covers the page.
-     Five points over the coin (and a margin round it) are tested with elementsFromPoint: cheap enough for every scroll frame. */
-  var LANG_HIT = 'p, h1, h2, h3, blockquote, button, a, img, label, input, textarea, select, .pill, .flip, .names-sm, .cd';
-  function langAside() {
-    if (langBox.classList.contains('is-open') || scrollY < hero.offsetHeight - innerHeight) { langBox.classList.remove('is-aside'); return; } /* the film keeps the corner clear */
-    var r = langCur.getBoundingClientRect(); if (!r.width) return;
-    var m = 8, pts = [[r.left - m, r.top - m], [r.right + m, r.top - m], [r.left - m, r.bottom + m], [r.right + m, r.bottom + m], [r.left + r.width / 2, r.top + r.height / 2]];
-    var hit = pts.some(function (q) {
-      var x = Math.min(innerWidth - 1, Math.max(0, q[0])), y = Math.min(innerHeight - 1, Math.max(0, q[1]));
-      return document.elementsFromPoint(x, y).some(function (e) {
-        if (e.closest('.lang, .nudge, .cover')) return false;
-        if (e.closest('.hero__pin') && !e.closest('.hero__text')) return false;
-        if (!e.matches(LANG_HIT)) return false;
-        var c = getComputedStyle(e); return c.visibility !== 'hidden' && +c.opacity > .05;
-      });
-    });
-    /* pictures that ignore the pointer (the garland, the art) are not found by elementsFromPoint: test their boxes */
-    if (!hit) hit = $$('.page .wreath__img, .page .together__frame, .page .tl__vis, .page .fig').some(function (e) {
-      var q = e.getBoundingClientRect(); return q.width && q.right > r.left - m && q.left < r.right + m && q.bottom > r.top - m && q.top < r.bottom + m;
-    });
-    langBox.classList.toggle('is-aside', hit);
-  }
   function watchScroll() { addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true }); onScroll(); }
   nudge.addEventListener('click', function (e) {
     e.preventDefault();
-    replySec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    replySec.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   });
 
   /* ================================================================ a secret: double-tap the rings to slip into the creator */

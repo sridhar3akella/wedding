@@ -26,8 +26,8 @@ html:not([data-lamp]) .warm { display: none; }
 html[data-lamp] {
   --ivory: #1e0b0f; --paper: #2d1419; --cream: #2a1418;
   --plum: #f2dfc9; --plum-2: #dcc3b0; --plum-s: rgba(242, 223, 201, .08);
-  --ink: #fbefe0; --muted: #dcc7c2; --blush: #3a1f22;
-  --berry: #e59abb; --berry-d: #cf7aa0; --gold-d: #e3b878; --kumkum: #ff6a62; --turmeric: #f2c14e;
+  --ink: #fbefe0; --muted: #dcc7c2;
+  --berry: #e59abb; --berry-d: #cf7aa0; --gold-d: #e3b878; --kumkum: #ff6a62;
   color-scheme: dark;
 }
 html[data-lamp] body { background: var(--ivory); }
