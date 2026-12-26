@@ -70,7 +70,7 @@ html[data-lamp] .photos__soon { color: inherit; }
   }
 }
 
-/* 2026-12-26 (Sridhar: "the rest should follow and end cards there"): on phones and upright tablets every card ends on the same line as the arch card, on the garland's flower strings. --card-w is set in css/style.css after .host__card. */
+/* 2026-12-26 (Sridhar: "the rest should follow and end cards there"): on phones and upright tablets every card ends on the same line as the arch card, on the garland's outer leaf tips. --card-w is set in css/style.css after .host__card. */
 @media (max-width: 899px) {
   .tl__star, .reply__card, .today__card { max-width: var(--card-w); margin-left: auto; margin-right: auto; }
   .keep { max-width: var(--card-w); }

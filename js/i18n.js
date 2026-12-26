@@ -48,7 +48,7 @@ window.T = {
   metroH:    { en: 'By metro', te: 'మెట్రోలో', hi: 'मेट्रो से' },
   metroD:    { en: '<b>Parade Ground</b> station (JBS Parade Ground on the Green Line) is the nearest, about 1,300 m from the venue.', te: '<b>పరేడ్ గ్రౌండ్</b> స్టేషన్ (గ్రీన్ లైన్‌లో జేబీఎస్ పరేడ్ గ్రౌండ్) అన్నింటికన్నా దగ్గర, వేదికకు సుమారు 1,300 మీటర్లు.', hi: '<b>परेड ग्राउंड</b> स्टेशन (ग्रीन लाइन पर जेबीएस परेड ग्राउंड) सबसे नज़दीक है, स्थल से लगभग 1,300 मीटर।' },
   roadH:     { en: 'By cab', te: 'క్యాబ్‌లో', hi: 'कैब से' },
-  roadD:     { en: 'Search <b>Tivoli Gardens, Bolton Road</b> in your cab app.', te: 'క్యాబ్ యాప్‌లో <b>Tivoli Gardens, Bolton Road</b> అని వెతకండి.', hi: 'कैब ऐप में <b>Tivoli Gardens, Bolton Road</b> खोजें।' },
+  roadD:     { en: 'Search <b>Tivoli Gardens, Bolton Road</b> in the app.', te: 'యాప్‌లో <b>Tivoli Gardens, Bolton Road</b> అని వెతకండి.', hi: 'ऐप में <b>Tivoli Gardens, Bolton Road</b> खोजें।' },
   venueLead: { en: 'See you under the lights', te: 'దీపాల వెలుగులో కలుద్దాం', hi: 'रोशनी की जगमग में मिलेंगे' },
   today:     { en: 'Today is the day', te: 'ఈ రోజే శుభదినం', hi: 'आज शुभ दिन है' },
   joinUs:    { en: 'The celebrations', te: 'వేడుకలు', hi: 'मांगलिक कार्यक्रम' },
@@ -110,8 +110,8 @@ window.T = {
   hostGroom:  { en: 'Sri Ravi Shankar Akella<br>&amp; Smt Udaya Lakshmi', te: 'శ్రీ ఆకెళ్ల రవిశంకర్<br>&amp; శ్రీమతి ఉదయలక్ష్మి', hi: 'श्री आकेल्ला रवि शंकर<br>एवं श्रीमती उदय लक्ष्मी' },
   hostBride:  { en: 'Sri Kavali Manohar Rao<br>&amp; Smt Kalyani Rao', te: 'శ్రీ కావలి మనోహర్ రావు<br>&amp; శ్రీమతి కళ్యాణి రావు', hi: 'श्री कावली मनोहर राव<br>एवं श्रीमती कल्याणी राव' },
   hostAnd:    { en: 'and', te: 'మరియు', hi: 'तथा' },
-  hostInviteBride: { en: 'warmly invite you and your family to the wedding of their daughter', te: 'మా కుమార్తె వివాహ మహోత్సవానికి మిమ్మల్ని సకుటుంబ సమేతంగా సాదరంగా ఆహ్వానిస్తున్నాము', hi: 'अपनी सुपुत्री के शुभ विवाह में आपको सपरिवार सादर आमंत्रित करते हैं' },
-  hostInviteGroom: { en: 'warmly invite you and your family to the wedding of their son', te: 'మా కుమారుని వివాహ మహోత్సవానికి మిమ్మల్ని సకుటుంబ సమేతంగా సాదరంగా ఆహ్వానిస్తున్నాము', hi: 'अपने सुपुत्र के शुभ विवाह में आपको सपरिवार सादर आमंत्रित करते हैं' },
+  hostInviteBride: { en: 'warmly invite you to the wedding of their daughter', te: 'మా కుమార్తె వివాహ మహోత్సవానికి మిమ్మల్ని సాదరంగా ఆహ్వానిస్తున్నాము', hi: 'अपनी सुपुत्री के शुभ विवाह में आपको सादर आमंत्रित करते हैं' },
+  hostInviteGroom: { en: 'warmly invite you to the wedding of their son', te: 'మా కుమారుని వివాహ మహోత్సవానికి మిమ్మల్ని సాదరంగా ఆహ్వానిస్తున్నాము', hi: 'अपने सुपुत्र के शुभ विवाह में आपको सादर आमंत्रित करते हैं' },
   hostDaughter: { en: 'Daughter of', te: 'గార్ల కుమార్తె', hi: 'की सुपुत्री' },
   hostSon:    { en: 'Son of', te: 'గార్ల కుమారుడు', hi: 'के सुपुत्र' }
 };
