@@ -45,9 +45,9 @@
   function parents(side, l) { return T[side === 'bride' ? 'hostBride' : 'hostGroom'][l].replace('<br>', ' ').replace(/&amp;/g, '&'); }
   function mySide(g) { return g.host === 'manasa' ? 'bride' : 'groom'; }
 
-  /* ================================================================ WhatsApp: *bold* is WhatsApp's own; the guest's language first, then a short English */
+  /* ================================================================ WhatsApp: *bold* is WhatsApp's own; in the guest's first language only, no English repeat under the link (Sridhar, 2026-12-27) */
   function message(g, link) {
-    var L = langsOf(g), P = L[0], two = L.length > 1, fam = isFam(g);
+    var P = langsOf(g)[0], fam = isFam(g);
     var names = function (l) { return '*' + couple(g, l).join(' & ') + '*'; };
     var out = [T.blessing[P] + (P === 'hi' ? '' : ' 🙏'), ''], stop = P === 'hi' ? '।' : '.';
     out.push(T[fam ? 'dearFam' : 'dear'][P].replace('{name}', nameIn(g, P)));
@@ -56,7 +56,6 @@
     days(g).forEach(function (d) { out.push('🗓 *' + dayName(d.date, P, true) + '*', d.evs.map(function (e) { return T[e.id][P] + (e.time ? ' · ' + (P === 'en' ? clockTime(e.time, P) : eventWhen(e, P).replace(' · ', ' ')) : ''); }).join('\n')); });
     out.push('📍 ' + place(g, P), '');
     out.push('✨ ' + S.link[P] + ':', link, '');
-    if (two) out.push('Dear ' + g.name + (fam ? ' & family' : '') + ', we would be so happy to have you with us' + (g.host ? ' at the wedding of ' + HOST[g.host].en.replace(/\*/g, '') : '') + ', ' + (atTivoli(g) ? 'at ' + W.venues.tivoli.en : 'in Hyderabad') + ', 20–21 February 2027.', '');
     out.push(T.presence[P] + stop, (g.host ? S.regards : S.love)[P] + ',', g.host ? parents(mySide(g), P) : couple(g, P).join(' & '));
     return out.join('\n');
   }
