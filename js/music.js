@@ -1,16 +1,16 @@
 /* MUSIC, THE LAST TRY (2026-12-26, Sridhar: "Continuous. Soulful, with weight... A loving soaring feeling that drops like a Pop song into the loving soaring yet on the ground wedding song").
    Loaded only for ?music=6 and 7; the normal invite has no sound and does not ask for this file. Versions 1 to 5 (joined clips, a glimmer, a hum) were turned down the same day: git history has their player.
-   One recording from the first second to the last: nothing here joins, loops or adds a sound. Its drop is at 11.6 s, as Hussain Sagar fills the screen, and its next phrase opens at 17.6 s, as the names come in.
+   One recording: nothing here joins, loops or adds a sound. 6 is the longer cut (Sridhar, same day: it "ends a bit too early... Let it play and fade towards the end more naturally"): the wedding song goes round twice more, then fades slowly to its own ending, 65 s in all. Its drop is at 11.6 s, as Hussain Sagar fills the screen, and its next phrase opens at 17.6 s, as the names come in.
    The tap on Enter wakes the sound (iPhones allow it at no other moment); the song starts from wherever the film is, so a slow line cannot put them out of step.
    The first scroll on the names turns the same song down; it then plays to its own ending. The round button mutes. */
 (function () {
   var n = (/[?&]music=([67])(?!\d)/.exec(location.search) || [])[1], AC = window.AudioContext || window.webkitAudioContext;
   if (!n || !AC || !window.fetch) return;
-  var DROP = 11.6, NAMES = 17.6, CALM = 0.3; /* the song's seconds; how loud it stays after the first scroll */
+  var DROP = 11.6, NAMES = 17.6, CALM = 0.5; /* the song's seconds; how loud it stays after the first scroll */
   var ctx = new AC(), out = ctx.createGain(), room = ctx.createGain(), song = null, now = null;
   var tapped = false, begun = false, muted = false, piano = false, calm = false, button = null;
   room.connect(out); out.connect(ctx.destination);
-  var ready = fetch('assets/music/' + n + '.mp3').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, no) { ctx.decodeAudioData(b, ok, no); }); }).then(function (b) { song = b; });
+  var ready = fetch('assets/music/' + (n === '6' ? '6-long' : n) + '.mp3').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, no) { ctx.decodeAudioData(b, ok, no); }); }).then(function (b) { song = b; });
   function glide(gain, to, secs) { var t = ctx.currentTime, v = gain.value; gain.cancelScheduledValues(t); gain.setValueAtTime(v, t); gain.linearRampToValueAtTime(to, t + secs); }
   function level() { glide(out.gain, muted || piano ? 0 : 1, 0.35); }
   function at() { return now ? now.from + ctx.currentTime - now.since : 0; }
@@ -54,7 +54,7 @@
     else if (e.target.closest('.skip') && now && at() < DROP - 1.6) play(DROP - 1.6, 0.4); /* the arrow brings the names in 1.6 s later: the drop lands with them */
   }, true);
   /* the first scroll on the names: the same song, further away */
-  addEventListener('scroll', function () { if (calm || !now || scrollY < 40) return; calm = true; glide(room.gain, CALM, 3); }, { passive: true });
+  addEventListener('scroll', function () { if (calm || !now || scrollY < 40) return; calm = true; glide(room.gain, CALM, 6); }, { passive: true });
   /* the little piano has the room to itself while it is open */
   document.addEventListener('click', function () { setTimeout(function () { var open = !!document.querySelector('.ptab[aria-expanded="true"]'); if (open !== piano) { piano = open; level(); } }, 0); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setTimeout(function () { if (piano) { piano = false; level(); } }, 0); });
