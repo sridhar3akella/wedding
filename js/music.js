@@ -1,55 +1,32 @@
-/* MUSIC, ON TRIAL (2026-12-26, Sridhar: a flight over the globe, a few notes as it lands, then a quiet hum). Loaded only for ?music=1 to 5; the normal invite has no sound and does not ask for this file.
-   The tap on Enter wakes the sound (iPhones allow it at no other moment); the track starts when the film's first pictures move, so a slow line cannot put them out of step.
-   After the track a tanpura loop carries on, very quietly. The round button mutes. A synthesised glimmer opens 4 and 5 as the card parts. Made with ElevenLabs music (orchestra, drums, plucked notes); tanpura and the veena of 1 are synthesised.
-   4 and 5 (his pick was 3's flight, "so abrupt once we reach Hussainsagar"): the flight runs on, a rousing melody rises from the lake (film second 11) and is full as the names arrive, then goes round (-full.mp3) until the first scroll, when it gives way to the hum. */
+/* MUSIC, THE LAST TRY (2026-12-26, Sridhar: "Continuous. Soulful, with weight... A loving soaring feeling that drops like a Pop song into the loving soaring yet on the ground wedding song").
+   Loaded only for ?music=6 and 7; the normal invite has no sound and does not ask for this file. Versions 1 to 5 (joined clips, a glimmer, a hum) were turned down the same day: git history has their player.
+   One recording from the first second to the last: nothing here joins, loops or adds a sound. Its drop is at 11.6 s, as Hussain Sagar fills the screen, and its next phrase opens at 17.6 s, as the names come in.
+   The tap on Enter wakes the sound (iPhones allow it at no other moment); the song starts from wherever the film is, so a slow line cannot put them out of step.
+   The first scroll on the names turns the same song down; it then plays to its own ending. The round button mutes. */
 (function () {
-  var n = (/[?&]music=([1-5])/.exec(location.search) || [])[1], AC = window.AudioContext || window.webkitAudioContext;
+  var n = (/[?&]music=([67])(?!\d)/.exec(location.search) || [])[1], AC = window.AudioContext || window.webkitAudioContext;
   if (!n || !AC || !window.fetch) return;
-  var FULL = { 4: 11.24, 5: 11.28 }[n] || 0; /* 4 and 5: the length of one round of the melody on the names */
-  var full = null, calm = false;
-  var CYCLE = 6.4, IN = 0.5; /* the hum's length of one round, and where in its file the loop begins */
-  var ctx = new AC(), out = ctx.createGain(), bed = ctx.createGain(), song = null, hum = null, src = null, loop = null;
-  var tapped = false, begun = false, muted = false, quiet = false, button = null;
-  bed.connect(out); out.connect(ctx.destination);
-  function get(url) { return fetch(url).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, no) { ctx.decodeAudioData(b, ok, no); }); }); }
-  var ready = Promise.all([get('assets/music/' + n + '.mp3' + (FULL ? '?g=2' : '')), get('assets/music/' + (FULL ? 3 : n) + '-hum.mp3'), FULL ? get('assets/music/' + n + '-full.mp3?g=2') : null]).then(function (b) { song = b[0]; hum = b[1]; full = b[2]; });
-  function level() { var t = ctx.currentTime, v = muted || quiet ? 0 : 1; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(v, t + 0.35); }
-  function source(buffer, to) { var s = ctx.createBufferSource(); s.buffer = buffer; s.connect(to); return s; }
-  function humAt(when, offset, rise) {
-    loop = ctx.createGain(); loop.connect(out);
-    loop.gain.setValueAtTime(0, when); loop.gain.linearRampToValueAtTime(1, when + rise);
-    var s = source(hum, loop); s.loop = true; s.loopStart = IN; s.loopEnd = IN + CYCLE; s.start(when, offset);
+  var DROP = 11.6, NAMES = 17.6, CALM = 0.3; /* the song's seconds; how loud it stays after the first scroll */
+  var ctx = new AC(), out = ctx.createGain(), room = ctx.createGain(), song = null, now = null;
+  var tapped = false, begun = false, muted = false, piano = false, calm = false, button = null;
+  room.connect(out); out.connect(ctx.destination);
+  var ready = fetch('assets/music/' + n + '.mp3').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, no) { ctx.decodeAudioData(b, ok, no); }); }).then(function (b) { song = b; });
+  function glide(gain, to, secs) { var t = ctx.currentTime, v = gain.value; gain.cancelScheduledValues(t); gain.setValueAtTime(v, t); gain.linearRampToValueAtTime(to, t + secs); }
+  function level() { glide(out.gain, muted || piano ? 0 : 1, 0.35); }
+  function at() { return now ? now.from + ctx.currentTime - now.since : 0; }
+  function play(from, rise) {
+    if (from >= song.duration - 1) return finish();
+    var s = ctx.createBufferSource(), g = ctx.createGain(), old = now;
+    s.buffer = song; s.connect(g); g.connect(room);
+    if (rise) { g.gain.value = 0; glide(g.gain, 1, rise); }
+    if (old) { glide(old.gain, 0, rise); old.src.onended = null; old.src.stop(ctx.currentTime + rise + 0.1); }
+    s.onended = finish; s.start(0, from);
+    now = { src: s, gain: g.gain, from: from, since: ctx.currentTime };
   }
-  function fade(gain, from, to, when, secs) { gain.cancelScheduledValues(0); gain.setValueAtTime(from, when); gain.linearRampToValueAtTime(to, when + secs); }
-  function fullAt(when, offset, rise) {
-    var g = ctx.createGain(); g.connect(bed); fade(g.gain, 0, 1, when, rise);
-    var s = source(full, g); s.loop = true; s.loopStart = IN; s.loopEnd = IN + FULL; s.start(when, offset);
-    return s;
-  }
-  var round = null;
-  function play(from) {
-    var t = ctx.currentTime, end;
-    from = Math.min(from, song.duration - 1);
-    src = source(song, bed); src.start(t, from);
-    end = t + song.duration - from;
-    if (full) { /* the song runs straight into the melody's loop: the same notes, so the join is not heard */
-      round = fullAt(end - 0.3, FULL - 0.3 + IN, 0.3);
-      var g = ctx.createGain(); g.connect(bed); src.disconnect(); src.connect(g); g.gain.setValueAtTime(1, end - 0.3); g.gain.linearRampToValueAtTime(0, end); src.fade = g;
-      return;
-    }
-    humAt(end - 0.3, ((-0.3 % CYCLE) + CYCLE) % CYCLE, 0.3);
-    bed.gain.setValueAtTime(1, end - 0.3); bed.gain.linearRampToValueAtTime(0, end);
-  }
-  /* the first scroll on the names: the melody gives way to the quiet hum */
-  function settle() {
-    if (calm || !full || !src || scrollY < 40) return; calm = true;
-    var t = ctx.currentTime; fade(bed.gain, bed.gain.value, 0, t, 3.5); humAt(t, IN, 3.5);
-    src.stop(t + 4); if (round) round.stop(t + 4);
-  }
-  addEventListener('scroll', settle, { passive: true });
-  function begin(video) {
-    if (begun || !tapped) return; begun = true;
-    ready.then(function () { play(video ? video.currentTime : 0); }, function () { if (button) button.remove(); });
+  function finish() { if (button) button.remove(); button = null; }
+  function begin(where) {
+    if (begun) return; begun = true;
+    ready.then(function () { var t = where(); play(t, t > 0.5 ? 0.4 : 0); }).catch(finish);
   }
   function makeButton() {
     var css = document.createElement('style');
@@ -63,29 +40,24 @@
   function tap() {
     if (tapped) return; tapped = true;
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} /* so it is heard with the phone's silent switch on, like the little piano */
-    ctx.resume(); var s = source(ctx.createBuffer(1, 1, 22050), ctx.destination); s.start(0);
+    ctx.resume(); var s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start(0);
     makeButton();
-    var film = document.querySelector('.gate:not(.gate--hero)');
-    if (!film) { begin(null); return; }
-    var on = function () { if (film.currentTime > 0.03 && !film.paused) { film.removeEventListener('timeupdate', on); film.removeEventListener('playing', on); begin(film); } };
+    var film = matchMedia('(prefers-reduced-motion: reduce)').matches ? null : document.querySelector('.gate');
+    if (!film) { begin(function () { return DROP; }); return; } /* Reduce Motion: the names are up at once, so is the song */
+    var on = function () { if (film.currentTime > 0.03 && !film.paused) { film.removeEventListener('timeupdate', on); film.removeEventListener('playing', on); begin(function () { return film.currentTime; }); } };
     film.addEventListener('playing', on); film.addEventListener('timeupdate', on);
-    setTimeout(function () { begin(film); }, 14000); /* a film that never ran: the names are up by now, the music still plays */
+    setTimeout(function () { begin(function () { return NAMES; }); }, 14000); /* a film that never ran: the names are up by now */
   }
   document.addEventListener('click', function (e) {
     if (!e.target.closest) return;
     if (e.target.closest('.cover__open')) tap();
-    else if (e.target.closest('.skip') && full && src && !calm) { /* the arrow jumps to the names: the melody comes in there */
-      var at = ctx.currentTime; if (round) round.stop(at);
-      if (src.fade) fade(src.fade.gain, src.fade.gain.value, 0, at, 1.5); else { var g = ctx.createGain(); g.connect(bed); src.disconnect(); src.connect(g); fade(g.gain, 1, 0, at, 1.5); src.fade = g; }
-      src.stop(at + 1.6); round = fullAt(at, IN, 1.5);
-    }
-    else if (e.target.closest('.skip') && src && loop) { /* the arrow jumps to the names: let the track go and bring the hum in */
-      var t = ctx.currentTime; bed.gain.cancelScheduledValues(t); bed.gain.setValueAtTime(1, t); bed.gain.linearRampToValueAtTime(0, t + 3);
-      loop.gain.cancelScheduledValues(0); loop.gain.value = 0; loop.disconnect(); humAt(t + 0.5, IN, 3);
-    }
+    else if (e.target.closest('.skip') && now && at() < DROP - 1.6) play(DROP - 1.6, 0.4); /* the arrow brings the names in 1.6 s later: the drop lands with them */
   }, true);
+  /* the first scroll on the names: the same song, further away */
+  addEventListener('scroll', function () { if (calm || !now || scrollY < 40) return; calm = true; glide(room.gain, CALM, 3); }, { passive: true });
   /* the little piano has the room to itself while it is open */
-  document.addEventListener('click', function () { setTimeout(function () { var open = !!document.querySelector('.ptab[aria-expanded="true"]'); if (open !== quiet) { quiet = open; level(); } }, 0); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setTimeout(function () { if (quiet) { quiet = false; level(); } }, 0); });
+  document.addEventListener('click', function () { setTimeout(function () { var open = !!document.querySelector('.ptab[aria-expanded="true"]'); if (open !== piano) { piano = open; level(); } }, 0); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setTimeout(function () { if (piano) { piano = false; level(); } }, 0); });
   document.addEventListener('visibilitychange', function () { if (!tapped) return; if (document.hidden) ctx.suspend(); else ctx.resume(); });
+  window.wedMusic = { at: at, room: room.gain, out: out.gain, ctx: ctx }; /* for tests */
 })();
