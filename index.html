@@ -66,7 +66,7 @@
   <link rel="stylesheet" href="css/style.css?v=2612261012">
   <link rel="stylesheet" href="css/piano.css?v=2612251002">
   <link rel="stylesheet" href="css/theme.css?v=2612260130">
-  <link rel="stylesheet" href="css/sections.css?v=2612260210">
+  <link rel="stylesheet" href="css/sections.css?v=2612261025">
   <link rel="stylesheet" href="css/keep.css?v=2612260957">
   <link rel="stylesheet" href="css/trial.css?v=2612252000">
 </head>
@@ -250,8 +250,17 @@
         <!-- 2026-12-21 (Sridhar: Getting there should be a tucked-away utility): the metro and cab note folds under the map link -->
         <details class="venue__how" id="how">
           <summary data-t="todayHow"></summary>
-          <p><b data-t="metroH"></b> <span data-t="metroD"></span></p>
-          <p><b data-t="roadH"></b> <span data-t="roadD"></span></p>
+          <!-- 2026-12-26 (Sridhar picked option 1, two tickets) -->
+          <div class="hw">
+            <div class="hw__t">
+              <svg class="hw__ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="4"/><path d="M5 11h14M8.5 21l2-4M15.5 21l-2-4M9 14h.01M15 14h.01"/></svg>
+              <p class="hw__k" data-t="metroH"></p><p class="hw__n" data-t="metroN"></p><p class="hw__s" data-t="metroD"></p>
+            </div>
+            <div class="hw__t">
+              <svg class="hw__ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v-5l2-5h12l2 5v5H4zM4 12h16M7 17v2M17 17v2M9 7V4h6v3M7.5 14.5h.01M16.5 14.5h.01"/></svg>
+              <p class="hw__k" data-t="roadH"></p><p class="hw__n" data-t="roadN"></p><p class="hw__s" data-t="roadD"></p>
+            </div>
+          </div>
         </details>
       </div>
     </footer>
@@ -318,7 +327,7 @@
 
   <script src="js/theme.js?v=2612251002"></script>
   <script src="js/config.js?v=2612260700"></script>
-  <script src="js/i18n.js?v=2612261000"></script>
+  <script src="js/i18n.js?v=2612261025"></script>
   <script src="js/vendor/gsap.min.js?v=2612251002" defer></script>
   <script src="js/vendor/ScrollTrigger.min.js?v=2612251002" defer></script>
   <script src="js/invite.js?v=2612260700" defer></script>
