@@ -67,7 +67,7 @@
   <link rel="stylesheet" href="css/piano.css?v=2612251002">
   <link rel="stylesheet" href="css/theme.css?v=2612261700">
   <link rel="stylesheet" href="css/sections.css?v=2612261025">
-  <link rel="stylesheet" href="css/keep.css?v=2612260957">
+  <link rel="stylesheet" href="css/keep.css?v=2612270300">
   <link rel="stylesheet" href="css/trial.css?v=2612262315">
 </head>
 <body class="is-closed">
@@ -274,7 +274,7 @@
         <button type="button" role="tab" id="tab-photos" aria-controls="keep-photos" aria-selected="false" data-keep-tab="photos"><svg aria-hidden="true" viewBox="0 0 48 48"><path d="M8 17h8l3-4h10l3 4h8a2 2 0 0 1 2 2v17a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V19a2 2 0 0 1 2-2z"/><circle cx="24" cy="26.5" r="7"/><path class="heart" d="M24 30.2c-3-1.9-4.4-3.2-4.4-4.8 0-1.2.9-2 2-2 .9 0 1.7.5 2.4 1.4.7-.9 1.5-1.4 2.4-1.4 1.1 0 2 .8 2 2 0 1.6-1.4 2.9-4.4 4.8z"/></svg><span data-t="tabPhotos"></span></button>
       </div>
       <div class="keep" data-keep>
-        <!-- 2026-12-25 (Sridhar): photographs of the two of them. One more photo = one more <img class="ours__s"> here; from two on it swipes and shows dots. -->
+        <!-- 2026-12-25 (Sridhar): photographs of the two of them. One more photo = one more <img class="ours__s"> here (whole picture, with its real width and height); from two on the next one peeks in and arrows and dots show. -->
         <div class="keep__p is-on" id="keep-ours" role="tabpanel" aria-labelledby="tab-ours" data-keep-panel="ours">
           <div class="photos__card photos__card--ours">
             <span class="photos__ico" aria-hidden="true">
@@ -282,10 +282,14 @@
             </span>
             <div class="ours">
               <div class="ours__win">
-                <img class="ours__s" decoding="async" draggable="false" data-src="assets/art/us-engagement.webp" alt="Sridhar and Manasa looking at each other at their engagement" width="960" height="1200">
-                <img class="ours__s" decoding="async" draggable="false" data-src="assets/art/us-blessing.webp" alt="Sridhar and Manasa smiling at their engagement, with petals in their hair" width="960" height="960">
+                <img class="ours__s" decoding="async" draggable="false" data-src="assets/art/us-engagement-full.webp" alt="Sridhar and Manasa looking at each other at their engagement" width="960" height="1280">
+                <img class="ours__s" decoding="async" draggable="false" data-src="assets/art/us-blessing-full.webp" alt="Sridhar and Manasa smiling at their engagement, with petals in their hair" width="1280" height="908">
               </div>
-              <div class="ours__dots"></div>
+              <div class="ours__nav">
+                <button type="button" class="ours__arrow" data-ours-step="-1" aria-label="Previous picture"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14.500 6l-6 6 6 6"/></svg></button>
+                <div class="ours__dots"></div>
+                <button type="button" class="ours__arrow" data-ours-step="1" aria-label="Next picture"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9.500 6l6 6-6 6"/></svg></button>
+              </div>
             </div>
           </div>
         </div>
@@ -331,7 +335,7 @@
   <script src="js/vendor/gsap.min.js?v=2612251002" defer></script>
   <script src="js/vendor/ScrollTrigger.min.js?v=2612251002" defer></script>
   <script src="js/music.js?v=2612262315" defer></script>
-  <script src="js/invite.js?v=2612262045" defer></script>
+  <script src="js/invite.js?v=2612270300" defer></script>
   <script src="js/piano.js?v=2612251002" defer></script>
 </body>
 </html>
