@@ -256,7 +256,7 @@
       obj(img, '<< /Type /XObject /Subtype /Image /Width ' + p.c.width + ' /Height ' + p.c.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + data.length + ' >>', data);
       obj(content, '<< /Length ' + draw.length + ' >>', bytes(draw));
       p.links.forEach(function (l) {
-        var a = ++n, b = l.box, url = encodeURI(decodeURI(l.url)).replace(/[()\\]/g, '\\$&');
+        var a = ++n, b = l.box, url = l.url.replace(/[^\x21-\x7e]+/g, encodeURIComponent).replace(/[()\\]/g, '\\$&');
         obj(a, '<< /Type /Annot /Subtype /Link /Border [0 0 0] /Rect [' + f(b[0] * k) + ' ' + f(H - (b[1] + b[3]) * k) + ' ' + f((b[0] + b[2]) * k) + ' ' + f(H - b[1] * k) + '] /A << /S /URI /URI (' + url + ') >> >>');
         annots.push(a + ' 0 R');
       });
