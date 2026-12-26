@@ -667,7 +667,7 @@
     stored(function(){
     if(fixed||at||!mc||!mc.decodingInfo){ go(); return; }
     setTimeout(go,250); /* can this phone play the large size smoothly? */
-    try{ mc.decodingInfo({type:'file',video:{contentType:'video/mp4; codecs="avc1.640032"',width:FILM.w,height:FILM.h,bitrate:6000000,framerate:30}}).then(function(q){ if(!q.supported||!q.smooth)at=1; go(); },go); }catch(e){ go(); }
+    try{ mc.decodingInfo({type:'file',video:{contentType:'video/mp4; codecs="avc1.640033"',width:FILM.w,height:FILM.h,bitrate:6600000,framerate:60}}).then(function(q){ if(!q.supported||!q.smooth)at=1; go(); },go); }catch(e){ go(); }
     });
   }
   /* once the names are up and all is quiet, keep the film on the phone for the next visit; older films go */
