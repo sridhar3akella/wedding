@@ -1,6 +1,6 @@
 /* MUSIC, ON TRIAL (2026-12-26, Sridhar: a flight over the globe, a few notes as it lands, then a quiet hum). Loaded only for ?music=1 to 5; the normal invite has no sound and does not ask for this file.
    The tap on Enter wakes the sound (iPhones allow it at no other moment); the track starts when the film's first pictures move, so a slow line cannot put them out of step.
-   After the track a tanpura loop carries on, very quietly. The round button mutes. Made with ElevenLabs music (orchestra, drums, plucked notes); tanpura and the veena of 1 are synthesised.
+   After the track a tanpura loop carries on, very quietly. The round button mutes. A synthesised glimmer opens 4 and 5 as the card parts. Made with ElevenLabs music (orchestra, drums, plucked notes); tanpura and the veena of 1 are synthesised.
    4 and 5 (his pick was 3's flight, "so abrupt once we reach Hussainsagar"): the flight runs on, a rousing melody rises from the lake (film second 11) and is full as the names arrive, then goes round (-full.mp3) until the first scroll, when it gives way to the hum. */
 (function () {
   var n = (/[?&]music=([1-5])/.exec(location.search) || [])[1], AC = window.AudioContext || window.webkitAudioContext;
@@ -12,7 +12,7 @@
   var tapped = false, begun = false, muted = false, quiet = false, button = null;
   bed.connect(out); out.connect(ctx.destination);
   function get(url) { return fetch(url).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, no) { ctx.decodeAudioData(b, ok, no); }); }); }
-  var ready = Promise.all([get('assets/music/' + n + '.mp3'), get('assets/music/' + (FULL ? 3 : n) + '-hum.mp3'), FULL ? get('assets/music/' + n + '-full.mp3') : null]).then(function (b) { song = b[0]; hum = b[1]; full = b[2]; });
+  var ready = Promise.all([get('assets/music/' + n + '.mp3' + (FULL ? '?g=2' : '')), get('assets/music/' + (FULL ? 3 : n) + '-hum.mp3'), FULL ? get('assets/music/' + n + '-full.mp3?g=2') : null]).then(function (b) { song = b[0]; hum = b[1]; full = b[2]; });
   function level() { var t = ctx.currentTime, v = muted || quiet ? 0 : 1; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(v, t + 0.35); }
   function source(buffer, to) { var s = ctx.createBufferSource(); s.buffer = buffer; s.connect(to); return s; }
   function humAt(when, offset, rise) {
