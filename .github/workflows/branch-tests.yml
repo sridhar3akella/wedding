@@ -17,6 +17,10 @@ jobs:
           - { name: gate, run: node tests/gate.js }
           - { name: enter, run: node tests/enter.js }
           - { name: load, run: node tests/load.js }
+          # the same loading test on the live version (main), to tell this branch's faults from the test machine's
+          - { name: load-again, run: node tests/load.js }
+          - { name: load-main, run: git worktree add --detach live origin/main && ln -s $PWD/node_modules live/node_modules && cd live && node tests/load.js }
+          - { name: load-main-again, run: git worktree add --detach live origin/main && ln -s $PWD/node_modules live/node_modules && cd live && node tests/load.js }
           - { name: load-smooth, run: node tests/load.js smooth }
           - { name: closed, run: node tests/closed.js }
           - { name: skip, run: node tests/skip.js }
