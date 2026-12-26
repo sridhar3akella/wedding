@@ -1150,3 +1150,7 @@ html.trial-film .cover::after { background-image: radial-gradient(circle, #5a1f4
 
 /* 2026-12-26: on an upright tablet the soft bloom behind the painting stuck out 11px past the screen, so the page slid sideways. Not on laptops, where the section is narrower than the screen and its background bleeds past it. */
 @media (max-width: 899px) { .invite-sec { overflow-x: clip; } }
+
+/* 2026-12-26 (Sridhar: "a tad bit of extra space above our heads"): the painting's art has no headroom of its own; the space was the general section gap (--sp, 44px) on top of the arrow's own room on the names screen.
+   Stacked screens only. 16px still leaves the video of us, which stands 6% taller than the painting, clear of the names screen's arrow. */
+@media (max-width: 999px) { .invite-sec { padding-top: 16px; } }
