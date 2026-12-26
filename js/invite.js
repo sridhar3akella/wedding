@@ -1026,7 +1026,7 @@
     gate.addEventListener('loadeddata',function(){cover.classList.add('has-gate');},{once:true});
     if(!TRIAL)gate.load();
     else { /* the picture of the closed card first, then the film */
-      var card=new Image(), begun=false, begin=function(){ if(begun)return; begun=true; setTimeout(function(){ if(!filmStarted)readyDoves(); },350); loadFilm(function(u){ if(finishing)return; gate.src=u; gate.load(); filmIn=true; if(onFilm)onFilm(); else if(!opened)wake1();  }); };
+      var card=new Image(), begun=false, begin=function(){ if(begun)return; begun=true; setTimeout(function(){ if(!filmStarted)readyDoves(); },350); loadFilm(function(u){ if(finishing)return; gate.src=u; gate.load(); filmIn=true; if(onFilm)onFilm(); else if(!opened)wake1(); document.dispatchEvent(new Event('film-in')); /* js/music.js: the line is free for the song */ }); };
       card.onload=card.onerror=begin; card.src=FILM.poster; setTimeout(begin,800);
     }
     if(TRIAL)edge(0); else bars('#280019');
