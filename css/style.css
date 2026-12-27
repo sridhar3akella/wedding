@@ -26,6 +26,7 @@
   unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; }
 
 :root {
+  --stand: 0 1px 2px rgba(122, 84, 40, .06), 0 10px 22px -15px rgba(122, 84, 40, .26), 0 34px 54px -40px rgba(122, 84, 40, .5); /* 2026-12-27: how a card stands off the paper: three soft layers in the paper's own warm brown. It was one wide plum-black one, which greyed the ivory beside the cards on phones */
   --sp: clamp(44px, 7vw, 76px); /* the one gap between sections (2026-12-08: tighter; was clamp(56px, 11vw, 104px)) */
   --ivory: #fbf4e8; --paper: #fffcf5; --cream: #f3e8d5;
   --plum: #5c4339; --plum-2: #7d6158; --plum-s: rgba(92, 67, 57, .08);
@@ -273,7 +274,7 @@ button.cue { padding: 0; background: none; border-radius: 0; -webkit-appearance:
 .tl__item--star { display: block; margin: 10px auto clamp(30px, 6vw, 50px); max-width: 520px; }
 .tl__star { position: relative; z-index: 1; margin: 0 6px; padding: 46px 22px 44px; text-align: center; border-radius: 20px;
   background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 148, 120, .16), transparent 70%), radial-gradient(ellipse 70% 50% at 50% 100%, rgba(240, 138, 166, .14), transparent 70%), #fff9f1;
-  box-shadow: 0 30px 60px -34px rgba(106, 33, 69, .45), inset 0 0 0 1px rgba(194, 154, 82, .45); } /* 2026-12-08: outer ring (outline) removed */
+  box-shadow: var(--stand), inset 0 0 0 1px rgba(194, 154, 82, .45); } /* 2026-12-08: outer ring (outline) removed */
 /* 2026-12-26 (Sridhar: zari, "more beautifully than the random glitchy liney looking border"): a woven temple border, stepped gopuram peaks with lamp buds between two gold rules, drawn (SVG) so it stays sharp.
    On the wedding card only, inset so the rounded corners never cut it. The bottom one is the same band turned over. "round" fits a whole number of peaks, so none is sliced at the ends. */
 .tl__star { --zari: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='60' viewBox='0 0 64 60'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='60' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23946a22'/%3E%3Cstop offset='.3' stop-color='%23d6b262'/%3E%3Cstop offset='.55' stop-color='%23a67a2e'/%3E%3Cstop offset='.8' stop-color='%23c59d4b'/%3E%3Cstop offset='1' stop-color='%23855f20'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23g)'%3E%3Cpath d='M0 1h64v5H0zM0 10h64v2H0z'/%3E%3Cpath d='M4 12H60V18H52V24H46V30H40V36H36L32 45L28 36H24V30H18V24H12V18H4Z'/%3E%3Cpath d='M32 17L37 23L32 29L27 23Z' fill='%23fdf0cf' fill-opacity='.8'/%3E%3Ccircle cx='32' cy='50' r='2.6'/%3E%3Ccircle cx='0' cy='33' r='3.4'/%3E%3Ccircle cx='64' cy='33' r='3.4'/%3E%3Cpath d='M0 39l3 6l-3 6l-3-6zM64 39l3 6l-3 6l-3-6z'/%3E%3Cpath d='M0 56h64v2.4H0z'/%3E%3C/g%3E%3C/svg%3E"); }
@@ -318,7 +319,7 @@ button.cue { padding: 0; background: none; border-radius: 0; -webkit-appearance:
 .reply__card {
   position: relative; max-width: 600px; margin: 0 auto; padding: clamp(36px, 7vw, 56px) clamp(20px, 6vw, 50px);
   background: var(--paper); border-radius: 6px; text-align: center;
-  box-shadow: 0 40px 80px -50px rgba(43, 26, 39, .55), 0 0 0 1px rgba(176, 133, 58, .35);
+  box-shadow: var(--stand), 0 0 0 1px rgba(176, 133, 58, .35);
 }
 .reply__card::before { content: ""; position: absolute; inset: 9px; border: 1px solid rgba(176, 133, 58, .25); border-radius: 3px; pointer-events: none; }
 .reply__card::after { content: ""; position: absolute; inset: 15px; pointer-events: none; --c: rgba(176, 133, 58, .75);
@@ -469,8 +470,8 @@ body.is-open .lang { opacity: .92; translate: 0 0; pointer-events: auto; }
 /* ============================================================ the reply nudge: a slim pill that keeps the RSVP within reach */
 .nudge { position: fixed; z-index: 39; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 28px);
   padding: 7px 7px 7px 18px; border-radius: 999px; text-decoration: none; white-space: nowrap;
-  background: rgba(255, 250, 243, .96);
-  box-shadow: 0 12px 30px -14px rgba(106, 33, 69, .55), inset 0 0 0 1px rgba(196, 106, 147, .25);
+  background: #fffaf3; /* solid: the words it passes over no longer show through it */
+  box-shadow: 0 2px 5px rgba(122, 84, 40, .1), 0 14px 28px -14px rgba(122, 84, 40, .55), inset 0 0 0 1px rgba(196, 106, 147, .25);
   translate: -50% 140%; opacity: 0; pointer-events: none; transition: translate .7s var(--ease), opacity .5s; }
 .nudge.is-on { translate: -50% 0; opacity: 1; pointer-events: auto; }
 .nudge__q { font: italic 400 16px/1 var(--display); color: var(--plum); overflow: hidden; text-overflow: ellipsis; }
@@ -902,7 +903,7 @@ body.is-open .lang.is-beyond:not(.is-open) { opacity: 0; translate: 0 -12px; poi
 .photos { padding: 6px 16px calc(var(--sp) + 10px); }
 .photos[hidden] { display: none; }
 .photos__card { position: relative; max-width: 340px; margin: 0 auto; padding: 24px 22px 26px; text-align: center; border-radius: 6px;
-  background: radial-gradient(110% 80% at 50% 0%, #fff5e6, var(--paper) 70%); box-shadow: 0 30px 60px -44px rgba(43, 26, 39, .5), 0 0 0 1px rgba(176, 133, 58, .4); }
+  background: radial-gradient(110% 80% at 50% 0%, #fff5e6, var(--paper) 70%); box-shadow: var(--stand), 0 0 0 1px rgba(176, 133, 58, .4); }
 .photos__card::before { content: ""; position: absolute; inset: 7px; border: 1px solid rgba(176, 133, 58, .28); border-radius: 3px; pointer-events: none; }
 /* the gold running light */
 @property --gr { syntax: "<angle>"; inherits: false; initial-value: 0deg; }

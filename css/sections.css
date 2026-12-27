@@ -2,7 +2,7 @@
 
 /* ---- shared ivory card, same family as the photo card ---- */
 .today__card { position: relative; max-width: 380px; margin: 0 auto; padding: 28px 24px 28px; text-align: center; border-radius: 6px;
-  background: radial-gradient(110% 80% at 50% 0%, #fff5e6, var(--paper) 70%); box-shadow: 0 30px 60px -44px rgba(43, 26, 39, .5), 0 0 0 1px rgba(176, 133, 58, .4); }
+  background: radial-gradient(110% 80% at 50% 0%, #fff5e6, var(--paper) 70%); box-shadow: var(--stand), 0 0 0 1px rgba(176, 133, 58, .4); }
 .today__card::before { content: ""; position: absolute; inset: 7px; border: 1px solid rgba(176, 133, 58, .28); border-radius: 3px; pointer-events: none; }
 
 /* ---- #12 our engagement: a swipe strip ---- */

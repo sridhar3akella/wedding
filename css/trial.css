@@ -122,7 +122,7 @@ html.dusk .field input, html.dusk .field textarea, html.dusk .field select, html
 html.dusk .tl__item[data-ev="puja"] { --ev: #ff9a90; }
 html.dusk .tl__item[data-ev="sangeet"] { --ev: #cdb4f7; }
 html.dusk .tl__item[data-ev="wedding"] { --ev: #f0a5c5; }
-html.dusk .nudge { background: rgba(94, 49, 78, .96); }
+html.dusk .nudge { background: #5e314e; }
 html.dusk:not(.dusk-day) .lang, html.dusk:not(.dusk-day) .lang.is-open { background: rgba(94, 49, 78, .95); }
 html.dusk .flip { background: rgba(60, 27, 49, .9); }
 html.dusk .pill--gold { background: linear-gradient(180deg, #6a3a56, #562b47); }
