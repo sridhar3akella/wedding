@@ -20,6 +20,12 @@ The gate runs:
 
 Put the gate's output tables in the commit message body and in your report, not a summary and never 'see push output'. Never push with a failing gate, and never use `--no-verify`. If you add a centred element, a stage, or a screen size, extend the tests in the same commit.
 
+## The files the page loads are packed (2026-12-27)
+- Edit `css/*.css` and `js/*.js` as before, then run `npm run build` (tools/build.js). It writes css/site.min.css, js/site.min.js (the invite) and css/maker.min.css, js/maker.min.js (the creator), and their `?v=` numbers in index.html and create/index.html by itself: no numbers to count up. Never edit a `.min` file. Squeezing needs `npm install` once (esbuild).
+- Commit the packed files last, in a commit of their own, so a look change can be undone alone: `git revert <commit>`, `npm run build`, commit. If two branches clash in a `.min` file, take either side and build again.
+- The gate fails when the packed files are older than their sources, when index.html and js/config.js name different guest sheets, and when the page grows past its weight limits (part 9).
+- Paintings: the `.webp` is the original, the `.avif` beside it is what most phones get. After changing one run `python3 tools/pictures.py --all`.
+
 ## Also
 - Pull before you push: more than one agent works here.
 - Phones (iPhone Safari) are the primary view. Chromium emulation does not prove iOS behaviour, so say what you could not test there.
@@ -29,7 +35,7 @@ Put the gate's output tables in the commit message body and in your report, not 
 - 2026-12-24 (Sridhar: "zero lag"): the phone film (now version 18, 60 pictures a second in the two large sizes) is downloaded whole before it plays, in the size the line can take (loadFilm() in js/invite.js). After touching the film or that code run `node tests/closed.js` (the film never runs before Enter), `node tests/load.js` (slow, broken and silent lines) and `node tests/load.js smooth` (dropped frames; nothing else running), and `node tests/load.js live` once it is out. A new film: also `node tests/newfilm.js <folder with the site before it>` (phones keep the last film; they must get the new one).
 - 2026-12-26 (Sridhar: "deleting stuff that's not being used"): film version 17, music versions 1 to 5, kalyanam.webp and temple.webp were removed (git history has them). The skip arrow's doves still carry v17 in their names and are in use.
 - 2026-12-24 (Sridhar: "delete unnecessary stuff and clean it up"): film versions 13 to 15, the unused Waterfall font and tests/touch.js were removed (git history has them). 
-- 2026-12-23: when you change a script or style, give it a new `?v=` number where the page asks for it (the gate fails otherwise). index.html reloads itself when a newer release is out.
+- 2026-12-23: a changed script or style needs a new `?v=` number (since 2026-12-27 `npm run build` writes it). index.html reloads itself when a newer release is out.
 
 - 2026-12-24 (Sridhar: Enter took "a good 2s", the painting and the arrow "jump"): the film's first frame is loaded before the tap and it starts inside the tap (wake1(), open() in js/invite.js); never call play() before the tap, iPhone Safari then runs the film behind the closed card; the card, painting, words and Enter show together (html.card-wait); the arrow is a button that scrolls down. Never set a custom property on <html> from a scroll handler: it restyles the whole page on every frame.
 

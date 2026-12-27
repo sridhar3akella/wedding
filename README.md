@@ -3,6 +3,7 @@
 A personal, multilingual (Telugu, Hindi, English) wedding invitation with RSVPs.
 Static site on GitHub Pages; guests and RSVPs live in a Google Sheet.
 
+- After any change in `css/` or `js/`: `npm run build` (packs them into the `.min` files the pages load)
 - `index.html`, `css/style.css`, `js/invite.js`: the invitation guests see (`?g=<guest id>`)
 - `js/config.js`: dates, times, venues, backend URLs (staging and live)
 - `js/i18n.js`: every line of text in English, Telugu and Hindi

@@ -127,6 +127,14 @@ const T0 = Date.now();
     if (stale.length) failed++;
     rep.push(`${n} references checked against origin/main  ${stale.length ? 'FAIL' : 'PASS'}`); stale.forEach(x => rep.push('   ' + x));
   }
+  /* 9. weight (2026-12-27): what every guest downloads before the closed card shows, and the paintings below it. A heavy file added by mistake fails here, not on a guest's line. Raise a limit only on purpose */
+  rep.push('\n== 9. WEIGHT');
+  {
+    const root = path.resolve(__dirname, '..'), zlib = require('zlib'), kb = (...f) => f.reduce((n, x) => { const b = fs.readFileSync(path.join(root, x)); return n + (/\.(html|css|js|svg)$/.test(x) ? zlib.gzipSync(b).length : b.length); }, 0) / 1024;
+    const code = ['index.html', 'css/site.min.css', 'js/site.min.js'], letters = ['bodoni-moda-latin-400-italic', 'bodoni-moda-latin-400-normal', 'bodoni-moda-latin-500-normal', 'jost-latin-400-normal', 'jost-latin-500-normal', 'great-vibes-latin-400-normal', 'old-numerals', 'menu-telugu', 'menu-hindi'].map(f => 'fonts/' + f + '.woff2');
+    const card = (p, q) => kb(...code, ...letters, 'assets/art/namam-couple-sm.webp', 'assets/art/paper-' + p + '.webp', 'assets/intro/trial-3d-' + q + '.webp'), art = kb(...['together', 'wreath2', 'v-haldi', 'v-puja', 'v-sangeet', 'v-wedding', 'groom', 'bride', 'night-arch', 'temple-gold-sm'].map(f => 'assets/art/' + f + '.avif'));
+    for (const [what, n, most] of [['phone, before the card shows', card('tall', 'v8'), 460], ['laptop, before the card shows', card('wide', 'wide'), 430], ['paintings below the names, phone', art, 1250]]) { const ok = n <= most; if (!ok) failed++; rep.push(`${what.padEnd(34)} ${n.toFixed(0)} KB, at most ${most}  ${ok ? 'PASS' : 'FAIL'}`); }
+  }
   /* 7. Reduce Motion: before Enter only the opening card's words may show; after it, the hero's words over the film's last frame (3D opening: plain ivory), not hidden behind the empty film box */
   rep.push('\n== 7. REDUCE MOTION');
   for (const [W, H] of [[390, 844], [1440, 900]]) {
