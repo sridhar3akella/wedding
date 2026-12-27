@@ -461,8 +461,12 @@
   });
   function showDone(on, animate) {
     if (window.T) setTimeout(renderNudge, 0);
+    var was = form.hidden;
     form.hidden = on; done.hidden = !on;
+    if (was !== on && ST && opened) ST.refresh(); /* the page is now much shorter or longer: what rises below the card has moved */
     if (!on) return;
+    /* just sent: the long form has become a short card far above where the guest tapped Send. Bring the thank-you to them */
+    if (animate) done.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
     var a = rg().rsvp.answers;
     $('[data-thanks]').innerHTML = tx(anyYes(a) ? 'thanks' : anyIs(a, 'maybe') ? 'thanksMaybe' : 'thanksNo');
     $('[data-done-cal]').hidden = !(anyYes(a) || anyIs(a, 'maybe')); /* the calendar file is offered once they are coming (or might be) */
