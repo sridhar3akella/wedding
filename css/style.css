@@ -299,7 +299,8 @@ button.cue { padding: 0; background: none; border-radius: 0; -webkit-appearance:
 .tl__item--star .tl__dot { position: relative; z-index: 2; display: block; width: 14px; height: 14px; margin: 0 auto -7px; background: radial-gradient(circle at 38% 32%, #f7e6ba, #d3a850 55%, #a67a2e); box-shadow: 0 0 0 5px var(--ivory), 0 0 0 6.5px rgba(194, 154, 82, .55), 0 0 20px 5px rgba(226, 180, 88, .35); }
 .tl__acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .tl__item:not(.tl__item--star):nth-of-type(odd) .tl__acts { justify-content: flex-end; }
-.tl__vis img { transition: transform 1s var(--ease), filter 1s var(--ease); }
+.arrives { transition: opacity .7s ease-out; } img.is-coming { opacity: 0 !important; transition: none; }
+.tl__vis img { transition: transform 1s var(--ease), filter 1s var(--ease), opacity .7s ease-out; }
 @media (hover: hover) { .tl__item:hover .tl__vis img { transform: translateY(-6px) rotate(-1.2deg) scale(1.03); filter: drop-shadow(0 18px 18px rgba(92, 67, 57, .18)); } }
 .tl__all { margin: clamp(30px, 6vw, 46px) 0 0; text-align: center; }
 .pill--gold { padding: 12px 20px; gap: 9px; border-color: rgba(176, 133, 58, .75); background: linear-gradient(180deg, #fffaf0, #f6e9cf); color: var(--plum); box-shadow: 0 10px 22px -14px rgba(155, 112, 46, .8), inset 0 1px 0 #fff; font-size: 10.5px; letter-spacing: .2em; }

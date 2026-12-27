@@ -1258,7 +1258,10 @@
   function wake() {
     awake = true;
     $$('[data-srcset]').forEach(function (n) { n.srcset = pic(n.dataset.srcset); n.removeAttribute('data-srcset'); });
-    $$('[data-src]').forEach(function (n) { n.src = pic(n.dataset.src); n.removeAttribute('data-src'); });
+    $$('[data-src]').forEach(function (n) {
+      /* 2026-12-27: a painting that comes after its place is already on the screen fades in once it is ready to draw, instead of popping in (on a slow line). One that is there in time shows no difference */
+      if (!reduce && n.decode) { n.classList.add('arrives', 'is-coming'); var here = function () { n.classList.remove('is-coming'); }; n.addEventListener('error', here); n.addEventListener('load', function () { n.decode().then(here, here); setTimeout(here, 1500); }); }
+      n.src = pic(n.dataset.src); n.removeAttribute('data-src'); });
     $$('[data-poster]').forEach(function (n) { n.poster = n.dataset.poster; n.removeAttribute('data-poster'); });
   }
   function afterOpen() { wake(); watchScroll(); }
