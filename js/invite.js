@@ -4,7 +4,7 @@
   var W = window.WED, T = window.T, G = window.gsap, ST = window.ScrollTrigger;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var params = new URLSearchParams(location.search);
-  var gid = (params.get('g') || '').trim();
+  var gid = (params.get('g') || '').trim().replace(/[^\w-]+$/, ''); /* a full stop or bracket picked up with a pasted link is not part of the code */
   var API = W.api[W.env];
   /* 2026-12-25 (Sridhar): a parents' version: ?from=manasa or ?from=sridhar (the creator adds it). That side's child and parents are named first everywhere. */
   var FROM = (/^(manasa|sridhar)$/i.exec(params.get('from') || '') || [''])[0].toLowerCase(), HER = FROM === 'manasa';
@@ -60,9 +60,14 @@
     return { name: n, native: m, family: params.get('f') === '1', lang: lang };
   })();
   function named() { return guest || linkGuest; }
+  /* a name typed into the sheet as "Ravi garu & family" or "రవి గారు" must not be greeted "& family & family" or "గారు గారికి" (the Telugu lines add గారు themselves) */
+  var AND_FAMILY = /\s*(&|\+|\band\b)\s*family\s*$/i;
+  function isFam(g) { return !!g && (g.family === true || g.family === 'yes' || AND_FAMILY.test(g.name)); }
   function nameIn(l) { /* use the native spelling only when it is written in this language's script */
     var g = named(); if (!g) return '';
     var n = g.native && SCRIPT[l] && SCRIPT[l].test(g.native) ? g.native : g.name;
+    n = String(n).replace(AND_FAMILY, '') || n;
+    if (l === 'te') n = n.replace(/\s+(గారు|garu)\.?\s*$/i, '') || n;
     return esc(n);
   }
   function nameVars() { return { en: { name: nameIn('en') }, te: { name: nameIn('te') }, hi: { name: nameIn('hi') } }; }
@@ -172,7 +177,7 @@
     keepLinks();
     /* the blessing is the same words in every language: shown once, with its transliteration */
     $('[data-blessing]').innerHTML = '<span class="tx">' + span(P, T.blessing[P], 0) + '</span>';
-    var who = named(), fam = who && (who.family === true || who.family === 'yes');
+    var fam = isFam(named()), who = named();
     $('[data-gate-for]').innerHTML = who ? tx(fam ? 'forFamily' : 'forName', nameVars()) : tx('forAll');
     writeWords(fam); /* the 3D test link's own invitation line */
     $('[data-dear-host]').innerHTML = who ? tx(fam ? 'dearFam' : 'dear', nameVars()) : tx('dearAll');
@@ -312,8 +317,10 @@
     var q = /[?&]day=(\d{4}-\d{2}-\d{2})/.exec(location.search); if (q) return q[1];
     return new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
   }
+  function over() { return istToday() > '2027-02-21'; }
   function renderExtras() {
     var P = L()[0], vm = W.venues.tivoli.map;
+    $('#rsvp').hidden = $('.nudge').hidden = over(); /* guests coming back for the photos are not asked whether they will come */
     var st = $('[data-story]'), pics = (W.story || []).filter(function (p) { return p.src; }).slice(0, 4); /* no frames until real photos are set: the section stays hidden */
     if (st) {
       $('.story').hidden = !pics.length;
@@ -420,6 +427,7 @@
     if (!dirty.message) form.message.value = prev.message || '';
     if (!dirty.messageTo) form.querySelector('input[name="messageTo"][value="' + (prev.messageTo === 'families' ? 'families' : 'couple') + '"]').checked = true;
     if (!dirty.helper) form.helper.checked = !!prev.helper;
+    syncCount();
     form.message.placeholder = T.msgPh[P]; $$('.field textarea').forEach(grow);
     syncMaybe();
     showDone(answeredAll(prev.answers) && !editing && !touched(), false);
@@ -437,7 +445,14 @@
     maybeBox.hidden = !on;
     if (on && G && !reduce) G.from(maybeBox, { height: 0, opacity: 0, duration: .5, ease: 'power3.out', clearProps: 'height' });
   }
-  form.addEventListener('change', function (e) { if (e.target.name && e.target.name.indexOf('ev-') === 0) syncMaybe(); });
+  form.addEventListener('change', function (e) { if (e.target.name && e.target.name.indexOf('ev-') === 0) { syncMaybe(); syncCount(); } });
+  /* no head count to ask of someone who has said No to everything; the − and + fade at the ends, where a tap would do nothing */
+  var steps = $$('[data-step]');
+  function syncCount() {
+    var said = $$('.rq input:checked');
+    countIn.closest('.field').hidden = said.length === myEvents().length && said.every(function (i) { return i.value === 'no'; });
+    steps.forEach(function (b) { b.disabled = +b.dataset.step < 0 ? +countIn.value <= 1 : +countIn.value >= (+countIn.max || 10); });
+  }
   form.helper.addEventListener('change', function () {
     if (form.helper.checked && G && !reduce) {
       G.fromTo('.crew__card', { scale: .97 }, { scale: 1, duration: .6, ease: 'elastic.out(1.1, .4)' });
@@ -462,12 +477,12 @@
     }
   }
   $$('[data-step]').forEach(function (b) {
-    b.addEventListener('click', function () { dirty.count = 1; countIn.value = Math.max(1, Math.min(+countIn.max || 10, (+countIn.value || 1) + +b.dataset.step)); });
+    b.addEventListener('click', function () { dirty.count = 1; countIn.value = Math.max(1, Math.min(+countIn.max || 10, (+countIn.value || 1) + +b.dataset.step)); syncCount(); });
   });
   $('[data-change]').addEventListener('click', function () { editing = true; showDone(false); });
   function label(btn, key) { var s = btn.querySelector('[data-t]'); s.dataset.t = key; s.innerHTML = tx(key); }
   /* a typed head count stays within 1 and the guest's limit */
-  function clampCount() { countIn.value = Math.max(1, Math.min(+countIn.max || 10, Math.round(+countIn.value) || 1)); return +countIn.value; }
+  function clampCount() { countIn.value = Math.max(1, Math.min(+countIn.max || 10, Math.round(+countIn.value) || 1)); syncCount(); return +countIn.value; }
   countIn.addEventListener('change', clampCount);
   form.addEventListener('submit', function (e) { e.preventDefault(); submit(false); });
   function shake(el) { el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(0)' }], { duration: 340 }); }
@@ -865,7 +880,7 @@
     hang.insertAdjacentHTML('beforebegin','<img class="land__paper" alt="" src="'+FILM.paper[0]+'">');
     hang.insertAdjacentHTML('beforeend','<span class="land__words"><span class="land__words-lb"></span><span class="land__words-to"></span></span>');
     words=$('.land__words'); wordsLb=$('.land__words-lb'); wordsTo=$('.land__words-to'); paper=$('.land__paper');
-    writeWords(named() && (named().family === true || named().family === 'yes'));
+    writeWords(isFam(named()));
     if(document.fonts&&document.fonts.ready) document.fonts.ready.then(layWords);
   }
   function writeWords(fam){

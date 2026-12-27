@@ -5,7 +5,7 @@
   if (/[?&]g=/.test(location.search)) {
     document.documentElement.classList.add('wait');
     /* 2026-12-27: a personal link asks the guest sheet for its guest at once, not after the page's code has come. js/invite.js (load) picks the answer up. The address is js/config.js api.live; tests/gate.js checks they agree */
-    try { window.guestAsk = fetch('https://script.google.com/macros/s/AKfycbyD4RJJcVluIMaem2GwuccTS45BQ8ibYNTDNWpqBhPScPsy0C2GeBSPYz0fUZnIt_HA/exec?action=guest&id=' + encodeURIComponent((new URLSearchParams(location.search).get('g') || '').trim())).then(function (r) { return r.json(); }); window.guestAsk.catch(function () {}); } catch (e) {}
+    try { window.guestAsk = fetch('https://script.google.com/macros/s/AKfycbyD4RJJcVluIMaem2GwuccTS45BQ8ibYNTDNWpqBhPScPsy0C2GeBSPYz0fUZnIt_HA/exec?action=guest&id=' + encodeURIComponent((new URLSearchParams(location.search).get('g') || '').trim().replace(/[^\w-]+$/, ''))).then(function (r) { return r.json(); }); window.guestAsk.catch(function () {}); } catch (e) {}
   }
   </script>
   <meta charset="utf-8">
@@ -71,7 +71,7 @@
   </script>
     <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("hero-wait");</script>
   <!-- packed from the readable files in css/ by  npm run build  (tools/build.js) -->
-  <link rel="stylesheet" href="css/site.min.css?v=418987424431">
+  <link rel="stylesheet" href="css/site.min.css?v=432425729772">
 </head>
 <body class="is-closed">
 
@@ -334,6 +334,6 @@
   <a class="nudge" href="#rsvp" aria-label="Reply to the invitation"><span class="nudge__q" data-nudge-q></span><span class="nudge__go" data-nudge-go></span></a>
 
   <!-- packed from the readable files in js/ by  npm run build  (tools/build.js) -->
-  <script src="js/site.min.js?v=203320080031" defer></script>
+  <script src="js/site.min.js?v=931489504073" defer></script>
 </body>
 </html>
