@@ -96,4 +96,5 @@ html[data-lamp] .photos__soon { color: inherit; }
   .ours { padding-top: 24px; }
   .ours__win { width: 324px; margin: 0 auto; }
   .ours__nav { margin-top: 12px; }
+  .keep__p .photos__card.photos__card--ours { background: var(--ivory); } /* the mat is the bar's own cream (plum in the evening), so photo, mat and bar read as one polaroid (Sridhar: "make the cream border thing live") */
 }
