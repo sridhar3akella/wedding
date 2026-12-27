@@ -255,6 +255,7 @@
   }
   function setCd(k, v) {
     var el = cdEls[k], was = el.textContent; if (was === v) return;
+    el.setAttribute('role', 'img'); el.setAttribute('aria-label', String(+v)); /* read out as one number, not figure by figure */
     if (was.length !== v.length || !el.firstElementChild) { el.innerHTML = v.split('').map(function (c) { return '<i>' + c + '</i>'; }).join(''); return; }
     v.split('').forEach(function (c, n) { if (was[n] === c) return; var i = document.createElement('i'); i.textContent = c; if (!reduce) i.className = 'is-tick'; el.replaceChild(i, el.children[n]); });
   }
