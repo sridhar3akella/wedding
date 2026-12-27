@@ -509,6 +509,11 @@
         '<button class="pill" type="button" data-b="open" data-i="' + i + '">More</button></div></li>';
     }).join('');
   }
+  $('.tabs [data-tab="bulk"]').addEventListener('click', function () { /* an invite may have been edited since: the send list speaks from the guest as they are now */
+    if (!lastBulk.length) return;
+    lastBulk = lastBulk.map(function (b) { var g = guests.filter(function (x) { return x.id === b.id; })[0]; if (!g) return b; var o = {}; for (var k in g) o[k] = g[k]; o.sent_at = b.sent_at; if (!o.createdBy) o.createdBy = b.createdBy; return o; });
+    renderBatch();
+  });
   $('[data-bulk-list]').addEventListener('click', function (e) {
     var b = e.target.closest('[data-b]'); if (!b) return;
     var g = lastBulk[+b.dataset.i];
@@ -552,10 +557,6 @@
   }
   function fillList(list) {
       guests = list.map(norm).reverse();
-      if (lastBulk.length) { /* the send list speaks from the guest as they are now, not as first made */
-        lastBulk = lastBulk.map(function (b) { var g = guests.filter(function (x) { return x.id === b.id; })[0]; if (!g) return b; var o = {}; for (var k in g) o[k] = g[k]; o.sent_at = b.sent_at; if (!o.createdBy) o.createdBy = b.createdBy; return o; });
-        renderBatch();
-      }
       $('[data-count]').textContent = guests.length;
       var groups = guests.map(function (g) { return g.group; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).sort();
       $('#groups').innerHTML = groups.map(function (v) { return '<option value="' + esc(v) + '">'; }).join('');
@@ -637,10 +638,10 @@
     if (b.dataset.act === 'copy') copy(linkFor(g));
     if (b.dataset.act === 'share') { tab('add'); stopEdit(); showResult(g); }
     if (b.dataset.act === 'edit') startEdit(g);
-    if (b.dataset.act === 'del' && confirm('Delete the invite for ' + g.name + '? Their link will stop working.')) api('admin.delete', { id: g.id }).then(function (j) { toast(j.ok ? 'Deleted' : j.error); if (j.ok && lastBulk.length) showBatch(lastBulk.filter(function (x) { return x.id !== g.id; })); /* no sending a dead link */ refresh(true); });
+    if (b.dataset.act === 'del' && confirm('Delete the invite for ' + g.name + '? Their link will stop working.')) api('admin.delete', { id: g.id }).then(function (j) { toast(j.ok ? 'Deleted' : j.error); refresh(true); });
   });
 
-  /* last, once everything above exists: unlock() draws the remembered list at once, and run any higher up it stopped the whole page after a reload (2026-12-27) */
+  /* 2026-12-27: this runs last, on purpose. unlock() draws the list and the send list kept from before a reload, so everything they use must be set up first; from the top of the file it crashed on every reload and left the whole page dead */
   if (key) { /* already unlocked this session: straight to the app, and only fall back to the lock if the key stopped working */
     unlock();
     api('admin.check').then(function (j) { if (!j.ok) { sessionStorage.removeItem('wed-key'); sessionStorage.removeItem('wed-list'); document.documentElement.classList.remove('keyed'); location.reload(); } }).catch(function () {});

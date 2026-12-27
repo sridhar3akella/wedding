@@ -45,6 +45,12 @@ let failed = 0; const ok = (what, good, more) => { if (!good) failed++; if (!goo
     for (const v of ['unsent', 'waiting', 'Coming', 'Maybe', 'Not coming', 'helper', 'message', 'all']) { await p.evaluate(v => document.querySelector('[data-filter] input[value="' + v + '"]').click(), v); s = await read(); ok(w + ' pill ' + v, s.pill === v && s.on.join() === (s.nums[v] === undefined ? '' : v) && s.rows.length === guests.filter(g => ({ unsent: !g.sent_at, waiting: !g.rsvp_status, helper: g.helper, message: g.message, all: 1 })[v] || g.rsvp_status === v).length); }
     await pick('bride'); await press('opened'); await p.click('[data-previews]'); ok(w + ' the previews list still copies every guest', JSON.parse(await p.evaluate(() => window.__copied)).length === guests.length);
     await p.evaluate(() => document.querySelector('[data-show-all]').click()); await p.locator('.g__sent').first().click(); await p.waitForTimeout(100); ok(w + ' a sent tick still goes to that guest', sent.length === 1 && sent[0].action === 'admin.update' && sent[0].id === 'test13' && sent[0].fields.sent === false);
+    /* a reload (coming back from WhatsApp) with the list already seen and a send list waiting: the page must come back whole */
+    await p.evaluate(() => sessionStorage.setItem('wed-batch', JSON.stringify(['test0', 'test1'])));
+    const before = errors.length; await p.reload(); await p.waitForTimeout(600);
+    await p.click('[data-tab="bulk"]'); const back = await p.locator('.batch__list .b').count(); await p.click('[data-tab="list"]');
+    ok(w + ' after a reload', errors.length === before && back === 2 && await p.locator('.g').count() === guests.length, errors.length === before && back === 2 ? '' : back + ' of 2 in the send list');
+    await p.evaluate(() => sessionStorage.removeItem('wed-batch')); await p.reload(); await p.click('[data-tab="list"]'); await p.waitForSelector('.g');
     /* sizes, and the tap by finger: the first guests come into view */
     await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400);
     const box = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth - innerWidth, low: Math.min(...[...document.querySelectorAll('.stat, .seg--three span')].map(x => x.getBoundingClientRect().height)), cut: [...document.querySelectorAll('.stat span, .seg--three span')].filter(x => x.scrollWidth > x.clientWidth + 1).length }));
