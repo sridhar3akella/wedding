@@ -336,10 +336,9 @@ function updateGuest(id, fields) {
   /* side is the tab the guest lives in; moving someone between tabs is done in the sheet itself */
   return 'side' in fields && fields.side !== t.side ? { ok: true, note: 'side' } : { ok: true };
 }
-/* only guests added from the creator page can be removed from it; rows typed into the sheet are left alone */
+/* 2026-12-27 (Sridhar: every guest has a Delete): any row the creator lists can be removed, typed by hand or not. The creator asks first, with the names */
 function deleteGuest(id) {
   var f = find(id); if (!f) return { ok: false, error: 'not found' };
-  if (!get(f.t, f.i, W.by)) return { ok: false, error: 'This guest was typed into the sheet by hand. Remove them there.' };
   var rg = f.t.sh.getRange(f.row, 1, 1, f.t.sh.getLastColumn()), formulas = rg.getFormulas()[0];
   rg.clearContent();                                           /* keeps dropdowns and formatting */
   formulas.forEach(function (x, j) { if (x) f.t.sh.getRange(f.row, j + 1).setFormula(x); });

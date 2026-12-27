@@ -44,7 +44,16 @@ let failed = 0; const ok = (what, good, more) => { if (!good) failed++; if (!goo
     await p.click('[data-show-all]'); s = await read(); ok(w + ' Show everyone clears all four', s.rows.length === guests.length && !s.clear && await p.evaluate(() => !document.querySelector('[data-search]').value && !document.querySelector('[data-group-filter]').value && document.querySelector('input[name=listside]:checked').value === ''));
     for (const v of ['unsent', 'waiting', 'Coming', 'Maybe', 'Not coming', 'helper', 'message', 'all']) { await p.evaluate(v => document.querySelector('[data-filter] input[value="' + v + '"]').click(), v); s = await read(); ok(w + ' pill ' + v, s.pill === v && s.on.join() === (s.nums[v] === undefined ? '' : v) && s.rows.length === guests.filter(g => ({ unsent: !g.sent_at, waiting: !g.rsvp_status, helper: g.helper, message: g.message, all: 1 })[v] || g.rsvp_status === v).length); }
     await pick('bride'); await press('opened'); await p.click('[data-previews]'); ok(w + ' the previews list still copies every guest', JSON.parse(await p.evaluate(() => window.__copied)).length === guests.length);
-    await p.evaluate(() => document.querySelector('[data-show-all]').click()); await p.locator('.g__sent').first().click(); await p.waitForTimeout(100); ok(w + ' a sent tick still goes to that guest', sent.length === 1 && sent[0].action === 'admin.update' && sent[0].id === 'test13' && sent[0].fields.sent === false);
+    await p.evaluate(() => document.querySelector('[data-show-all]').click());
+    /* the boxes pick guests; the bar marks them or deletes them, after asking */
+    await p.locator('[data-pick]').nth(0).click(); await p.locator('[data-pick]').nth(1).click();
+    ok(w + ' picking sends nothing', !sent.length && await p.textContent('[data-selcount]') === '2 selected');
+    await p.click('[data-sel-sent]'); await p.waitForTimeout(150); ok(w + ' mark sent goes to the unsent one only', sent.length === 0 || sent.every(x => x.action === 'admin.update' && x.fields.sent === true));
+    sent.length = 0; await p.locator('[data-pick]').nth(0).click(); await p.locator('[data-pick]').nth(1).click();
+    p.once('dialog', d => d.dismiss()); await p.click('[data-sel-del]'); await p.waitForTimeout(150); ok(w + ' Cancel on the question deletes nothing', !sent.length && await p.locator('.g').count() === guests.length);
+    let asked = ''; p.once('dialog', d => { asked = d.message(); d.accept(); }); await p.click('[data-sel-del]'); await p.waitForTimeout(400);
+    ok(w + ' delete two', asked.includes('Test Nikhil') && asked.includes('Test Mira') && sent.map(x => x.action + x.id).join() === 'admin.deletetest13,admin.deletetest12' && await p.locator('.g').count() === guests.length - 2 && await p.isHidden('[data-selbar]'));
+    ok(w + ' Delete on every guest', await p.locator('[data-act=del]').count() === guests.length - 2);
     /* a reload (coming back from WhatsApp) with the list already seen and a send list waiting: the page must come back whole */
     await p.evaluate(() => sessionStorage.setItem('wed-batch', JSON.stringify(['test0', 'test1'])));
     const before = errors.length; await p.reload(); await p.waitForTimeout(600);

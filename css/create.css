@@ -11,6 +11,9 @@ body.admin { font-size: 17px; line-height: 1.5; }
   box-shadow: 0 24px 48px -40px rgba(43, 26, 39, .4), 0 0 0 1px rgba(176, 133, 58, .26);
 }
 
+/* 2026-12-27 (Sridhar's iPhone, zoomed in and shifted sideways): no double-tap zoom (pinch still works), and no field under 16px, which iPhone Safari zooms into */
+body.admin { touch-action: manipulation; }
+
 /* lock */
 .lock { min-height: 100svh; display: grid; place-items: center; padding: 20px; }
 .lock__card { width: min(100%, 380px); text-align: center; display: grid; justify-items: center; gap: 6px; }
@@ -94,13 +97,13 @@ textarea.inp { resize: vertical; }
 .result__side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: start; }
 .result__name { font-size: 36px !important; }
 .linkbox { display: flex; gap: 8px; }
-.linkbox .inp { font-size: 15px; }
+.linkbox .inp { font-size: 16px; }
 .acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .acts--grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .acts--grid .pill { display: flex; justify-content: center; align-items: center; min-height: 44px; text-align: center; }
 .acts--grid [data-open] { grid-column: 1 / -1; }
 .result__side .btn--wa { justify-self: stretch; width: 100%; justify-content: center; padding-block: 17px; }
-.result__side textarea { font-size: 15.5px; line-height: 1.6; }
+.result__side textarea { font-size: 16px; line-height: 1.6; }
 .result__side > .acts:last-child { justify-content: space-between; padding-top: 16px; border-top: 1px solid rgba(176, 133, 58, .25); }
 .btn--wa { min-width: 0; background: #1f8f45; box-shadow: 0 12px 24px -12px rgba(31, 143, 69, .7), inset 0 0 0 4px #1f8f45, inset 0 0 0 5px rgba(255, 255, 255, .35); letter-spacing: .14em; }
 .admin .btn { font-size: 12px; padding: 14px 24px; min-width: 0; }
@@ -162,7 +165,21 @@ textarea.inp { resize: vertical; }
   display: grid; grid-template-columns: auto 1fr auto; gap: 12px 14px; align-items: start; padding: 18px 16px; border-radius: 14px;
   background: #fffdf8; box-shadow: 0 0 0 1px rgba(176, 133, 58, .22);
 }
-.g__sent { margin-top: 4px; width: 20px; height: 20px; accent-color: var(--plum); cursor: pointer; }
+.g__pick { display: block; margin: -10px -8px -10px -10px; padding: 14px 8px 14px 10px; cursor: pointer; }
+.g__pick input { display: block; width: 22px; height: 22px; margin: 0; accent-color: var(--plum); cursor: pointer; }
+.g--picked { box-shadow: 0 0 0 2px var(--plum); }
+.st--sent { background: rgba(47, 140, 80, .14); color: #1f6b3a; }
+.admin .pill--del { color: var(--kumkum); border-color: rgba(163, 22, 29, .4); }
+.pickhint { margin: 0 2px 12px; }
+.selbar { position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 60; translate: -50% 0; width: min(100% - 20px, 560px); display: grid; gap: 10px; padding: 12px 14px 14px; border-radius: 18px; background: var(--paper); box-shadow: 0 0 0 1px rgba(176, 133, 58, .5), 0 18px 44px -14px rgba(43, 26, 39, .45); }
+.selbar__top { display: flex; align-items: center; gap: 14px; }
+.selbar__top p { flex: 1; margin: 0; font: 500 15px/1.4 var(--label); color: var(--plum); }
+.selbar__top .link { padding-block: 10px; white-space: nowrap; }
+.selbar__acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.selbar__acts .pill { display: flex; justify-content: center; align-items: center; min-height: 46px; padding-inline: 4px; }
+.selbar button:disabled { opacity: .4; cursor: default; }
+html.picking .app { padding-bottom: 170px; }
+html.picking .toast { bottom: calc(150px + env(safe-area-inset-bottom)); }
 .g__name { font: italic 400 22px/1.2 var(--display); color: var(--plum); }
 .g__native { margin-left: 8px; font: 400 16px/1 var(--text); color: var(--muted); font-style: normal; }
 .g__meta { margin-top: 5px; font: 400 13.5px/1.55 var(--label); color: var(--muted); }
@@ -190,6 +207,7 @@ textarea.inp { resize: vertical; }
   .g__acts { justify-self: stretch; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 4px; }
   .g__acts .pill { display: flex; justify-content: center; align-items: center; min-height: 40px; padding-inline: 2px; }
   .g__side .st { margin-left: 34px; }
+  .g__side .st--sent, .g__side .st--crew { margin-top: -2px; }
   .g__notes { grid-column: 1 / -1; }
 }
 
