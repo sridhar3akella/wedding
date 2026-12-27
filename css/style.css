@@ -9,9 +9,12 @@
 @font-face { font-family: "Bodoni"; src: url(../fonts/bodoni-moda-latin-500-italic.woff2) format("woff2"); font-weight: 500; font-style: italic; font-display: swap; }
 @font-face { font-family: "Bodoni"; src: url(../fonts/bodoni-moda-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Bodoni"; src: url(../fonts/bodoni-moda-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
-@font-face { font-family: "Old Numerals"; src: url(../fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2"); font-style: italic; font-weight: 500; unicode-range: U+0030-0039; font-display: swap; size-adjust: 122%; } /* 2026-12-21: dates in old-style figures; digits only, taken from the Cormorant file already shipped */
+@font-face { font-family: "Old Numerals"; src: url(../fonts/old-numerals.woff2) format("woff2"); font-style: italic; font-weight: 500; unicode-range: U+0030-0039; font-display: swap; size-adjust: 122%; } /* 2026-12-21: dates in old-style figures; digits only, taken from the Cormorant file already shipped */
 @font-face { font-family: "Jost"; src: url(../fonts/jost-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Jost"; src: url(../fonts/jost-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+/* 2026-12-27: the language button writes తెలుగు and हिन्दी for everyone. Those two words come from two tiny cuts of the same faces, so an English invite no longer fetches 200 KB of letters it never shows */
+@font-face { font-family: "Menu Telugu"; src: url(../fonts/menu-telugu.woff2) format("woff2"); font-display: swap; size-adjust: 90%; }
+@font-face { font-family: "Menu Hindi"; src: url(../fonts/menu-hindi.woff2) format("woff2"); font-display: swap; size-adjust: 94%; }
 /* Telugu and Devanagari download only when a guest's invite uses them */
 @font-face { font-family: "Telugu Display"; src: url(../fonts/sree-krushnadevaraya-telugu-400-normal.woff2) format("woff2"); font-display: swap; size-adjust: 96%;
   unicode-range: U+0951-0952, U+0964-0965, U+0C00-0C7F, U+1CDA, U+1CF2, U+200C-200D, U+25CC; }
@@ -458,6 +461,7 @@ body.is-open .lang { opacity: .92; translate: 0 0; pointer-events: auto; }
 .lang.is-open .lang__menu { max-width: 260px; opacity: 1; padding-left: 5px; }
 .lang__menu button { position: relative; padding: 9px 10px; border: 0; border-radius: 999px; background: none; cursor: pointer; white-space: nowrap; color: var(--plum);
   font: 400 14.5px/1 var(--text); -webkit-tap-highlight-color: transparent; transition: color .3s, background .3s; }
+.lang__menu button[lang="te"] { font-family: "Menu Telugu", "Telugu Text", serif; } .lang__menu button[lang="hi"] { font-family: "Menu Hindi", "Hindi Text", serif; }
 .lang__menu button[lang="en"] { font: 500 10.5px/1 var(--label); letter-spacing: .16em; text-transform: uppercase; padding-top: 11px; padding-bottom: 11px; }
 .lang__menu button.is-on { color: #fff; background: var(--nat); box-shadow: 0 4px 10px -4px rgba(255, 111, 150, .6); }
 .lang__cur:focus-visible, .lang__menu button:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
@@ -482,11 +486,9 @@ body.is-open .lang { opacity: .92; translate: 0 0; pointer-events: auto; }
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
 }
 
-/* the secret door: a bloom of berry and gold out of the rings */
-@property --r { syntax: "<length>"; inherits: false; initial-value: 0px; }
-.egg { position: fixed; inset: 0; z-index: 100; pointer-events: none; --r: 0px;
-  background: radial-gradient(circle at 50% 40%, #ffd9a8, #ff9466 25%, #c46a93 55%, #8c2f5b);
-  clip-path: circle(var(--r) at var(--x) var(--y)); }
+/* the secret door: a bloom of berry and gold out of the rings. 2026-12-27: one soft disc that only grows (js/invite.js), in place of a full-screen shape cut out again on every frame */
+.egg { position: fixed; left: var(--x); top: var(--y); z-index: 100; width: 25vmax; height: 25vmax; margin: -12.5vmax 0 0 -12.5vmax; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, #ffd9a8, #ff9466 25%, #c46a93 55%, #8c2f5b); transform: scale(0); }
 
 /* page-to-page hops cross-fade instead of blinking (where the browser supports it) */
 @view-transition { navigation: auto; }
@@ -843,7 +845,8 @@ body.is-open .lang.is-beyond:not(.is-open) { opacity: 0; translate: 0 -12px; poi
   .fig--venue { display: none; }
   .venue { position: absolute; left: 0; right: 0; bottom: 36px; margin: 0; }
   .venue::before { content: ""; display: block; width: 46px; height: 62px; margin: 0 auto 14px; border-radius: 23px 23px 5px 5px; border: 1px solid rgba(194, 154, 82, .7);
-    box-shadow: 0 0 0 3px rgba(255, 250, 240, .8), 0 0 0 4px rgba(194, 154, 82, .35); background: #1c1833 url("../assets/art/night.webp") 27% 50% / auto 100% no-repeat; }
+    box-shadow: 0 0 0 3px rgba(255, 250, 240, .8), 0 0 0 4px rgba(194, 154, 82, .35); background: #1c1833 url("../assets/art/night-arch.webp") 38.1% 50% / auto 100% no-repeat;
+    background-image: image-set(url("../assets/art/night-arch.avif") type("image/avif"), url("../assets/art/night-arch.webp") type("image/webp")); }
 }
 
 /* 2026-12-16 (Sridhar: the little arch was "way too small"): the venue is the third character. On phones a tall arched window onto Tivoli stands
@@ -858,7 +861,7 @@ body.is-open .lang.is-beyond:not(.is-open) { opacity: 0; translate: 0 -12px; poi
 @media (min-width: 900px) {
   .fin { min-height: 0; padding-bottom: 90px; padding-top: 90px; }
   .venue { position: relative; left: auto; right: auto; bottom: auto; margin: 56px auto 0; }
-  .venue::before { width: 290px; height: 380px; margin: 0 auto 26px; border-radius: 145px 145px 10px 10px; border-width: 1.5px; background-position: 27% 50%;
+  .venue::before { width: 290px; height: 380px; margin: 0 auto 26px; border-radius: 145px 145px 10px 10px; border-width: 1.5px; background-position: 38.1% 50%;
     box-shadow: 0 0 0 5px rgba(255, 250, 240, .85), 0 0 0 6.5px rgba(194, 154, 82, .4), 0 18px 30px -16px rgba(60, 40, 50, .5); }
 }
 

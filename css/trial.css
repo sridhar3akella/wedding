@@ -109,7 +109,7 @@ html.dusk .hero, html.dusk.dusk-day .lang { --ivory: #fbf4e8; --paper: #fffcf5; 
 html.dusk .land img, html.dusk .land__still, html.dusk .hero img { filter: none; } /* the opening is never dimmed in the evening: the card's picture must match the film under it and the paper behind the words */
 html.dusk .together__frame::before { display: none; }
 html.dusk .together__frame { -webkit-mask-image: linear-gradient(180deg, #000 89%, transparent 100%); mask-image: linear-gradient(180deg, #000 89%, transparent 100%); } /* the painting's straight foot melts into the dusk */
-html.dusk .wreath__img { content: url(../assets/art/wreath2-dusk.webp); } /* the same garland without the pale haze round it, which only shows on dark */
+/* the evening garland (without the pale haze round it, which only shows on dark) is chosen in js/invite.js, pic() */
 html.dusk .lang { transition: background-color .5s, color .5s, opacity .4s, translate .4s; }
 html.dusk .warm { transition: opacity .8s; }
 html.dusk.dusk-day .warm { opacity: 0; }
@@ -199,7 +199,6 @@ html.dusk.wide-film main { background: #47213a; }
 html.dusk.wide-film .hero { background: #fbf4e8; }
 html.dusk.wide-film .invite-sec { position: relative; isolation: isolate; padding-bottom: 200px; --ivory: #fbf4e8; --paper: #fffcf5; --plum: #5c4339; --ink: #2b1a27; --muted: #6f5b68; --berry: #8c2f5b; --gold-d: #9b5877; }
 html.dusk.wide-film .invite-sec::before { content: ""; display: block; position: absolute; z-index: -1; top: 0; bottom: -150px; left: calc(50% - 50vw); right: calc(50% - 50vw); background: linear-gradient(180deg, #fbf4e8 calc(100% - 340px), #fbeedf calc(100% - 306px), #f9e6d3 calc(100% - 268px), #f0c3a6 calc(100% - 204px), #d08f8d calc(100% - 136px), #8d4f66 calc(100% - 62px), #47213a); }
-@media (min-width: 900px) { html.dusk.wide-film .wreath__img { content: normal; } } /* laptops have the wide garland */
 html.dusk.wide-film .invite-sec ~ * { position: relative; z-index: 2; } /* the garland and what follows lie over the end of the sky */
 html.dusk.wide-film .flip { background: rgba(255, 252, 245, .92); }
 

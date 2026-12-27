@@ -1,7 +1,13 @@
 <!doctype html>
 <html lang="en" data-font="c">
 <head>
-  <script>if (/[?&]g=/.test(location.search)) document.documentElement.classList.add('wait');</script>
+  <script>
+  if (/[?&]g=/.test(location.search)) {
+    document.documentElement.classList.add('wait');
+    /* 2026-12-27: a personal link asks the guest sheet for its guest at once, not after the page's code has come. js/invite.js (load) picks the answer up. The address is js/config.js api.live; tests/gate.js checks they agree */
+    try { window.guestAsk = fetch('https://script.google.com/macros/s/AKfycbyD4RJJcVluIMaem2GwuccTS45BQ8ibYNTDNWpqBhPScPsy0C2GeBSPYz0fUZnIt_HA/exec?action=guest&id=' + encodeURIComponent((new URLSearchParams(location.search).get('g') || '').trim())).then(function (r) { return r.json(); }); window.guestAsk.catch(function () {}); } catch (e) {}
+  }
+  </script>
   <meta charset="utf-8">
   <!-- 2026-12-23 (Sridhar: Safari sometimes shows an older entrance): Safari can keep an open tab, or its saved copy of this page, for days.
        Ask the server for this page's date; if a newer one is out, load it. Never during the film or over a half-written reply. -->
@@ -54,21 +60,18 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/bodoni-moda-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/intro/trial-3d-wide.jpg" as="image" media="(min-aspect-ratio: 1001/1000)">
-  <link rel="preload" href="assets/art/paper-wide.webp" as="image" media="(min-aspect-ratio: 1001/1000)">
-  <link rel="preload" href="assets/art/namam-couple-ivory.webp" as="image" media="(min-aspect-ratio: 1001/1000)">
-  <link rel="preload" href="assets/intro/trial-3d-v8-916.jpg" as="image" media="(min-aspect-ratio: 1/2) and (max-aspect-ratio: 1/1)">
-  <link rel="preload" href="assets/intro/trial-3d-v8.jpg" as="image" media="(max-aspect-ratio: 1/2)">
-  <link rel="preload" href="assets/art/namam-couple-ivory.webp" as="image" media="(max-aspect-ratio: 1/1)">
-  <link rel="preload" href="assets/art/paper-short.webp" as="image" media="(min-aspect-ratio: 1/2) and (max-aspect-ratio: 1/1)">
-  <link rel="preload" href="assets/art/paper-tall.webp" as="image" media="(max-aspect-ratio: 1/2)">
+  <script>
+  /* the closed card's three pictures, asked for before anything else, in this screen's own cut (2026-12-27: chosen here, so guests of Manasa's parents no longer download Sridhar's seal first) */
+  (function () {
+    var wide = !matchMedia('(max-aspect-ratio: 1/1)').matches, tall = matchMedia('(max-aspect-ratio: 1/2)').matches, her = /[?&]from=manasa/i.test(location.search) ? 'm' : '';
+    ['intro/trial-3d-' + (wide ? 'wide' + her : 'v8' + her + (tall ? '' : '-916')), 'art/paper-' + (wide ? 'wide' : tall ? 'tall' : 'short'), 'art/namam-couple-sm'].forEach(function (u) {
+      var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = 'assets/' + u + '.webp'; document.head.appendChild(l);
+    });
+  })();
+  </script>
     <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("hero-wait");</script>
-  <link rel="stylesheet" href="css/style.css?v=2612271350">
-  <link rel="stylesheet" href="css/piano.css?v=2612271350">
-  <link rel="stylesheet" href="css/theme.css?v=2612271350">
-  <link rel="stylesheet" href="css/sections.css?v=2612271350">
-  <link rel="stylesheet" href="css/keep.css?v=2612271735">
-  <link rel="stylesheet" href="css/trial.css?v=2612271550">
+  <!-- packed from the readable files in css/ by  npm run build  (tools/build.js) -->
+  <link rel="stylesheet" href="css/site.min.css?v=323048973170">
 </head>
 <body class="is-closed">
 
@@ -128,7 +131,7 @@
         <div class="together__frame">
           <img decoding="async" class="together__art" data-src="assets/art/together.webp" data-srcset="assets/art/together-sm.webp 760w, assets/art/together.webp 1358w" sizes="(max-width: 760px) 100vw, 720px" alt="An illustration of Manasa and Sridhar lighting a lamp together" width="1358" height="1004" loading="lazy">
           <video class="together__vid" muted loop playsinline preload="none" data-poster="assets/art/us-poster.jpg" aria-label="Sridhar and Manasa, smiling">
-            <source src="assets/art/us.mp4" type="video/mp4">
+            <source src="assets/art/us-2.mp4" type="video/mp4">
           </video>
         </div>
         <button class="flip" type="button" role="switch" aria-checked="false" aria-label="Painting or video of us">
@@ -140,7 +143,7 @@
       <!-- 2026-12-25 (Sridhar: "push it on every invite"): the arch card is the invitation for everyone, both sets of parents as hosts. ?from=manasa (or a manasa/ link) puts her side first, else Sridhar's -->
       <div class="letter host" data-host>
         <div class="host__card">
-          <img class="host__temple" src="assets/art/temple-gold.webp" alt="" width="640" height="509" loading="lazy" decoding="async">
+          <img class="host__temple" data-src="assets/art/temple-gold-sm.webp" alt="" width="640" height="509" loading="lazy" decoding="async">
           <p class="dear" data-dear-host></p>
           <p class="host__hosts" data-host-hosts></p>
           <p class="host__inv" data-host-inv></p>
@@ -243,7 +246,7 @@
         <figure class="fig fig--groom"><img decoding="async" loading="lazy" data-src="assets/art/groom.webp?v=2612251002" alt="" width="425" height="1512"></figure>
         <figure class="fig fig--bride"><img decoding="async" loading="lazy" data-src="assets/art/bride.webp" alt="" width="608" height="1502"></figure>
         <!-- 2026-12-16: the venue, a tiny third character standing between the two of you (was the big dark "celebration" page) -->
-        <figure class="fig fig--venue" data-venue-bit><img decoding="async" loading="lazy" data-src="assets/art/night.webp" alt="" width="2172" height="724" data-optional></figure>
+        <figure class="fig fig--venue" data-venue-bit><img decoding="async" loading="lazy" data-src="assets/art/night-arch.webp" alt="" width="800" height="724" data-optional></figure>
       </div>
       <div class="venue" data-venue-bit>
         <p class="venue__lead" data-t="venueLead"></p>
@@ -330,13 +333,7 @@
   </div>
   <a class="nudge" href="#rsvp" aria-label="Reply to the invitation"><span class="nudge__q" data-nudge-q></span><span class="nudge__go" data-nudge-go></span></a>
 
-  <script src="js/theme.js?v=2612251002"></script>
-  <script src="js/config.js?v=2612260700"></script>
-  <script src="js/i18n.js?v=2612261700"></script>
-  <script src="js/vendor/gsap.min.js?v=2612251002" defer></script>
-  <script src="js/vendor/ScrollTrigger.min.js?v=2612251002" defer></script>
-  <script src="js/music.js?v=2612262315" defer></script>
-  <script src="js/invite.js?v=2612271550" defer></script>
-  <script src="js/piano.js?v=2612251002" defer></script>
+  <!-- packed from the readable files in js/ by  npm run build  (tools/build.js) -->
+  <script src="js/site.min.js?v=657632169017" defer></script>
 </body>
 </html>

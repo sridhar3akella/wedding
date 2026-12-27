@@ -787,7 +787,7 @@
   function dressCard(){
     if(!TRIAL||opened)return;
     if(!signs){
-      signs=new Image(); signs.className='land__signs'; signs.alt='A painted namam, with the divine couple holding hands inside it'; signs.width=690; signs.height=580; signs.src='assets/art/namam-couple-ivory.webp'; land.insertBefore(signs,hang);
+      signs=new Image(); signs.className='land__signs'; signs.alt='A painted namam, with the divine couple holding hands inside it'; signs.width=480; signs.height=403; signs.src='assets/art/namam-couple-sm.webp'; land.insertBefore(signs,hang);
       var twin=signs.cloneNode(); twin.alt=''; twin.className='hero__sign'; twinSign=twin; txt.appendChild(twin); /* the same painting again above the names; it rides in with them */
       buildWords();
       if(window.ResizeObserver){ new ResizeObserver(layWords).observe(wordsTo); var ro=new ResizeObserver(levelTwin); ro.observe(txt); ro.observe(pin); }
@@ -1224,10 +1224,19 @@
   }
   /* below-the-fold art waits until the invitation is open, so the first download is only the intro */
   var awake = false;
+  /* 2026-12-27: the paintings have a second copy in a newer format, about half the size (tools/pictures.py). Asked here once whether this phone can show it; if not, it gets the .webp as before.
+     In the evening phones get the garland drawn for the dark page, and only that one (it used to be fetched on top of the day's). */
+  var avif = false;
+  (function () { var i = new Image(); i.onload = function () { avif = i.naturalWidth > 0; }; i.src = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAIQAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAgAAAAIAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAAKW1kYXQSAAoIGAA2iAhoNCAyExxHh4Xd0000wsAAAJA1jjx9F1A='; })();
+  function pic(u) {
+    var on = document.documentElement.classList;
+    if (on.contains('dusk')) u = u.replace(on.contains('wide-film') ? '/wreath2.webp' : /\/wreath2(-wide)?\.webp/, '/wreath2-dusk.webp');
+    return avif ? u.replace(/\/(together(?:-sm)?|wreath2(?:-wide|-dusk)?|groom|bride|v-\w+|night-arch|temple-gold-sm)\.webp(?:\?v=\d+)?/g, '/$1.avif') : u;
+  }
   function wake() {
     awake = true;
-    $$('[data-srcset]').forEach(function (n) { n.srcset = n.dataset.srcset; n.removeAttribute('data-srcset'); });
-    $$('[data-src]').forEach(function (n) { n.src = n.dataset.src; n.removeAttribute('data-src'); });
+    $$('[data-srcset]').forEach(function (n) { n.srcset = pic(n.dataset.srcset); n.removeAttribute('data-srcset'); });
+    $$('[data-src]').forEach(function (n) { n.src = pic(n.dataset.src); n.removeAttribute('data-src'); });
     $$('[data-poster]').forEach(function (n) { n.poster = n.dataset.poster; n.removeAttribute('data-poster'); });
   }
   function afterOpen() { wake(); watchScroll(); }
@@ -1304,11 +1313,18 @@
 
   /* ================================================================ a secret: double-tap the rings to slip into the creator */
   (function () {
-    var last = 0, going = false;
+    var last = 0, going = false, warmed = false;
+    /* the creator is fetched from the first tap on: its page, then the very files that page asks for (2026-12-27: they used to be fetched under old names, so nothing was ready when the bloom ended) */
+    function warm() {
+      if (warmed || !window.fetch) return; warmed = true;
+      fetch('create/').then(function (r) { return r.text(); }).then(function (t) {
+        (t.match(/(?:css|js)\/[\w-]+\.min\.(?:css|js)\?v=\d+/g) || []).forEach(function (u) { fetch(u).catch(function () {}); });
+      }).catch(function () { warmed = false; });
+    }
     function go(ringEl) {
       if (going) return; going = true;
       var r = ringEl.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-      ['create/', 'css/create.css', 'js/create.js'].forEach(function (u) { var l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; document.head.appendChild(l); }); /* fetched while the bloom plays */
+      warm();
       var veil = document.createElement('div'); veil.className = 'egg';
       veil.style.setProperty('--x', x + 'px'); veil.style.setProperty('--y', y + 'px');
       document.body.appendChild(veil);
@@ -1317,10 +1333,11 @@
       if (!G || reduce) { leave(); return; }
       burst(x, y, 26);
       G.timeline({ onComplete: leave })
-        .to(ringEl, { rotate: 360, scale: 1.5, duration: .7, ease: 'back.in(1.6)' })
-        .to(veil, { '--r': Math.hypot(innerWidth, innerHeight) * 1.1 + 'px', duration: .85, ease: 'power3.in' }, .35);
+        .to(ringEl, { rotate: 360, scale: 1.5, duration: .6, ease: 'back.in(1.6)' })
+        .to(veil, { scale: Math.hypot(innerWidth, innerHeight) * 2.2 / (Math.max(innerWidth, innerHeight) * .25), duration: .7, ease: 'power2.in' }, .2);
     }
     document.addEventListener('dblclick', function (e) { var a = e.target.closest('.names .amp'); if (a) { e.preventDefault(); go(a); } });
+    document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.names .amp')) warm(); }, { passive: true });
     document.addEventListener('touchend', function (e) { /* phones: two quick taps */
       var a = e.target.closest('.names .amp'); if (!a) return;
       var now = Date.now(); if (now - last < 380) { e.preventDefault(); go(a); } last = now;

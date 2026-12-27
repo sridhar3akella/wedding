@@ -110,7 +110,11 @@
   $$('input[name="as"]').forEach(function (r) {
     r.addEventListener('change', function () { who = who.split(' ')[0] + r.value; localStorage.setItem('wed-who', who); simpler(); refresh(true); });
   });
-  function unlock() { showFrom(); ownSide(); $('[data-view="lock"]').hidden = true; $('[data-view="app"]').hidden = false; refresh(true).then(restoreBatch); }
+  /* 2026-12-27: the list last seen in this tab shows at once (coming back from WhatsApp reloads the page, and the sheet takes seconds); the sheet's own answer then replaces it. Kept only until the tab closes or Lock is pressed */
+  function lastSeen() { try { return JSON.parse(sessionStorage.getItem('wed-list') || 'null'); } catch (e) { return null; } }
+  function unlock() { showFrom(); ownSide(); $('[data-view="lock"]').hidden = true; $('[data-view="app"]').hidden = false;
+    var seen = lastSeen(); if (seen) { fillList(seen); restoreBatch(); }
+    refresh(true).then(restoreBatch); }
   $('.lock__form').addEventListener('submit', function (e) {
     e.preventDefault();
     var f = e.target, btn = $('.btn', f);
@@ -122,9 +126,9 @@
   });
   if (key) { /* already unlocked this session: straight to the app, and only fall back to the lock if the key stopped working */
     unlock();
-    api('admin.check').then(function (j) { if (!j.ok) { sessionStorage.removeItem('wed-key'); document.documentElement.classList.remove('keyed'); location.reload(); } }).catch(function () {});
+    api('admin.check').then(function (j) { if (!j.ok) { sessionStorage.removeItem('wed-key'); sessionStorage.removeItem('wed-list'); document.documentElement.classList.remove('keyed'); location.reload(); } }).catch(function () {});
   }
-  $('[data-logout]').addEventListener('click', function () { sessionStorage.removeItem('wed-key'); location.reload(); });
+  $('[data-logout]').addEventListener('click', function () { sessionStorage.removeItem('wed-key'); sessionStorage.removeItem('wed-list'); location.reload(); });
   function tab(name) {
     $$('.tabs [data-tab]').forEach(function (b) { b.classList.toggle('is-on', b.dataset.tab === name); });
     $$('[data-pane]').forEach(function (p) { p.hidden = p.dataset.pane !== name; });
@@ -203,7 +207,12 @@
     g.sent_at = on ? new Date().toISOString() : '';
     var same = lastBulk.filter(function (x) { return x.id === g.id; })[0]; if (same) { same.sent_at = g.sent_at; renderBatch(); }
     if (current && current.id === g.id) $('[data-r-sent]').checked = on;
-    api('admin.update', { id: g.id, fields: { sent: on } }).then(function () { refresh(true); });
+    var undo = function () { /* the sheet did not take it: say so and put the tick back, never show "sent" for something the sheet does not know */
+      g.sent_at = on ? '' : new Date().toISOString(); if (same) { same.sent_at = g.sent_at; renderBatch(); }
+      if (current && current.id === g.id) $('[data-r-sent]').checked = !on; renderRows();
+      toast('Couldn\u2019t save that to the guest sheet. Please tick it again.');
+    };
+    api('admin.update', { id: g.id, fields: { sent: on } }).then(function (j) { if (!j.ok) throw 0; refresh(true); }).catch(undo);
   }
 
   /* letters of any script stay in the name (a Telugu or Hindi name used to leave just "invite-.jpg") */
@@ -465,7 +474,10 @@
   $('[data-bulk-more]').addEventListener('click', function () { showBatch([]); $('.btn', bulk).textContent = createLabel(); bulk.lines.focus(); });
   $('[data-bulk-copy]').addEventListener('click', function () { copy(lastBulk.map(function (g) { return g.name + ': ' + linkFor(g); }).join('\n')); });
   $('[data-bulk-zip]').addEventListener('click', function () {
-    if (!window.JSZip) return;
+    if (!window.JSZip) { /* fetched the first time it is wanted */
+      var me = this, s = document.createElement('script'); me.disabled = true; s.src = BASE + 'js/vendor/jszip.min.js?v=2612251002';
+      s.onload = function () { me.disabled = false; me.click(); }; s.onerror = function () { me.disabled = false; s.remove(); toast('Couldn\u2019t start the download. Check the internet and try again.'); }; document.head.appendChild(s); return;
+    }
     var b = this; b.disabled = true; b.textContent = 'Drawing 0 / ' + lastBulk.length;
     var zip = new JSZip(), i = 0, taken = {};
     (function next() {
@@ -484,14 +496,18 @@
   function refresh(quiet) {
     return api('admin.list').then(function (j) {
       if (!j.ok) { if (!quiet) toast('Couldn’t load guests'); return; }
-      guests = j.guests.map(norm).reverse();
+      try { sessionStorage.setItem('wed-list', JSON.stringify(j.guests)); } catch (e) {}
+      fillList(j.guests);
+    }).catch(function () { if (!quiet) toast('Couldn’t load guests'); });
+  }
+  function fillList(list) {
+      guests = list.map(norm).reverse();
       $('[data-count]').textContent = guests.length;
       var groups = guests.map(function (g) { return g.group; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).sort();
       $('#groups').innerHTML = groups.map(function (v) { return '<option value="' + esc(v) + '">'; }).join('');
       var sel = $('[data-group-filter]'), keep = sel.value;
       sel.innerHTML = '<option value="">All groups</option>' + groups.map(function (v) { return '<option' + (v === keep ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('');
       renderStats(); renderRows();
-    }).catch(function () { if (!quiet) toast('Couldn’t load guests'); });
   }
   function renderStats() {
     var c = function (fn) { return guests.filter(fn).length; };

@@ -2,10 +2,12 @@
   "name": "wedding-invite",
   "private": true,
   "scripts": {
+    "build": "node tools/build.js",
     "gate": "node tests/gate.js",
     "test:align": "node tests/alignment.js"
   },
   "devDependencies": {
+    "esbuild": "^0.25.0",
     "playwright": "^1.50.0"
   }
 }

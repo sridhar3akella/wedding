@@ -113,7 +113,7 @@ const T0 = Date.now();
   {
     const root = path.resolve(__dirname, '..'), git = a => execFileSync('git', a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 });
     let n = 0; const stale = [];
-    for (const page of ['index.html', 'create/index.html', 'js/invite.js']) {
+    for (const page of ['index.html', 'create/index.html']) {
       let live; try { live = git(['show', 'origin/main:' + page]); } catch (e) { continue; }
       for (const m of fs.readFileSync(path.join(root, page), 'utf8').matchAll(/['"]((?:\.\.\/)?(?:css|js)\/[^'"?]+)\?v=(\d+)['"]/g)) {
         const file = m[1].replace('../', ''); n++;
@@ -121,6 +121,9 @@ const T0 = Date.now();
         if (changed && live.includes(m[1] + '?v=' + m[2])) stale.push(page + ' still asks for ' + m[1] + '?v=' + m[2]);
       }
     }
+    try { execFileSync('node', [path.join(root, 'tools/build.js'), '--check'], { cwd: root, encoding: 'utf8' }); } catch (e) { stale.push('the packed files are older than css/ and js/: run  npm run build'); }
+    const api = f => (fs.readFileSync(path.join(root, f), 'utf8').match(/https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/g) || []).pop();
+    if (api('index.html') !== api('js/config.js')) stale.push('the guest sheet address in index.html is not the one in js/config.js (api.live)');
     if (stale.length) failed++;
     rep.push(`${n} references checked against origin/main  ${stale.length ? 'FAIL' : 'PASS'}`); stale.forEach(x => rep.push('   ' + x));
   }

@@ -7,7 +7,7 @@
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), MODE = process.argv[2] || 'all', LIVE = 'https://sridhar3akella.github.io/wedding/';
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
-/* o.mbps: speed of the whole line, shared by everything on it. o.cut: the first film download breaks off after this share. o.hush: the first one goes silent there. o.gone: no film at all. o.late: js/invite.js comes this many ms late, so Enter is tapped before it is there */
+/* o.mbps: speed of the whole line, shared by everything on it. o.cut: the first film download breaks off after this share. o.hush: the first one goes silent there. o.gone: no film at all. o.late: the page's script comes this many ms late, so Enter is tapped before it is there */
 function serve(o) {
   let free = 0, films = 0, asked = [];
   const srv = http.createServer((q, r) => {
@@ -19,7 +19,7 @@ function serve(o) {
     h['content-length'] = b.length; const first = film && films++ === 0, end = first && (o.cut || o.hush) ? Math.floor(b.length * (o.cut || o.hush)) : b.length; let i = 0;
     setTimeout(() => { r.writeHead(st, h); (function send() {
       if (r.destroyed) return; if (i >= end) { if (end === b.length) r.end(); else if (o.cut) r.destroy(); return; }
-      const c = b.subarray(i, i = Math.min(end, i + 32768)), now = Date.now(); free = Math.max(free, now) + c.length * 8 / o.mbps / 1000; r.write(c); setTimeout(send, Math.max(0, free - now)); })(); }, o.late && p.endsWith('invite.js') ? o.late : o.wait || 40);
+      const c = b.subarray(i, i = Math.min(end, i + 32768)), now = Date.now(); free = Math.max(free, now) + c.length * 8 / o.mbps / 1000; r.write(c); setTimeout(send, Math.max(0, free - now)); })(); }, o.late && p.endsWith('site.min.js') ? o.late : o.wait || 40);
   });
   return new Promise(ok => srv.listen(0, () => ok({ url: `http://localhost:${srv.address().port}/`, asked, close: () => { srv.closeAllConnections(); srv.close(); } })));
 }
