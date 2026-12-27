@@ -181,6 +181,8 @@ function newId(taken) {
 }
 /* typed text must stay text: a leading = + - @ would otherwise run as a formula in the Sheet */
 function clean(s, n) { var v = String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n || 120); return /^[=+\-@]/.test(v) ? "'" + v : v; }
+/* a blessing or a reason keeps its own lines; everything else about clean() still holds */
+function words(s, n) { return String(s == null ? '' : s).replace(/\r\n?/g, '\n').split('\n').map(function (l) { return l.replace(/[\u0000-\u001f]/g, ' ').trim(); }).join('\n').trim().slice(0, n).replace(/^(?=[=+\-@])/, "'"); }
 function stamp(v) { return v instanceof Date ? v.toISOString() : String(v || ''); }
 
 /* a planner row, in the shape the website and creator page use */
@@ -233,7 +235,7 @@ function saveRsvp(b) {
     if (ANSWERS.indexOf(a) > -1) { answers[e] = a; if (a === 'yes') come = true; if (a === 'maybe') maybe = true; }
   });
   var count = come || maybe ? Math.max(1, Math.min(g.max, Math.round(Number(b.count) || 1))) : 0;
-  var reason = maybe ? clean(b.maybeReason, 400) : '', msg = clean(b.message, 800), to = msg ? (b.messageTo === 'families' ? 'The families' : 'The couple') : '';
+  var reason = maybe ? words(b.maybeReason, 400) : '', msg = words(b.message, 800), to = msg ? (b.messageTo === 'families' ? 'The families' : 'The couple') : '';
   var now = new Date();
   put(t, f.row, C.rsvp, come ? 'Attending' : maybe ? 'Maybe' : 'Not Attending');
   EVENTS.forEach(function (e) { put(t, f.row, W[e], cap(answers[e] || '')); });
@@ -247,9 +249,9 @@ function saveOpenRsvp(b) {
   var name = clean(b.name, 80); if (!name) return { ok: false, error: 'name' };
   var answers = {}, come = false;
   EVENTS.forEach(function (e) { var a = b.answers && b.answers[e]; if (ANSWERS.indexOf(a) > -1) { answers[e] = a; if (a !== 'no') come = true; } });
-  var count = come ? Math.max(1, Math.min(10, Math.round(Number(b.count) || 1))) : 0, msg = clean(b.message, 800);
+  var count = come ? Math.max(1, Math.min(10, Math.round(Number(b.count) || 1))) : 0, msg = words(b.message, 800);
   logReply([new Date(), '(main link)', name, '', cap(answers.haldi), cap(answers.puja), cap(answers.sangeet), cap(answers.wedding), count,
-    answers.haldi === 'maybe' || answers.puja === 'maybe' || answers.sangeet === 'maybe' || answers.wedding === 'maybe' ? clean(b.maybeReason, 400) : '',
+    answers.haldi === 'maybe' || answers.puja === 'maybe' || answers.sangeet === 'maybe' || answers.wedding === 'maybe' ? words(b.maybeReason, 400) : '',
     msg ? (b.messageTo === 'families' ? 'The families' : 'The couple') : '', msg, b.helper ? 'Yes' : '', clean(b.lang, 8)]);
   return { ok: true };
 }
