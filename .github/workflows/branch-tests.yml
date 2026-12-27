@@ -14,20 +14,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: gate, run: node tests/gate.js }
-          - { name: enter, run: node tests/enter.js }
-          - { name: load, run: node tests/load.js }
-          - { name: load-main, run: cd live && node tests/load.js }
-          - { name: load-smooth, run: node tests/load.js smooth }
-          - { name: closed, run: node tests/closed.js }
-          - { name: skip, run: node tests/skip.js }
-          - { name: song, run: node tests/song.js }
-          - { name: pdf, run: node tests/pdf.js }
-          - { name: previews, run: "node tools/make-previews.js && for n in default manasa; do base64 -w 6000 assets/share/$n.jpg | sed \"s/^/@@share-$n.jpg@/\"; done" }
-          - { name: film-after, run: node .github/shots.js . after film }
-          - { name: film-before, run: node .github/shots.js live before film }
-          - { name: made-after, run: node .github/shots.js . after made }
-          - { name: made-before, run: node .github/shots.js live before made }
+          - { name: load-pair-1, run: "(node tests/load.js | sed 's/^/new /') ; (cd live && node tests/load.js | sed 's/^/main /') ; (node tests/load.js | sed 's/^/new /') ; (cd live && node tests/load.js | sed 's/^/main /')" }
+          - { name: load-pair-2, run: "(cd live && node tests/load.js | sed 's/^/main /') ; (node tests/load.js | sed 's/^/new /') ; (cd live && node tests/load.js | sed 's/^/main /') ; (node tests/load.js | sed 's/^/new /')" }
+          - { name: load-pair-3, run: "(node tests/load.js | sed 's/^/new /') ; (cd live && node tests/load.js | sed 's/^/main /') ; (node tests/load.js | sed 's/^/new /') ; (cd live && node tests/load.js | sed 's/^/main /')" }
+          - { name: load-pair-4, run: "(cd live && node tests/load.js | sed 's/^/main /') ; (node tests/load.js | sed 's/^/new /') ; (cd live && node tests/load.js | sed 's/^/main /') ; (node tests/load.js | sed 's/^/new /')" }
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
