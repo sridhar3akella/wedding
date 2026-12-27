@@ -1161,3 +1161,6 @@ html.trial-film .cover::after { background-image: radial-gradient(circle, #5a1f4
 /* 2026-12-26 (Sridhar: "a tad bit of extra space above our heads"): the painting's art has no headroom of its own; the space was the general section gap (--sp, 44px) on top of the arrow's own room on the names screen.
    Stacked screens only. 16px still leaves the video of us, which stands 6% taller than the painting, clear of the names screen's arrow. */
 @media (max-width: 999px) { .invite-sec { padding-top: 16px; } }
+
+/* 2026-12-27: a phone held sideways. The painting took the full width and stood half as tall again as the screen, so the two of you were never in view at once. */
+@media (max-width: 999px) and (orientation: landscape) and (max-height: 500px) { .together { max-width: calc((100svh - 40px) * 1.352); } }
