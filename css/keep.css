@@ -44,7 +44,8 @@
 /* every picture one square size */
 .ours__s { display: block; flex: none; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 4px; scroll-snap-align: start; scroll-snap-stop: always; -webkit-user-select: none; user-select: none; }
 .ours.is-many .ours__win { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.ours__nav { display: none; align-items: center; justify-content: center; gap: 6px; height: 52px; }
+/* 2026-12-27 (Sridhar: "just the bottom bar being cream polaroid"): the bar takes the page's own ivory, the full width of the card and down to its rounded foot, so the card reads as a polaroid */
+.ours__nav { display: none; align-items: center; justify-content: center; gap: 6px; height: 52px; margin: 0 -8px; background: var(--ivory); border-radius: 0 0 6px 6px; }
 .ours.is-many .ours__nav { display: flex; }
 .ours:not(.is-many) { padding-bottom: 8px; }
 /* quiet arrows: a fine chevron, no disc */
