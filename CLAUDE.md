@@ -17,6 +17,7 @@ The gate runs:
 2. **Early paint**: nothing of the hero (names, rings, blessing, date, arrow, shade) may be visible from first paint until the film slows into the hero.
 3. **Intro capture**: a frame every ~120ms for 11.5s after the tap at 390 and 1440, saved in tests/out/. Look at them.
 4. **Phone text fit**: the hero date is on one line with at least 28px clear on each side, and no blessing line starts or ends with a dot (360 to 430 wide).
+5. **Create an invite** (tests/create.js, 2026-12-27: Create Invite was broken for a day and nothing pressed the button): the creator's own buttons against backend/Code.gs on a made-up sheet, tabs full and with room, then each new invite is opened. A change to the creator or Code.gs that this does not cover gets a case here. The live script only changes when Sridhar redeploys it, so the page must also work with the deployed one.
 
 Put the gate's output tables in the commit message body and in your report, not a summary and never 'see push output'. Never push with a failing gate, and never use `--no-verify`. If you add a centred element, a stage, or a screen size, extend the tests in the same commit.
 

@@ -53,6 +53,21 @@
     data.action = action; data.key = key; data.by = who;
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) }).then(function (r) { return r.json(); });
   }
+  /* 2026-12-27: the sheet script crashes ("reading '11'") when it has to tick the Wedding on a row below the last filled one, leaving half a guest behind.
+     So a guest goes in without the Wedding first, and it is ticked once their row exists. Answers as admin.add does; a guest whose tick did not go in is marked missed. */
+  function addGuests(list) {
+    var bare = list.map(function (g) { var o = {}; for (var k in g) o[k] = g[k]; o.events = g.events.filter(function (e) { return e !== 'wedding'; }); return o; });
+    return api('admin.add', { guests: bare }).then(function (j) {
+      if (!j.ok || !j.guests.length) throw new Error(j.error || 'failed');
+      return j.guests.reduce(function (before, made, i) {
+        return before.then(function () {
+          if (list[i].events.indexOf('wedding') < 0) return;
+          function tick() { return api('admin.update', { id: made.id, fields: { events: list[i].events } }).then(function (u) { if (!u.ok) throw new Error(u.error); }); }
+          return tick().catch(tick).then(function () { made.events = list[i].events.join(','); }, function () { made.missed = true; });
+        });
+      }, Promise.resolve()).then(function () { return j; });
+    });
+  }
   function demo(action, d) { /* the same shapes the Apps Script returns, kept in this browser */
     var st = demoStore();
     if (action === 'admin.check') return { ok: true };
@@ -171,9 +186,15 @@
     err.hidden = true; btn.disabled = true;
     var job = editingId
       ? api('admin.update', { id: editingId, fields: g }).then(function (j) { if (!j.ok) throw new Error(j.error); var note = j.note; var old = guests.filter(function (x) { return x.id === editingId; })[0] || {}; var o = norm(old); for (var k in g) o[k] = g[k]; o.id = editingId; if (note === 'side') { o.side = old.side; o._note = 'side'; } return o; })
-      : api('admin.add', { guests: [g] }).then(function (j) { if (!j.ok || !j.guests.length) throw new Error(j.error || 'failed'); var m = norm(j.guests[0]); m.phone = g.phone; m.createdBy = who; return m; }); /* so flipping "Invites from" afterwards cannot change this invite's voice */
+      : addGuests([g]).then(function (j) { var m = norm(j.guests[0]); m.phone = g.phone; m.createdBy = who; return m; }); /* so flipping "Invites from" afterwards cannot change this invite's voice */
     btn.textContent = editingId ? 'Saving…' : 'Creating…';
-    job.then(function (made) { var wasEdit = !!editingId; stopEdit(); showResult(made); refresh(true); toast(made._note === 'side' ? 'Saved. To move them to the other side, move their row to the other tab in the sheet.' : wasEdit ? 'Saved. Their link stays the same.' : 'Invite ready'); })
+    job.then(function (made) {
+      var wasEdit = !!editingId; stopEdit();
+      if (made.missed) { /* saved, but not fully: open them for editing, so the same button finishes the job and no second copy is made */
+        var all = norm(made); all.events = g.events; guests.push(made); startEdit(all);
+        err.textContent = made.name + ' is saved, but the Wedding tick did not go in. Press Save changes to finish. Don’t create them again.'; err.hidden = false; refresh(true); return;
+      }
+      showResult(made); refresh(true); toast(made._note === 'side' ? 'Saved. To move them to the other side, move their row to the other tab in the sheet.' : wasEdit ? 'Saved. Their link stays the same.' : 'Invite ready'); })
       .catch(function (x) { err.textContent = 'That didn’t work: ' + x.message; err.hidden = false; btn.textContent = editingId ? 'Save changes' : 'Create invite'; })
       .then(function () { btn.disabled = false; });
   });
@@ -424,8 +445,9 @@
     if (!list.length) return;
     if (!base.events.length) { err.textContent = 'Pick at least one event.'; err.hidden = false; return; }
     err.hidden = true; btn.disabled = true; btn.textContent = 'Creating ' + list.length + '…';
-    api('admin.add', { guests: list }).then(function (j) {
-      if (!j.ok) throw new Error(j.error || 'failed');
+    addGuests(list).then(function (j) {
+      var missed = j.guests.filter(function (g) { return g.missed; }).map(function (g) { return g.name; });
+      if (missed.length) { err.textContent = 'All saved, but the Wedding tick did not go in for ' + missed.join(', ') + '. Tick it under Guests; don’t create them again.'; err.hidden = false; }
       var made = j.guests.map(norm);
       made.forEach(function (g, i) { if (!g.phone && list[i]) g.phone = list[i].phone; if (!g.createdBy) g.createdBy = who; });
       bulk.lines.value = ''; showBatch(made); refresh(true); scrollTo({ top: 0, behavior: 'smooth' });

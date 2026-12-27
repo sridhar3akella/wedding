@@ -145,7 +145,7 @@ function load(side) {
   var n = Math.max(sh.getLastRow() - h, 0), w = sh.getLastColumn();
   return { side: side, sh: sh, c: c, h: h, v: n ? sh.getRange(h + 1, 1, n, w).getValues() : [] };
 }
-function get(t, i, header) { var c = t.c[header]; return c ? t.v[i][c - 1] : ''; }
+function get(t, i, header) { var c = t.c[header], r = t.v[i]; return c && r ? r[c - 1] : ''; } /* a row below the last filled one is not in t.v: it is empty, not an error */
 function put(t, row, header, value) {
   var c = t.c[header]; if (!c) return;
   t.sh.getRange(row, c).setValue(value);
