@@ -87,3 +87,13 @@ html[data-lamp] .photos__soon { color: inherit; }
   .keep__switch, .keep__p .photos__card, .fig--venue { width: var(--card-w); }
 }
 @media (max-width: 899px) { .reply__card { padding-left: 16px; padding-right: 16px; } .reply__card > .h2 { font-size: min(8.2vw, 36px); text-wrap: balance; } }
+
+/* 2026-12-27 (Sridhar: "too narrow on laptops ... not saying to expand the pictures, but the holder can be expanded slightly"): on laptops the tabs and the three cards are 430px wide (they were 360 and 340).
+   The pictures stay 324px square; the card grows round them, with a wider mat above and at the sides, so it still reads as a polaroid. */
+@media (min-width: 900px) {
+  .keep { max-width: 462px; }
+  .keep__switch, .keep__p .photos__card { width: 430px; }
+  .ours { padding-top: 24px; }
+  .ours__win { width: 324px; margin: 0 auto; }
+  .ours__nav { margin-top: 12px; }
+}

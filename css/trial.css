@@ -237,3 +237,16 @@ html.dusk:not(.dusk-day) body.is-open .mute { color: #f4e3c3; background: rgba(9
 .hero__tint { display: none; }
 html.trial-film .hero__pin.has-film .hero__tint { display: block; position: absolute; inset: 0; z-index: -2; pointer-events: none; background: rgb(251, 244, 154); opacity: 0; will-change: opacity; }
 html.trial-film body.is-open .hero__tint { will-change: auto; }
+
+/* 2026-12-27 (Sridhar: "the scroll does feel heavy on laptops"): the same look with far fewer full-screen sheets for the graphics chip to move on every frame. Laptops only; phones keep what they had.
+   html.film-away is set by filmAway() in js/invite.js once the names stand still. The film ends on the page's own ivory, so nothing is seen to go. */
+html.film-away.wide-film .hero__pin.has-film > :is(.gate--hero, .hero__tint, .doves, .doves__src) { display: none; }
+html.wide-film body.is-open .hero__pin { -webkit-mask-image: none; mask-image: none; } /* it faded ivory into the same ivory. The one thing it touched was the foot of the lotus arrow, which keeps that same fade by itself: */
+html.wide-film body.is-open .hero .cue:not(:focus-visible) { -webkit-mask-image: linear-gradient(0deg, rgba(0, 0, 0, .556), #000 4svh); mask-image: linear-gradient(0deg, rgba(0, 0, 0, .556), #000 4svh); }
+html.film-away.wide-film .hero__pin.is-far .cue, html.film-away.wide-film .days.is-far .tl__vis img, html.film-away.wide-film .days.is-far .tl__badge::after, html.film-away.wide-film body:not(.has-dock) .piano__play::after { animation: none; }
+html.wide-film .flip { -webkit-backdrop-filter: none; backdrop-filter: none; } /* a blur of plain ivory is plain ivory */
+/* the timeline's thread: its length is for the thread alone. Handed down to everything inside, it restyled all four events on every frame */
+@property --p { syntax: "<number>"; inherits: false; initial-value: 0; }
+.tl__evs::after { --p: inherit; }
+.fall-bits { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }
+.fall-bits canvas { position: absolute; left: 0; top: 0; width: 26px; height: 26px; will-change: transform; }

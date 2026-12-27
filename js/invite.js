@@ -15,7 +15,9 @@
   var picked = null; /* the language mode chosen with the switch during this visit */
   if (G && ST) {
     G.registerPlugin(ST);
-    G.config({ force3D: true }); /* animate on the GPU layer, never through layout */
+    /* animate on the GPU layer, never through layout. On laptops 'auto' (2026-12-27): the layer is given back once the movement is over. Kept for good, every card, heading and event that had risen in
+       stayed a sheet of its own on the graphics chip, up to a whole screen in size, and each scroll moved them all */
+    G.config({ force3D: matchMedia('(max-aspect-ratio: 1/1)').matches ? true : 'auto' });
     ST.config({ ignoreMobileResize: true }); /* phones: the address bar hiding/showing must not recalculate every trigger mid-scroll */
   } else document.documentElement.classList.add('no-gsap');
   function $(s) { return document.querySelector(s); }
@@ -538,8 +540,10 @@
   var lastT = 0;
   function tick(now) {
     var k = lastT ? Math.min(3, Math.max(0, (now - lastT) / (1000 / 60))) : 1; lastT = now;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, innerWidth, innerHeight);
-    var ko = keepOut(); ctx.save();
+    var ko = keepOut(), own = bits && !ko.length && parts.every(function (p) { return p.sc; }); /* laptops, scroll petals alone: each on its own small piece */
+    sheet(!own);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); if (!own) ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.save();
     if (ko.length) { ctx.beginPath(); ctx.rect(0, 0, innerWidth, innerHeight); for (var j = 0; j < ko.length; j++) ctx.rect(ko[j].left - 6, ko[j].top - 4, ko[j].width + 12, ko[j].height + 8); ctx.clip('evenodd'); }
     /* 2026-12-16: petals feel the scroll. They are carried part of the way with the page, a fast flick gives them a sideways gust and a spin, and when the finger stops they simply fall again */
     var sd = scrollPend; scrollPend = 0; var gust = Math.max(-6, Math.min(6, sd * .05));
@@ -548,18 +552,32 @@
       p.vy = Math.min(p.vy + .09 * k, 1.8 + p.s * 1.2); p.vx *= Math.pow(.985, k); p.w += .05 * k;
       if (sd) { p.y -= sd * (.35 + p.s * .25); p.vx += gust * (p.w % 2 < 1 ? .05 : -.05) * p.s; p.r += gust * .02; p.w += Math.abs(gust) * .04; }
       p.x += (p.vx + Math.sin(p.w) * .7) * k; p.y += p.vy * k; p.r += p.vr * k;
-      if (p.y > innerHeight + 30 || p.y < -innerHeight * 1.6) { parts.splice(i, 1); continue; }
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.scale(p.s, p.s * (.65 + .35 * Math.cos(p.w * 1.6))); ctx.fillStyle = p.c;
+      if (p.y > innerHeight + 30 || p.y < -innerHeight * 1.6) { if (p.el) p.el.remove(); parts.splice(i, 1); continue; }
+      var turn = .65 + .35 * Math.cos(p.w * 1.6);
+      if (own) { if (!p.el) bit(p); p.el.style.transform = 'translate3d(' + (p.x - BIT / 2).toFixed(2) + 'px,' + (p.y - BIT / 2).toFixed(2) + 'px,0) rotate(' + p.r.toFixed(3) + 'rad) scaleY(' + turn.toFixed(3) + ')'; continue; }
+      if (p.el) { p.el.remove(); p.el = null; }
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.scale(p.s, p.s * turn); petal(ctx, p); ctx.restore();
+    }
+    ctx.restore();
+    raf = parts.length ? requestAnimationFrame(tick) : 0;
+    if (!raf) { ctx.clearRect(0, 0, innerWidth, innerHeight); sheet(false); }
+  }
+  function petal(ctx, p) {
+      ctx.fillStyle = p.c;
       if (p.k === 0) {
         for (var q = 0; q < 5; q++) { ctx.rotate(1.2566); ctx.beginPath(); ctx.ellipse(0, -3.6, 1.9, 3.4, 0, 0, 6.29); ctx.fill(); }
         ctx.fillStyle = '#efd99a'; ctx.beginPath(); ctx.arc(0, 0, 1.2, 0, 6.29); ctx.fill();
       } else if (p.k === 2) { ctx.globalAlpha = .85; ctx.fillRect(-2, -2, 4, 4); }
       else { ctx.beginPath(); ctx.moveTo(0, -6); ctx.bezierCurveTo(5, -3, 4, 4, 0, 6); ctx.bezierCurveTo(-4, 4, -5, -3, 0, -6); ctx.fill(); }
-      ctx.restore();
-    }
-    ctx.restore();
-    raf = parts.length ? requestAnimationFrame(tick) : 0;
-    if (!raf) ctx.clearRect(0, 0, innerWidth, innerHeight);
+  }
+  /* 2026-12-27 (Sridhar: "the scroll does feel heavy on laptops"): this was most of it. The few petals that lift in while you scroll were drawn on a sheet as big as the window (5 million dots on a sharp laptop screen), wiped, redrawn and
+     laid over the page on every frame. On laptops each of them is now drawn once on a piece of 26px and only moved. The big sheet is put out only for a burst, or while the hero's words must be kept clear. */
+  var BIT = 26, bits = null;
+  if (!matchMedia('(max-aspect-ratio: 1/1)').matches) { bits = document.createElement('div'); bits.className = 'fall-bits'; bits.setAttribute('aria-hidden', 'true'); cv.insertAdjacentElement('afterend', bits); cv.style.display = 'none'; }
+  function sheet(on) { if (bits && on === (cv.style.display === 'none')) cv.style.display = on ? '' : 'none'; }
+  function bit(p) {
+    var c = p.el = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = BIT * dpr;
+    x.setTransform(dpr * p.s, 0, 0, dpr * p.s, BIT * dpr / 2, BIT * dpr / 2); petal(x, p); bits.appendChild(c);
   }
 
   /* scroll petals: below the hero, scrolling lets a few petals lift in from the edge the page is moving towards (and fall back once the finger stops), more for a faster scroll, never when still (capped, so the page never gets busy) */
@@ -1018,7 +1036,15 @@
       .add(function(){document.body.classList.remove('is-closed');},.65)
       .to(cover,{opacity:0,duration:1},.65)
       .add(function(){if(!wordsIn){wordsIn=true;intro();}},.9)
-      .add(function(){document.body.classList.add('is-open');bars('');wirePage();},1.65);
+      .add(function(){document.body.classList.add('is-open');bars('');wirePage();filmAway();},1.65);
+  }
+  /* laptops (2026-12-27, Sridhar: "the scroll does feel heavy on laptops"): once the names stand still, the film, its tint and the skip's unused doves are see-through but still lay on the page as three full-screen sheets. Put them away (css/trial.css, html.film-away) */
+  function filmAway(){
+    if(tall)return;
+    document.documentElement.classList.add('film-away');
+    if(flock&&!flying){ flock.ready=false; flock.v.pause(); flock.c.remove(); flock.v.remove(); if(flock.v.src)URL.revokeObjectURL(flock.v.src); }
+    /* what moves for ever (the arrow, the wedding card's picture and its sheen) rests while it is off the screen */
+    if(window.IntersectionObserver)[pin,$('.days')].forEach(function(n){ new IntersectionObserver(function(es){ n.classList.toggle('is-far',!es[es.length-1].isIntersecting); },{rootMargin:'150px 0px'}).observe(n); });
   }
   if(!G)document.documentElement.classList.remove('hero-wait');
   if(gate&&!reduce){
@@ -1107,7 +1133,7 @@
     tl.fromTo(words,{x:innerWidth},{x:0,duration:D,ease:'power3.out',clearProps:'transform'},0)
       .to([gate,tint],{opacity:0,duration:.8,ease:'sine.inOut'},.75) /* the film ends on plain ivory; the page's own ivory takes over in any case, so a phone that stalls near the end never leaves a half-drawn picture behind the names (Sridhar's iPhone, 2026-12-23) */
       .add(function(){ if(!finishing){ gate.pause(); settle(); } },PULL+.6)
-      .add(function(){ document.documentElement.classList.remove('hero-wait'); },D)
+      .add(function(){ document.documentElement.classList.remove('hero-wait'); filmAway(); },D)
       .fromTo(cue,{opacity:0},{opacity:1,duration:1.4,ease:'sine.inOut'},D-.5) /* from nothing to full in one go; it bobs only from the moment it starts to show (css/trial.css) */
       .add(function(){ glint(); watchGlint(); },D-.1); /* only once they are still */
     tl.time(Math.max(0,late||0));
@@ -1144,9 +1170,10 @@
     $$('.tl__evs').forEach(function (rail) {
       var dots = $$('.tl__dot').filter(function (d) { return rail.contains(d); });
       railSts.push(ST.create({ trigger: rail, start: 'top 78%', end: 'bottom 62%', scrub: .6, onUpdate: function (st) {
+        /* read first, then write: the other way round the browser had to lay the page out again for every dot */
+        var h = rail.getBoundingClientRect().top + rail.offsetHeight * st.progress, lit = dots.map(function (d) { return d.getBoundingClientRect().top <= h + 4; });
         rail.style.setProperty('--p', st.progress.toFixed(3));
-        var h = rail.getBoundingClientRect().top + rail.offsetHeight * st.progress;
-        dots.forEach(function (d) { d.classList.toggle('is-lit', d.getBoundingClientRect().top <= h + 4); });
+        dots.forEach(function (d, i) { d.classList.toggle('is-lit', lit[i]); });
       } }));
     });
   }
