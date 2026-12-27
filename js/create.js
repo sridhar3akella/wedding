@@ -520,11 +520,6 @@
         '<button class="pill" type="button" data-b="open" data-i="' + i + '">More</button></div></li>';
     }).join('');
   }
-  $('.tabs [data-tab="bulk"]').addEventListener('click', function () { /* an invite may have been edited since: the send list speaks from the guest as they are now */
-    if (!lastBulk.length) return;
-    lastBulk = lastBulk.map(function (b) { var g = guests.filter(function (x) { return x.id === b.id; })[0]; if (!g) return b; var o = {}; for (var k in g) o[k] = g[k]; o.sent_at = b.sent_at; if (!o.createdBy) o.createdBy = b.createdBy; return o; });
-    renderBatch();
-  });
   $('[data-bulk-list]').addEventListener('click', function (e) {
     var b = e.target.closest('[data-b]'); if (!b) return;
     var g = lastBulk[+b.dataset.i];
