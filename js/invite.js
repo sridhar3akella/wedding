@@ -254,9 +254,9 @@
     $('.countdown').hidden = !ms || istToday() > '2027-02-21'; /* from the muhurtham on there is nothing to count: no row of noughts for guests who come back for the photos */
   }
   function setCd(k, v) {
-    var el = cdEls[k]; if (el.textContent === v) return;
-    var first = el.textContent === '—'; el.textContent = v;
-    if (!first) { el.classList.toggle('is-tick', false); void el.offsetWidth; el.classList.add('is-tick'); }
+    var el = cdEls[k], was = el.textContent; if (was === v) return;
+    if (was.length !== v.length || !el.firstElementChild) { el.innerHTML = v.split('').map(function (c) { return '<i>' + c + '</i>'; }).join(''); return; }
+    v.split('').forEach(function (c, n) { if (was[n] === c) return; var i = document.createElement('i'); i.textContent = c; if (!reduce) i.className = 'is-tick'; el.replaceChild(i, el.children[n]); });
   }
   setInterval(function () { if (!document.hidden) tickCount(); }, 1000);
 
