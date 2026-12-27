@@ -102,6 +102,17 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok((await events(v.page)).split(',').length === 4 && await shown(v.page, '[data-open-only]'), 'a wrong code with no name behaves like the main link');
   await v.ctx.close();
 
+  for (const [w, h] of [[320, 480], [390, 664], [667, 375], [1440, 800]]) {
+    v = await visit({ get: () => found() });
+    await v.page.setViewportSize({ width: w, height: h });
+    await pick(v.page, 'puja', 'yes'); await pick(v.page, 'wedding', 'yes');
+    await v.page.$eval('.reply__form .btn', b => b.scrollIntoView({ block: 'center' }));
+    await submit(v.page); await wait(1500);
+    const r = await v.page.$eval('.reply__thanks', e => { const b = e.getBoundingClientRect(); return [b.top, b.bottom, innerHeight]; });
+    ok(r[0] >= 0 && r[1] <= r[2], 'after Send the thank-you is on screen at ' + w + 'x' + h + ' (' + Math.round(r[0]) + ' to ' + Math.round(r[1]) + ')');
+    await v.ctx.close();
+  }
+
   v = await visit({ get: () => found({ events: ['wedding'] }), post: () => 'hang' });
   await v.page.clock.install();
   await pick(v.page, 'wedding', 'yes'); await submit(v.page); await wait(300);

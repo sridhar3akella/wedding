@@ -15,23 +15,26 @@ function makeSheet(name, head, room) {
   const put = (r, c, v) => { if (r > max) throw new Error('out of bounds'); while (rows.length < r) rows.push([]); rows[r - 1][c - 1] = v; };
   return {
     rows, getName: () => name, getMaxRows: () => max, getLastColumn: () => head.length,
+    insertColumnAfter: c => { rows.forEach(r => { if (r.length > c) r.splice(c, 0, undefined); }); head.splice(c, 0, ''); },
     getLastRow: () => { for (let r = rows.length; r; r--) if (rows[r - 1].some(v => !blank(v))) return r; return 0; },
     appendRow: a => rows.push(a.slice()),
     getRange: (r, c, nr = 1, nc = 1) => { const grid = f => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => f(r + i, c + j)));
-      return { getValues: () => grid(at), getFormulas: () => grid(() => ''), setValue: v => put(r, c, v), setFormula: v => put(r, c, v), clearContent: () => grid((y, x) => put(y, x, '')), setNote: () => {} }; }
+      return { getValues: () => grid(at), getFormulas: () => grid(() => ''), setValue(v) { put(r, c, v); return this; }, setFormula: v => put(r, c, v), clearContent() { grid((y, x) => put(y, x, '')); return this; }, setNote() { return this; }, setDataValidation() { return this; } }; }
   };
 }
 function script(code, room) {
   const sheets = {}; for (const n in TABS) sheets[n] = makeSheet(n, TABS[n], room);
   sheets['Website RSVPs'] = makeSheet('Website RSVPs', [], 0);
+  const rule = { requireValueInList: () => rule, build: () => rule };
   const ctx = {
-    SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: n => sheets[n] || null }) },
+    Logger: { log() {} },
+    SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: n => sheets[n] || null }), newDataValidation: () => rule },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => k === 'ADMIN_KEY' ? 'test' : null }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     ContentService: { MimeType: {}, createTextOutput: s => ({ setMimeType: () => s }) }, Utilities: { sleep() {} }
   };
   vm.createContext(ctx); vm.runInContext(code, ctx);
-  return { sheets, post: body => ctx.doPost({ postData: { contents: body } }), guest: id => JSON.parse(ctx.doGet({ parameter: { action: 'guest', id } })),
+  return { sheets, setup: () => ctx.setup(), post: body => ctx.doPost({ postData: { contents: body } }), guest: id => JSON.parse(ctx.doGet({ parameter: { action: 'guest', id } })),
     /* every named row the test made, as name -> the row's cells by header */
     made: () => Object.keys(TABS).flatMap(n => sheets[n].rows.slice(3).filter(r => r[0] && !/^Test (Old|Last)$/.test(r[0])).map(r => ({ tab: n, ...Object.fromEntries(TABS[n].map((h, i) => [h, r[i] === undefined ? '' : r[i]])) }))) };
 }
@@ -87,6 +90,43 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
       ok(tag + 'a message keeps its lines', said === "'=Congratulations\nto you both", JSON.stringify(said));
     }
     ok(tag + 'no script errors', !errors.length, errors.join(' | '));
+    await c.close();
+  }
+  /* the rest of the script, asked directly: setup, Puja and Sangeet apart on both tabs, and deleting */
+  {
+    const gs = script(now, 0), ask = (action, more) => JSON.parse(gs.post(JSON.stringify({ action, key: 'test', ...more })));
+    gs.setup(); gs.setup(); /* twice: the second run must add nothing */
+    const heads = gs.sheets['Guests - Manasa'].rows[2];
+    ok('setup adds one "Sat Evening" after "20th Evening" on Manasa\'s tab', heads.filter(h => h === 'Sat Evening').length === 1 && heads.indexOf('Sat Evening') === heads.indexOf('20th Evening') + 1);
+    for (const side of ['groom', 'bride']) for (const ev of ['puja', 'sangeet']) {
+      const id = ask('admin.add', { guests: [{ name: 'Test ' + side + ev, side, events: [ev], lang: 'en', max: 2 }] }).guests[0].id;
+      ok(side + ' picked ' + ev + ' only, invited to that only', gs.guest(id).guest.events.join() === ev, gs.guest(id).guest.events.join());
+    }
+    const old = ask('admin.list').guests.find(g => g.name === 'Test Old' && g.side === 'groom'); /* typed by hand: no "Added By" */
+    ok('a hand-typed or half-saved guest can be deleted', ask('admin.delete', { id: old.id }).ok && !gs.guest(old.id).ok && ask('admin.list').guests.every(g => g.id !== old.id));
+    const one = ask('admin.add', { guests: [{ name: 'Test Stale', side: 'groom', events: ['wedding'], lang: 'en', max: 2 }] }).guests[0].id;
+    const stale = JSON.parse(gs.post(JSON.stringify({ action: 'rsvp', id: one, answers: { puja: 'yes' }, count: 1 })));
+    ok('a reply for a function they are no longer invited to does not mark them Not Attending', stale.error === 'not found' && ask('admin.list').guests.find(g => g.id === one).rsvp_status === '', JSON.stringify(stale));
+    ok('a wrong passphrase gets nothing', ask('admin.list', { key: 'nope' }).ok === false);
+  }
+  /* 2026-12-27, bug jackpot: what Add many reads from a pasted list, and what goes out to a guest */
+  {
+    const gs = script(now, 3), c = await b.newContext(), p = await c.newPage(), asked = [], errors = [];
+    p.on('pageerror', e => errors.push(e.message));
+    await c.route(u => u.origin !== home, rt => /script\.google/.test(rt.request().url()) ? rt.fulfill({ contentType: 'application/json', body: gs.post(rt.request().postData()) }) : rt.abort());
+    p.on('dialog', d => { asked.push(d.message()); d.accept(); });
+    await p.addInitScript(() => sessionStorage.setItem('wed-key', 'test'));
+    await p.goto(home + '/create/'); await p.click('[data-tab="bulk"]');
+    await p.fill('[data-form="bulk"] textarea', 'Ravi 98480.12345\nSita (9848012346)\n9848012347 Gopal\n9848012348\nDr. Rao, Hyderabad, 98480 12349\n1.Kiran 9848012350\nMeena 98480 12351 / 98480 12352\nLakshmi\nLakshmi');
+    await p.click('[data-form="bulk"] .btn'); await p.waitForSelector('[data-bulk-out]:not([hidden])');
+    const got = await p.$$eval('.b__who', a => a.map(x => [x.querySelector('.b__name').textContent, (x.querySelector('.b__no') || {}).textContent || ''].join(' ').trim()));
+    ok('Add many reads odd lines', got.join('; ') === 'Ravi 9848012345; Sita 9848012346; Gopal 9848012347; Dr. Rao, Hyderabad 9848012349; Kiran 9848012350; Meena 9848012351; Lakshmi; Lakshmi', got.join('; '));
+    ok('Add many asks about a nameless line and a repeated name', asked.length === 2 && /9848012348/.test(asked[0]) && /Lakshmi/.test(asked[1]), asked.join(' | '));
+    const m = await p.evaluate(() => [Share.message({ lang: 'te', name: 'Ravi', native: 'రవి గారు', events: ['haldi'], side: 'bride' }, 'x'), Share.message({ lang: 'en', name: 'Sharma family', family: true, events: ['haldi', 'wedding'], side: 'groom' }, 'x'), Share.brideFirst({ host: 'sridhar', herFirst: true })]);
+    ok('one "garu", one "family", and the Haldi says whose home', !/గారు గారికి/.test(m[0]) && m[0].includes('మానస గారి ఇంటి వద్ద') && m[1].includes('Dear Sharma family,') && m[1].includes("Sridhar's family home") && m[2] === false, m.join('\n'));
+    /* coming back from WhatsApp reloads the page: with the remembered list it must still work */
+    errors.length = 0; await p.reload(); await p.waitForSelector('[data-form="bulk"]', { state: 'attached' }); await p.click('[data-tab="list"]');
+    ok('after a reload the tabs still work, and the send list is back', !errors.length && await p.$eval('[data-pane="list"]', x => !x.hidden) && (await p.$$('.b__name')).length === 8, errors.join(' | '));
     await c.close();
   }
   await b.close(); srv.close();

@@ -261,7 +261,15 @@
     setCd('d', String(Math.floor(sec / 86400))); setCd('h', pad(Math.floor(sec % 86400 / 3600)));
     setCd('m', pad(Math.floor(sec % 3600 / 60))); setCd('s', pad(sec % 60));
     $('.countdown').hidden = !ms || istToday() > '2027-02-21'; /* from the muhurtham on there is nothing to count: no row of noughts for guests who come back for the photos */
+    ['d', 'h', 'm', 's'].forEach(function (k) { /* 2026-12-27: "1 day", not "1 days" */
+      var key = { d: 'days', h: 'hours', m: 'mins', s: 'secs' }[k] + (+cdEls[k].textContent === 1 ? '1' : ''), lb = cdEls[k].nextElementSibling;
+      if (lb.dataset.t !== key) { lb.dataset.t = key; lb.innerHTML = tx(key); }
+    });
+    var day = istToday();
+    if (shownDay && day !== shownDay) { renderExtras(); renderDays(); } /* a page left open overnight: the Today card must not still be yesterday's */
+    shownDay = day;
   }
+  var shownDay = '';
   function setCd(k, v) {
     var el = cdEls[k], was = el.textContent; if (was === v) return;
     el.setAttribute('role', 'img'); el.setAttribute('aria-label', String(+v)); /* read out as one number, not figure by figure */
@@ -344,7 +352,7 @@
     $('[data-today-h]').innerHTML = tx(day === '2027-02-21' ? 'todayWed' : 'todayEve');
     $('[data-today-evs]').innerHTML = evs.map(function (ev) {
       var v = venueOf(ev);
-      return '<div class="today__ev"><h3>' + tx(ev.id) + '</h3><p class="today__t" lang="' + P + '">' + (ev.time ? fmtTime(ev, P) : T.todayTbd[P]) + '</p>' +
+      return '<div class="today__ev"><h3>' + tx(ev.id) + '</h3><p class="today__t" lang="' + P + '">' + fmtTime(ev, P) + '</p>' + /* no time yet: "time to follow" as below, not "on the day" on the day itself */
         '<p class="today__w">' + each(function (l) { return v[l] || v.en; }) + '</p></div>';
     }).join('');
     var m = $('[data-today-map]'); m.href = vm; m.lang = P; m.innerHTML = T.directions[P];
@@ -461,8 +469,12 @@
   });
   function showDone(on, animate) {
     if (window.T) setTimeout(renderNudge, 0);
+    var was = form.hidden;
     form.hidden = on; done.hidden = !on;
+    if (was !== on && ST && opened) ST.refresh(); /* the page is now much shorter or longer: what rises below the card has moved */
     if (!on) return;
+    /* just sent: the long form has become a short card far above where the guest tapped Send. Bring the thank-you to them */
+    if (animate) done.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
     var a = rg().rsvp.answers;
     $('[data-thanks]').innerHTML = tx(anyYes(a) ? 'thanks' : anyIs(a, 'maybe') ? 'thanksMaybe' : 'thanksNo');
     $('[data-done-cal]').hidden = !(anyYes(a) || anyIs(a, 'maybe')); /* the calendar file is offered once they are coming (or might be) */
@@ -1378,7 +1390,7 @@
     var y = scrollY, r = replySec.getBoundingClientRect(), nearReply = r.top < innerHeight * .9 && r.bottom > 0;
     var past = y > Math.max(innerHeight * .85, hero.offsetHeight - innerHeight + 40), atEnd = innerHeight + y > document.documentElement.scrollHeight - 40;
     /* the pill steps aside while a button sits underneath it, so it never covers something a guest might tap */
-    var zone = innerHeight - 96, under = $$('.page .pill, .page .flip, .venue__map, .keep__switch, .keep__p.is-on .photos__btn, .keep__p.is-on .ours__dots').some(function (b) { var q = b.getBoundingClientRect(); return q.bottom > zone && q.top < innerHeight && q.width > 0; });
+    var zone = innerHeight - 96, under = $$('.page .pill, .page .flip, .venue__map, .venue__how summary, .tl__loc, .today__go, .today__how, .mapcredit a, .keep__switch, .keep__p.is-on .photos__btn, .keep__p.is-on .ours__nav').some(function (b) { var q = b.getBoundingClientRect(); return q.bottom > zone && q.top < innerHeight && q.width > 0; });
     var card = $('.host__card').getBoundingClientRect(), onCard = card && card.top < zone && card.bottom > zone - 20;
     nudge.classList.toggle('is-on', past && !nearReply && !atEnd && !under && !onCard && !(replied() && y > lastY + 2));
     /* 2026-12-16: the language coin stays put all the way down to the timeline, then hides (and returns above it) */
@@ -1422,6 +1434,12 @@
         .to(ringEl, { rotate: 360, scale: 1.5, duration: .6, ease: 'back.in(1.6)' })
         .to(veil, { scale: Math.hypot(innerWidth, innerHeight) * 2.2 / (Math.max(innerWidth, innerHeight) * .25), duration: .7, ease: 'power2.in' }, .2);
     }
+    /* back from the creator, Safari brings this page back just as it was left: under the full pink bloom. Put it away (2026-12-27) */
+    addEventListener('pageshow', function (e) {
+      if (!e.persisted || !going) return; going = false;
+      $$('.egg').forEach(function (v) { v.remove(); }); document.documentElement.style.background = '';
+      var a = $('.hero .names .amp'); if (a && G) G.set(a, { clearProps: 'transform' });
+    });
     document.addEventListener('dblclick', function (e) { var a = e.target.closest('.names .amp'); if (a) { e.preventDefault(); go(a); } });
     document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.names .amp')) warm(); }, { passive: true });
     document.addEventListener('touchend', function (e) { /* phones: two quick taps */

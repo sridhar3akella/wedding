@@ -48,8 +48,9 @@ function setup() {
     if (!sh) throw new Error('Could not find the tab "' + TABS[side] + '"');
     var h = headRow(sh);
     if (!h) throw new Error('"' + TABS[side] + '" has no "' + C.name + '" header in its first 10 rows');
-    if (!headers(sh)[SAT] && headers(sh)[EVENT_COL.puja]) {   /* one-time: add "Sat Evening" right after Wedding Day 1 */
-      var wd1 = headers(sh)[EVENT_COL.puja], rows = sh.getMaxRows() - h;
+    var eve = eventCols(headers(sh), 'puja')[0];
+    if (!headers(sh)[SAT] && eve) {   /* one-time: add "Sat Evening" right after the Saturday column ("Wedding Day 1", or "20th Evening" on Manasa's tab), so Puja and Sangeet can be picked apart */
+      var wd1 = headers(sh)[eve], rows = sh.getMaxRows() - h;
       sh.insertColumnAfter(wd1);
       sh.getRange(h, wd1 + 1).setValue(SAT).setNote('Who is invited to on Saturday evening. Blank means both the Puja and the Sangeet.');
       sh.getRange(h + 1, wd1 + 1, rows, 1).clearContent().setDataValidation(
@@ -234,6 +235,8 @@ function saveRsvp(b) {
     var a = b.answers && b.answers[e];
     if (ANSWERS.indexOf(a) > -1) { answers[e] = a; if (a === 'yes') come = true; if (a === 'maybe') maybe = true; }
   });
+  /* a phone still holding an older list of their functions: nothing in the reply fits, so the row is left alone and the page sends it again under their name */
+  if (!Object.keys(answers).length) return { ok: false, error: 'not found' };
   var count = come || maybe ? Math.max(1, Math.min(g.max, Math.round(Number(b.count) || 1))) : 0;
   var reason = maybe ? words(b.maybeReason, 400) : '', msg = words(b.message, 800), to = msg ? (b.messageTo === 'families' ? 'The families' : 'The couple') : '';
   var now = new Date();
