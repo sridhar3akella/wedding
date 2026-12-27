@@ -80,6 +80,12 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
       const row = made.find(g => g['Guest / Family Name'] === w.name) || {}, look = row['Invite Code'] ? gs.guest(row['Invite Code']) : {};
       ok(tag + w.name + ' opens their invite with the right events', row.tab === (w.side === 'bride' ? 'Guests - Manasa' : 'Guests - Sridhar') && look.ok && look.guest.name === w.name && look.guest.events.join() === seen(w).join() && (!w.link || w.link.includes('g=' + row['Invite Code'])), JSON.stringify(look));
     }
+    if (which === 'script now') { /* a blessing written on several lines stays on several lines in the sheet, and is never a formula */
+      const asha = made.find(g => g['Guest / Family Name'] === 'Test Asha');
+      gs.post(JSON.stringify({ action: 'rsvp', id: asha['Invite Code'], answers: { wedding: 'yes' }, count: 1, message: '=Congratulations\r\nto you both', messageTo: 'couple' }));
+      const said = gs.made().find(g => g['Guest / Family Name'] === 'Test Asha').Message;
+      ok(tag + 'a message keeps its lines', said === "'=Congratulations\nto you both", JSON.stringify(said));
+    }
     ok(tag + 'no script errors', !errors.length, errors.join(' | '));
     await c.close();
   }
