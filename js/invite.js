@@ -101,11 +101,7 @@
       keepAt = i; show(i, spring);
       tabs.forEach(function (t, k) { t.setAttribute('aria-selected', k === i ? 'true' : 'false'); t.tabIndex = k === i ? 0 : -1; });
       panels.forEach(function (p, k) { p.classList.toggle('is-on', k === i); p.inert = k !== i; });
-      tall();
     }
-    /* the cards are not one height (the Us one follows its picture), so the window takes the height of the card in view */
-    function tall() { var h = panels[keepAt].offsetHeight; if (h) box.style.height = h + 'px'; }
-    if ('ResizeObserver' in window) { var ro = new ResizeObserver(tall); panels.forEach(function (p) { ro.observe(p); }); }
     tabs.forEach(function (b) {
       b.addEventListener('click', function () { pick($$('[data-keep-tab]').indexOf(b), true); });
       b.addEventListener('keydown', function (e) { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); var i = (keepAt + (e.key === 'ArrowRight' ? 1 : last)) % tabs.length; pick(i, true); $$('[data-keep-tab]')[i].focus(); });
@@ -128,8 +124,8 @@
     pick(0);
   })();
 
-  /* 2026-12-27 (Sridhar: swiping was not obvious and not smooth, the pictures cropped): the Us card. Each picture is shown whole. The row is an ordinary sideways
-     scroller, so the finger gets the phone's own momentum and snap; the next picture peeks in, arrows and dots sit under it, and the window follows the finger to each picture's height. */
+  /* 2026-12-27 (Sridhar: swiping was not obvious and not smooth, the pictures cropped): the Us card. All pictures are one square size. The row is an ordinary sideways
+     scroller, so the finger gets the phone's own momentum and snap; arrows and dots sit under it. */
   (function ours() {
     var box = $('.ours'), win = $('.ours__win'), slides = $$('.ours__s'), dotBox = $('.ours__dots'), arrows = $$('[data-ours-step]'), at = 0, ticking = false;
     if (slides.length < 2) return;
@@ -139,21 +135,13 @@
       var d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', 'Picture ' + (i + 1) + ' of ' + slides.length);
       d.addEventListener('click', function () { go(i); }); dotBox.appendChild(d); return d;
     });
-    /* the height at which a picture is whole: the window takes the height of the one in view, and its neighbour fills that height at the edge */
-    function full(s) { return s.offsetWidth * s.getAttribute('height') / s.getAttribute('width'); }
     /* where the row comes to rest for each picture */
-    function stops() {
-      var max = win.scrollWidth - win.clientWidth, first = slides[0].offsetLeft;
-      return slides.map(function (s, i) { return i === 0 ? 0 : i === last ? max : Math.min(max, s.offsetLeft - first - (win.clientWidth - s.offsetWidth) / 2); });
-    }
+    function stops() { return slides.map(function (s) { return s.offsetLeft - slides[0].offsetLeft; }); }
     function sync() {
       ticking = false;
       if (!win.clientWidth) return;
-      var p = stops(), x = Math.max(0, Math.min(p[last], win.scrollLeft)), i = 0;
-      while (i < last - 1 && x > p[i + 1]) i++;
-      var t = p[i + 1] > p[i] ? Math.max(0, Math.min(1, (x - p[i]) / (p[i + 1] - p[i]))) : 0;
-      win.style.height = (full(slides[i]) + (full(slides[i + 1]) - full(slides[i])) * t) + 'px';
-      at = t > .5 ? i + 1 : i;
+      var p = stops(), x = win.scrollLeft;
+      at = 0; p.forEach(function (v, k) { if (Math.abs(v - x) < Math.abs(p[at] - x)) at = k; });
       dots.forEach(function (d, k) { d.setAttribute('aria-current', k === at ? 'true' : 'false'); });
       arrows.forEach(function (a) { a.disabled = +a.dataset.oursStep < 0 ? at === 0 : at === last; });
     }
@@ -162,7 +150,7 @@
     arrows.forEach(function (a) { a.addEventListener('click', function () { go(Math.min(last, Math.max(0, at + +a.dataset.oursStep))); }); });
     win.addEventListener('click', function () { go((at + 1) % slides.length); });
     box.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); /* a swipe here is the pictures', not the tabs' behind them */
-    if ('ResizeObserver' in window) new ResizeObserver(sync).observe(slides[0]); else addEventListener('resize', sync);
+    addEventListener('resize', sync);
     /* every fresh look starts on the first picture */
     function first() { win.scrollLeft = 0; sync(); }
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (!es[es.length - 1].isIntersecting) first(); }).observe($('#photos'));
