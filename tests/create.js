@@ -1,0 +1,80 @@
+/* Creating an invite from start to finish (2026-12-27: it broke for a day and no check ever pressed the button).  node tests/create.js
+   The creator page presses its own buttons and backend/Code.gs, the real sheet script, answers against a made-up sheet in memory. The guest sheet is never reached.
+   Both guest tabs are tried full (no empty row: what broke) and with room, with the script as it is and as it was deployed on 27 Dec (no guard in get()). */
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), vm = require('vm');
+const ROOT = path.resolve(__dirname, '..');
+const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const HEAD = days => ['Guest / Family Name', 'Name in Telugu / Hindi', '& Family', 'Invite Language', 'Group', 'Phone', 'Total Pax', 'Engagement', 'Home Functions', ...days, 'Invite Sent', 'Opened', 'RSVP', 'Replied', 'Coming (pax)', 'Haldi', 'Puja', 'Sangeet', 'Wedding', 'Wants to Help', 'Message To', 'Message', 'Maybe Because', 'Invite Link', 'Invite Code', 'Added By', 'Notes'];
+const TABS = { 'Guests - Sridhar': HEAD(['Wedding Day 1', 'Sat Evening', 'Wedding Day 2']), 'Guests - Manasa': HEAD(['20th Evening', '21st Morning Breakfast', '21st Afternoon Lunch']) };
+
+function makeSheet(name, head, room) {
+  const rows = [['Guest List'], [], head.slice()], there = ['Test Old'];
+  rows.push([...there]); for (let i = 0; i < room; i++) rows.push([]); if (room) rows.push(['Test Last']);
+  const max = 1000, blank = v => v === undefined || v === '';
+  const at = (r, c) => (rows[r - 1] || [])[c - 1] === undefined ? '' : rows[r - 1][c - 1];
+  const put = (r, c, v) => { if (r > max) throw new Error('out of bounds'); while (rows.length < r) rows.push([]); rows[r - 1][c - 1] = v; };
+  return {
+    rows, getName: () => name, getMaxRows: () => max, getLastColumn: () => head.length,
+    getLastRow: () => { for (let r = rows.length; r; r--) if (rows[r - 1].some(v => !blank(v))) return r; return 0; },
+    appendRow: a => rows.push(a.slice()),
+    getRange: (r, c, nr = 1, nc = 1) => { const grid = f => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => f(r + i, c + j)));
+      return { getValues: () => grid(at), getFormulas: () => grid(() => ''), setValue: v => put(r, c, v), setFormula: v => put(r, c, v), clearContent: () => grid((y, x) => put(y, x, '')), setNote: () => {} }; }
+  };
+}
+function script(code, room) {
+  const sheets = {}; for (const n in TABS) sheets[n] = makeSheet(n, TABS[n], room);
+  sheets['Website RSVPs'] = makeSheet('Website RSVPs', [], 0);
+  const ctx = {
+    SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: n => sheets[n] || null }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => k === 'ADMIN_KEY' ? 'test' : null }) },
+    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+    ContentService: { MimeType: {}, createTextOutput: s => ({ setMimeType: () => s }) }, Utilities: { sleep() {} }
+  };
+  vm.createContext(ctx); vm.runInContext(code, ctx);
+  return { sheets, post: body => ctx.doPost({ postData: { contents: body } }), guest: id => JSON.parse(ctx.doGet({ parameter: { action: 'guest', id } })),
+    /* every named row the test made, as name -> the row's cells by header */
+    made: () => Object.keys(TABS).flatMap(n => sheets[n].rows.slice(3).filter(r => r[0] && !/^Test (Old|Last)$/.test(r[0])).map(r => ({ tab: n, ...Object.fromEntries(TABS[n].map((h, i) => [h, r[i] === undefined ? '' : r[i]])) }))) };
+}
+
+/* Manasa's tab has one "20th Evening" column and no "Sat Evening", so there Puja and Sangeet always go together */
+const seen = w => ['haldi', 'puja', 'sangeet', 'wedding'].filter(e => w.events.includes(e) || (w.side === 'bride' && (e === 'puja' || e === 'sangeet') && (w.events.includes('puja') || w.events.includes('sangeet'))));
+let failed = 0; const ok = (what, good, more) => { if (!good) failed++; console.log((good ? 'pass  ' : 'FAIL  ') + what + (good || !more ? '' : '  ' + more)); };
+const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeployed = now.replace("return c && r ? r[c - 1] : '';", "return c ? t.v[i][c - 1] : '';");
+
+(async () => {
+  const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURI(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); }).listen(0);
+  const home = 'http://localhost:' + srv.address().port, b = await chromium.launch();
+  ok('the deployed-script copy really is without the guard', asDeployed !== now);
+  for (const [which, code] of [['script now', now], ['script as deployed 27 Dec', asDeployed]]) for (const room of [0, 3]) {
+    const gs = script(code, room), errors = [], tag = `${which}, ${room ? 'tab with empty rows' : 'tab full'}: `;
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), p = await c.newPage();
+    p.on('pageerror', e => errors.push(e.message));
+    await c.route(u => u.origin !== home, rt => /script\.google/.test(rt.request().url()) ? rt.fulfill({ contentType: 'application/json', body: gs.post(rt.request().postData()) }) : rt.abort());
+    await p.addInitScript(() => sessionStorage.setItem('wed-key', 'test'));
+    await p.goto(home + '/create/'); await p.waitForSelector('[data-form="one"] [data-submit]');
+    const want = [];
+    for (const [name, side, events] of [['Test Asha', 'groom', ['wedding']], ['Test Bharat', 'bride', ['wedding']], ['Test Chitra', 'groom', ['haldi', 'puja', 'sangeet', 'wedding']], ['Test Dev', 'bride', ['puja', 'wedding']], ['Test Esha', 'groom', ['sangeet']]]) {
+      await p.evaluate(([name, side, events]) => { const f = document.querySelector('[data-form="one"]'); f.name.value = name; f.querySelector(`input[name=side][value=${side}]`).checked = true; f.querySelectorAll('input[name=events]').forEach(x => { x.checked = events.includes(x.value); }); f.querySelector('[data-submit]').click(); }, [name, side, events]);
+      await p.waitForFunction(() => !document.querySelector('[data-result]').hidden || !document.querySelector('[data-form="one"] [data-err]').hidden, null, { timeout: 8000 }).catch(() => {});
+      const s = await p.evaluate(() => ({ done: !document.querySelector('[data-result]').hidden, err: document.querySelector('[data-form="one"] [data-err]').hidden ? '' : document.querySelector('[data-form="one"] [data-err]').textContent, link: document.querySelector('[data-r-link]').value, shown: document.querySelector('[data-r-name]').textContent }));
+      ok(tag + 'Create invite for ' + name, s.done && !s.err && s.shown === name, s.err);
+      want.push({ name, side, events, link: s.link });
+      await p.evaluate(() => document.querySelector('[data-another]').click());
+    }
+    await p.click('[data-tab="bulk"]');
+    await p.evaluate(() => { const f = document.querySelector('[data-form="bulk"]'); f.lines.value = 'Test Farhan\nTest Gita\nTest Hari'; f.querySelectorAll('input[name=events]').forEach(x => { x.checked = x.value === 'wedding' || x.value === 'haldi'; }); f.querySelector('.btn').click(); });
+    await p.waitForSelector('[data-bulk-out]:not([hidden])', { timeout: 8000 }).catch(() => {});
+    ok(tag + 'Add many makes three', await p.evaluate(() => !document.querySelector('[data-bulk-out]').hidden && document.querySelector('[data-form="bulk"] [data-err]').hidden));
+    for (const name of ['Test Farhan', 'Test Gita', 'Test Hari']) want.push({ name, side: 'groom', events: ['haldi', 'wedding'] });
+    const made = gs.made();
+    ok(tag + 'one row each, no half-made or second copies', made.length === want.length, made.map(g => g['Guest / Family Name']).join(', '));
+    for (const w of want) {
+      const row = made.find(g => g['Guest / Family Name'] === w.name) || {}, look = row['Invite Code'] ? gs.guest(row['Invite Code']) : {};
+      ok(tag + w.name + ' opens their invite with the right events', row.tab === (w.side === 'bride' ? 'Guests - Manasa' : 'Guests - Sridhar') && look.ok && look.guest.name === w.name && look.guest.events.join() === seen(w).join() && (!w.link || w.link.includes('g=' + row['Invite Code'])), JSON.stringify(look));
+    }
+    ok(tag + 'no script errors', !errors.length, errors.join(' | '));
+    await c.close();
+  }
+  await b.close(); srv.close();
+  console.log(failed ? 'CREATE AN INVITE: ' + failed + ' FAILED' : 'CREATE AN INVITE: PASS'); process.exit(failed ? 1 : 0);
+})();
