@@ -1414,6 +1414,7 @@
     var last = 0, going = false, warmed = false;
     /* the creator is fetched from the first tap on: its page, then the very files that page asks for (2026-12-27: they used to be fetched under old names, so nothing was ready when the bloom ended) */
     function warm() {
+      if (window.Door && !reduce) setTimeout(Door.warm, 0); /* its petals are painted between the two taps */
       if (warmed || !window.fetch) return; warmed = true;
       fetch('create/').then(function (r) { return r.text(); }).then(function (t) {
         (t.match(/(?:css|js)\/[\w-]+\.min\.(?:css|js)\?v=\d+/g) || []).forEach(function (u) { fetch(u).catch(function () {}); });
@@ -1421,24 +1422,17 @@
     }
     function go(ringEl) {
       if (going) return; going = true;
-      var r = ringEl.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
       warm();
-      var veil = document.createElement('div'); veil.className = 'egg';
-      veil.style.setProperty('--x', x + 'px'); veil.style.setProperty('--y', y + 'px');
-      document.body.appendChild(veil);
-      try { sessionStorage.setItem('egg', '1'); } catch (e) {}
-      var leave = function () { document.documentElement.style.background = '#c46a93'; location.href = 'create/'; };
-      if (!G || reduce) { leave(); return; }
-      burst(x, y, 26);
-      G.timeline({ onComplete: leave })
-        .to(ringEl, { rotate: 360, scale: 1.5, duration: .6, ease: 'back.in(1.6)' })
-        .to(veil, { scale: Math.hypot(innerWidth, innerHeight) * 2.2 / (Math.max(innerWidth, innerHeight) * .25), duration: .7, ease: 'power2.in' }, .2);
+      if (reduce || !window.Door) { location.href = 'create/'; return; }
+      /* the flower out of the rings (js/door.js); the creator page carries on from its last frame */
+      Door.bloom(ringEl, function () { document.documentElement.style.background = '#97386a'; location.href = 'create/'; });
+      ringEl.style.visibility = 'hidden'; /* the turning copy above the petals stands in for it */
     }
-    /* back from the creator, Safari brings this page back just as it was left: under the full pink bloom. Put it away (2026-12-27) */
+    /* back from the creator, Safari brings this page back just as it was left: under the full flower. Put it away (2026-12-27) */
     addEventListener('pageshow', function (e) {
       if (!e.persisted || !going) return; going = false;
-      $$('.egg').forEach(function (v) { v.remove(); }); document.documentElement.style.background = '';
-      var a = $('.hero .names .amp'); if (a && G) G.set(a, { clearProps: 'transform' });
+      if (window.Door) Door.clear(); document.documentElement.style.background = '';
+      var a = $('.hero .names .amp'); if (a) a.style.visibility = '';
     });
     document.addEventListener('dblclick', function (e) { var a = e.target.closest('.names .amp'); if (a) { e.preventDefault(); go(a); } });
     document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.names .amp')) warm(); }, { passive: true });

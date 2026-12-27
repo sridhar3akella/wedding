@@ -495,9 +495,7 @@ body.is-open .lang { opacity: .92; translate: 0 0; pointer-events: auto; }
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
 }
 
-/* the secret door: a bloom of berry and gold out of the rings. 2026-12-27: one soft disc that only grows (js/invite.js), in place of a full-screen shape cut out again on every frame */
-.egg { position: fixed; left: var(--x); top: var(--y); z-index: 100; width: 25vmax; height: 25vmax; margin: -12.5vmax 0 0 -12.5vmax; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, #ffd9a8, #ff9466 25%, #c46a93 55%, #8c2f5b); transform: scale(0); }
+/* the secret door (a double tap on the rings) is drawn by js/door.js */
 
 /* page-to-page hops cross-fade instead of blinking (where the browser supports it) */
 @view-transition { navigation: auto; }

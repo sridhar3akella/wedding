@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-door>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,11 +7,10 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#fbf4e8">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../css/maker.min.css?v=308450946950">
-  <script>/* decided before anything is drawn: arriving through the rings (the bloom recedes), and whether we are already unlocked (skip the lock screen) */
-    try { var h = document.documentElement;
-      if (sessionStorage.getItem('egg')) { sessionStorage.removeItem('egg'); h.classList.add('egg'); setTimeout(function () { h.classList.remove('egg'); }, 1500); }
-      if (sessionStorage.getItem('wed-key')) h.classList.add('keyed'); } catch (x) {}</script>
+  <link rel="stylesheet" href="../css/maker.min.css?v=180622355068">
+  <script src="../js/door.min.js?v=1037251435287"></script><!-- arriving through the rings: the flower is drawn before the page's first paint -->
+  <script>/* decided before anything is drawn: whether we are already unlocked (skip the lock screen) */
+    try { if (sessionStorage.getItem('wed-key')) document.documentElement.classList.add('keyed'); } catch (x) {}</script>
 </head>
 <body class="admin">
 

@@ -223,10 +223,7 @@ html.picking .toast { bottom: calc(150px + env(safe-area-inset-bottom)); }
 .check em { display: block; margin-top: 4px; color: #8a7682; font-size: 13px; }
 .g__name small { font-weight: 400; font-size: .8em; color: #8a7682; }
 
-/* arriving through the secret door: the page simply surfaces out of the bloom's colour, one continuous fade */
-html.egg::after { content: ""; position: fixed; inset: 0; z-index: 100; pointer-events: none;
-  background: radial-gradient(circle at 50% 40%, #ffd9a8, #ff9466 25%, #c46a93 55%, #8c2f5b);
-  animation: eggFade .9s cubic-bezier(.4, 0, .2, 1) forwards; }
-@keyframes eggFade { from { opacity: 1; } to { opacity: 0; } }
+/* arriving through the secret door: the same flower is already over the page (js/door.js), so the hop itself must not cross-fade */
+html.through::view-transition-group(root), html.through::view-transition-old(root), html.through::view-transition-new(root) { animation: none; }
 html.keyed [data-view="lock"] { display: none; }
 @view-transition { navigation: auto; }
