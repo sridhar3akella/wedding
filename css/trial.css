@@ -1,16 +1,16 @@
 /* 2026-12-23: first made for the test link ?intro=3d. Since that evening it is the live opening on phones: every rule here waits for html.trial-film, set in index.html's head.
    The 3D film opens on a pale card and ends on plain ivory, so the opening words get a soft shade and the hero words turn dark. */
-html.trial-film .gate, html.trial-film .gate.gate--hero, html.trial-film .hero__pin.has-film { background: #f9f1e2 !important; }
+html.trial-film .gate, html.trial-film .gate.gate--hero, html.trial-film .hero__pin.has-film { background: #fbf4e8 !important; }
 html.trial-film .gate.gate--hero { filter: none !important; }
 html.trial-film .hero__veil { display: none !important; }
 html.trial-film .land__in::before { content: ""; position: absolute; left: -100vw; right: -100vw; bottom: 0; height: 62%; z-index: -1; background: linear-gradient(180deg, rgba(40, 0, 25, 0), rgba(40, 0, 25, .78) 38%, rgba(40, 0, 25, .9)); }
 html.trial-film .hero__text { text-shadow: none; }
 html.trial-film .hero .names, html.trial-film .hero .date { color: #5a1f45; }
-html.trial-film .hero .blessing, html.trial-film .hero .eyebrow, html.trial-film .hero .names .nat, html.trial-film .hero .date .tx__s { color: #86621f; }
+html.trial-film .hero .blessing, html.trial-film .hero .eyebrow, html.trial-film .hero .names .nat, html.trial-film .hero .date .tx__s { color: #8a6524; }
 html.trial-film .hero .cue { border-color: #5a1f45; }
-.trial-note { position: fixed; left: 50%; top: calc(6px + env(safe-area-inset-top)); translate: -50% 0; z-index: 60; margin: 0; width: max-content; max-width: 92vw; padding: 5px 10px; border-radius: 10px; background: rgba(20, 10, 16, .72); color: #f9f1e2; font: 500 11px/1.4 system-ui, -apple-system, sans-serif; text-align: center; pointer-events: none; }
+.trial-note { position: fixed; left: 50%; top: calc(6px + env(safe-area-inset-top)); translate: -50% 0; z-index: 60; margin: 0; width: max-content; max-width: 92vw; padding: 5px 10px; border-radius: 10px; background: rgba(20, 10, 16, .72); color: #fbf4e8; font: 500 11px/1.4 system-ui, -apple-system, sans-serif; text-align: center; pointer-events: none; }
 .trial-note small { display: block; margin-top: 2px; font-size: 8.5px; opacity: .8; }
-html.trial-film .hero, html.trial-film body { background-color: #f9f1e2; }
+html.trial-film .hero, html.trial-film body { background-color: #fbf4e8; }
 html.trial-film .land__in::before { height: 46%; }
 .trial-note { max-width: 74vw; }
 .trial-note.is-away { display: none; }
@@ -101,11 +101,11 @@ body.is-open .trial-note { animation: trialNoteAway .8s ease-in-out 5s forwards;
    The colours change behind the painting, where nothing is written, so no words ever stand on a half-dark page; scrolling back up brings the ivory back. js/invite.js adds .dusk (evening, this film) and .dusk-day (still up in the ivory).
    --dusk-a: where the names screen ends. --dusk-h: down to the painting's foot. */
 html.dusk { --dusk-a: 100lvh; --dusk-h: calc(var(--sp) + (100vw - 36px) * .74); }
-html.dusk main { background: linear-gradient(180deg, #f9f1e2 var(--dusk-a), #faecd9 calc(var(--dusk-a) + var(--dusk-h) * .1), #f9e6d3 calc(var(--dusk-a) + var(--dusk-h) * .23), #f0c3a6 calc(var(--dusk-a) + var(--dusk-h) * .44), #d08f8d calc(var(--dusk-a) + var(--dusk-h) * .64), #8d4f66 calc(var(--dusk-a) + var(--dusk-h) * .84), #643450 calc(var(--dusk-a) + var(--dusk-h)), #522944 calc(var(--dusk-a) + var(--dusk-h) + 30svh), #47213a calc(var(--dusk-a) + var(--dusk-h) + 90svh)); }
+html.dusk main { background: linear-gradient(180deg, #fbf4e8 var(--dusk-a), #fbeedf calc(var(--dusk-a) + var(--dusk-h) * .1), #f9e6d3 calc(var(--dusk-a) + var(--dusk-h) * .23), #f0c3a6 calc(var(--dusk-a) + var(--dusk-h) * .44), #d08f8d calc(var(--dusk-a) + var(--dusk-h) * .64), #8d4f66 calc(var(--dusk-a) + var(--dusk-h) * .84), #643450 calc(var(--dusk-a) + var(--dusk-h)), #522944 calc(var(--dusk-a) + var(--dusk-h) + 30svh), #47213a calc(var(--dusk-a) + var(--dusk-h) + 90svh)); }
 html.dusk body { background: #47213a; }
-html.dusk.dusk-day body { background: #f9f1e2; }
+html.dusk.dusk-day body { background: #fbf4e8; }
 html.dusk.dusk-day.dusk-low body { background: #47213a; } /* Safari's bar (Sridhar's screenshot showed an ivory strip under the plum page) */
-html.dusk .hero, html.dusk.dusk-day .lang { --ivory: #f9f1e2; --paper: #fffaf1; --plum: #5c4339; --ink: #2b1a27; --muted: #6f5b68; --berry: #8c2f5b; --gold-d: #955372; }
+html.dusk .hero, html.dusk.dusk-day .lang { --ivory: #fbf4e8; --paper: #fffcf5; --plum: #5c4339; --ink: #2b1a27; --muted: #6f5b68; --berry: #8c2f5b; --gold-d: #9b5877; }
 html.dusk .land img, html.dusk .land__still, html.dusk .hero img { filter: none; } /* the opening is never dimmed in the evening: the card's picture must match the film under it and the paper behind the words */
 html.dusk .together__frame::before { display: none; }
 html.dusk .together__frame { -webkit-mask-image: linear-gradient(180deg, #000 89%, transparent 100%); mask-image: linear-gradient(180deg, #000 89%, transparent 100%); } /* the painting's straight foot melts into the dusk */
@@ -131,7 +131,7 @@ html.dusk .story__ph { background: radial-gradient(90% 70% at 50% 35%, #65364f, 
 html.dusk .keep__switch { background: rgba(60, 27, 49, .75); }
 
 /* live on phones (2026-12-23): without the playing film (Reduce Motion, or a film that would not load) the card stands still until Enter, then the names on plain ivory. Supersedes the snow globe's last frame (style.css) here */
-html.trial-film .hero__pin:not(.has-film) { background: #f9f1e2; }
+html.trial-film .hero__pin:not(.has-film) { background: #fbf4e8; }
 html.trial-film .hero__still { background-image: none; background-position: 50% 50%; background-size: cover; filter: none; }
 html.trial-film .is-open .hero__still { display: none; }
 .mapcredit { display: none; }
@@ -196,12 +196,12 @@ html.wide-film .hero .date, html:lang(te).wide-film .hero .date, html.wide-film 
 html.wide-film .hero .cue { bottom: calc(100lvh - 100svh + 5svh); }
 /* "Dusk falls" on laptops: here the letter stands beside the painting, so the whole of that section stays in the day's ivory and the sky darkens in the open stretch below it, before the garland */
 html.dusk.wide-film main { background: #47213a; }
-html.dusk.wide-film .hero { background: #f9f1e2; }
-html.dusk.wide-film .invite-sec { position: relative; isolation: isolate; padding-bottom: 200px; --ivory: #f9f1e2; --paper: #fffaf1; --plum: #5c4339; --ink: #2b1a27; --muted: #6f5b68; --berry: #8c2f5b; --gold-d: #955372; }
-html.dusk.wide-film .invite-sec::before { content: ""; display: block; position: absolute; z-index: -1; top: 0; bottom: -150px; left: calc(50% - 50vw); right: calc(50% - 50vw); background: linear-gradient(180deg, #f9f1e2 calc(100% - 340px), #faecd9 calc(100% - 306px), #f9e6d3 calc(100% - 268px), #f0c3a6 calc(100% - 204px), #d08f8d calc(100% - 136px), #8d4f66 calc(100% - 62px), #47213a); }
+html.dusk.wide-film .hero { background: #fbf4e8; }
+html.dusk.wide-film .invite-sec { position: relative; isolation: isolate; padding-bottom: 200px; --ivory: #fbf4e8; --paper: #fffcf5; --plum: #5c4339; --ink: #2b1a27; --muted: #6f5b68; --berry: #8c2f5b; --gold-d: #9b5877; }
+html.dusk.wide-film .invite-sec::before { content: ""; display: block; position: absolute; z-index: -1; top: 0; bottom: -150px; left: calc(50% - 50vw); right: calc(50% - 50vw); background: linear-gradient(180deg, #fbf4e8 calc(100% - 340px), #fbeedf calc(100% - 306px), #f9e6d3 calc(100% - 268px), #f0c3a6 calc(100% - 204px), #d08f8d calc(100% - 136px), #8d4f66 calc(100% - 62px), #47213a); }
 @media (min-width: 900px) { html.dusk.wide-film .wreath__img { content: normal; } } /* laptops have the wide garland */
 html.dusk.wide-film .invite-sec ~ * { position: relative; z-index: 2; } /* the garland and what follows lie over the end of the sky */
-html.dusk.wide-film .flip { background: rgba(255, 250, 241, .92); }
+html.dusk.wide-film .flip { background: rgba(255, 252, 245, .92); }
 
 /* 2026-12-25 (Sridhar): the lotus arrow lying down, low on the film. Later that day, from their iPhone: "too big and not central", so it is small and in the middle. Placed by the visible height, so Safari's bar never covers it.
    The line drawing is 42px wide, the part that takes the tap 88 by 60. The doves' canvas lies exactly on the film and under the names. */
@@ -231,9 +231,9 @@ body.is-open .mute { color: #6d2347; background: radial-gradient(circle at 34% 2
 html.dusk:not(.dusk-day) body.is-open .mute { color: #f4e3c3; background: rgba(94, 49, 78, .95); }
 .mute.is-away { opacity: 0; pointer-events: none; }
 
-/* 2026-12-27 (Sridhar: "a tad bit more cream"): the page's ivory is #f9f1e2, but the film files end on the older, whiter #fbf4ed. This sheet lies on the film while the silk is drawn across (warmth() in js/invite.js):
+/* 2026-12-27 (Sridhar: "a tad bit more cream"): the page's ivory is #fbf4e8, but the film files end on the older, whiter #fbf4ed. This sheet lies on the film while the silk is drawn across (warmth() in js/invite.js):
    at full strength it turns that end into exactly the page's ivory, and hardly touches the darker picture. A plain see-through colour, no blend mode, so it costs a phone next to nothing.
    Colour = (page - film x .94) / .06 for each of red, green and blue: work it out again if the page's ivory or the film's end changes. The skip's doves get the same in their drawing program (readyDoves()). */
 .hero__tint { display: none; }
-html.trial-film .hero__pin.has-film .hero__tint { display: block; position: absolute; inset: 0; z-index: -2; pointer-events: none; background: rgb(218, 194, 54); opacity: 0; will-change: opacity; }
+html.trial-film .hero__pin.has-film .hero__tint { display: block; position: absolute; inset: 0; z-index: -2; pointer-events: none; background: rgb(251, 244, 154); opacity: 0; will-change: opacity; }
 html.trial-film body.is-open .hero__tint { will-change: auto; }

@@ -687,7 +687,7 @@
       var wide=root.classList.contains('wide-film'), r=$(wide?'.invite-sec':'.together__frame').getBoundingClientRect(), now=wide?r.bottom>210:r.top+r.height*.5>60;
       var dark=!wide&&r.height>0&&r.bottom<innerHeight; /* the words' plum already reaches the foot of the screen */
       if(now===day&&dark===low)return; day=now; low=dark;
-      root.classList.toggle('dusk-day',day); root.classList.toggle('dusk-low',low); if(meta)meta.content=day&&!low?'#f9f1e2':'#47213a';
+      root.classList.toggle('dusk-day',day); root.classList.toggle('dusk-low',low); if(meta)meta.content=day&&!low?'#fbf4e8':'#47213a';
     }
     function ask(){ if(!queued){ queued=true; requestAnimationFrame(look); } }
     look(); addEventListener('scroll',ask,{passive:true}); addEventListener('resize',ask);
@@ -716,7 +716,7 @@
     var m=$('meta[name="theme-color"]'); if(!m)return; if(barsMeta===null)barsMeta=m.content; m.content=c||barsMeta; if(!c)barsMeta=null; /* older Safari and Android read it from here */
   }
   /* 2026-12-25 (their iPhone showed a flat beige strip behind the clock above the dark sky): the strip takes the colour of the film's top edge, measured from the film. [from this second of the film, colour]; a handful of steps, Safari eases between them */
-  var EDGE=[[0,'#a3bfb7'],[tall?1:1.4,'#d9cbba'],[tall?1.9:1.8,'#503f40'],[tall?2.2:2.05,'#12020d'],[5.9,'#3c281f'],[6.3,'#a38d74'],[7.2,'#ae8d4e'],[9.8,'#b59370'],[11.8,'#a88964'],[13.2,'#9f805e'],[17.2,'#cbb59e'],[17.8,'#f9f1e2']];
+  var EDGE=[[0,'#a3bfb7'],[tall?1:1.4,'#d9cbba'],[tall?1.9:1.8,'#503f40'],[tall?2.2:2.05,'#12020d'],[5.9,'#3c281f'],[6.3,'#a38d74'],[7.2,'#ae8d4e'],[9.8,'#b59370'],[11.8,'#a88964'],[13.2,'#9f805e'],[17.2,'#cbb59e'],[17.8,'#fbf4e8']];
   function edge(t){ for(var i=EDGE.length-1;i>0&&t<EDGE[i][0];)i--; bars(EDGE[i][1]); }
   /* where the film's pixels land on screen: 'cover' (phones) fills the screen; 'contain' (a portrait clip on a laptop) shows the whole frame, centred, over a blurred copy.
      Either way the door seam (FILM.x) is shifted onto the screen's centre line (as far as the picture allows). */
@@ -944,7 +944,7 @@
     var pr=gl.createProgram();
     gl.attachShader(pr,shader(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x,1.-p.y);gl_Position=vec4(p*2.-1.,0.,1.);}'));
     /* half: which way the two halves lie. The edges are held off the seam between them */
-    gl.attachShader(pr,shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 u;uniform sampler2D t;uniform vec2 h;void main(){vec2 q=clamp(u,.002,.998)*(1.-h);float a=clamp((texture2D(t,q+h).r-.012)/.976,0.,1.);gl_FragColor=vec4(min(texture2D(t,q).rgb,vec3(a))*.94+vec3(.8549,.7608,.2118)*.06*a,a);}'));
+    gl.attachShader(pr,shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 u;uniform sampler2D t;uniform vec2 h;void main(){vec2 q=clamp(u,.002,.998)*(1.-h);float a=clamp((texture2D(t,q+h).r-.012)/.976,0.,1.);gl_FragColor=vec4(min(texture2D(t,q).rgb,vec3(a))*.94+vec3(.9843,.9569,.6026)*.06*a,a);}'));
     gl.linkProgram(pr); gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
     var at=gl.getAttribLocation(pr,'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);
@@ -992,7 +992,7 @@
       try{ flock.draw(); }catch(e){ broke(); return; }
       if(!flock.ready){ broke(); return; }
       if(t>=NAMES_AT&&!wordsIn&&!finishing){ wordsIn=true; intro(); }
-      if(t>1.75&&!finishing)bars('#f9f1e2'); /* the silk has reached the top edge */
+      if(t>1.75&&!finishing)bars('#fbf4e8'); /* the silk has reached the top edge */
       if(v.ended){ if(c.animate)c.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'}); setTimeout(gone,320); return; }
       requestAnimationFrame(loop);
     })();

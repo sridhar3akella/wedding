@@ -42,7 +42,7 @@ html[data-lamp] img { filter: brightness(.92) contrast(1.02); }
 
 /* lamp: the cover keeps its day colours (berry leaves, paper card); the surfaces below are re-tinted */
 html[data-lamp] .cover, html[data-lamp] .land {
-  --ivory: #f9f1e2; --paper: #fffaf1; --plum: #5c4339; --ink: #2b1a27; --muted: #6f5b68; --berry: #8c2f5b; --gold-d: #955372;
+  --ivory: #fbf4e8; --paper: #fffcf5; --plum: #5c4339; --ink: #2b1a27; --muted: #6f5b68; --berry: #8c2f5b; --gold-d: #9b5877;
 }
 html[data-lamp] .nudge { background: rgba(38, 18, 20, .95); }
 html[data-lamp] .nudge__q { color: var(--ink); }
@@ -66,4 +66,4 @@ html[data-lamp] .today__how { color: #f0c98a; }
 html[data-lamp] ::placeholder { color: #cdb3b3; opacity: 1; }
 
 /* the piano's tab and dock stay cream in the evening, so they keep the day inks: the evening's pale gold and ivory could not be read on them (Sridhar, 2026-12-25) */
-html[data-lamp] .ptab, html[data-lamp] .pdock { --plum: #5c4339; --plum-2: #7d6158; --gold-d: #955372; --berry: #8c2f5b; }
+html[data-lamp] .ptab, html[data-lamp] .pdock { --plum: #5c4339; --plum-2: #7d6158; --gold-d: #9b5877; --berry: #8c2f5b; }

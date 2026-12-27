@@ -19,11 +19,11 @@
 @keyframes piano-ring { 0% { transform: scale(.9); opacity: .9; } 70%, 100% { transform: scale(1.35); opacity: 0; } }
 
 .piano__case { position: relative; display: flex; gap: 4px; margin-bottom: 4px; padding: 7px 7px 8px; border-radius: 14px;
-  background: linear-gradient(180deg, #fffaf1, #f1e5cf); border: 1px solid rgba(194, 154, 82, .55);
+  background: linear-gradient(180deg, #fffcf5, #f3e8d5); border: 1px solid rgba(194, 154, 82, .55);
   box-shadow: 0 1px 0 #fff inset, 0 6px 18px -8px rgba(92, 67, 57, .35); }
 .piano__key { position: relative; width: 44px; height: 86px; margin: 0; padding: 0 0 9px; border: 1px solid rgba(194, 154, 82, .5); border-radius: 3px 3px 9px 9px;
   display: flex; align-items: flex-end; justify-content: center; cursor: pointer;
-  background: linear-gradient(180deg, #fffdf6 0%, #fcf5e8 70%, #f1e3ca 100%);
+  background: linear-gradient(180deg, #fffdf8 0%, #fdf7eb 70%, #f2e5ce 100%);
   box-shadow: 0 2px 0 rgba(194, 154, 82, .35), 0 3px 6px -3px rgba(92, 67, 57, .3);
   transition: transform .09s ease-out, box-shadow .09s ease-out, background .3s;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
@@ -91,12 +91,12 @@
 .pdock__pad { height: 0; transition: height .5s cubic-bezier(.3, .8, .25, 1); }
 .has-dock .pdock__pad { height: var(--dock); }
 .pdock { position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; padding: 20px 0 calc(18px + env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, #fffaf1, #f3e7d1); border-top: 1px solid rgba(194, 154, 82, .55); box-shadow: 0 -10px 28px -14px rgba(92, 67, 57, .4);
+  background: linear-gradient(180deg, #fffcf5, #f5ead6); border-top: 1px solid rgba(194, 154, 82, .55); box-shadow: 0 -10px 28px -14px rgba(92, 67, 57, .4);
   translate: 0 105%; visibility: hidden; transition: translate .5s cubic-bezier(.3, .8, .25, 1), visibility 0s .5s; }
 .has-dock .pdock { translate: 0 0; visibility: visible; transition: translate .5s cubic-bezier(.3, .8, .25, 1), visibility 0s; }
 .pdock .piano { margin: 0 auto; }
 .ptab { position: fixed; z-index: 46; left: 0; bottom: 34vh; display: flex; align-items: center; justify-content: flex-end; width: 40px; height: 46px; padding: 0 9px 0 0; margin: 0; border: 1px solid rgba(194, 154, 82, .6); border-left: 0;
-  border-radius: 0 14px 14px 0; cursor: pointer; color: var(--gold-d); background: linear-gradient(180deg, #fffaf1, #f1e5cf);
+  border-radius: 0 14px 14px 0; cursor: pointer; color: var(--gold-d); background: linear-gradient(180deg, #fffcf5, #f3e8d5);
   box-shadow: 0 6px 16px -6px rgba(92, 67, 57, .45), 0 1px 0 #fff inset; translate: -10px 0; opacity: .92;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   transition: bottom .5s cubic-bezier(.3, .8, .25, 1), translate .3s, opacity .3s; }
