@@ -144,6 +144,7 @@
     $$('.tabs [data-tab]').forEach(function (b) { b.classList.toggle('is-on', b.dataset.tab === name); });
     $$('[data-pane]').forEach(function (p) { p.hidden = p.dataset.pane !== name; });
     if (name === 'list') refresh();
+    selBar();
     scrollTo({ top: 0, behavior: 'smooth' });
   }
   $$('.tabs [data-tab]').forEach(function (b) { b.addEventListener('click', function () { tab(b.dataset.tab); }); });
@@ -174,8 +175,11 @@
     $$('input[name="side"]', one).forEach(function (r) { r.checked = r.value === g.side; });
     $$('input[name="events"]', one).forEach(function (c) { c.checked = g.events.indexOf(c.value) > -1; });
   }
+  /* 2026-12-27: Save sends only what was changed. Sending every field rewrote sheet details the form cannot hold (two numbers in one box, the day ticks) */
+  var asFilled = {};
+  function changed(g) { var o = {}; for (var k in g) if (JSON.stringify(g[k]) !== JSON.stringify(asFilled[k])) o[k] = g[k]; return o; }
   function startEdit(g) {
-    editingId = g.id; tab('add'); fillForm(g);
+    editingId = g.id; tab('add'); fillForm(g); asFilled = formGuest(one);
     $('[data-form-title]').textContent = 'Edit ' + g.name; $('[data-submit]').textContent = 'Save changes'; $('[data-cancel-edit]').hidden = false;
     one.hidden = false; $('[data-result]').hidden = true; if (g.group) $('details.more', one).open = true;
   }
@@ -192,13 +196,13 @@
     if (!editingId && !mayAdd([g])) return;
     err.hidden = true; btn.disabled = true;
     var job = editingId
-      ? api('admin.update', { id: editingId, fields: g }).then(function (j) { if (!j.ok) throw new Error(j.error); var note = j.note; var old = guests.filter(function (x) { return x.id === editingId; })[0] || {}; var o = norm(old); for (var k in g) o[k] = g[k]; o.id = editingId; if (note === 'side') { o.side = old.side; o._note = 'side'; } return o; })
+      ? api('admin.update', { id: editingId, fields: changed(g) }).then(function (j) { if (!j.ok) throw new Error(j.error); var note = j.note; var old = guests.filter(function (x) { return x.id === editingId; })[0] || {}; var o = norm(old); for (var k in g) o[k] = g[k]; o.id = editingId; if (note === 'side') { o.side = old.side; o._note = 'side'; } return o; })
       : addGuests([g]).then(function (j) { var m = norm(j.guests[0]); m.phone = g.phone; m.createdBy = who; return m; }); /* so flipping "Invites from" afterwards cannot change this invite's voice */
     btn.textContent = editingId ? 'Saving…' : 'Creating…';
     job.then(function (made) {
       var wasEdit = !!editingId; stopEdit();
       if (made.missed) { /* saved, but not fully: open them for editing, so the same button finishes the job and no second copy is made */
-        var all = norm(made); all.events = g.events; guests.push(made); startEdit(all);
+        var all = norm(made); all.events = g.events; guests.push(made); startEdit(all); asFilled = {}; /* all of it goes again */
         err.textContent = made.name + ' is saved, but the Wedding tick did not go in. Press Save changes to finish. Don’t create them again.'; err.hidden = false; refresh(true); return;
       }
       showResult(made); refresh(true); toast(made._note === 'side' ? 'Saved. To move them to the other side, move their row to the other tab in the sheet.' : wasEdit ? 'Saved. Their link stays the same.' : 'Invite ready'); })
@@ -230,17 +234,24 @@
   $('[data-dl-video]').addEventListener('click', function () { makeVideo(current, $('[data-preview]')); });
   $('[data-r-sent]').addEventListener('change', function () { setSent(current, this.checked); });
 
+  /* 2026-12-27: the tick shows at once everywhere (list, counts, send list, the copy kept for a reload); a list the sheet sent before it heard of the tick must not undo it */
+  var pending = {}, gone = {};
+  function markSent(id, at) {
+    guests.concat(lastBulk, current ? [current] : []).forEach(function (x) { if (x.id === id) x.sent_at = at; });
+    cacheList(function (list) { list.forEach(function (x) { if (x.id === id) x.sent_at = at; }); return list; });
+    if (current && current.id === id) $('[data-r-sent]').checked = !!at;
+    renderList(); if (lastBulk.length) renderBatch();
+  }
+  function cacheList(change) { var l = lastSeen(); if (l) try { sessionStorage.setItem('wed-list', JSON.stringify(change(l))); } catch (e) {} }
   function setSent(g, on) {
-    if (!g) return;
-    g.sent_at = on ? new Date().toISOString() : '';
-    var same = lastBulk.filter(function (x) { return x.id === g.id; })[0]; if (same) { same.sent_at = g.sent_at; renderBatch(); }
-    if (current && current.id === g.id) $('[data-r-sent]').checked = on;
-    var undo = function () { /* the sheet did not take it: say so and put the tick back, never show "sent" for something the sheet does not know */
-      g.sent_at = on ? '' : new Date().toISOString(); if (same) { same.sent_at = g.sent_at; renderBatch(); }
-      if (current && current.id === g.id) $('[data-r-sent]').checked = !on; renderList();
+    if (!g) return Promise.resolve();
+    var at = on ? new Date().toISOString() : '';
+    g.sent_at = at; pending[g.id] = at; markSent(g.id, at);
+    return api('admin.update', { id: g.id, fields: { sent: on } }).then(function (j) { if (!j.ok) throw 0; delete pending[g.id]; refresh(true); }).catch(function () {
+      /* the sheet did not take it: say so and put the tick back, never show "sent" for something the sheet does not know */
+      delete pending[g.id]; g.sent_at = on ? '' : new Date().toISOString(); markSent(g.id, g.sent_at);
       toast('Couldn\u2019t save that to the guest sheet. Please tick it again.');
-    };
-    api('admin.update', { id: g.id, fields: { sent: on } }).then(function (j) { if (!j.ok) throw 0; refresh(true); }).catch(undo);
+    });
   }
 
   /* letters of any script stay in the name (a Telugu or Hindi name used to leave just "invite-.jpg") */
@@ -519,7 +530,7 @@
     var g = lastBulk[+b.dataset.i];
     if (b.dataset.b === 'copy') copy(message(g));
     if (b.dataset.b === 'open') { tab('add'); stopEdit(); showResult(g); }
-    if (b.dataset.b === 'unsent') { setSent(g, false); renderBatch(); }
+    if (b.dataset.b === 'unsent') setSent(g, false);
     if (b.dataset.b === 'wa') {
       /* with a number: straight into their chat. Without: the share sheet with the card, as for a single invite */
       if (g.phone) { window.open(waLink(g.phone, message(g)), '_blank', 'noopener'); setSent(g, true); }
@@ -556,7 +567,11 @@
     }).catch(function () { if (!quiet) toast('Couldn’t load guests'); });
   }
   function fillList(list) {
-      guests = list.map(norm).reverse();
+      guests = list.filter(function (g) { return !gone[g.id]; }).map(norm).reverse();
+      guests.forEach(function (g) { if (g.id in pending) g.sent_at = pending[g.id]; });
+      var byId = {}; guests.forEach(function (g) { byId[g.id] = g; });
+      Object.keys(picked).forEach(function (id) { if (!byId[id]) delete picked[id]; });
+      if (lastBulk.length) { lastBulk = lastBulk.map(function (g) { return byId[g.id] || g; }); renderBatch(); } /* the send list follows edits, ticks and deletes */
       $('[data-count]').textContent = guests.length;
       var groups = guests.map(function (g) { return g.group; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).sort();
       $('#groups').innerHTML = groups.map(function (v) { return '<option value="' + esc(v) + '">'; }).join('');
@@ -605,13 +620,64 @@
       var meta = [g.side === 'bride' ? 'Manasa’s side' : 'Sridhar’s side', g.group, 'up to ' + (g.max || 1), g.opened_at ? 'opened' : '', g.createdBy ? 'added by ' + g.createdBy : ''].filter(Boolean).join(' · ');
       var notes = (g.maybe_reason ? '<p class="g__note"><b>Maybe because</b>' + esc(g.maybe_reason) + '</p>' : '') +
         (g.message ? '<p class="g__note"><b>To ' + (g.message_to === 'families' ? 'the families' : 'you two') + '</b>' + esc(g.message) + '</p>' : '');
-      return '<li class="g"><input class="g__sent" type="checkbox" title="Sent" aria-label="Sent to ' + esc(g.name) + '" data-sent="' + g.id + '"' + (g.sent_at ? ' checked' : '') + '>' +
+      return '<li class="g' + (picked[g.id] ? ' g--picked' : '') + '"><label class="g__pick"><input type="checkbox" aria-label="Select ' + esc(g.name) + '" data-pick="' + g.id + '"' + (picked[g.id] ? ' checked' : '') + '></label>' +
         '<div><div class="g__name">' + esc(g.name) + (g.family === true || g.family === 'yes' ? ' <small>&amp; family</small>' : '') + (g.native ? '<span class="g__native">' + esc(g.native) + '</span>' : '') + '</div><div class="g__meta">' + esc(meta) + '</div><div class="g__evs">' + evs + '</div></div>' +
-        '<div class="g__side">' + st + (g.helper === 'yes' ? '<span class="st st--crew">Helping hand</span>' : '') +
-        '<div class="g__acts"><button class="pill" data-act="share" data-id="' + g.id + '">Share</button><button class="pill" data-act="copy" data-id="' + g.id + '">Link</button><button class="pill" data-act="edit" data-id="' + g.id + '">Edit</button>' + (g.createdBy ? '<button class="pill" data-act="del" data-id="' + g.id + '">Delete</button>' : '') + '</div></div>' +
+        '<div class="g__side">' + st + (g.sent_at ? '<span class="st st--sent">✓ Sent</span>' : '') + (g.helper === 'yes' ? '<span class="st st--crew">Helping hand</span>' : '') +
+        '<div class="g__acts"><button class="pill" data-act="share" data-id="' + g.id + '">Share</button><button class="pill" data-act="copy" data-id="' + g.id + '">Link</button><button class="pill" data-act="edit" data-id="' + g.id + '">Edit</button>' + '<button class="pill pill--del" data-act="del" data-id="' + g.id + '">Delete</button>' + '</div></div>' +
         (notes ? '<div class="g__notes">' + notes + '</div>' : '') + '</li>';
     }).join('');
+    selBar();
   }
+  /* 2026-12-27 (Sridhar: "there is also no multi select or multi delete"): tick guests, then act on all of them from the bar at the foot */
+  var picked = {}, busy = '';
+  function chosen() { return guests.filter(function (g) { return picked[g.id]; }); }
+  function selBar() {
+    var n = chosen().length, on = (n > 0 || !!busy) && !$('[data-pane="list"]').hidden;
+    $('[data-selbar]').hidden = !on; document.documentElement.classList.toggle('picking', on);
+    $('[data-selcount]').textContent = busy || n + ' selected';
+    $$('[data-selbar] button').forEach(function (b) { b.disabled = !!busy; });
+    $('[data-hint]').hidden = !guests.length;
+  }
+  $('[data-sel-all]').addEventListener('click', function () { $$('[data-pick]').forEach(function (c) { picked[c.dataset.pick] = 1; }); renderList(); });
+  $('[data-sel-none]').addEventListener('click', function () { picked = {}; renderList(); });
+  function markAll(on) {
+    var list = chosen().filter(function (g) { return !g.sent_at === on; }); picked = {};
+    list.reduce(function (before, g) { return before.then(function () { return setSent(g, on); }); }, Promise.resolve()); /* one at a time: the sheet takes one write at once */
+    renderList(); toast(list.length ? (on ? 'Marked as sent' : 'Marked as not sent') : 'Nothing to change');
+  }
+  $('[data-sel-sent]').addEventListener('click', function () { markAll(true); });
+  $('[data-sel-unsent]').addEventListener('click', function () { markAll(false); });
+  /* the sheet is real: always asked first, with the names. One at a time, so the count on the bar is true */
+  function removeGuests(list) {
+    if (busy || !list.length) return;
+    var names = list.slice(0, 8).map(function (g) { return g.name; }).join('\n') + (list.length > 8 ? '\nand ' + (list.length - 8) + ' more' : '');
+    if (!confirm((list.length === 1 ? 'Delete this invite?' : 'Delete these ' + list.length + ' invites?') + '\n\n' + names + '\n\n' + (list.length === 1 ? 'The whole row is cleared in the guest sheet and the link stops working.' : 'Their rows are cleared in the guest sheet and their links stop working.'))) return;
+    var done = 0, failed = 0, why = '';
+    list.reduce(function (before, g, i) {
+      return before.then(function () {
+        busy = 'Deleting ' + (i + 1) + ' of ' + list.length + '\u2026'; selBar();
+        return api('admin.delete', { id: g.id }).then(function (j) {
+          if (!j.ok) throw new Error(j.error);
+          done++; drop(g.id);
+        }).catch(function (e) { failed++; why = e && e.message || ''; });
+      });
+    }, Promise.resolve()).then(function () {
+      busy = ''; renderList(); refresh(true);
+      if (!failed) toast(done === 1 ? 'Deleted' : done + ' deleted');
+      else alert((done ? done + ' deleted. ' : '') + failed + ' could not be deleted.' + (/by hand/.test(why) ? ' The guest sheet script is the old one: once it is redeployed, these delete too.' : ' Check the internet and try again.'));
+    });
+  }
+  function drop(id) {
+    gone[id] = 1; delete picked[id];
+    var keep = function (g) { return g.id !== id; };
+    guests = guests.filter(keep); $('[data-count]').textContent = guests.length;
+    cacheList(function (l) { return l.filter(keep); });
+    if (lastBulk.some(function (g) { return g.id === id; })) showBatch(lastBulk.filter(keep));
+    if (current && current.id === id) { current = null; $('[data-result]').hidden = true; one.hidden = false; }
+    if (editingId === id) stopEdit();
+    renderList();
+  }
+  $('[data-sel-del]').addEventListener('click', function () { removeGuests(chosen()); });
   $('[data-search]').addEventListener('input', renderList);
   $('[data-group-filter]').addEventListener('change', renderList);
   $$('[data-filter] input').forEach(function (r) { r.addEventListener('change', function () { show = r.value; renderList(); }); });
@@ -629,8 +695,9 @@
     toast('Guest list copied. Save it as guests.json and run the preview tool.'); });
   $('[data-refresh]').addEventListener('click', function () { refresh().then(function () { toast('Up to date'); }); });
   $('[data-rows]').addEventListener('change', function (e) {
-    var id = e.target.dataset.sent; if (!id) return;
-    var g = guests.filter(function (x) { return x.id === id; })[0]; if (g) setSent(g, e.target.checked);
+    var id = e.target.dataset.pick; if (!id) return;
+    if (e.target.checked) picked[id] = 1; else delete picked[id];
+    e.target.closest('.g').classList.toggle('g--picked', e.target.checked); selBar();
   });
   $('[data-rows]').addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b) return;
@@ -638,7 +705,7 @@
     if (b.dataset.act === 'copy') copy(linkFor(g));
     if (b.dataset.act === 'share') { tab('add'); stopEdit(); showResult(g); }
     if (b.dataset.act === 'edit') startEdit(g);
-    if (b.dataset.act === 'del' && confirm('Delete the invite for ' + g.name + '? Their link will stop working.')) api('admin.delete', { id: g.id }).then(function (j) { toast(j.ok ? 'Deleted' : j.error); refresh(true); });
+    if (b.dataset.act === 'del') removeGuests([g]);
   });
 
   /* 2026-12-27: this runs last, on purpose. unlock() draws the list and the send list kept from before a reload, so everything they use must be set up first; from the top of the file it crashed on every reload and left the whole page dead */
