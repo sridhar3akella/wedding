@@ -12,6 +12,10 @@
   if (FROM) document.documentElement.classList.add('from-' + FROM);
   if (HER && W.trialFilm && W.herFilm) W.trialFilm = JSON.parse(W.herFilm.reduce(function (s, p) { return s.split(p[0]).join(p[1]); }, JSON.stringify(W.trialFilm))); /* her seal reads her name first */
   var guest = null, mode = 'en', homeMode = 'en', opened = false, revealed = false;
+  /* 2026-12-27: has the sheet answered for this personal link? gone = it has no such code (the page then behaves as the main link). mine = the reply sent during this visit */
+  var gone = false, mine = null;
+  /* a personal link whose guest is not known yet (slow or failed line): it used to behave as the main link, showing every function, Haldi at home included, to someone asked to the wedding only */
+  function unknown() { return !!gid && !guest && !gone; }
   var picked = null; /* the language mode chosen with the switch during this visit */
   if (G && ST) {
     G.registerPlugin(ST);
@@ -264,7 +268,7 @@
   /* ================================================================ the celebrations */
   var PIN = '<svg viewBox="0 0 16 16"><path d="M8 15 s5 -5.2 5 -8.6 A5 5 0 0 0 3 6.4 C3 9.8 8 15 8 15 Z"/><circle cx="8" cy="6.4" r="1.8"/></svg>';
   var CAL = '<svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 7 h12 M5.5 1.5 v3 M10.5 1.5 v3"/></svg>';
-  function myEvents() { var ids = guest ? guest.events : W.events.map(function (e) { return e.id; }); return W.events.filter(function (e) { return ids.indexOf(e.id) > -1; }); }
+  function myEvents() { var ids = guest ? guest.events : unknown() ? ['wedding'] : W.events.map(function (e) { return e.id; }); return W.events.filter(function (e) { return ids.indexOf(e.id) > -1; }); }
   function venueOf(ev) { /* the Haldi is at each family's home: a guest sees their side's, everyone else sees both */
     return W.venues[ev.venue === 'home' ? (guest && guest.side === 'bride' ? 'bride' : guest && guest.side === 'groom' ? 'groom' : FROM ? WHOSE[0] : 'homes') : ev.venue]; }
 
@@ -387,35 +391,38 @@
   /* someone on the main link (no personal invite) can still reply: they just tell us their name */
   var openGuest = { open: true, events: W.events.map(function (e) { return e.id; }), max: 10, rsvp: null };
   try { var os = localStorage.getItem('rsvp:_open'); if (os) openGuest.rsvp = JSON.parse(os); } catch (e) {}
-  function rg() { return guest || openGuest; }
-  var filledFor = null; /* whose saved reply is already in the form */
+  var unsure = { events: ['wedding'], max: 10, rsvp: null }; /* a personal link still waiting for its guest, see unknown() */
+  function rg() { return guest || (unknown() ? unsure : openGuest); }
+  /* what the guest has touched and not yet sent: a lookup that lands late (or a language switch) must not take it back */
+  var dirty = {};
+  function touch(e) { if (e.target.name) dirty[e.target.name] = 1; }
+  form.addEventListener('input', touch); form.addEventListener('change', touch);
+  function touched() { return Object.keys(dirty).length > 0; }
+  /* invited to something they have not answered for (added since they replied): ask again */
+  function answeredAll(a) { return !!a && myEvents().every(function (e) { return a[e.id]; }); }
   function renderRsvp() {
-    var g = rg(), prev = g.rsvp || {}, P = L()[0], fresh = g !== filledFor;
-    /* on a re-render (language switch) keep what is chosen but not yet sent */
+    var g = rg(), prev = g.rsvp || {}, P = L()[0];
     var chosen = {};
-    if (!fresh) $$('.rq input:checked').forEach(function (i) { chosen[i.name.slice(3)] = i.value; });
-    else if (filledFor) form.reset();
-    filledFor = g;
-    $('[data-open-only]').hidden = !!guest;
+    $$('.rq input:checked').forEach(function (i) { chosen[i.name.slice(3)] = i.value; });
+    $('[data-open-only]').hidden = !!guest || (unknown() && !!linkGuest); /* their link already says who they are */
     $('[data-rsvp-events]').innerHTML = myEvents().map(function (ev) {
-      var ans = fresh ? prev.answers && prev.answers[ev.id] : chosen[ev.id];
+      var ans = dirty['ev-' + ev.id] ? chosen[ev.id] : prev.answers && prev.answers[ev.id];
       var when = new Intl.DateTimeFormat(P + '-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(ev.date + 'T12:00:00+05:30')); /* no part of the day here: the invite above carries it (Sridhar, 2026-12-25) */
       return '<div class="rq"><span class="rq__name">' + tx(ev.id) + '<span class="rq__when" lang="' + P + '">' + when + '</span></span><span class="rq__opts">' + ['yes', 'maybe', 'no'].map(function (a) {
         return '<label><input type="radio" name="ev-' + ev.id + '" value="' + a + '"' + (ans === a ? ' checked' : '') + '><span lang="' + P + '">' + T[a][P] + '</span></label>';
       }).join('') + '</span></div>';
     }).join('');
     countIn.max = g.max || 10;
-    if (fresh) {
-      if (!guest && prev.name) form.gname.value = prev.name;
-      if (prev.count) countIn.value = prev.count;
-      if (prev.maybeReason) form.maybeReason.value = prev.maybeReason;
-      if (prev.message) form.message.value = prev.message;
-      if (prev.messageTo) form.querySelector('input[name="messageTo"][value="' + prev.messageTo + '"]').checked = true;
-      form.helper.checked = !!prev.helper;
-    }
+    if (!dirty.gname && !guest && prev.name) form.gname.value = prev.name;
+    if (!dirty.count) countIn.value = prev.count || 1;
+    clampCount();
+    if (!dirty.maybeReason) form.maybeReason.value = prev.maybeReason || '';
+    if (!dirty.message) form.message.value = prev.message || '';
+    if (!dirty.messageTo) form.querySelector('input[name="messageTo"][value="' + (prev.messageTo === 'families' ? 'families' : 'couple') + '"]').checked = true;
+    if (!dirty.helper) form.helper.checked = !!prev.helper;
     form.message.placeholder = T.msgPh[P]; $$('.field textarea').forEach(grow);
     syncMaybe();
-    showDone(!!prev.answers && !editing, false);
+    showDone(answeredAll(prev.answers) && !editing && !touched(), false);
   }
   /* older browsers: the message box grows with its words (newer ones do it in css, field-sizing) */
   function grow(t) { if (window.CSS && CSS.supports && CSS.supports('field-sizing', 'content')) return; t.style.height = 'auto'; if (t.scrollHeight) t.style.height = Math.min(innerHeight * .6, t.scrollHeight + 2) + 'px'; }
@@ -455,63 +462,94 @@
     }
   }
   $$('[data-step]').forEach(function (b) {
-    b.addEventListener('click', function () { countIn.value = Math.max(1, Math.min(+countIn.max || 10, (+countIn.value || 1) + +b.dataset.step)); });
+    b.addEventListener('click', function () { dirty.count = 1; countIn.value = Math.max(1, Math.min(+countIn.max || 10, (+countIn.value || 1) + +b.dataset.step)); });
   });
   $('[data-change]').addEventListener('click', function () { editing = true; showDone(false); });
   function label(btn, key) { var s = btn.querySelector('[data-t]'); s.dataset.t = key; s.innerHTML = tx(key); }
   /* a typed head count stays within 1 and the guest's limit */
   function clampCount() { countIn.value = Math.max(1, Math.min(+countIn.max || 10, Math.round(+countIn.value) || 1)); return +countIn.value; }
   countIn.addEventListener('change', clampCount);
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var answers = {}, missing = false;
+  form.addEventListener('submit', function (e) { e.preventDefault(); submit(false); });
+  function shake(el) { el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(0)' }], { duration: 340 }); }
+  /* looked = the sheet has just been asked again for an unknown guest; still unknown means the reply goes in under the name in their link */
+  function submit(looked) {
+    var answers = {}, missing = false, btn = form.querySelector('.btn'), err = form.querySelector('.reply__err');
+    if (btn.disabled) return;
+    var byLink = unknown() && linkGuest;
     myEvents().forEach(function (ev) { var c = form.querySelector('input[name="ev-' + ev.id + '"]:checked'); if (c) answers[ev.id] = c.value; else missing = true; });
-    var nameIn = form.gname, gname = guest ? '' : nameIn.value.trim().slice(0, 80);
-    if (!guest && !gname) { nameIn.focus(); nameIn.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(0)' }], { duration: 340 }); return; }
+    var nameIn = form.gname, byName = guest && guest.unlisted; /* see listed() */
+    var gname = guest ? '' : byLink ? linkGuest.name : nameIn.value.trim().slice(0, 80);
+    if (!guest && !gname) { nameIn.focus(); shake(nameIn); return; }
     if (missing) {
       var first = Array.prototype.filter.call(form.querySelectorAll('.rq'), function (r) { return !r.querySelector(':checked'); })[0];
       if (first) first.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
-      form.querySelectorAll('.rq').forEach(function (r) { if (!r.querySelector(':checked')) r.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(0)' }], { duration: 340 }); });
+      form.querySelectorAll('.rq').forEach(function (r) { if (!r.querySelector(':checked')) shake(r); });
+      return;
+    }
+    btn.disabled = true; label(btn, 'sending'); err.hidden = true;
+    var ready = function () { btn.disabled = false; label(btn, 'send'); };
+    if (unknown() && !looked) { /* once more before sending: their reply belongs on their own row */
+      load(1).then(function (g) { ready(); found(g); submit(true); });
       return;
     }
     var maybe = anyIs(answers, 'maybe');
-    var byName = guest && guest.unlisted; /* see listed() */
     var payload = { action: 'rsvp', id: guest && !byName ? gid : '', name: byName ? guest.name : gname, answers: answers, count: clampCount(), lang: mode,
       maybeReason: maybe ? form.maybeReason.value.trim().slice(0, 400) : '', message: form.message.value.trim().slice(0, 800),
       messageTo: form.querySelector('input[name="messageTo"]:checked').value, helper: form.helper.checked };
-    var btn = form.querySelector('.btn'), err = form.querySelector('.reply__err');
-    btn.disabled = true; label(btn, 'sending'); err.hidden = true;
-    send(payload).then(function () {
-      rg().rsvp = { answers: answers, count: payload.count, maybeReason: payload.maybeReason, message: payload.message, messageTo: payload.messageTo, helper: payload.helper, name: gname };
-      if (!guest) try { localStorage.setItem('rsvp:_open', JSON.stringify(rg().rsvp)); } catch (e) {}
-      else try { localStorage.setItem('guest:' + gid, JSON.stringify(guest)); if (byName) localStorage.setItem('rsvp:unlisted:' + gid, JSON.stringify(rg().rsvp)); } catch (e) {} /* the next visit shows the thanks at once, not an empty form */
+    send(payload).catch(function (e) {
+      /* the row has gone from the sheet since this phone last saw it: keep the reply, under the name */
+      if (!payload.id || !e || e.message !== 'not found') throw e;
+      payload.id = ''; payload.name = guest.name; return send(payload);
+    }).then(function () {
+      var sent = { answers: answers, count: payload.count, maybeReason: payload.maybeReason, message: payload.message, messageTo: payload.messageTo, helper: payload.helper, name: gname };
+      rg().rsvp = sent; if (gid) mine = sent; dirty = {};
+      try {
+        if (!gid) localStorage.setItem('rsvp:_open', JSON.stringify(sent));
+        else if (guest) { localStorage.setItem('guest:' + gid, JSON.stringify(guest)); if (byName) localStorage.setItem('rsvp:unlisted:' + gid, JSON.stringify(sent)); } /* the next visit shows the thanks at once, not an empty form */
+      } catch (e) {}
       editing = false; showDone(true, true);
     }).catch(function () { err.hidden = false; })
-      .then(function () { btn.disabled = false; label(btn, 'send'); });
-  });
+      .then(ready);
+  }
 
   /* ================================================================ backend */
-  function load() {
+  /* a fetch that gives up: on a line that has gone silent it would otherwise wait for minutes */
+  function timed(url, opts, ms) {
+    var c = window.AbortController ? new AbortController() : null, t = c ? setTimeout(function () { c.abort(); }, ms) : 0;
+    if (c) (opts = opts || {}).signal = c.signal;
+    return fetch(url, opts).then(function (r) { return r.json(); }).then(function (j) { clearTimeout(t); return j; }, function (e) { clearTimeout(t); throw e; });
+  }
+  function within(p, ms) { return new Promise(function (ok, no) { setTimeout(no, ms); p.then(ok, no); }); }
+  /* the guest of this link: the guest; false when the sheet has no such code; null when it could not be asked, after `tries` goes */
+  function load(tries) {
     if (!gid) return Promise.resolve(null);
     if (!API) {
       var g = W.demo[gid];
       if (!g) { try { var m = JSON.parse(localStorage.getItem('demoGuests') || '{}')[gid]; if (m) g = { name: m.name, native: m.native, family: !!m.family, lang: m.lang, side: m.side, events: String(m.events).split(','), max: +m.max || 1 }; } catch (e) {} }
-      if (!g) return Promise.resolve(null);
+      if (!g) return Promise.resolve(false);
       g = JSON.parse(JSON.stringify(g));
       try { var saved = localStorage.getItem('rsvp:' + gid); if (saved) g.rsvp = JSON.parse(saved); } catch (e) {}
       return Promise.resolve(g);
     }
+    function ask() { return timed(API + '?action=guest&id=' + encodeURIComponent(gid), null, 20000); }
     var early = window.guestAsk; window.guestAsk = null; /* asked in index.html's head */
-    return (early || Promise.reject()).catch(function () { return fetch(API + '?action=guest&id=' + encodeURIComponent(gid)).then(function (r) { return r.json(); }); })
-      .then(function (j) { return j && j.ok ? j.guest : null; }).catch(function () { return null; });
+    function go(n) {
+      var p = early ? within(early, 20000) : ask(); early = null;
+      return p.then(function (j) {
+        if (j && j.ok) return j.guest;
+        if (j && j.error === 'not found') return false;
+        throw 0; /* the sheet's own hiccup */
+      }).catch(function () { return n > 1 ? new Promise(function (r) { setTimeout(r, (4 - n) * 1500 + 500); }).then(function () { return go(n - 1); }) : null; });
+    }
+    return go(tries || 3);
   }
-  function post(body) { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }); }
+  function post(body) { return { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }; }
   function send(payload) {
     if (!API) {
       if (gid) try { localStorage.setItem('rsvp:' + gid, JSON.stringify({ answers: payload.answers, count: payload.count, maybeReason: payload.maybeReason, message: payload.message, messageTo: payload.messageTo, helper: payload.helper })); } catch (e) {}
       return new Promise(function (r) { setTimeout(r, 600); });
     }
-    return post(payload).then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.error || 'failed'); });
+    return timed(API, post(payload), 45000).then(function (j) { if (!j.ok) throw new Error(j.error || 'failed'); });
   }
 
   /* ================================================================ falling petals (only on moments, never idle) */
@@ -863,7 +901,7 @@
     opened=true;
     behind(false);
     scrollTo(0,0); /* a refresh can put back the old scroll position: the film is at the top */
-    if(API&&gid)post({action:'opened',id:gid}).catch(function(){});
+    if(API&&gid)fetch(API,post({action:'opened',id:gid})).catch(function(){});
     if(!G||reduce){document.body.classList.remove('is-closed');document.body.classList.add('is-open');afterOpen();return;}
     cover.classList.add('is-going');
     G.set('.names .ch, .names--native .n',{yPercent:60,opacity:0});
@@ -1305,7 +1343,7 @@
 
   /* ================================================================ the reply nudge, and tucking the language glyph away while scrolling */
   var nudge = $('.nudge'), replySec = document.getElementById('rsvp');
-  function replied() { var g = guest || openGuest; return !!(g && g.rsvp); }
+  function replied() { return !!rg().rsvp; }
   function renderNudge() {
     var P = L()[0], done = replied();
     $('[data-nudge-q]').innerHTML = '<span lang="' + P + '">' + T[done ? 'nudgeDone' : 'nudgeQ'][P] + '</span>';
@@ -1401,6 +1439,7 @@
   }
   function apply(g) {
     listed(g);
+    if (g && mine) g.rsvp = mine; /* a lookup made before they replied must not bring the empty form back */
     guest = g;
     homeMode = g && MODES[g.lang] ? g.lang : linkGuest ? linkGuest.lang : 'en';
     /* the visitor's own switch wins on later visits, unless the guest's language was since changed in the creator.
@@ -1419,9 +1458,18 @@
   else if (linkGuest) apply(null);
   else if (window.enterTapped) open(); /* tapped before this script came: do not wait for the name either */
   var late = gid && !cached ? setTimeout(function () { if (!ready) apply(null); }, 8000) : 0; /* never leave a guest staring at a blank tag */
-  if (gid) load().then(function (g) {
-    clearTimeout(late);
-    if (g) { try { localStorage.setItem('guest:' + gid, JSON.stringify(g)); } catch (e) {} }
-    if (g || !ready) apply(g || cached);
-  });
+  /* what the sheet said: the page is written again with it */
+  function found(g) {
+    var was = unknown();
+    if (g) { gone = false; try { localStorage.setItem('guest:' + gid, JSON.stringify(g)); } catch (e) {} }
+    else if (g === false) gone = true;
+    if (g || !ready || (was && !unknown())) { apply(g || cached); if (opened && ST) ST.refresh(); } /* the days may be longer now */
+  }
+  function lookUp() { load().then(function (g) { clearTimeout(late); found(g); }); }
+  if (gid) {
+    lookUp();
+    /* still unknown and the line is back, or the guest has come back to the page: ask again */
+    var again = function () { if (!document.hidden && unknown() && ready) lookUp(); };
+    addEventListener('online', again); document.addEventListener('visibilitychange', again);
+  }
 })();
