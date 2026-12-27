@@ -15,23 +15,26 @@ function makeSheet(name, head, room) {
   const put = (r, c, v) => { if (r > max) throw new Error('out of bounds'); while (rows.length < r) rows.push([]); rows[r - 1][c - 1] = v; };
   return {
     rows, getName: () => name, getMaxRows: () => max, getLastColumn: () => head.length,
+    insertColumnAfter: c => { rows.forEach(r => { if (r.length > c) r.splice(c, 0, undefined); }); head.splice(c, 0, ''); },
     getLastRow: () => { for (let r = rows.length; r; r--) if (rows[r - 1].some(v => !blank(v))) return r; return 0; },
     appendRow: a => rows.push(a.slice()),
     getRange: (r, c, nr = 1, nc = 1) => { const grid = f => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => f(r + i, c + j)));
-      return { getValues: () => grid(at), getFormulas: () => grid(() => ''), setValue: v => put(r, c, v), setFormula: v => put(r, c, v), clearContent: () => grid((y, x) => put(y, x, '')), setNote: () => {} }; }
+      return { getValues: () => grid(at), getFormulas: () => grid(() => ''), setValue(v) { put(r, c, v); return this; }, setFormula: v => put(r, c, v), clearContent() { grid((y, x) => put(y, x, '')); return this; }, setNote() { return this; }, setDataValidation() { return this; } }; }
   };
 }
 function script(code, room) {
   const sheets = {}; for (const n in TABS) sheets[n] = makeSheet(n, TABS[n], room);
   sheets['Website RSVPs'] = makeSheet('Website RSVPs', [], 0);
+  const rule = { requireValueInList: () => rule, build: () => rule };
   const ctx = {
-    SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: n => sheets[n] || null }) },
+    Logger: { log() {} },
+    SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: n => sheets[n] || null }), newDataValidation: () => rule },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => k === 'ADMIN_KEY' ? 'test' : null }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     ContentService: { MimeType: {}, createTextOutput: s => ({ setMimeType: () => s }) }, Utilities: { sleep() {} }
   };
   vm.createContext(ctx); vm.runInContext(code, ctx);
-  return { sheets, post: body => ctx.doPost({ postData: { contents: body } }), guest: id => JSON.parse(ctx.doGet({ parameter: { action: 'guest', id } })),
+  return { sheets, setup: () => ctx.setup(), post: body => ctx.doPost({ postData: { contents: body } }), guest: id => JSON.parse(ctx.doGet({ parameter: { action: 'guest', id } })),
     /* every named row the test made, as name -> the row's cells by header */
     made: () => Object.keys(TABS).flatMap(n => sheets[n].rows.slice(3).filter(r => r[0] && !/^Test (Old|Last)$/.test(r[0])).map(r => ({ tab: n, ...Object.fromEntries(TABS[n].map((h, i) => [h, r[i] === undefined ? '' : r[i]])) }))) };
 }
@@ -88,6 +91,23 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
     }
     ok(tag + 'no script errors', !errors.length, errors.join(' | '));
     await c.close();
+  }
+  /* the rest of the script, asked directly: setup, Puja and Sangeet apart on both tabs, and deleting */
+  {
+    const gs = script(now, 0), ask = (action, more) => JSON.parse(gs.post(JSON.stringify({ action, key: 'test', ...more })));
+    gs.setup(); gs.setup(); /* twice: the second run must add nothing */
+    const heads = gs.sheets['Guests - Manasa'].rows[2];
+    ok('setup adds one "Sat Evening" after "20th Evening" on Manasa\'s tab', heads.filter(h => h === 'Sat Evening').length === 1 && heads.indexOf('Sat Evening') === heads.indexOf('20th Evening') + 1);
+    for (const side of ['groom', 'bride']) for (const ev of ['puja', 'sangeet']) {
+      const id = ask('admin.add', { guests: [{ name: 'Test ' + side + ev, side, events: [ev], lang: 'en', max: 2 }] }).guests[0].id;
+      ok(side + ' picked ' + ev + ' only, invited to that only', gs.guest(id).guest.events.join() === ev, gs.guest(id).guest.events.join());
+    }
+    const old = ask('admin.list').guests.find(g => g.name === 'Test Old' && g.side === 'groom'); /* typed by hand: no "Added By" */
+    ok('a hand-typed or half-saved guest can be deleted', ask('admin.delete', { id: old.id }).ok && !gs.guest(old.id).ok && ask('admin.list').guests.every(g => g.id !== old.id));
+    const one = ask('admin.add', { guests: [{ name: 'Test Stale', side: 'groom', events: ['wedding'], lang: 'en', max: 2 }] }).guests[0].id;
+    const stale = JSON.parse(gs.post(JSON.stringify({ action: 'rsvp', id: one, answers: { puja: 'yes' }, count: 1 })));
+    ok('a reply for a function they are no longer invited to does not mark them Not Attending', stale.error === 'not found' && ask('admin.list').guests.find(g => g.id === one).rsvp_status === '', JSON.stringify(stale));
+    ok('a wrong passphrase gets nothing', ask('admin.list', { key: 'nope' }).ok === false);
   }
   await b.close(); srv.close();
   console.log(failed ? 'CREATE AN INVITE: ' + failed + ' FAILED' : 'CREATE AN INVITE: PASS'); process.exit(failed ? 1 : 0);

@@ -8,4 +8,4 @@ via File → Import → Replace spreadsheet by the website-first rebuild (`backe
 3. **Project Settings → Script properties**: `ADMIN_KEY` = the creator passphrase.
 4. **Deploy → New deployment → Web app**, Execute as **Me**, access **Anyone**. Send the `/exec` URL.
 
-Code changes later: **Deploy → Manage deployments → pencil → New version → Deploy** (same URL).
+Code changes later: replace `Code.gs`, save, run **setup** once (2026-12-27: it adds "Sat Evening" on Manasa's tab), then **Deploy → Manage deployments → pencil → New version → Deploy** (same URL).
