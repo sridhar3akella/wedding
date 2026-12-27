@@ -7,11 +7,19 @@
   var ART = location.href.replace(/create\/.*$/, '').split('?')[0] + 'assets/art/';
 
   function langsOf(g) { return ({ 'te-en': ['te', 'en'], te: ['te'], 'hi-en': ['hi', 'en'], en: ['en'] })[g.lang] || ['en']; }
-  function isFam(g) { return g.family === true || g.family === 'yes'; }
-  /* whose name comes first: Manasa's in her parents' version (g.host, set by the creator) */
-  function brideFirst(g) { return g.host === 'manasa' || !!g.herFirst; }
+  /* whose name comes first: a parents' version always follows the parents who are inviting (g.host, set by the creator), whoever first added the guest */
+  function brideFirst(g) { return g.host ? g.host === 'manasa' : !!g.herFirst; }
   function couple(g, l) { var a = [T.groom[l], T.bride[l]]; return brideFirst(g) ? a.reverse() : a; }
-  function nameIn(g, l) { var re = l === 'te' ? /[\u0C00-\u0C7F]/ : l === 'hi' ? /[\u0900-\u097F]/ : null; return re && g.native && re.test(g.native) ? g.native : g.name; }
+  /* who the invite is for, in language l: { name, fam }. A name that already says "family" is not given a second one, and in Telugu "గారు" is not doubled */
+  var FAMILY = /\s*(?:(?:&|and|और)\s*)?(?:\bfamily|కుటుంబం|परिवार)\s*$/i;
+  function who(g, l) {
+    var re = l === 'te' ? /[\u0C00-\u0C7F]/ : l === 'hi' ? /[\u0900-\u097F]/ : null, name = String((re && g.native && re.test(g.native) ? g.native : g.name) || '').trim();
+    var fam = g.family === true || g.family === 'yes', says = FAMILY.test(name), bare = name.replace(FAMILY, '').trim();
+    if (l === 'en') return { name: name, fam: fam && !says };
+    if (says && bare) { name = bare; fam = true; }
+    if (l === 'te') name = name.replace(/\s*(?:గారికి|గారు|గారి|\bgaru)\s*$/i, '') || name;
+    return { name: name, fam: fam };
+  }
   function eventsOf(g) { var ids = g.general ? null : g.events && g.events.length ? g.events : ['wedding']; /* no event ticked: the wedding, as on the site (js/invite.js listed) */ return W.events.filter(function (e) { return !ids || ids.indexOf(e.id) > -1; }); }
   function venueOf(g, ev) { return W.venues[ev.venue === 'home' ? (g.side === 'bride' ? 'bride' : g.side === 'groom' ? 'groom' : 'homes') : ev.venue]; }
   function days(g) { var out = []; eventsOf(g).forEach(function (e) { var d = out[out.length - 1]; if (!d || d.date !== e.date) out.push(d = { date: e.date, evs: [] }); d.evs.push(e); }); return out; }
@@ -47,13 +55,13 @@
 
   /* ================================================================ WhatsApp: *bold* is WhatsApp's own; in the guest's first language only, no English repeat under the link (Sridhar, 2026-12-27) */
   function message(g, link) {
-    var P = langsOf(g)[0], fam = isFam(g);
+    var P = langsOf(g)[0], w = who(g, P);
     var names = function (l) { return '*' + couple(g, l).join(' & ') + '*'; };
     var out = [T.blessing[P] + (P === 'hi' ? '' : ' 🙏'), ''], stop = P === 'hi' ? '।' : '.';
-    out.push(T[fam ? 'dearFam' : 'dear'][P].replace('{name}', nameIn(g, P)));
+    out.push(T[w.fam ? 'dearFam' : 'dear'][P].replace('{name}', w.name));
     if (g.host) out.push(hostAsk(g, P), '');
     else out.push(S.ask[P], names(P), '');
-    days(g).forEach(function (d) { out.push('🗓 *' + dayName(d.date, P, true) + '*', d.evs.map(function (e) { return T[e.id][P] + (e.time ? ' · ' + (P === 'en' ? clockTime(e.time, P) : eventWhen(e, P).replace(' · ', ' ')) : ''); }).join('\n')); });
+    days(g).forEach(function (d) { out.push('🗓 *' + dayName(d.date, P, true) + '*', d.evs.map(function (e) { return T[e.id][P] + (e.time ? ' · ' + (P === 'en' ? clockTime(e.time, P) : eventWhen(e, P).replace(' · ', ' ')) : '') + (e.venue === 'home' ? ' · ' + venueOf(g, e)[P] : ''); /* the Haldi is at home, not where the pin below says */ }).join('\n')); });
     out.push('📍 ' + place(g, P), '');
     out.push('✨ ' + S.link[P] + ':', link, '');
     out.push(T.presence[P] + stop, (g.host ? S.regards : S.love)[P] + ',', g.host ? parents(mySide(g), P) : couple(g, P).join(' & '));
@@ -140,7 +148,7 @@
   function cover(g) {
     var p = page('pdf-front'), x = p.x, P = langsOf(g)[0], en = P === 'en', when = T.when[P].split('\u00b7')[0].trim();
     line(x, T.blessing[P], MID, 172, P, en ? 25 : 35, C.goldD, { kind: 'label', max: 900 });
-    line(x, g.general ? T.families[P] : T[isFam(g) ? 'forFamily' : 'forName'][P].replace('{name}', nameIn(g, P)), MID, 268, P, en ? 48 : 44, C.berry, { kind: en ? 'it' : 'head', max: 940 });
+    line(x, g.general ? T.families[P] : T[who(g, P).fam ? 'forFamily' : 'forName'][P].replace('{name}', who(g, P).name), MID, 268, P, en ? 48 : 44, C.berry, { kind: en ? 'it' : 'head', max: 940 });
     art(x, 'namam-couple-ivory', MID, 336, 640); /* 640 x 538 */
     names(x, g, 1052, 146);
     rule(x, MID, 1136, 190);
@@ -151,7 +159,7 @@
   /* inside: who invites whom, under the site's temple arch. Each name and each family once, both families set alike */
   function letter(g) {
     var p = page('pdf-inside'), x = p.x, P = langsOf(g)[0], en = P === 'en', B = [];
-    var dear = g.general ? T.dearAll[P] : T[isFam(g) ? 'dearFam' : 'dear'][P].replace('{name}', nameIn(g, P));
+    var dear = g.general ? T.dearAll[P] : T[who(g, P).fam ? 'dearFam' : 'dear'][P].replace('{name}', who(g, P).name);
     var order = brideFirst(g) ? ['bride', 'groom'] : ['groom', 'bride'];
     var rows = function (side) { return T[side === 'bride' ? 'hostBride' : 'hostGroom'][P].replace(/&amp;/g, '&').split('<br>'); };
     var add = function (gap, h, draw) { B.push([gap, h, draw]); }, text = function (s, gap, px, color, o) { B.push(textBlock(x, s, gap, P, px, color, o)); };
@@ -237,7 +245,7 @@
     rule(x, MID, 1164, 190);
     line(x, T.withLove[P], MID, 1242, P, 38, C.goldD, { max: 900 });
     button(p, (g.general ? S.openAll : S.open)[P], P, 1440, link, true);
-    line(x, link.replace(/^https?:\/\//, '').replace(/&[nmfl]=[^&]*/g, ''), MID, 1532, 'en', 24, C.muted, { kind: 'label', track: .5 });
+    line(x, link.replace(/^https?:\/\//, '').replace(/\?lang=.*$|&[nmfl]=[^&]*/g, ''), MID, 1532, 'en', 24, C.muted, { kind: 'label', track: .5 });
     p.links.push({ url: link, box: [200, 1506, 840, 38] });
     return p;
   }
@@ -278,5 +286,5 @@
   }
   function pages(g, link) { return ready(g).then(function () { return [cover(g), letter(g), celebrations(g), back(g, link)]; }); }
 
-  window.Share = { message: message, pages: pages, pdf: function (g, link) { return pages(g, link).then(makePdf); }, brideFirst: brideFirst };
+  window.Share = { message: message, who: who, pages: pages, pdf: function (g, link) { return pages(g, link).then(makePdf); }, brideFirst: brideFirst };
 })();

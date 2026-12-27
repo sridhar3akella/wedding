@@ -109,6 +109,26 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
     ok('a reply for a function they are no longer invited to does not mark them Not Attending', stale.error === 'not found' && ask('admin.list').guests.find(g => g.id === one).rsvp_status === '', JSON.stringify(stale));
     ok('a wrong passphrase gets nothing', ask('admin.list', { key: 'nope' }).ok === false);
   }
+  /* 2026-12-27, bug jackpot: what Add many reads from a pasted list, and what goes out to a guest */
+  {
+    const gs = script(now, 3), c = await b.newContext(), p = await c.newPage(), asked = [], errors = [];
+    p.on('pageerror', e => errors.push(e.message));
+    await c.route(u => u.origin !== home, rt => /script\.google/.test(rt.request().url()) ? rt.fulfill({ contentType: 'application/json', body: gs.post(rt.request().postData()) }) : rt.abort());
+    p.on('dialog', d => { asked.push(d.message()); d.accept(); });
+    await p.addInitScript(() => sessionStorage.setItem('wed-key', 'test'));
+    await p.goto(home + '/create/'); await p.click('[data-tab="bulk"]');
+    await p.fill('[data-form="bulk"] textarea', 'Ravi 98480.12345\nSita (9848012346)\n9848012347 Gopal\n9848012348\nDr. Rao, Hyderabad, 98480 12349\n1.Kiran 9848012350\nMeena 98480 12351 / 98480 12352\nLakshmi\nLakshmi');
+    await p.click('[data-form="bulk"] .btn'); await p.waitForSelector('[data-bulk-out]:not([hidden])');
+    const got = await p.$$eval('.b__who', a => a.map(x => [x.querySelector('.b__name').textContent, (x.querySelector('.b__no') || {}).textContent || ''].join(' ').trim()));
+    ok('Add many reads odd lines', got.join('; ') === 'Ravi 9848012345; Sita 9848012346; Gopal 9848012347; Dr. Rao, Hyderabad 9848012349; Kiran 9848012350; Meena 9848012351; Lakshmi; Lakshmi', got.join('; '));
+    ok('Add many asks about a nameless line and a repeated name', asked.length === 2 && /9848012348/.test(asked[0]) && /Lakshmi/.test(asked[1]), asked.join(' | '));
+    const m = await p.evaluate(() => [Share.message({ lang: 'te', name: 'Ravi', native: 'రవి గారు', events: ['haldi'], side: 'bride' }, 'x'), Share.message({ lang: 'en', name: 'Sharma family', family: true, events: ['haldi', 'wedding'], side: 'groom' }, 'x'), Share.brideFirst({ host: 'sridhar', herFirst: true })]);
+    ok('one "garu", one "family", and the Haldi says whose home', !/గారు గారికి/.test(m[0]) && m[0].includes('మానస గారి ఇంటి వద్ద') && m[1].includes('Dear Sharma family,') && m[1].includes("Sridhar's family home") && m[2] === false, m.join('\n'));
+    /* coming back from WhatsApp reloads the page: with the remembered list it must still work */
+    errors.length = 0; await p.reload(); await p.waitForSelector('[data-form="bulk"]', { state: 'attached' }); await p.click('[data-tab="list"]');
+    ok('after a reload the tabs still work, and the send list is back', !errors.length && await p.$eval('[data-pane="list"]', x => !x.hidden) && (await p.$$('.b__name')).length === 8, errors.join(' | '));
+    await c.close();
+  }
   await b.close(); srv.close();
   console.log(failed ? 'CREATE AN INVITE: ' + failed + ' FAILED' : 'CREATE AN INVITE: PASS'); process.exit(failed ? 1 : 0);
 })();
