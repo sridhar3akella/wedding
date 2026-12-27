@@ -16,8 +16,9 @@
     veil.style.setProperty('--warm', p.toFixed(3)); /* on the veil itself: set on the page, it made the phone restyle everything on every frame of a scroll (2026-12-24) */
   }
   function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(warm); } }
-  document.addEventListener('DOMContentLoaded', function () {
+  function ready() {
     veil = document.createElement('div'); veil.className = 'warm'; veil.setAttribute('aria-hidden', 'true'); document.body.appendChild(veil);
     warm(); addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll);
-  });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready(); /* the script can arrive late, on a second try */
 })();

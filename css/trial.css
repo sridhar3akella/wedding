@@ -166,7 +166,7 @@ html.trial-film .hero .cue::after { content: ""; position: absolute; inset: -14p
 /* the closed card grows down over its strip as it comes nearer, exactly like the film below it (nearer() in js/invite.js) */
 @media (max-aspect-ratio: 1/1) and (max-width: 600px) { html.trial-film .land { height: 100lvh; transform-origin: 50% 0; } }
 html.trial-film .cover.is-going { height: calc(100lvh + var(--under, 0px)); }
-html.trial-film .cover.is-going::after { bottom: calc(76px + env(safe-area-inset-bottom) + var(--under, 0px)); }
+html.trial-film .cover.is-going::after { bottom: calc(18px + env(safe-area-inset-bottom) + var(--under, 0px)); } /* below the guest's name, also once the card has come nearer (2026-12-27: the dots ran through the name) */
 
 /* 2026-12-24 (Sridhar: "make the laptop too"): the same opening on laptops, in the film's own wide cut (html.wide-film, set in index.html's head: any window wider than tall, so phones held sideways too).
    The card is as wide as the screen: painting above the wax seal, words and Enter below it, all measured against the height, because that is what is short here. */
@@ -182,6 +182,13 @@ html.wide-film .land__words-lb { font-size: clamp(10px, 1.5svh, 13px); }
   html.wide-film .cover .cover__tap { font-size: 18px; }
   html.wide-film .land__words-lb { font-size: 8px; }
   html.wide-film .land__words-to { margin-top: 0; }
+}
+/* 2026-12-27: sideways on a phone the lines round the names sit closer and the second script is smaller, so Sridhar & Manasa stay the biggest words under the painting */
+@media (max-height: 500px) {
+  html.wide-film .hero .names:not(.names--native) { margin-top: 1.8svh; }
+  html.wide-film .hero .names .nat--line { margin-top: -2px; font-size: 15px; }
+  html.wide-film .hero .date, html:lang(te).wide-film .hero .date, html.wide-film .hero .names:has(.nat--line) + .date { margin-top: 1.4svh; }
+  html.wide-film .hero .eyebrow { margin-top: 2px; }
 }
 /* the names screen: painting, blessing, the two names side by side, date, arrow. Side by side because a laptop has the width, not the height (stacked, they ran into the painting and the arrow) */
 html.wide-film .hero__text { max-width: none; width: 100%; }

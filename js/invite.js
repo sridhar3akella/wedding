@@ -894,13 +894,17 @@
   function layWords(){
     if(!words||opened)return;
     var latin=wordsTo.lang==='en', most=(latin?(named()?46:60):30)*(tall?1:Math.max(1,innerHeight/800)), least=latin?31:22, wide=Math.min(320,innerWidth-84);
+    /* 2026-12-27: a phone held sideways is short and wide, so a long name takes one wide line in place of two that ran under Enter */
+    var low=!tall&&innerHeight<520, spare=low?18:26;
+    if(low){ wide=Math.min(520,innerWidth*.7); least=latin?22:15; }
     var end=hang.offsetTop, room=$('.cover__open').offsetTop+landIn.offsetTop-end, st=wordsTo.style, f;
     st.whiteSpace='nowrap'; st.maxWidth='none'; st.fontSize='20px'; words.style.width='max-content';
     f=Math.min(most,20*wide/wordsTo.offsetWidth);
     if(f<least){ st.whiteSpace='normal'; st.maxWidth=wide+'px'; f=latin?38:26; }
-    for(;f>14;f--){ st.fontSize=f.toFixed(1)+'px'; if(words.offsetHeight<=room-26&&wordsTo.scrollWidth<=wide+1)break; } /* scrollWidth: one very long word sticks out of its box and was cut off at the card's edge */
+    for(;f>(low?11:14);f--){ st.fontSize=f.toFixed(1)+'px'; if(words.offsetHeight<=room-spare&&wordsTo.scrollWidth<=wide+1)break; } /* scrollWidth: one very long word sticks out of its box and was cut off at the card's edge */
     st.overflowWrap=wordsTo.scrollWidth>wide+1?'anywhere':''; /* longer still than the smallest size allows: break it */
-    var h=words.offsetHeight, w=Math.max(wordsTo.offsetWidth,wordsLb.offsetWidth), y=Math.max(12,(room-h)*.47);
+    wordsLb.style.display=''; if(low&&words.offsetHeight>room-spare)wordsLb.style.display='none'; /* still no room: the name matters more than the line above it */
+    var h=words.offsetHeight, w=Math.max(wordsTo.offsetWidth,wordsLb.offsetWidth), y=Math.max(low?8:12,(room-h)*.47);
     words.style.top=y.toFixed(1)+'px';
     var P=FILM.paper, g=place(), u=g.sc*(P[3]?FILM.w/1920:FILM.w/1080), px=g.left+(P[2]||84)*u, py=g.top+P[1]*u;
     paper.style.width=((P[3]||912)*u).toFixed(2)+'px'; paper.style.left=px.toFixed(2)+'px'; paper.style.top=py.toFixed(2)+'px';
@@ -1165,6 +1169,9 @@
     clearTimeout(turned);
     turned=setTimeout(function(){
       if(!opened&&!wantOpen&&!window.enterTapped){ if(shape.matches!==tall)location.reload(); return; }
+      /* 2026-12-27: in some Android in-app browsers the keyboard shrinks the page, which looks like a turn. While a box is being typed in, keep the layout and keep the box in view */
+      var at=document.activeElement;
+      if(at&&/^(INPUT|TEXTAREA)$/.test(at.tagName)&&!/^(radio|checkbox)$/.test(at.type)){ at.scrollIntoView({block:'center'}); return; }
       gate.style.transform=land.style.transform=''; /* the film was scaled for the old screen: it left the turned page sliding sideways */
       document.documentElement.classList.toggle('wide-film',!shape.matches); fitLines(); dispatchEvent(new Event('scroll'));
     },250);

@@ -617,6 +617,7 @@ html.hero-wait .hero .cue { animation: none; visibility: hidden; } /* its pulse 
 @media (min-width: 900px) { .names-sm { font-size: clamp(56px, 4.4vw, 74px); } }
 /* phones: the date on one line, well clear of the doors */
 @media (max-width: 699px) { .hero .date { font-size: 11.5px; letter-spacing: .2em; } }
+@media (max-width: 339px) { .hero .date.date { letter-spacing: .06em; } } /* folding phones, shut: the date stays on one line, no dot left hanging */
 @media (max-width: 699px) { .hero .blessing .tx__p:lang(en) { font-size: 10.5px; letter-spacing: .2em; white-space: nowrap; } } /* one line, so no line starts or ends on a dot */
 /* 2026-12-08: the blurred cover from Sridhar's cropped clip */ /* the 1080p desktop film */ /* the 1080p phone film */
 
@@ -1032,6 +1033,7 @@ body.is-open .hero__pin { -webkit-mask-image: linear-gradient(180deg, #000 calc(
 @keyframes landPulse { 0% { opacity: .9; transform: scale(.96); } 100% { opacity: 0; transform: scale(1.18); } }
 .cover.is-going .land__hang, .cover.is-going .cover__open::after { animation: none; }
 html.wait .land__card, html.wait .cover__tap { visibility: hidden; }
+html.wait.labelled .cover .cover__open .cover__tap { visibility: visible; }
 @media (max-height: 640px) { .land__in { padding-top: 138px; } .land__names { font-size: clamp(54px, 17vw, 84px); } }
 @media (min-aspect-ratio: 1/1) { .land__names { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: .2em; width: 100%; font-size: clamp(70px, 8vw, 128px); } .land__n:first-of-type { justify-self: end; } .land__n:last-of-type { justify-self: start; } .land__rings { margin: 0; width: clamp(56px, 5vw, 84px); } .land__in { max-width: 1100px; } }
 /* 2026-12-21 (Sridhar: no dead space): on wide screens the block is larger and sits in the true middle of the free area under the card */
@@ -1104,7 +1106,7 @@ body.is-open .hero__pin.is-contained { -webkit-mask-image: none; mask-image: non
 .land { bottom: auto; height: 100%; will-change: opacity, transform; }
 .land__still { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 50%; pointer-events: none; }
 .cover.is-early .land__hang, .cover.is-early .land__paper, .cover.is-early .cover__open { visibility: hidden; }
-.cover::after { content: ""; position: absolute; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 7; width: 46px; height: 7px; translate: -50% 0; opacity: 0; pointer-events: none;
+.cover::after { content: ""; position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 7; width: 46px; height: 7px; translate: -50% 0; opacity: 0; pointer-events: none;
   background: radial-gradient(circle, #e9c987 0 3px, transparent 3.6px) 0 0 / 15.33px 7px repeat-x; }
 html.trial-film .cover::after { background-image: radial-gradient(circle, #5a1f45 0 3px, transparent 3.6px); }
 .cover.is-loading::after { animation: filmWait 1.8s ease-in-out 1.5s infinite; }

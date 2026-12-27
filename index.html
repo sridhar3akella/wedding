@@ -70,8 +70,21 @@
   })();
   </script>
     <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("hero-wait");</script>
+  <script>
+  /* 2026-12-27: on a weak line the page's code or styles can fail to arrive, which left a blank card or a bare page for good. Ask again, three times */
+  window.again = function (el) {
+    var n = (+el.getAttribute('data-n') || 0) + 1; if (n > 3) return;
+    setTimeout(function () {
+      var c = document.createElement(el.tagName), k = el.tagName === 'LINK' ? 'href' : 'src';
+      if (k === 'href') { c.rel = 'stylesheet'; c.onload = function () { dispatchEvent(new Event('resize')); }; } /* the code may already have measured the unstyled page */
+      c.setAttribute('data-n', n); c.onerror = function () { window.again(c); };
+      c.setAttribute(k, el.getAttribute(k).replace(/&again=\d+$/, '') + '&again=' + n);
+      el.parentNode.insertBefore(c, el.nextSibling);
+    }, n * n * 900);
+  };
+  </script>
   <!-- packed from the readable files in css/ by  npm run build  (tools/build.js) -->
-  <link rel="stylesheet" href="css/site.min.css?v=432425729772">
+  <link rel="stylesheet" onerror="again(this)" href="css/site.min.css?v=102379388248">
 </head>
 <body class="is-closed">
 
@@ -87,6 +100,15 @@
         <button class="cover__open" type="button"><span class="cover__tap" data-t="enter"></span></button>
       </div>
     </div>
+    <script>
+    /* 2026-12-27: on slow data the page's code comes seconds after the card, and until then Enter was an empty pill. Its word is written at once, in the link's own language */
+    (function () {
+      var q = location.search, l = (/[?&](?:l|lang)=([\w-]+)/.exec(q) || [])[1], w = { 'te-en': ['te', 'లోపలికి రండి'], te: ['te', 'లోపలికి రండి'], 'hi-en': ['hi', 'अंदर आइए'], hi: ['hi', 'अंदर आइए'], en: ['en', 'Enter'] }[l];
+      w = w || ['en', 'Enter']; /* an older personal link does not say its language: English until the guest is known */
+      document.querySelector('.cover__tap').innerHTML = '<span class="tx"><span class="tx__p" lang="' + w[0] + '">' + w[1] + '</span></span>';
+      document.documentElement.classList.add('labelled');
+    })();
+    </script>
     <!-- 2026-12-25 (Sridhar): for guests who have seen the film: the lotus arrow, lying down. A tap sends the doves across whatever is showing (fly() in js/invite.js) -->
     <button class="skip" type="button" tabindex="-1" aria-hidden="true" aria-label="Skip to the names"></button>
   </div>
@@ -334,6 +356,6 @@
   <a class="nudge" href="#rsvp" aria-label="Reply to the invitation"><span class="nudge__q" data-nudge-q></span><span class="nudge__go" data-nudge-go></span></a>
 
   <!-- packed from the readable files in js/ by  npm run build  (tools/build.js) -->
-  <script src="js/site.min.js?v=931489504073" defer></script>
+  <script onerror="again(this)" src="js/site.min.js?v=1032644487619" defer></script>
 </body>
 </html>
