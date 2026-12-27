@@ -150,6 +150,13 @@
 
   /* ================================================================ add / edit one */
   var one = $('[data-form="one"]');
+  /* a second try after a failed one must not quietly make a second copy: a name already on that side is asked about first */
+  function mayAdd(list) {
+    var key = function (g) { return g.side + '|' + String(g.name).trim().toLowerCase(); }, have = {};
+    guests.forEach(function (g) { have[key(g)] = 1; });
+    var twins = list.filter(function (g) { return have[key(g)]; }).map(function (g) { return g.name; });
+    return !twins.length || confirm(twins.join(', ') + (twins.length > 1 ? ' are' : ' is') + ' already in the guest list. Add again anyway?');
+  }
   function formGuest(f) {
     return {
       name: (f.name ? f.name.value : '').trim(), native: (f.native ? f.native.value : '').trim(), group: (f.group ? f.group.value : '').trim(),
@@ -179,6 +186,7 @@
     var g = formGuest(one), err = $('[data-err]', one), btn = $('[data-submit]');
     if (!g.name) return;
     if (!g.events.length) { err.textContent = 'Pick at least one event.'; err.hidden = false; return; }
+    if (!editingId && !mayAdd([g])) return;
     err.hidden = true; btn.disabled = true;
     var job = editingId
       ? api('admin.update', { id: editingId, fields: g }).then(function (j) { if (!j.ok) throw new Error(j.error); var note = j.note; var old = guests.filter(function (x) { return x.id === editingId; })[0] || {}; var o = norm(old); for (var k in g) o[k] = g[k]; o.id = editingId; if (note === 'side') { o.side = old.side; o._note = 'side'; } return o; })
@@ -191,7 +199,7 @@
         err.textContent = made.name + ' is saved, but the Wedding tick did not go in. Press Save changes to finish. Don’t create them again.'; err.hidden = false; refresh(true); return;
       }
       showResult(made); refresh(true); toast(made._note === 'side' ? 'Saved. To move them to the other side, move their row to the other tab in the sheet.' : wasEdit ? 'Saved. Their link stays the same.' : 'Invite ready'); })
-      .catch(function (x) { err.textContent = 'That didn’t work: ' + x.message; err.hidden = false; btn.textContent = editingId ? 'Save changes' : 'Create invite'; })
+      .catch(function (x) { err.textContent = 'That didn’t work: ' + x.message; err.hidden = false; if (!editingId) refresh(true); /* it may have been saved all the same */ btn.textContent = editingId ? 'Save changes' : 'Create invite'; })
       .then(function () { btn.disabled = false; });
   });
 
@@ -440,6 +448,7 @@
     var base = formGuest(bulk), err = $('[data-err]', bulk), btn = $('.btn', bulk), list = bulkLines(base);
     if (!list.length) return;
     if (!base.events.length) { err.textContent = 'Pick at least one event.'; err.hidden = false; return; }
+    if (!mayAdd(list)) return;
     err.hidden = true; btn.disabled = true; btn.textContent = 'Creating ' + list.length + '…';
     addGuests(list).then(function (j) {
       var missed = j.guests.filter(function (g) { return g.missed; }).map(function (g) { return g.name; });
@@ -447,7 +456,7 @@
       var made = j.guests.map(norm);
       made.forEach(function (g, i) { if (!g.phone && list[i]) g.phone = list[i].phone; if (!g.createdBy) g.createdBy = who; });
       bulk.lines.value = ''; showBatch(made); refresh(true); scrollTo({ top: 0, behavior: 'smooth' });
-    }).catch(function (x) { err.textContent = 'Couldn’t create them: ' + x.message; err.hidden = false; })
+    }).catch(function (x) { err.textContent = 'Couldn’t create them: ' + x.message; err.hidden = false; refresh(true); })
       .then(function () { btn.disabled = false; btn.textContent = createLabel(); });
   });
   /* the send list: everyone just made, one tap each. It is kept so it is still there after a trip to WhatsApp reloads the page */

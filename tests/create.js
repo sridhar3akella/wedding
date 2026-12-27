@@ -47,9 +47,10 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
   ok('the deployed-script copy really is without the guard', asDeployed !== now);
   for (const [which, code] of [['script now', now], ['script as deployed 27 Dec', asDeployed]]) for (const room of [0, 3]) {
     const gs = script(code, room), errors = [], tag = `${which}, ${room ? 'tab with empty rows' : 'tab full'}: `;
+    let lose = false;
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), p = await c.newPage();
     p.on('pageerror', e => errors.push(e.message));
-    await c.route(u => u.origin !== home, rt => /script\.google/.test(rt.request().url()) ? rt.fulfill({ contentType: 'application/json', body: gs.post(rt.request().postData()) }) : rt.abort());
+    await c.route(u => u.origin !== home, rt => { if (!/script\.google/.test(rt.request().url())) return rt.abort(); const body = gs.post(rt.request().postData()); if (lose && /admin\.add/.test(rt.request().postData())) { lose = false; return rt.abort(); } return rt.fulfill({ contentType: 'application/json', body }); });
     await p.addInitScript(() => sessionStorage.setItem('wed-key', 'test'));
     await p.goto(home + '/create/'); await p.waitForSelector('[data-form="one"] [data-submit]');
     const want = [];
@@ -66,7 +67,14 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
     await p.waitForSelector('[data-bulk-out]:not([hidden])', { timeout: 8000 }).catch(() => {});
     ok(tag + 'Add many makes three', await p.evaluate(() => !document.querySelector('[data-bulk-out]').hidden && document.querySelector('[data-form="bulk"] [data-err]').hidden));
     for (const name of ['Test Farhan', 'Test Gita', 'Test Hari']) want.push({ name, side: 'groom', events: ['haldi', 'wedding'] });
-    const made = gs.made();
+    /* the sheet saves but its answer is lost: trying again asks first (the test says no) and makes no second copy */
+    const asked = []; p.on('dialog', d => { asked.push(d.message()); d.dismiss(); });
+    const tryIndu = () => p.evaluate(() => { document.querySelector('[data-tab="add"]').click(); const f = document.querySelector('[data-form="one"]'); f.name.value = 'Test Indu'; f.querySelector('[data-submit]').click(); });
+    lose = true; await tryIndu(); await p.waitForFunction(() => [...document.querySelectorAll('.g__name')].some(x => x.textContent === 'Test Indu'), null, { timeout: 8000 }).catch(() => {});
+    await tryIndu(); await p.waitForTimeout(500);
+    ok(tag + 'a retry after a lost answer asks first', asked.length === 1 && /Test Indu is already/.test(asked[0]), asked.join(' | '));
+    const all = gs.made(), indu = all.filter(g => g['Guest / Family Name'] === 'Test Indu'), made = all.filter(g => g['Guest / Family Name'] !== 'Test Indu');
+    ok(tag + 'and makes no second copy', indu.length === 1, String(indu.length));
     ok(tag + 'one row each, no half-made or second copies', made.length === want.length, made.map(g => g['Guest / Family Name']).join(', '));
     for (const w of want) {
       const row = made.find(g => g['Guest / Family Name'] === w.name) || {}, look = row['Invite Code'] ? gs.guest(row['Invite Code']) : {};
