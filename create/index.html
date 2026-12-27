@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#fbf4e8">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../css/maker.min.css?v=532396649280">
+  <link rel="stylesheet" href="../css/maker.min.css?v=780548347340">
   <script>/* decided before anything is drawn: arriving through the rings (the bloom recedes), and whether we are already unlocked (skip the lock screen) */
     try { var h = document.documentElement;
       if (sessionStorage.getItem('egg')) { sessionStorage.removeItem('egg'); h.classList.add('egg'); setTimeout(function () { h.classList.remove('egg'); }, 1500); }
@@ -220,6 +220,7 @@
           <label><input type="radio" name="f" value="message"><span>With messages</span></label>
         </div>
         <div class="showing"><p role="status" data-showing></p><button class="link" type="button" data-show-all hidden>Show everyone</button></div>
+        <p class="muted small hintline pickhint" data-hint hidden>Tick guests to delete them or mark them sent.</p>
         <ul class="guests" data-rows></ul>
         <p class="muted small" data-empty hidden>No guests here yet.</p>
         <p class="list__foot"><button class="link" type="button" data-previews>Copy guest list for previews</button></p>
@@ -227,9 +228,14 @@
     </section>
   </div>
 
+  <div class="selbar" data-selbar hidden>
+    <div class="selbar__top"><p role="status" data-selcount></p><button class="link" type="button" data-sel-all>Select all</button><button class="link" type="button" data-sel-none>Cancel</button></div>
+    <div class="selbar__acts"><button class="pill" type="button" data-sel-sent>Mark sent</button><button class="pill" type="button" data-sel-unsent>Not sent</button><button class="pill pill--del" type="button" data-sel-del>Delete</button></div>
+  </div>
+
   <div class="toast" role="status" aria-live="polite" data-toast></div>
 
   <!-- packed from the readable files in js/ by  npm run build  (tools/build.js) -->
-  <script src="../js/maker.min.js?v=705445297935" defer></script>
+  <script src="../js/maker.min.js?v=359926279641" defer></script>
 </body>
 </html>
