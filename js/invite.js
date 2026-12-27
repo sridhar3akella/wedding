@@ -241,7 +241,7 @@
     catch (e) { return iso; }
   }
   function fmtTime(ev, l) {
-    var s = ev.time ? eventWhen(ev, l) : (ev.part ? eventWhen(ev, l) + ' · ' : '') + (T.timeTba[l] || T.timeTba.en).replace(/^time to follow$/, 'time\u00a0to\u00a0follow'); /* the part of the day stays beside the time (Sridhar, 2026-12-25) */
+    var s = ev.time ? eventWhen(ev, l) : (ev.part ? eventWhen(ev, l) + '<span class="tl__sep"> · </span>' : '') + (T.timeTba[l] || T.timeTba.en).replace(/^time to follow$/, 'time\u00a0to\u00a0follow'); /* the part of the day stays beside the time (Sridhar, 2026-12-25) */
     return s.replace(/(\d) /g, '$1\u00a0').replace(/ · /g, '\u00a0· '); /* a narrow column never leaves "pm" or గంటలకు alone on a line */
   }
   /* a live countdown, to the second */
@@ -412,10 +412,13 @@
       if (prev.messageTo) form.querySelector('input[name="messageTo"][value="' + prev.messageTo + '"]').checked = true;
       form.helper.checked = !!prev.helper;
     }
-    form.message.placeholder = T.msgPh[P];
+    form.message.placeholder = T.msgPh[P]; $$('.field textarea').forEach(grow);
     syncMaybe();
     showDone(!!prev.answers && !editing, false);
   }
+  /* older browsers: the message box grows with its words (newer ones do it in css, field-sizing) */
+  function grow(t) { if (window.CSS && CSS.supports && CSS.supports('field-sizing', 'content')) return; t.style.height = 'auto'; if (t.scrollHeight) t.style.height = Math.min(innerHeight * .6, t.scrollHeight + 2) + 'px'; }
+  form.addEventListener('input', function (e) { if (e.target.tagName === 'TEXTAREA') grow(e.target); });
   function anyIs(a, v) { return a && Object.keys(a).some(function (k) { return a[k] === v; }); }
   function anyYes(a) { return anyIs(a, 'yes'); }
   /* the "what's making it a maybe?" box opens only when a maybe is chosen */
