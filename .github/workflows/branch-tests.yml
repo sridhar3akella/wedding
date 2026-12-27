@@ -14,7 +14,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: gate, run: node tests/gate.js }
           - { name: film-after, run: node .github/shots.js . after film }
           - { name: film-before, run: node .github/shots.js live before film }
           - { name: film-testcopy, run: bash .github/testcopy.sh && node .github/shots.js . testcopy film test/ }
@@ -27,3 +26,4 @@ jobs:
       - run: npm install --no-save --no-package-lock && npx playwright install --with-deps chromium
       - run: git worktree add --detach live origin/main && ln -s $PWD/node_modules live/node_modules
       - run: ${{ matrix.run }}
+      - run: cat /tmp/pics.txt

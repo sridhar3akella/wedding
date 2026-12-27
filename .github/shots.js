@@ -2,7 +2,7 @@
 const { chromium } = require(process.cwd() + '/node_modules/playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const root = path.resolve(process.argv[2]), tag = process.argv[3], part = process.argv[4];
 const type = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg' };
-const send = (n, b) => { const s = b.toString('base64'); for (let i = 0; i < s.length; i += 6000) fs.writeSync(1, '@@' + tag + '-' + n + '@' + s.slice(i, i + 6000) + '\n'); };
+const send = (n, b) => { const s = b.toString('base64'); for (let i = 0; i < s.length; i += 6000) fs.appendFileSync('/tmp/pics.txt', '@@' + tag + '-' + n + '@' + s.slice(i, i + 6000) + '\n'); };
 (async () => {
   const srv = http.createServer((q, r) => { let f = path.join(root, decodeURI(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; try { let b = fs.readFileSync(f); if (f.endsWith('js/create.js')) b = Buffer.from(b.toString().replace('function cardBlob(g) {', 'window.__card = function (g) { return cardBlob(g); };\n  function cardBlob(g) {')); r.writeHead(200, { 'content-type': type[path.extname(f)] || 'application/octet-stream', 'content-length': b.length }); r.end(q.method === 'HEAD' ? '' : b); } catch (e) { r.writeHead(404); r.end(); } }).listen(0);
   const base = 'http://localhost:' + srv.address().port + '/' + (process.argv[5] || ''), b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
