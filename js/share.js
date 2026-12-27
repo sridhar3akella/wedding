@@ -112,7 +112,7 @@
   }
   function page(paper) {
     var c = document.createElement('canvas'); c.width = PW * SS; c.height = PH * SS; var x = c.getContext('2d'); x.scale(SS, SS); x.imageSmoothingQuality = 'high';
-    x.fillStyle = '#fbf6ee'; x.fillRect(0, 0, PW, PH); if (IMG[paper]) x.drawImage(IMG[paper], 0, 0, PW, PH);
+    x.fillStyle = '#f9f1e2'; x.fillRect(0, 0, PW, PH); if (IMG[paper]) x.drawImage(IMG[paper], 0, 0, PW, PH);
     return { c: c, x: x, links: [] };
   }
   function art(x, name, cx, top, w) { var i = IMG[name]; if (!i) return 0; var h = w * i.height / i.width; x.drawImage(i, cx - w / 2, top, w, h); return h; }

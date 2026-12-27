@@ -600,7 +600,7 @@
 
   /* ================================================================ opening: the cover is see-through over the film's first frame; Enter plays the one film, which holds on its last frame as the hero */
   var openTl=null, gate=$('.gate'), finishing=false, filmStarted=false, wordsIn=false;
-  var hero=$('.hero'), pin=$('.hero__pin'), txt=$('.hero__text'), veil=$('.hero__veil'), cue=$('.hero .cue');
+  var hero=$('.hero'), pin=$('.hero__pin'), txt=$('.hero__text'), veil=$('.hero__veil'), tint=$('.hero__tint'), cue=$('.hero .cue');
   var cover=$('.cover'), land=$('.land'), hang=$('.land__hang'), landIn=$('.land__in');
   var tall=matchMedia('(max-aspect-ratio: 1/1)').matches;
   /* ONE entry film per cut (W.trialFilm in config.js: file, poster, size, where the door seam is, optional stop time) */
@@ -687,7 +687,7 @@
       var wide=root.classList.contains('wide-film'), r=$(wide?'.invite-sec':'.together__frame').getBoundingClientRect(), now=wide?r.bottom>210:r.top+r.height*.5>60;
       var dark=!wide&&r.height>0&&r.bottom<innerHeight; /* the words' plum already reaches the foot of the screen */
       if(now===day&&dark===low)return; day=now; low=dark;
-      root.classList.toggle('dusk-day',day); root.classList.toggle('dusk-low',low); if(meta)meta.content=day&&!low?'#fbf6ee':'#47213a';
+      root.classList.toggle('dusk-day',day); root.classList.toggle('dusk-low',low); if(meta)meta.content=day&&!low?'#f9f1e2':'#47213a';
     }
     function ask(){ if(!queued){ queued=true; requestAnimationFrame(look); } }
     look(); addEventListener('scroll',ask,{passive:true}); addEventListener('resize',ask);
@@ -716,7 +716,7 @@
     var m=$('meta[name="theme-color"]'); if(!m)return; if(barsMeta===null)barsMeta=m.content; m.content=c||barsMeta; if(!c)barsMeta=null; /* older Safari and Android read it from here */
   }
   /* 2026-12-25 (their iPhone showed a flat beige strip behind the clock above the dark sky): the strip takes the colour of the film's top edge, measured from the film. [from this second of the film, colour]; a handful of steps, Safari eases between them */
-  var EDGE=[[0,'#a3bfb7'],[tall?1:1.4,'#d9cbba'],[tall?1.9:1.8,'#503f40'],[tall?2.2:2.05,'#12020d'],[5.9,'#3c281f'],[6.3,'#a38d74'],[7.2,'#ae8d4e'],[9.8,'#b59370'],[11.8,'#a88964'],[13.2,'#9f805e'],[17.2,'#cbb59e'],[17.8,'#fbf6ee']];
+  var EDGE=[[0,'#a3bfb7'],[tall?1:1.4,'#d9cbba'],[tall?1.9:1.8,'#503f40'],[tall?2.2:2.05,'#12020d'],[5.9,'#3c281f'],[6.3,'#a38d74'],[7.2,'#ae8d4e'],[9.8,'#b59370'],[11.8,'#a88964'],[13.2,'#9f805e'],[17.2,'#cbb59e'],[17.8,'#f9f1e2']];
   function edge(t){ for(var i=EDGE.length-1;i>0&&t<EDGE[i][0];)i--; bars(EDGE[i][1]); }
   /* where the film's pixels land on screen: 'cover' (phones) fills the screen; 'contain' (a portrait clip on a laptop) shows the whole frame, centred, over a blurred copy.
      Either way the door seam (FILM.x) is shifted onto the screen's centre line (as far as the picture allows). */
@@ -904,6 +904,9 @@
     watchGate();
     openingTimer=setTimeout(function(){if(!finishing)fallback();},Math.max(20000,((gate.duration||0)+12)*1000)); /* never cut a longer film short */
   }
+  /* the film ends on an older, whiter ivory than the page: a faint warm sheet comes up over it as the silk is drawn across, so the silk arrives in the page's own cream (.hero__tint in css/trial.css) */
+  var warmNow=0;
+  function warmth(t){ var k=Math.min(1,Math.max(0,(t-16.2)/.8)); if(!tint||wordsIn||k===warmNow)return; warmNow=k; tint.style.opacity=(k*.06).toFixed(4); }
   /* the film plays once; as it nears its last frame the names arrive, and it holds there as the hero */
   function filmEnd(){ var d=gate.duration; return FILM.stop!=null?Math.min(FILM.stop,d||1e9):(d||0); }
   var seenT=-1, seenAt=0;
@@ -918,7 +921,7 @@
       else if(left>.1&&gate.paused&&Date.now()-seenAt>1000&&!watchGate.asked){ watchGate.asked=setTimeout(function(){ watchGate.asked=0; },1000); var q=gate.play(); if(q&&q.catch)q.catch(function(){}); }
     }
     if(!tall&&!TRIAL){ var r=left<.5?Math.max(.45,left/.5):1; if(Math.abs(gate.playbackRate-r)>.04)gate.playbackRate=r; } /* the 3D film: never touch the rate */
-    if(TRIAL){ showSkip(t); if(!flying)edge(t); }
+    if(TRIAL){ showSkip(t); if(!flying)edge(t); if(!flying||!flock.c.parentNode)warmth(t); }
     if(left<(TRIAL?PULL:.9)&&!wordsIn){wordsIn=true;intro();}
     if(left<=.02||gate.ended){gate.pause();settle();return;}
     requestAnimationFrame(watchGate);
@@ -941,7 +944,7 @@
     var pr=gl.createProgram();
     gl.attachShader(pr,shader(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x,1.-p.y);gl_Position=vec4(p*2.-1.,0.,1.);}'));
     /* half: which way the two halves lie. The edges are held off the seam between them */
-    gl.attachShader(pr,shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 u;uniform sampler2D t;uniform vec2 h;void main(){vec2 q=clamp(u,.002,.998)*(1.-h);float a=clamp((texture2D(t,q+h).r-.012)/.976,0.,1.);gl_FragColor=vec4(min(texture2D(t,q).rgb,vec3(a)),a);}'));
+    gl.attachShader(pr,shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 u;uniform sampler2D t;uniform vec2 h;void main(){vec2 q=clamp(u,.002,.998)*(1.-h);float a=clamp((texture2D(t,q+h).r-.012)/.976,0.,1.);gl_FragColor=vec4(min(texture2D(t,q).rgb,vec3(a))*.94+vec3(.8549,.7608,.2118)*.06*a,a);}'));
     gl.linkProgram(pr); gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
     var at=gl.getAttribLocation(pr,'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);
@@ -989,7 +992,7 @@
       try{ flock.draw(); }catch(e){ broke(); return; }
       if(!flock.ready){ broke(); return; }
       if(t>=NAMES_AT&&!wordsIn&&!finishing){ wordsIn=true; intro(); }
-      if(t>1.75&&!finishing)bars('#fbf6ee'); /* the silk has reached the top edge */
+      if(t>1.75&&!finishing)bars('#f9f1e2'); /* the silk has reached the top edge */
       if(v.ended){ if(c.animate)c.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'}); setTimeout(gone,320); return; }
       requestAnimationFrame(loop);
     })();
@@ -1102,7 +1105,7 @@
     var D=3.2, words=$('.hero__text'), tl=G.timeline();
     G.set(veil,{opacity:0}); G.set('.hero__text > *, .names .ch, .names .n, .names .amp, .names .nat',{opacity:1,clearProps:'transform'}); /* no transform left on a letter: iPhone would paint it in its own box and slice what hangs over */
     tl.fromTo(words,{x:innerWidth},{x:0,duration:D,ease:'power3.out',clearProps:'transform'},0)
-      .to(gate,{opacity:0,duration:.8,ease:'sine.inOut'},.75) /* the film ends on plain ivory; the page's own ivory takes over in any case, so a phone that stalls near the end never leaves a half-drawn picture behind the names (Sridhar's iPhone, 2026-12-23) */
+      .to([gate,tint],{opacity:0,duration:.8,ease:'sine.inOut'},.75) /* the film ends on plain ivory; the page's own ivory takes over in any case, so a phone that stalls near the end never leaves a half-drawn picture behind the names (Sridhar's iPhone, 2026-12-23) */
       .add(function(){ if(!finishing){ gate.pause(); settle(); } },PULL+.6)
       .add(function(){ document.documentElement.classList.remove('hero-wait'); },D)
       .fromTo(cue,{opacity:0},{opacity:1,duration:1.4,ease:'sine.inOut'},D-.5) /* from nothing to full in one go; it bobs only from the moment it starts to show (css/trial.css) */

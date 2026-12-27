@@ -22,11 +22,11 @@ function cardHtml(g) {
 @font-face{font-family:Jost;src:url(${f('jost-latin-500-normal.woff2')});font-weight:500}
 @font-face{font-family:TeluguD;src:url(${f('tiro-telugu-telugu-400-normal.woff2')})}
 @font-face{font-family:HindiD;src:url(${f('tiro-devanagari-hindi-devanagari-400-normal.woff2')})}
-*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;background:linear-gradient(180deg,#fdf9f2,#f5ecdc);position:relative;overflow:hidden;color:#5c4339;font-family:Bodoni,serif}
+*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;background:linear-gradient(180deg,#fbf4e6,#f3e7d0);position:relative;overflow:hidden;color:#5c4339;font-family:Bodoni,serif}
 .fr{position:absolute;inset:18px;border:2px solid rgba(176,133,58,.55)}.fr2{position:absolute;inset:28px;border:1.5px solid rgba(176,133,58,.28)}
 .art{position:absolute;left:52px;top:128px;width:444px}.art img{width:444px;display:block;filter:drop-shadow(0 8px 12px rgba(92,52,40,.22))}
 .tx{position:absolute;left:500px;right:60px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
-.b{font:500 19px Jost;letter-spacing:.3em;color:#9b5877;text-transform:uppercase}
+.b{font:500 19px Jost;letter-spacing:.3em;color:#955372;text-transform:uppercase}
 .for{margin-top:30px;font:italic 400 46px/1.25 Bodoni;color:#5c4339;max-width:640px}.for.te{font:400 40px/1.4 TeluguD}.for.hi{font:400 38px/1.4 HindiD}
 .nm{margin-top:18px;font:400 82px/1.2 Signature;color:#5c4339;white-space:nowrap}.nm i{font-style:normal;font-size:56px;color:#b0853a;margin:0 24px}
 .d{margin-top:22px;font:500 21px Jost;letter-spacing:.28em;color:#2b1a27}.p{margin-top:16px;font:italic 400 30px Bodoni;color:#5c4339}
@@ -61,7 +61,7 @@ async function main() {
 <meta property="og:image" content="${esc(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${esc(img)}">
 <meta http-equiv="refresh" content="0; url=${esc(to)}"><script>location.replace(${JSON.stringify('../?g=' + g.id)})</script>
-</head><body style="background:#fbf6ee;font:18px Georgia,serif;text-align:center;padding:40px"><a href="${esc(to)}">Open your invitation</a></body></html>
+</head><body style="background:#f9f1e2;font:18px Georgia,serif;text-align:center;padding:40px"><a href="${esc(to)}">Open your invitation</a></body></html>
 `);
     if (ids.indexOf(g.id) < 0) ids.push(g.id);
   }

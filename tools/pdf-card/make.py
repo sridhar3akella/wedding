@@ -53,8 +53,8 @@ def noise(s, seed=0): n = cv2.GaussianBlur(np.random.default_rng(seed).standard_
 def shade(h, k): gx = cv2.Sobel(h, cv2.CV_32F, 1, 0, ksize=3) / 8; gy = cv2.Sobel(h, cv2.CV_32F, 0, 1, ksize=3) / 8; return (gx * .55 + gy * .84) * k   # light from the upper left
 def save(name, tint=None):
     h = cv2.GaussianBlur(hgt, (0, 0), 1.5); g = cv2.GaussianBlur(gold, (0, 0), .55)[..., None]
-    paper = np.zeros((H, W, 3), np.float32); paper[:] = hexl('#fbf5ea')
-    if tint is not None: paper[:] = paper * (1 - tint[..., None]) + hexl('#f3e8d6') * tint[..., None]
+    paper = np.zeros((H, W, 3), np.float32); paper[:] = hexl('#f9f2e4')
+    if tint is not None: paper[:] = paper * (1 - tint[..., None]) + hexl('#f1e5d0') * tint[..., None]
     lum = 1 + (noise(1.6, 1) * .0035 + noise(7, 2) * .003); rel = np.clip(shade(h, 2.5), -.34, .10)
     ao = np.clip(cv2.GaussianBlur(h, (0, 0), 7) - h, 0, 1) * .10
     img = paper * (lum - ao)[..., None]; img = np.where(rel[..., None] < 0, img * (1 + rel[..., None] * np.array([.80, .95, 1.10], np.float32)), img + rel[..., None] * 90)
