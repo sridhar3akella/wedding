@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#fbf4e8">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../css/maker.min.css?v=54488273249">
+  <link rel="stylesheet" href="../css/maker.min.css?v=606651295898">
   <script>/* decided before anything is drawn: arriving through the rings (the bloom recedes), and whether we are already unlocked (skip the lock screen) */
     try { var h = document.documentElement;
       if (sessionStorage.getItem('egg')) { sessionStorage.removeItem('egg'); h.classList.add('egg'); setTimeout(function () { h.classList.remove('egg'); }, 1500); }
@@ -195,7 +195,14 @@
 
     <!-- ===== guest list ===== -->
     <section class="pane" data-pane="list" hidden>
-      <div class="stats" data-stats></div>
+      <div class="panel counts">
+        <div class="seg seg--grid seg--three" role="radiogroup" aria-label="Whose guests">
+          <label><input type="radio" name="listside" value="" checked><span>Everyone</span></label>
+          <label><input type="radio" name="listside" value="groom"><span>Sridhar’s</span></label>
+          <label><input type="radio" name="listside" value="bride"><span>Manasa’s</span></label>
+        </div>
+        <div class="stats" data-stats></div>
+      </div>
       <div class="panel">
         <div class="list__tools">
           <input class="inp" type="search" placeholder="Search guests" data-search>
@@ -212,6 +219,7 @@
           <label><input type="radio" name="f" value="helper"><span>Helping hands</span></label>
           <label><input type="radio" name="f" value="message"><span>With messages</span></label>
         </div>
+        <div class="showing"><p role="status" data-showing></p><button class="link" type="button" data-show-all hidden>Show everyone</button></div>
         <ul class="guests" data-rows></ul>
         <p class="muted small" data-empty hidden>No guests here yet.</p>
         <p class="list__foot"><button class="link" type="button" data-previews>Copy guest list for previews</button></p>
@@ -222,6 +230,6 @@
   <div class="toast" role="status" aria-live="polite" data-toast></div>
 
   <!-- packed from the readable files in js/ by  npm run build  (tools/build.js) -->
-  <script src="../js/maker.min.js?v=794132424676" defer></script>
+  <script src="../js/maker.min.js?v=175812741835" defer></script>
 </body>
 </html>

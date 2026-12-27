@@ -209,7 +209,7 @@
     if (current && current.id === g.id) $('[data-r-sent]').checked = on;
     var undo = function () { /* the sheet did not take it: say so and put the tick back, never show "sent" for something the sheet does not know */
       g.sent_at = on ? '' : new Date().toISOString(); if (same) { same.sent_at = g.sent_at; renderBatch(); }
-      if (current && current.id === g.id) $('[data-r-sent]').checked = !on; renderRows();
+      if (current && current.id === g.id) $('[data-r-sent]').checked = !on; renderList();
       toast('Couldn\u2019t save that to the guest sheet. Please tick it again.');
     };
     api('admin.update', { id: g.id, fields: { sent: on } }).then(function (j) { if (!j.ok) throw 0; refresh(true); }).catch(undo);
@@ -507,27 +507,39 @@
       $('#groups').innerHTML = groups.map(function (v) { return '<option value="' + esc(v) + '">'; }).join('');
       var sel = $('[data-group-filter]'), keep = sel.value;
       sel.innerHTML = '<option value="">All groups</option>' + groups.map(function (v) { return '<option' + (v === keep ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('');
-      renderStats(); renderRows();
+      renderList();
   }
-  function renderStats() {
-    var c = function (fn) { return guests.filter(fn).length; };
-    var heads = function (ev) { return guests.reduce(function (s, g) { return s + (g[ev] === 'yes' ? (+g.rsvp_count || 1) : 0); }, 0); };
-    var cells = [['Invites', guests.length], ['Sent', c(function (g) { return g.sent_at; })], ['Opened', c(function (g) { return g.opened_at; })],
-      ['Replied', c(function (g) { return g.rsvp_status; })], ['Maybe', c(function (g) { return g.rsvp_status === 'Maybe'; })], ['Helping hands', c(function (g) { return g.helper === 'yes'; })]]
-      .concat(W.events.map(function (e) { return [EV[e.id] + ' · coming', heads(e.id)]; }));
-    $('[data-stats]').innerHTML = cells.map(function (x) { return '<div class="stat"><b>' + x[1] + '</b><span>' + x[0] + '</span></div>'; }).join('');
-  }
-  function renderRows() {
-    var q = ($('[data-search]').value || '').toLowerCase(), f = $('[data-filter] input:checked').value, grp = $('[data-group-filter]').value;
-    var list = guests.filter(function (g) {
-      if (q && (g.name + ' ' + g.native + ' ' + g.group).toLowerCase().indexOf(q) < 0) return false;
-      if (grp && g.group !== grp) return false;
-      if (f === 'unsent') return !g.sent_at;
-      if (f === 'waiting') return !g.rsvp_status;
-      if (f === 'helper') return g.helper === 'yes';
-      if (f === 'message') return !!g.message;
-      return f === 'all' || g.rsvp_status === f;
+  /* 2026-12-27 (Sridhar): the counts are buttons, and the list can show either side. One rule keeps it all in step: the counts, the pills and the list are drawn together from the same few choices
+     (show, side, group, search), so a number is always what a tap on it lists. show = a key of SHOW, or an event's id (guests coming to it). */
+  var show = 'all', side = '';
+  var SHOW = {
+    all: ['Invites', function () { return true; }], sent: ['Sent', function (g) { return g.sent_at; }], opened: ['Opened', function (g) { return g.opened_at; }],
+    replied: ['Replied', function (g) { return g.rsvp_status; }], Maybe: ['Maybe', function (g) { return g.rsvp_status === 'Maybe'; }], helper: ['Helping hands', function (g) { return g.helper === 'yes'; }],
+    unsent: ['Not sent yet', function (g) { return !g.sent_at; }], waiting: ['Waiting', function (g) { return !g.rsvp_status; }], Coming: ['Coming', function (g) { return g.rsvp_status === 'Coming'; }],
+    'Not coming': ['Not coming', function (g) { return g.rsvp_status === 'Not coming'; }], message: ['With messages', function (g) { return g.message; }]
+  };
+  W.events.forEach(function (e) { SHOW[e.id] = ['Coming to the ' + EV[e.id].toLowerCase(), function (g) { return g[e.id] === 'yes'; }]; });
+  function heads(list) { return list.reduce(function (s, g) { return s + (+g.rsvp_count || 1); }, 0); } /* an event's count is people, not invites */
+  $('[data-stats]').innerHTML = ['all', 'sent', 'opened', 'replied', 'Maybe', 'helper'].map(function (k) { return [k, SHOW[k][0]]; })
+    .concat(W.events.map(function (e) { return [e.id, EV[e.id] + '<i> · </i>coming']; }))
+    .map(function (x) { return '<button class="stat" type="button" data-show="' + x[0] + '" aria-pressed="false"><b>0</b><span>' + x[1] + '</span></button>'; }).join('');
+  function renderList() {
+    var search = $('[data-search]').value.trim(), q = search.toLowerCase(), grp = $('[data-group-filter]').value;
+    var pool = guests.filter(function (g) {
+      return (!side || (g.side === 'bride') === (side === 'bride')) && (!grp || g.group === grp) && (!q || (g.name + ' ' + g.native + ' ' + g.group).toLowerCase().indexOf(q) > -1);
     });
+    var list = pool.filter(SHOW[show][1]);
+    $$('[data-show]').forEach(function (b) {
+      var k = b.dataset.show, l = pool.filter(SHOW[k][1]);
+      $('b', b).textContent = EV[k] ? heads(l) : l.length; b.setAttribute('aria-pressed', String(k === show));
+    });
+    $$('[data-filter] input').forEach(function (r) { r.checked = r.value === show; });
+    $$('input[name="listside"]').forEach(function (r) { r.checked = r.value === side; });
+    var what = [show === 'all' ? '' : SHOW[show][0], side && (side === 'bride' ? 'Manasa’s guests' : 'Sridhar’s guests'), grp, search && '“' + search + '”'].filter(Boolean);
+    var many = function (n, one, more) { return n + ' ' + (n === 1 ? one : more); };
+    $('[data-showing]').innerHTML = '<b>' + esc(what.join(', ') || 'Everyone') + '</b> <span>' + many(list.length, 'invite', 'invites') + (EV[show] ? ', ' + many(heads(list), 'person', 'people') : '') + '</span>';
+    $('[data-show-all]').hidden = !what.length;
+    $('[data-empty]').textContent = guests.length ? 'No guests match this.' : 'No guests here yet.';
     $('[data-empty]').hidden = list.length > 0;
     $('[data-rows]').innerHTML = list.map(function (g) {
       var st = g.rsvp_status === 'Coming' ? '<span class="st st--yes">Coming · ' + (g.rsvp_count || 1) + '</span>'
@@ -545,9 +557,18 @@
         (notes ? '<div class="g__notes">' + notes + '</div>' : '') + '</li>';
     }).join('');
   }
-  $('[data-search]').addEventListener('input', renderRows);
-  $('[data-group-filter]').addEventListener('change', renderRows);
-  $$('[data-filter] input').forEach(function (r) { r.addEventListener('change', renderRows); });
+  $('[data-search]').addEventListener('input', renderList);
+  $('[data-group-filter]').addEventListener('change', renderList);
+  $$('[data-filter] input').forEach(function (r) { r.addEventListener('change', function () { show = r.value; renderList(); }); });
+  $$('input[name="listside"]').forEach(function (r) { r.addEventListener('change', function () { side = r.value; renderList(); }); });
+  $('[data-stats]').addEventListener('click', function (e) { /* tap a count: its guests; tap it again: back to all */
+    var b = e.target.closest('[data-show]'); if (!b) return;
+    show = b.dataset.show === show ? 'all' : b.dataset.show; renderList();
+    if (show === 'all') return;
+    var y = $('.showing').getBoundingClientRect().top, most = innerHeight * .5; /* on a phone the list starts below the screen: bring its first guests up */
+    if (y > most) scrollBy({ top: y - most, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+  $('[data-show-all]').addEventListener('click', function () { show = 'all'; side = ''; $('[data-search]').value = ''; $('[data-group-filter]').value = ''; renderList(); });
   $('[data-previews]').addEventListener('click', function () { /* the list the preview generator reads: node tools/make-previews.js guests.json */
     copy(JSON.stringify(guests.map(function (g) { return { id: g.id, name: g.name, native: g.native || '', family: g.family === true || g.family === 'yes', lang: g.lang }; }), null, 1));
     toast('Guest list copied. Save it as guests.json and run the preview tool.'); });
