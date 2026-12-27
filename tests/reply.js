@@ -1,0 +1,114 @@
+/* What a guest gets from a personal link, on good, slow, failed and wrong lookups, and what their reply sends (2026-12-27).
+   The guest sheet is never touched: every call to script.google.com is answered here, with made-up guests.   node tests/reply.js */
+const http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('playwright');
+const ROOT = path.resolve(__dirname, '..');
+const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2' };
+const GUEST = { name: 'Test Guest', native: '', lang: 'en', side: 'groom', family: false, events: ['puja', 'wedding'], max: 3, rsvp: null };
+const OLD = { answers: { puja: 'yes', wedding: 'yes' }, count: 2, maybeReason: '', messageTo: 'couple', message: 'Old words', helper: false };
+let fails = 0;
+const ok = (cond, what) => { console.log((cond ? 'ok    ' : 'FAIL  ') + what); if (!cond) fails++; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+(async () => {
+  const srv = http.createServer((q, r) => {
+    let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
+    fs.readFile(path.join(ROOT, p), (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'application/octet-stream' }); r.end(d); });
+  });
+  await new Promise(r => srv.listen(0, r));
+  const base = 'http://localhost:' + srv.address().port + '/';
+  const browser = await chromium.launch();
+
+  /* get(n) answers the n-th lookup, post(body) a reply: an object, 'drop' (no connection) or 'hang' */
+  async function visit(o) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+    if (o.cache) await ctx.addInitScript(c => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('guest:abc1234', c); } }, JSON.stringify(o.cache));
+    const page = await ctx.newPage(), log = { gets: 0, posts: [], errors: [] };
+    page.on('pageerror', e => log.errors.push(e.message));
+    await page.route(/script\.google(usercontent)?\.com/, async route => {
+      const rq = route.request();
+      let a;
+      if (rq.method() === 'POST') { const b = JSON.parse(rq.postData()); if (b.action === 'opened') a = { ok: true }; else { log.posts.push(b); a = o.post ? o.post(b) : { ok: true }; } }
+      else { a = o.get(++log.gets); if (a && a.after) { await wait(a.after); a = a.then; } }
+      if (a === 'hang') return;
+      if (a === 'drop') return route.abort().catch(() => {});
+      route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(a) }).catch(() => {});
+    });
+    await page.goto(base + '?open&lamp=0&g=abc1234' + (o.link == null ? '&n=Test+Guest&l=en' : o.link));
+    await page.waitForSelector('.rq', { state: 'attached' });
+    await wait(400);
+    return { ctx, page, log };
+  }
+  const events = p => p.$$eval('.rq input[value="yes"]', a => a.map(i => i.name.slice(3)).join(','));
+  const shown = (p, s) => p.$eval(s, e => !e.hidden);
+  const pick = (p, ev, a) => p.$eval(`input[name="ev-${ev}"][value="${a}"]`, i => i.click());
+  const submit = p => p.$eval('.reply__form', f => f.requestSubmit());
+  const found = g => ({ ok: true, guest: Object.assign({}, GUEST, g) });
+
+  let v = await visit({ get: () => found() });
+  ok(await events(v.page) === 'puja,wedding', 'a looked-up guest sees only their events');
+  await pick(v.page, 'puja', 'yes'); await pick(v.page, 'wedding', 'maybe'); await submit(v.page); await wait(600);
+  ok(v.log.posts.length === 1 && v.log.posts[0].id === 'abc1234' && await shown(v.page, '.reply__done'), 'their reply goes to their row and says thanks');
+  ok(!v.log.errors.length, 'no script errors ' + v.log.errors.join(' | '));
+  await v.ctx.close();
+
+  v = await visit({ get: () => 'drop' });
+  ok(await events(v.page) === 'wedding', 'lookup failed: the other functions are not shown to someone who may not be invited (' + await events(v.page) + ')');
+  ok(!await shown(v.page, '[data-open-only]'), 'lookup failed: the link has their name, so it is not asked again');
+  await pick(v.page, 'wedding', 'yes'); await submit(v.page); await wait(2500);
+  ok(v.log.posts.length === 1 && v.log.posts[0].id === '' && v.log.posts[0].name === 'Test Guest', 'lookup failed: the reply is still sent, under their name');
+  await v.ctx.close();
+
+  v = await visit({ get: n => n < 3 ? 'drop' : found() });
+  await v.page.waitForFunction(() => document.querySelectorAll('.rq').length === 2, null, { timeout: 15000 }).catch(() => {});
+  ok(await events(v.page) === 'puja,wedding', 'a dropped lookup is tried again by itself');
+  await v.ctx.close();
+
+  v = await visit({ get: () => ({ after: 2500, then: found() }) });
+  await pick(v.page, 'wedding', 'yes');
+  await v.page.fill('#rs-msg', 'Typed early'); await v.page.$eval('[data-step="1"]', b => b.click());
+  await wait(3000);
+  ok(await v.page.$eval('#rs-msg', t => t.value) === 'Typed early' && await v.page.$eval('input[name="ev-wedding"][value="yes"]', i => i.checked) && await v.page.$eval('#rs-count', i => i.value) === '2', 'a slow lookup does not wipe what was already chosen and typed');
+  await v.ctx.close();
+
+  v = await visit({ cache: GUEST, get: () => ({ after: 2500, then: found() }) });
+  await pick(v.page, 'puja', 'yes'); await pick(v.page, 'wedding', 'yes'); await submit(v.page); await wait(3000);
+  ok(await shown(v.page, '.reply__done'), 'an older lookup arriving after a reply does not bring the empty form back');
+  await v.ctx.close();
+
+  v = await visit({ cache: GUEST, get: () => ({ after: 1500, then: found({ rsvp: OLD }) }) });
+  await v.page.fill('#rs-msg', 'New words'); await wait(2000);
+  ok(await shown(v.page, '.reply__form') && await v.page.$eval('#rs-msg', t => t.value) === 'New words', 'a reply made on another device does not take the form away mid-typing');
+  await v.ctx.close();
+
+  v = await visit({ get: () => found({ rsvp: OLD }) });
+  ok(await shown(v.page, '.reply__done'), 'a guest who has replied sees the thanks');
+  await v.page.$eval('[data-change]', b => b.click());
+  ok(await v.page.$eval('#rs-msg', t => t.value) === 'Old words' && await v.page.$eval('#rs-count', i => i.value) === '2', 'changing a reply starts from the old one');
+  await pick(v.page, 'wedding', 'maybe'); await submit(v.page); await wait(600);
+  ok(v.log.posts[0] && v.log.posts[0].answers.wedding === 'maybe' && v.log.posts[0].answers.puja === 'yes' && v.log.posts[0].message === 'Old words', 'the changed reply is what is sent');
+  await v.ctx.close();
+
+  v = await visit({ get: () => found({ events: ['haldi', 'puja', 'wedding'], rsvp: OLD }) });
+  ok(await shown(v.page, '.reply__form'), 'a guest invited to one more event since replying is asked again');
+  await v.ctx.close();
+
+  v = await visit({ cache: GUEST, get: () => ({ ok: false, error: 'not found' }), post: b => b.id ? { ok: false, error: 'not found' } : { ok: true } });
+  await pick(v.page, 'puja', 'yes'); await pick(v.page, 'wedding', 'yes'); await submit(v.page); await wait(1200);
+  ok(await shown(v.page, '.reply__done') && v.log.posts.length === 2 && v.log.posts[1].name === 'Test Guest', 'a row removed from the sheet: the reply is kept under their name, not refused for ever');
+  await v.ctx.close();
+
+  v = await visit({ get: () => ({ ok: false, error: 'not found' }), link: '' });
+  ok((await events(v.page)).split(',').length === 4 && await shown(v.page, '[data-open-only]'), 'a wrong code with no name behaves like the main link');
+  await v.ctx.close();
+
+  v = await visit({ get: () => found({ events: ['wedding'] }), post: () => 'hang' });
+  await v.page.clock.install();
+  await pick(v.page, 'wedding', 'yes'); await submit(v.page); await wait(300);
+  await v.page.clock.fastForward(60000); await wait(800);
+  ok(await v.page.$eval('.reply__form .btn', b => !b.disabled) && await shown(v.page, '.reply__err'), 'a line that goes silent ends in "try again", not "Sending…" for ever');
+  await v.ctx.close();
+
+  await browser.close(); srv.close();
+  console.log(fails ? fails + ' FAILED' : 'all passed'); process.exit(fails ? 1 : 0);
+})();
