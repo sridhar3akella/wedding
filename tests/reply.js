@@ -109,6 +109,28 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(await v.page.$eval('.reply__form .btn', b => !b.disabled) && await shown(v.page, '.reply__err'), 'a line that goes silent ends in "try again", not "Sending…" for ever');
   await v.ctx.close();
 
+  v = await visit({ get: () => found({ name: 'Ravi garu & family', native: 'రవి గారు', family: true, lang: 'te' }), link: '' });
+  const dear = await v.page.$eval('[data-dear-host]', e => e.textContent.trim());
+  ok(dear === 'ప్రియమైన రవి గారి కుటుంబానికి,', 'no doubled "garu" or "family" in the greeting (' + dear + ')');
+  await v.ctx.close();
+
+  v = await visit({ get: () => found({ max: 1 }) });
+  ok((await v.page.$$eval('[data-step]', a => a.map(b => b.disabled))).join() === 'true,true', 'a party of one: the minus and plus are faded');
+  await pick(v.page, 'puja', 'no'); await pick(v.page, 'puja', 'no'); await pick(v.page, 'wedding', 'no'); await pick(v.page, 'wedding', 'no');
+  ok(!await shown(v.page, '.field--count'), 'No to everything: the head count is not asked');
+  await pick(v.page, 'wedding', 'yes');
+  ok(await shown(v.page, '.field--count'), 'and it comes back with a Yes');
+  await v.ctx.close();
+
+  v = await visit({ get: () => found(), link: '&n=Test+Guest&day=2027-02-23' });
+  ok(!await shown(v.page, '#rsvp') && !await shown(v.page, '.nudge'), 'after the wedding nobody is asked to reply');
+  await v.ctx.close();
+
+  v = await visit({ get: () => found(), link: '.' });
+  await pick(v.page, 'puja', 'yes'); await pick(v.page, 'wedding', 'yes'); await submit(v.page); await wait(600);
+  ok(v.log.posts[0] && v.log.posts[0].id === 'abc1234', 'a full stop pasted after the code is dropped');
+  await v.ctx.close();
+
   await browser.close(); srv.close();
   console.log(fails ? fails + ' FAILED' : 'all passed'); process.exit(fails ? 1 : 0);
 })();
