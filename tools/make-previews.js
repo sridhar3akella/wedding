@@ -22,7 +22,7 @@ function cardHtml(g) {
 @font-face{font-family:Jost;src:url(${f('jost-latin-500-normal.woff2')});font-weight:500}
 @font-face{font-family:TeluguD;src:url(${f('tiro-telugu-telugu-400-normal.woff2')})}
 @font-face{font-family:HindiD;src:url(${f('tiro-devanagari-hindi-devanagari-400-normal.woff2')})}
-*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;background:linear-gradient(180deg,#fdf9f2,#f5ecdc);position:relative;overflow:hidden;color:#5c4339;font-family:Bodoni,serif}
+*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;background:linear-gradient(180deg,#fcf7ec,#f4ead6);position:relative;overflow:hidden;color:#5c4339;font-family:Bodoni,serif}
 .fr{position:absolute;inset:18px;border:2px solid rgba(176,133,58,.55)}.fr2{position:absolute;inset:28px;border:1.5px solid rgba(176,133,58,.28)}
 .art{position:absolute;left:52px;top:128px;width:444px}.art img{width:444px;display:block;filter:drop-shadow(0 8px 12px rgba(92,52,40,.22))}
 .tx{position:absolute;left:500px;right:60px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
@@ -61,7 +61,7 @@ async function main() {
 <meta property="og:image" content="${esc(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${esc(img)}">
 <meta http-equiv="refresh" content="0; url=${esc(to)}"><script>location.replace(${JSON.stringify('../?g=' + g.id)})</script>
-</head><body style="background:#fbf6ee;font:18px Georgia,serif;text-align:center;padding:40px"><a href="${esc(to)}">Open your invitation</a></body></html>
+</head><body style="background:#fbf4e8;font:18px Georgia,serif;text-align:center;padding:40px"><a href="${esc(to)}">Open your invitation</a></body></html>
 `);
     if (ids.indexOf(g.id) < 0) ids.push(g.id);
   }

@@ -272,7 +272,7 @@
     var w = 1080, h = 1350, L = langsOf(g), P = L[0], two = L.length > 1, a = function (t0, d) { return ease((t - t0) / (d || .9)); };
     var nm = function (l) { var re = l === 'te' ? /[\u0C00-\u0C7F]/ : l === 'hi' ? /[\u0900-\u097F]/ : null; return re && g.native && re.test(g.native) ? g.native : g.name; };
     ctx.clearRect(0, 0, w, h);
-    var bg = ctx.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#fdf9f2'); bg.addColorStop(1, '#f5ecdc'); ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+    var bg = ctx.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#fcf7ec'); bg.addColorStop(1, '#f4ead6'); ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
     bloom(ctx, 540, 560, 520, 'rgba(242,221,211,.9)'); bloom(ctx, 760, 700, 360, 'rgba(226,196,134,.35)'); bloom(ctx, 300, 520, 320, 'rgba(110,46,96,.07)');
     ctx.save(); ctx.strokeStyle = 'rgba(176,133,58,.55)'; ctx.lineWidth = 2; ctx.strokeRect(34, 34, w - 68, h - 68);
     ctx.strokeStyle = 'rgba(176,133,58,.28)'; ctx.lineWidth = 1.5; ctx.strokeRect(46, 46, w - 92, h - 92); ctx.restore();

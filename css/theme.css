@@ -42,7 +42,7 @@ html[data-lamp] img { filter: brightness(.92) contrast(1.02); }
 
 /* lamp: the cover keeps its day colours (berry leaves, paper card); the surfaces below are re-tinted */
 html[data-lamp] .cover, html[data-lamp] .land {
-  --ivory: #fbf6ee; --paper: #fffdf8; --plum: #5c4339; --ink: #2b1a27; --muted: #6f5b68; --berry: #8c2f5b; --gold-d: #9b5877;
+  --ivory: #fbf4e8; --paper: #fffcf5; --plum: #5c4339; --ink: #2b1a27; --muted: #6f5b68; --berry: #8c2f5b; --gold-d: #9b5877;
 }
 html[data-lamp] .nudge { background: rgba(38, 18, 20, .95); }
 html[data-lamp] .nudge__q { color: var(--ink); }
