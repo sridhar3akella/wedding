@@ -139,10 +139,6 @@
     api('admin.check').then(function (j) { if (j.ok) { sessionStorage.setItem('wed-key', key); unlock(); } else fail('That passphrase didn’t work.'); })
       .catch(function () { fail('Couldn’t reach the guest sheet. Check the internet and try again.'); }).then(function () { btn.disabled = false; });
   });
-  if (key) { /* already unlocked this session: straight to the app, and only fall back to the lock if the key stopped working */
-    unlock();
-    api('admin.check').then(function (j) { if (!j.ok) { sessionStorage.removeItem('wed-key'); sessionStorage.removeItem('wed-list'); document.documentElement.classList.remove('keyed'); location.reload(); } }).catch(function () {});
-  }
   $('[data-logout]').addEventListener('click', function () { sessionStorage.removeItem('wed-key'); sessionStorage.removeItem('wed-list'); location.reload(); });
   function tab(name) {
     $$('.tabs [data-tab]').forEach(function (b) { b.classList.toggle('is-on', b.dataset.tab === name); });
@@ -616,5 +612,10 @@
     if (b.dataset.act === 'edit') startEdit(g);
     if (b.dataset.act === 'del' && confirm('Delete the invite for ' + g.name + '? Their link will stop working.')) api('admin.delete', { id: g.id }).then(function (j) { toast(j.ok ? 'Deleted' : j.error); refresh(true); });
   });
+  /* 2026-12-27: this runs last, on purpose. unlock() draws the list and the send list kept from before a reload, so everything they use must be set up first; from the top of the file it crashed on every reload and left the whole page dead */
+  if (key) { /* already unlocked this session: straight to the app, and only fall back to the lock if the key stopped working */
+    unlock();
+    api('admin.check').then(function (j) { if (!j.ok) { sessionStorage.removeItem('wed-key'); sessionStorage.removeItem('wed-list'); document.documentElement.classList.remove('keyed'); location.reload(); } }).catch(function () {});
+  }
 })();
 
