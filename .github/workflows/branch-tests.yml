@@ -15,7 +15,8 @@ jobs:
       matrix:
         include:
           - { name: gate, run: node tests/gate.js }
-          - { name: gate again, run: node tests/gate.js }
+          - { name: pdf, run: node tests/pdf.js }
+          - { name: create, run: node tests/create.js }
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
