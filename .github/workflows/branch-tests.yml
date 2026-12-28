@@ -1,0 +1,26 @@
+# Test run for one work branch only (2026-12-28, readable file names). It reads the repo, runs the tests and deploys nothing.
+# Take this file out before the branch goes to main.
+name: branch tests
+on:
+  push:
+    branches: [claude/project-thread-7j124j]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: gate, run: node tests/gate.js }
+          - { name: pdf, run: node tests/pdf.js }
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: Keep the tests away from the real guest sheet
+        run: echo "127.0.0.1 script.google.com script.googleusercontent.com" | sudo tee -a /etc/hosts
+      - run: npm install --no-save --no-package-lock && npx playwright install --with-deps chromium
+      - run: ${{ matrix.run }}
