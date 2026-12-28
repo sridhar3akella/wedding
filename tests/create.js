@@ -129,6 +129,54 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
     ok('after a reload the tabs still work, and the send list is back', !errors.length && await p.$eval('[data-pane="list"]', x => !x.hidden) && (await p.$$('.b__name')).length === 8, errors.join(' | '));
     await c.close();
   }
+  /* 2026-12-28 (Sridhar: never "invite-lakshmi.pdf" again): the name of every file that leaves the site, pressed for real, both ways out: the phone's share sheet and a plain download */
+  {
+    const gs = script(now, 3), errors = [], WHO = 'A Wedding Invite for Lakshmi & Family';
+    for (const phone of [true, false]) {
+      const c = await b.newContext(phone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } }), p = await c.newPage(), tag = phone ? 'share sheet: ' : 'download: ';
+      p.on('pageerror', e => errors.push(e.message)); p.on('dialog', d => d.accept());
+      await c.route(u => u.origin !== home, rt => /script\.google/.test(rt.request().url()) ? rt.fulfill({ contentType: 'application/json', body: gs.post(rt.request().postData()) }) : rt.abort());
+      await p.addInitScript(share => { sessionStorage.setItem('wed-key', 'test'); window.sent = []; window.kept = {};
+        Object.defineProperty(navigator, 'canShare', { configurable: true, value: share ? () => true : undefined });
+        Object.defineProperty(navigator, 'share', { configurable: true, value: d => { d.files.forEach(f => { sent.push(f.name); kept[f.name] = f; }); return Promise.resolve(); } });
+        const click = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (!this.download) return click.call(this); fetch(this.href).then(r => r.blob()).then(b => { kept[this.download] = b; sent.push(this.download); }); };
+      }, phone);
+      const press = async (sel, want) => { await p.evaluate(s => { sent.length = 0; document.querySelector(s).click(); }, sel); await p.waitForFunction(() => sent.length, null, { timeout: 40000 }).catch(() => {}); const got = (await p.evaluate(() => sent)).join('; '); ok(tag + want, got === want, got); };
+      await p.goto(home + '/create/'); await p.waitForSelector('[data-form="one"] [data-submit]');
+      await p.evaluate(() => { const f = document.querySelector('[data-form="one"]'); f.name.value = 'Lakshmi'; f.family.checked = true; f.querySelector('[data-submit]').click(); });
+      await p.waitForSelector('[data-result]:not([hidden])');
+      await press('[data-dl-pdf]', WHO + '.pdf');
+      const pdf = await p.evaluate(async n => { const t = await kept[n].text(), h = (t.match(/\/Title <FEFF([0-9A-F]+)>/) || [])[1] || ''; return h.replace(/..../g, x => String.fromCharCode(parseInt(x, 16))); }, WHO + '.pdf');
+      ok(tag + 'the title inside the PDF is the same', pdf === WHO, pdf);
+      await press('[data-dl-img]', WHO + '.jpg'); await press('[data-dl-sticker]', 'A Wedding Sticker for Lakshmi & Family.webp');
+      await press('[data-pdf-general]', 'A Wedding Invite from Sridhar & Manasa.pdf');
+      await p.evaluate(() => { sent.length = 0; document.querySelector('[data-dl-video]').click(); }); await p.waitForFunction(() => sent.length, null, { timeout: 40000 }).catch(() => {});
+      const film = (await p.evaluate(() => sent)).join('; '); ok(tag + 'the video', film === WHO + '.webm' || film === WHO + '.mp4', film);
+      if (phone) await press('[data-share]', WHO + '.jpg');
+      await p.click('[data-tab="bulk"]'); await p.evaluate(() => { document.querySelector('[data-form="bulk"]').family.checked = false; }); await p.fill('[data-form="bulk"] textarea', 'Ravi\nravi\nSita'); await p.click('[data-form="bulk"] .btn'); await p.waitForSelector('[data-bulk-out]:not([hidden])');
+      await press('[data-bulk-zip]', 'Wedding Invites.zip');
+      const inside = await p.evaluate(async () => { await new Promise(r => setTimeout(r, 300)); return Object.keys((await JSZip.loadAsync(kept['Wedding Invites.zip'])).files).join('; '); });
+      ok(tag + 'the pictures in the zip', inside === 'A Wedding Invite for Ravi.jpg; A Wedding Invite for ravi (2).jpg; A Wedding Invite for Sita.jpg; Messages to Send.txt', inside);
+      if (phone) for (const [name, want, more] of [
+        ['Lakshmi', 'Invite for Lakshmi'], ['LAKSHMI Devi', 'Invite for LAKSHMI Devi & Family', { family: 'yes' }], ['Ravi garu & family', 'Invite for Ravi garu & Family', { family: 'yes' }], ['Sharma family', 'Invite for Sharma family', { family: 'yes' }],
+        ['Ravi, Sita, Arjun & Priya', 'Invite for Ravi, Sita, Arjun & Priya'], ['Ravi/Sita', 'Invite for Ravi, Sita'], ['Ravi S/o Rao', 'Invite for Ravi S-o Rao'], ['Dr. K. Rao Jr.', 'Invite for Dr. K. Rao Jr'], ['A:B*C? <D> "E" | F\\G\n', "Invite for A, BC D 'E', F, G"],
+        ['రవి గారు', 'Invite for రవి గారు & Family', { family: true }], ['अर्जुन और प्रिया', 'Invite for अर्जुन और प्रिया'], ['', 'Invite for లక్ష్మి', { native: 'లక్ష్మి' }], ['', 'Invite from Manasa & Sridhar', { host: 'manasa' }], ['???', 'Invite from Sridhar & Manasa'],
+        ['O\u2019Brien \ud83c\udf38', 'Invite for O\u2019Brien \ud83c\udf38'], ['\u202eRavi\u200b', 'Invite for Ravi'], ['Lakshmi', 'Invite for Lakshmi & Family', { native: 'లక్ష్మి', lang: 'te', family: 'yes' }]]) {
+        const got = await p.evaluate(([name, more]) => Share.title({ name, ...more }), [name, more]); ok('name of a file for ' + JSON.stringify(name), got === 'A Wedding ' + want, got);
+      }
+      if (phone) for (const long of ['Venkata Satyanarayana Murthy Chakravarthula, Lakshmi, Ravi, Sita, Arjun, Priya, Kiran and Meena', 'వెంకట సత్యనారాయణ మూర్తి చక్రవర్తుల '.repeat(4), 'ల'.repeat(200)]) {
+        const got = await p.evaluate(n => Share.title({ name: n, family: true }) + ' (2).webm', long); ok('a very long name still fits a phone, and ends after a whole word', Buffer.byteLength(got) < 230 && / & Family \(2\)\.webm$/.test(got) && !/[\s,&]\s& Family/.test(got) && (!long.includes(' ') || long.split(/[\s,]+/).includes(got.replace(' & Family (2).webm', '').split(/[\s,]+/).pop())), got);
+      }
+      for (const [at, order] of [['/', 'Sridhar & Manasa'], ['/?from=manasa', 'Manasa & Sridhar']]) {
+        await p.goto(home + at); await p.waitForFunction(() => window.T && document.querySelector('.cover')); await p.waitForTimeout(500);
+        for (const [ics, want] of [['all', ''], ['wedding', ''], ['haldi', 'Haldi at '], ['puja', 'Puja at '], ['sangeet', 'Sangeet at ']]) {
+          await p.evaluate(i => { const x = document.createElement('button'); x.className = 'try-ics'; x.dataset.ics = i; document.querySelectorAll('.try-ics').forEach(o => o.remove()); document.body.appendChild(x); }, ics); await press('.try-ics', want + order + "'s Wedding.ics");
+        }
+      }
+      await c.close();
+    }
+    ok('naming files: no script errors', !errors.length, errors.join(' | '));
+  }
   await b.close(); srv.close();
   console.log(failed ? 'CREATE AN INVITE: ' + failed + ' FAILED' : 'CREATE AN INVITE: PASS'); process.exit(failed ? 1 : 0);
 })();

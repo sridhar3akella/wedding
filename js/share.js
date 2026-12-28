@@ -20,6 +20,20 @@
     if (l === 'te') name = name.replace(/\s*(?:గారికి|గారు|గారి|\bgaru)\s*$/i, '') || name;
     return { name: name, fam: fam };
   }
+  /* 2026-12-28 (Sridhar: "Invite for Lakshmi" or "A Wedding Invite for Lakshmi & Family", "across everything"): the name every file goes out under, and the PDF's own title. In English in every language, the guest's name as it was typed.
+     what = 'Invite' or 'Sticker'. No name (the general PDF): from the couple. Only what a phone or a computer refuses in a file name is taken out; & and the joiners inside Telugu and Hindi words stay. */
+  function plain(s) {
+    s = String(s || '').normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ').replace(/[\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '')
+      .replace(/"/g, '\'').replace(/\b([sdwc])\/(?=o\b)/gi, '$1-').replace(/\s*[\/\\|:]+\s*/g, ', ').replace(/[*?<>]+/g, '').replace(/\s+/g, ' ').replace(/^[\s.,-]+|[\s,-]+$/g, '');
+    /* a phone allows 255 bytes in a name, and a Telugu or Hindi letter takes three: a very long list of people ends after a whole word */
+    var fits = function (v) { return Array.from(v).length <= 80 && bytes(v).length <= 150; };
+    if (!fits(s)) { var a = Array.from(s); while (!fits(a.join(''))) a.pop(); s = a.join(''); s = (s.indexOf(' ') > 0 ? s.replace(/\s\S*$/, '') : s).replace(/(?:[\s,&+-]|\sand)+$/i, ''); }
+    return s;
+  }
+  function title(g, what) {
+    var AND = /\s*(?:&|\+|\band\b)\s*family\s*$/i, w = who(g, 'en'), raw = w.name || String(g.native || '').trim(), n = plain(raw.replace(AND, ''));
+    return ('A Wedding ' + (what || 'Invite') + (n ? ' for ' + n + (w.fam || AND.test(raw) ? ' & Family' : '') : ' from ' + couple(g, 'en').join(' & '))).replace(/[\s.]+$/, '');
+  }
   function eventsOf(g) { var ids = g.general ? null : g.events && g.events.length ? g.events : ['wedding']; /* no event ticked: the wedding, as on the site (js/invite.js listed) */ return W.events.filter(function (e) { return !ids || ids.indexOf(e.id) > -1; }); }
   function venueOf(g, ev) { return W.venues[ev.venue === 'home' ? (g.side === 'bride' ? 'bride' : g.side === 'groom' ? 'groom' : 'homes') : ev.venue]; }
   function days(g) { var out = []; eventsOf(g).forEach(function (e) { var d = out[out.length - 1]; if (!d || d.date !== e.date) out.push(d = { date: e.date, evs: [] }); d.evs.push(e); }); return out; }
@@ -253,7 +267,7 @@
   /* ---- the smallest PDF that holds one picture a page and its links ---- */
   function bytes(s) { return new TextEncoder().encode(s); }
   function jpeg(c) { var b = atob(c.toDataURL('image/jpeg', .88).split(',')[1]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
-  function makePdf(pages) {
+  function makePdf(pages, name) {
     var parts = [], len = 0, at = [], n = 2, kids = [], objs = [];
     function put(x) { var b = typeof x === 'string' ? bytes(x) : x; parts.push(b); len += b.length; }
     function obj(id, body, stream) { objs[id] = { body: body, stream: stream }; }
@@ -272,7 +286,10 @@
       obj(id, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 420 ' + f(H) + '] /Resources << /XObject << /I ' + img + ' 0 R >> >> /Contents ' + content + ' 0 R /Annots [' + annots.join(' ') + '] >>');
       kids.push(id + ' 0 R');
     });
-    obj(1, '<< /Type /Catalog /Pages 2 0 R >>'); obj(2, '<< /Type /Pages /Count ' + pages.length + ' /Kids [' + kids.join(' ') + '] >>');
+    /* the title a PDF reader shows on its bar, the same words as the file's name */
+    var info = ++n, hex = 'FEFF'; for (var c = 0; c < name.length; c++) hex += ('000' + name.charCodeAt(c).toString(16)).slice(-4).toUpperCase();
+    obj(info, '<< /Title <' + hex + '> >>');
+    obj(1, '<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /DisplayDocTitle true >> >>'); obj(2, '<< /Type /Pages /Count ' + pages.length + ' /Kids [' + kids.join(' ') + '] >>');
     put('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
     for (var i = 1; i <= n; i++) {
       at[i] = len; put(i + ' 0 obj\n' + objs[i].body + '\n');
@@ -281,10 +298,10 @@
     }
     var xref = len; put('xref\n0 ' + (n + 1) + '\n0000000000 65535 f \n');
     for (i = 1; i <= n; i++) put(('000000000' + at[i]).slice(-10) + ' 00000 n \n');
-    put('trailer\n<< /Size ' + (n + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+    put('trailer\n<< /Size ' + (n + 1) + ' /Root 1 0 R /Info ' + info + ' 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
     return new Blob(parts, { type: 'application/pdf' });
   }
   function pages(g, link) { return ready(g).then(function () { return [cover(g), letter(g), celebrations(g), back(g, link)]; }); }
 
-  window.Share = { message: message, who: who, pages: pages, pdf: function (g, link) { return pages(g, link).then(makePdf); }, brideFirst: brideFirst };
+  window.Share = { message: message, who: who, pages: pages, pdf: function (g, link) { return pages(g, link).then(function (p) { return makePdf(p, title(g)); }); }, title: title, brideFirst: brideFirst };
 })();

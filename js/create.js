@@ -229,8 +229,8 @@
   $('[data-dl-img]').addEventListener('click', function () { cardBlob(current).then(function (b) { download(b, fileName(current, 'jpg')); }); });
   $('[data-dl-pdf]').addEventListener('click', function () { var b = this; b.disabled = true; sharePdf(current, fileName(current, 'pdf'), $('[data-r-msg]').value).then(function () { b.disabled = false; }); });
   /* the same PDF with no name on it, for every event, linking to the main invite */
-  $('[data-pdf-general]').addEventListener('click', function () { var b = this, lang = one.lang.value; b.disabled = true; sharePdf({ general: true, name: '', lang: current && !$('[data-result]').hidden ? current.lang : lang, events: [] }, 'invite-manasa-sridhar.pdf').then(function () { b.disabled = false; }); });
-  $('[data-dl-sticker]').addEventListener('click', function () { stickerBlob(current).then(function (b) { download(b, fileName(current, b.type === 'image/webp' ? 'webp' : 'png').replace('invite-', 'sticker-')); }); });
+  $('[data-pdf-general]').addEventListener('click', function () { var b = this, lang = one.lang.value; b.disabled = true; var g = { general: true, name: '', lang: current && !$('[data-result]').hidden ? current.lang : lang, events: [] }; sharePdf(g, fileName(g, 'pdf')).then(function () { b.disabled = false; }); });
+  $('[data-dl-sticker]').addEventListener('click', function () { stickerBlob(current).then(function (b) { download(b, fileName(current, b.type === 'image/webp' ? 'webp' : 'png', 'Sticker')); }); });
   $('[data-dl-video]').addEventListener('click', function () { makeVideo(current, $('[data-preview]')); });
   $('[data-r-sent]').addEventListener('change', function () { setSent(current, this.checked); });
 
@@ -254,8 +254,8 @@
     });
   }
 
-  /* letters of any script stay in the name (a Telugu or Hindi name used to leave just "invite-.jpg") */
-  function fileName(g, ext) { return 'invite-' + String(g.name).toLowerCase().replace(/[\u0000-\u002f\u003a-\u0040\u005b-\u0060\u007b-\u00bf]+/g, '-').replace(/^-|-$/g, '') + '.' + ext; }
+  /* "A Wedding Invite for Lakshmi & Family.jpg": the words are in js/share.js, title() */
+  function fileName(g, ext, what) { return window.Share.title(hosted(g), what) + '.' + ext; }
   function copy(text) {
     (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { toast('Copied'); }, function () {
       var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); toast('Copied');
@@ -543,12 +543,12 @@
     var zip = new JSZip(), i = 0, taken = {};
     (function next() {
       if (i >= lastBulk.length) {
-        zip.file('messages.txt', lastBulk.map(function (g) { return g.name + '\n' + message(g); }).join('\n\n----\n\n'));
-        return zip.generateAsync({ type: 'blob' }).then(function (z) { download(z, 'invites.zip'); b.disabled = false; b.textContent = 'Download all images (.zip)'; });
+        zip.file('Messages to Send.txt', lastBulk.map(function (g) { return g.name + '\n' + message(g); }).join('\n\n----\n\n'));
+        return zip.generateAsync({ type: 'blob' }).then(function (z) { download(z, 'Wedding Invites.zip'); b.disabled = false; b.textContent = 'Download all images (.zip)'; });
       }
       var g = lastBulk[i++];
-      var name = fileName(g, 'jpg'), n = taken[name] = (taken[name] || 0) + 1; /* two Lakshmis: the second picture must not replace the first */
-      if (n > 1) name = name.replace(/\.jpg$/, '-' + n + '.jpg');
+      var name = fileName(g, 'jpg'), k = name.toLowerCase(), n = taken[k] = (taken[k] || 0) + 1; /* two Lakshmis: the second picture must not replace the first */
+      if (n > 1) name = name.replace(/\.jpg$/, ' (' + n + ').jpg');
       cardBlob(g).then(function (bl) { zip.file(name, bl); b.textContent = 'Drawing ' + i + ' / ' + lastBulk.length; next(); });
     })();
   });
