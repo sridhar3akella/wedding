@@ -149,10 +149,20 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
       const pdf = await p.evaluate(async n => { const t = await kept[n].text(), h = (t.match(/\/Title <FEFF([0-9A-F]+)>/) || [])[1] || ''; return h.replace(/..../g, x => String.fromCharCode(parseInt(x, 16))); }, WHO + '.pdf');
       ok(tag + 'the title inside the PDF is the same', pdf === WHO, pdf);
       await press('[data-dl-img]', WHO + '.jpg'); await press('[data-dl-sticker]', 'A Wedding Sticker for Lakshmi & Family.webp');
-      await press('[data-pdf-general]', 'A Wedding Invite from Sridhar & Manasa.pdf');
       await p.evaluate(() => { sent.length = 0; document.querySelector('[data-dl-video]').click(); }); await p.waitForFunction(() => sent.length, null, { timeout: 40000 }).catch(() => {});
       const film = (await p.evaluate(() => sent)).join('; '); ok(tag + 'the video', film === WHO + '.webm' || film === WHO + '.mp4', film);
       if (phone) await press('[data-share]', WHO + '.jpg');
+      /* the general invites: one from each side and the joint one, with every kind of file, and nothing saved to the sheet */
+      const rowsBefore = gs.made().length;
+      for (const [from, order, link, events] of [['sridhar', 'Sridhar & Manasa', '/', 4], ['manasa', 'Manasa & Sridhar', '/manasa/', 4], ['both', 'Sridhar & Manasa', '/both/', 3]]) {
+        await p.evaluate(f => { document.querySelector('[data-another]').click(); document.querySelector(`[data-general=${f}]`).click(); }, from);
+        const r = await p.evaluate(() => ({ link: document.querySelector('[data-r-link]').value, msg: document.querySelector('[data-r-msg]').value, sent: document.querySelector('.sent-toggle').hidden, edit: document.querySelector('[data-edit-current]').hidden }));
+        ok(tag + 'general invite, ' + from + ': its link, greeting and events', r.link === home + link && r.msg.includes('To our dear family and friends,') && ['Haldi', 'Puja', 'Sangeet', 'The Wedding'].filter(e => r.msg.includes(e)).length === events && r.msg.includes('Haldi') === (events === 4) && r.msg.includes('our children') === (from === 'both') && r.sent && r.edit, r.link + '\n' + r.msg);
+        await press('[data-dl-pdf]', 'A Wedding Invite from ' + order + '.pdf'); await press('[data-dl-img]', 'A Wedding Invite from ' + order + '.jpg'); await press('[data-dl-sticker]', 'A Wedding Sticker from ' + order + '.webp');
+      }
+      if (phone) { await press('[data-share]', 'A Wedding Invite from Sridhar & Manasa.jpg'); await p.waitForTimeout(300); }
+      ok(tag + 'general invites leave the guest sheet alone', gs.made().length === rowsBefore);
+      await p.evaluate(() => document.querySelector('[data-another]').click());
       await p.click('[data-tab="bulk"]'); await p.evaluate(() => { document.querySelector('[data-form="bulk"]').family.checked = false; }); await p.fill('[data-form="bulk"] textarea', 'Ravi\nravi\nSita'); await p.click('[data-form="bulk"] .btn'); await p.waitForSelector('[data-bulk-out]:not([hidden])');
       await press('[data-bulk-zip]', 'Wedding Invites.zip');
       const inside = await p.evaluate(async () => { await new Promise(r => setTimeout(r, 300)); return Object.keys((await JSZip.loadAsync(kept['Wedding Invites.zip'])).files).join('; '); });
@@ -190,6 +200,13 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
       const said = await p.evaluate(() => [document.querySelector('[data-dear-host]').textContent, document.querySelector('[data-host-inv]').textContent]);
       ok(lang + (host ? ' (Manasa\'s side)' : '') + ': "' + said[0] + '" on one line, clear each side ' + rows.map(r => r.w + ': ' + r.clear + 'px').join(', '), rows.every(r => r.clear >= 0 && r.lines <= 1), JSON.stringify(rows));
       if (lang === 'en') ok('the parents say: ' + said[1], said[1] === 'warmly invite you to the wedding of our ' + child);
+    }
+    /* the joint invite: both sets of parents, "our children", no Haldi (each family has its own at home), in the list and in the reply form; the plain link is as before */
+    for (const [at, names, evs] of [['/both/', 2, 'puja,sangeet,wedding'], ['/', 1, 'haldi,puja,sangeet,wedding']]) for (const lang of ['en', 'te', 'hi-en']) {
+      await p.setViewportSize({ width: 390, height: 844 });
+      await p.goto(home + at + '?lang=' + lang); await p.waitForFunction(() => document.querySelector('[data-dear-host] .tx__p'));
+      const r = await p.evaluate(() => { const t = s => document.querySelector(s); return { from: location.search, hosts: (t('[data-host-hosts]').innerHTML.match(/<br>/g) || []).length, inv: t('[data-host-inv]').textContent, rel: t('[data-host-rel]').hidden && t('[data-host-before]').hidden && t('[data-host-par]').hidden, evs: [...document.querySelectorAll('[data-days-list] [data-ev]')].map(e => e.dataset.ev), want: T.hostInviteBoth[document.documentElement.lang], asked: [...document.querySelectorAll('.reply__form input[type=radio][value=yes]')].map(x => x.name) }; });
+      const joint = names === 2; ok((joint ? 'joint' : 'main') + ' link, ' + lang + ': hosts, wording and events', r.hosts === names && (r.inv === r.want) === joint && r.rel === joint && [...new Set(r.evs)].join() === evs && r.asked.some(n => /haldi/.test(n)) !== joint, JSON.stringify(r));
     }
     await c.close();
   }

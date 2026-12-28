@@ -7,7 +7,9 @@
   var gid = (params.get('g') || '').trim().replace(/[^\w-]+$/, ''); /* a full stop or bracket picked up with a pasted link is not part of the code */
   var API = W.api[W.env];
   /* 2026-12-25 (Sridhar): a parents' version: ?from=manasa or ?from=sridhar (the creator adds it). That side's child and parents are named first everywhere. */
-  var FROM = (/^(manasa|sridhar)$/i.exec(params.get('from') || '') || [''])[0].toLowerCase(), HER = FROM === 'manasa';
+  var FROM = (/^(manasa|sridhar|both)$/i.exec(params.get('from') || '') || [''])[0].toLowerCase(), HER = FROM === 'manasa';
+  /* 2026-12-28 (Sridhar: "Add the joint one"): ?from=both, the general invite from both families: both sets of parents invite, to what they hold together (not the Haldi, which each family has at home) */
+  var BOTH = FROM === 'both', OPEN = W.events.filter(function (e) { return !BOTH || e.venue !== 'home'; }).map(function (e) { return e.id; });
   var NAMES = HER ? ['Manasa', 'Sridhar'] : ['Sridhar', 'Manasa'], WHOSE = HER ? ['bride', 'groom'] : ['groom', 'bride'];
   if (FROM) document.documentElement.classList.add('from-' + FROM);
   if (HER && W.trialFilm && W.herFilm) W.trialFilm = JSON.parse(W.herFilm.reduce(function (s, p) { return s.split(p[0]).join(p[1]); }, JSON.stringify(W.trialFilm))); /* her seal reads her name first */
@@ -184,9 +186,10 @@
     /* 2026-12-25 (Sridhar: "A and B combined"): the titles before the parents' names are set small, the names stay readable */
     function hon(html) { return html.replace(/(Sri|Smt|శ్రీమతి|శ్రీ|श्रीमती|श्री) /g, '<span class="hon">$1</span> '); }
     {
-      $('[data-host-hosts]').innerHTML = hon(tx(WHOSE[0] === 'bride' ? 'hostBride' : 'hostGroom'));
-      $('[data-host-inv]').innerHTML = tx(WHOSE[0] === 'bride' ? 'hostInviteBride' : 'hostInviteGroom');
-      $('[data-host-par]').innerHTML = hon(tx(WHOSE[1] === 'bride' ? 'hostBride' : 'hostGroom'));
+      var first = hon(tx(WHOSE[0] === 'bride' ? 'hostBride' : 'hostGroom')), second = hon(tx(WHOSE[1] === 'bride' ? 'hostBride' : 'hostGroom'));
+      $('[data-host-hosts]').innerHTML = first + (BOTH ? '<span class="host__and">' + tx('hostAnd') + '</span>' + second : '');
+      $('[data-host-inv]').innerHTML = tx(BOTH ? 'hostInviteBoth' : WHOSE[0] === 'bride' ? 'hostInviteBride' : 'hostInviteGroom');
+      $('[data-host-par]').innerHTML = second; $('[data-host-par]').hidden = BOTH;
       /* the parents of this side lead, as the ones inviting; the other child's parents stay small beneath them */
       var when = T.when[P].split('\u00b7'), day = $('[data-host-day]'), city = $('[data-host-city]');
       day.textContent = when[0].trim(); city.textContent = (when[1] || '').trim(); day.lang = city.lang = P;
@@ -194,7 +197,7 @@
       $$('[data-host-name]').forEach(function (el, i) { el.innerHTML = '<span class="tx"><span class="tx__p" lang="' + (latin ? 'en' : P) + '">' + (latin ? NAMES[i] : T[WHOSE[i]][P]) + '</span></span>';
         el.setAttribute('data-te', !latin && P === 'te' ? WHOSE[i] : ''); }); /* Telugu letters sit unevenly in their lines: css/style.css evens the space round the ampersand */
       ['before', 'rel'].forEach(function (at) {
-        var el = $('[data-host-' + at + ']'), use = (at === 'before') === (P === 'en');
+        var el = $('[data-host-' + at + ']'), use = !BOTH && (at === 'before') === (P === 'en');
         el.hidden = !use; el.innerHTML = use ? tx(WHOSE[1] === 'bride' ? 'hostDaughter' : 'hostSon') : '';
       });
       if (FROM) {
@@ -281,9 +284,9 @@
   /* ================================================================ the celebrations */
   var PIN = '<svg viewBox="0 0 16 16"><path d="M8 15 s5 -5.2 5 -8.6 A5 5 0 0 0 3 6.4 C3 9.8 8 15 8 15 Z"/><circle cx="8" cy="6.4" r="1.8"/></svg>';
   var CAL = '<svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 7 h12 M5.5 1.5 v3 M10.5 1.5 v3"/></svg>';
-  function myEvents() { var ids = guest ? guest.events : unknown() ? ['wedding'] : W.events.map(function (e) { return e.id; }); return W.events.filter(function (e) { return ids.indexOf(e.id) > -1; }); }
+  function myEvents() { var ids = guest ? guest.events : unknown() ? ['wedding'] : OPEN; return W.events.filter(function (e) { return ids.indexOf(e.id) > -1; }); }
   function venueOf(ev) { /* the Haldi is at each family's home: a guest sees their side's, everyone else sees both */
-    return W.venues[ev.venue === 'home' ? (guest && guest.side === 'bride' ? 'bride' : guest && guest.side === 'groom' ? 'groom' : FROM ? WHOSE[0] : 'homes') : ev.venue]; }
+    return W.venues[ev.venue === 'home' ? (guest && guest.side === 'bride' ? 'bride' : guest && guest.side === 'groom' ? 'groom' : FROM && !BOTH ? WHOSE[0] : 'homes') : ev.venue]; }
 
   function whereLine(v, P) { /* the venue, with its map pin held to the last word so the pin never sits on a line by itself */
     return '<p class="tl__where">' + (v.map ? '<a class="tl__loc" href="' + v.map + '" target="_blank" rel="noopener" aria-label="' + T.directions[P] + '">' : '') +
@@ -405,7 +408,7 @@
   /* ================================================================ rsvp */
   var form = $('.reply__form'), done = $('.reply__done'), countIn = document.getElementById('rs-count'), editing = false;
   /* someone on the main link (no personal invite) can still reply: they just tell us their name */
-  var openGuest = { open: true, events: W.events.map(function (e) { return e.id; }), max: 10, rsvp: null };
+  var openGuest = { open: true, events: OPEN, max: 10, rsvp: null };
   try { var os = localStorage.getItem('rsvp:_open'); if (os) openGuest.rsvp = JSON.parse(os); } catch (e) {}
   var unsure = { events: ['wedding'], max: 10, rsvp: null }; /* a personal link still waiting for its guest, see unknown() */
   function rg() { return guest || (unknown() ? unsure : openGuest); }
