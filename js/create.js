@@ -311,7 +311,7 @@
     return fontsReady;
   }
   var C = { plum: '#5c4339', gold: '#b0853a', goldD: '#9b5877', berry: '#8c2f5b', rose: '#f08aa6', goldL: '#e2c486', ink: '#2b1a27', muted: '#6f5b68' };
-  function langsOf(g) { return ({ 'te-en': ['te', 'en'], te: ['te'], 'hi-en': ['hi', 'en'], en: ['en'] })[g.lang] || ['en']; }
+  function langsOf(g) { return window.Share.langsOf(g); }
   function fontFor(l, px, style) { return (style || '') + ' ' + px + 'px ' + (l === 'te' ? '"Telugu Display"' : l === 'hi' ? '"Hindi Display"' : 'Bodoni'); }
   function ease(x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); }
   function text(ctx, s, y, px, font, color, alpha, rise, spacing) {
@@ -331,7 +331,9 @@
     ctx.save(); ctx.strokeStyle = 'rgba(176,133,58,.55)'; ctx.lineWidth = 2; ctx.strokeRect(34, 34, w - 68, h - 68);
     ctx.strokeStyle = 'rgba(176,133,58,.28)'; ctx.lineWidth = 1.5; ctx.strokeRect(46, 46, w - 92, h - 92); ctx.restore();
     var tm = IMG['temple-gold']; if (tm) { var tmh = 150 * tm.height / tm.width; ctx.drawImage(tm, 540 - 75, 60, 150, tmh); } /* the temple from the printed cards */
-    text(ctx, T.blessing[P], 210, P === 'en' ? 22 : 30, function (px) { return P === 'en' ? '500 ' + px + 'px Jost' : fontFor(P, px); }, C.goldD, a(.1), 0, P === 'en' ? 6 : 0);
+    var te = window.Share.touch(g); /* Telugu + English: the English picture with the two blessings in Telugu */
+    if (te) text(ctx, T.blessing.te, 208, 37, function (px) { return fontFor('te', px); }, C.goldD, a(.1));
+    else text(ctx, T.blessing[P], 210, P === 'en' ? 22 : 30, function (px) { return P === 'en' ? '500 ' + px + 'px Jost' : fontFor(P, px); }, C.goldD, a(.1), 0, P === 'en' ? 6 : 0);
     var w0 = window.Share.who(g, P), FN = w0.fam ? T.forFamily : T.forName, we = window.Share.who(g, 'en'), EN = we.fam ? T.forFamily.en : T.forName.en;
     text(ctx, FN[P].replace('{name}', w0.name), 274, P === 'en' ? 50 : 46, function (px) { return fontFor(P, px, P === 'en' ? 'italic 400' : ''); }, C.plum, a(.3), 14 * (1 - a(.3)));
     if (two) text(ctx, EN.replace('{name}', g.name).toUpperCase(), 316, 20, function (px) { return '500 ' + px + 'px Jost'; }, C.goldD, a(.5), 0, 5);
@@ -363,7 +365,8 @@
     ctx.fillText(NM[1], x + w1 + rw + gap * 2, y); ctx.restore();
     if (two) text(ctx, T[NK[0]][P] + '  &  ' + T[NK[1]][P], 1116, 32, function (px) { return fontFor(P, px); }, C.goldD, a(1.9));
     text(ctx, P === 'en' ? T.when.en.toUpperCase() : T.when[P], two ? 1178 : 1150, P === 'en' ? 22 : 30, function (px) { return P === 'en' ? '500 ' + px + 'px Jost' : px + 'px Bodoni, "' + (P === 'te' ? 'Telugu' : 'Hindi') + ' Text"'; }, C.ink, a(2.2), 0, P === 'en' ? 6 : 0); /* Bodoni first: the other faces have no figures */
-    text(ctx, T.presence[P], 1262, P === 'en' ? 36 : 32, function (px) { return fontFor(P, px, P === 'en' ? 'italic 400' : ''); }, C.plum, a(2.6));
+    if (te) text(ctx, T.presence.te, 1264, 48, function (px) { return fontFor('te', px); }, C.plum, a(2.6));
+    else text(ctx, T.presence[P], 1262, P === 'en' ? 36 : 32, function (px) { return fontFor(P, px, P === 'en' ? 'italic 400' : ''); }, C.plum, a(2.6));
     if (petals) drawPetals(ctx, petals);
   }
 
