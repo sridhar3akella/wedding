@@ -1122,6 +1122,7 @@ html.trial-film .cover::after { background-image: radial-gradient(circle, #5a1f4
 @media (max-width: 899px) { :root { --card-w: calc(min(440px, 100vw - 32px) * .98); } .host__card { max-width: var(--card-w); } }
 .host__temple { display: block; width: 128px; height: auto; margin: 0 auto 18px; }
 .host .dear { margin: 0 0 18px; font-size: clamp(23px, 6.2vw, 28px); text-wrap: balance; }
+.host .dear--all { font-size: min(5.2vw, 26px); white-space: nowrap; } /* the general invite's greeting stays on one line (2026-12-28; tests/create.js) */
 .host__hosts { margin: 0 auto 8px; font: 400 clamp(17px, 4.6vw, 20px)/1.6 var(--display); color: var(--plum); }
 .host__inv { max-width: 27ch; margin: 0 auto; font: italic 400 16px/1.6 var(--display); color: var(--muted); text-wrap: balance; }
 .host__name { margin: 20px 0 0; font-size: clamp(62px, 18vw, 82px); line-height: 1.2; }
