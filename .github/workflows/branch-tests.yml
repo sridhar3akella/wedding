@@ -17,7 +17,7 @@ jobs:
           - { name: gate, run: node tests/gate.js }
           - { name: create, run: node tests/create.js }
           - { name: pdf, run: node tests/pdf.js }
-          - { name: shots, run: node .github/shots.js }
+          - { name: reply, run: node tests/reply.js }
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
