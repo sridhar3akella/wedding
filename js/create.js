@@ -17,7 +17,7 @@
   /* 2026-12-25 (Sridhar): parents' versions. An invite made by "Manasa's parents" or "Sridhar's parents" (kept in the sheet as Added By), or opened here by them,
      gets their link: its own preview picture, their child and names first. */
   var HOSTS = { 'Manasa parents': 'manasa', 'Sridhar parents': 'sridhar' };
-  function hostOf(g) { return (g && HOSTS[g.createdBy]) || HOSTS[who] || ''; }
+  function hostOf(g) { if (g && g.general) return g.from === 'both' ? 'both' : HOSTS[g.createdBy] || ''; return (g && HOSTS[g.createdBy]) || HOSTS[who] || ''; }
   var SITE = /^(localhost|127\.|$)/.test(location.hostname) ? BASE : W.site || BASE; /* what guests are sent: W.site; while testing, this copy */
   /* whose side the invite names first: Manasa's for anything made from her login, parents or not (Sridhar's on the plain link) */
   function herFirst(g) { var h = hostOf(g); return h ? h === 'manasa' : /^Manasa/.test((g && g.createdBy) || who); }
@@ -213,7 +213,10 @@
   function showResult(g) {
     current = norm(g);
     one.hidden = true; $('[data-result]').hidden = false;
-    $('[data-r-name]').textContent = current.name;
+    var general = !!current.general; /* no row in the sheet: nothing to edit or to mark as sent */
+    $('[data-r-name]').textContent = general ? 'Family & friends' : current.name;
+    $('[data-r-for]').textContent = general ? 'General invite from ' + ({ both: 'both families', manasa: 'Manasa’s side' }[current.from] || 'Sridhar’s side') : 'Ready for';
+    $('.sent-toggle').hidden = $('[data-edit-current]').hidden = general;
     $('[data-r-link]').value = linkFor(current);
     $('[data-open]').href = linkFor(current);
     $('[data-r-msg]').value = message(current);
@@ -228,8 +231,13 @@
   $('[data-share]').addEventListener('click', function () { var g = current; shareImage(g, $('[data-r-msg]').value).then(function (went) { if (went) setSent(g, true); }); });
   $('[data-dl-img]').addEventListener('click', function () { cardBlob(current).then(function (b) { download(b, fileName(current, 'jpg')); }); });
   $('[data-dl-pdf]').addEventListener('click', function () { var b = this; b.disabled = true; sharePdf(current, fileName(current, 'pdf'), $('[data-r-msg]').value).then(function () { b.disabled = false; }); });
-  /* the same PDF with no name on it, for every event, linking to the main invite */
-  $('[data-pdf-general]').addEventListener('click', function () { var b = this, lang = one.lang.value; b.disabled = true; var g = { general: true, name: '', lang: current && !$('[data-result]').hidden ? current.lang : lang, events: [] }; sharePdf(g, fileName(g, 'pdf')).then(function () { b.disabled = false; }); });
+  /* general invites, with no name on them (2026-12-28, Sridhar: one from each side and a joint one). Nothing is saved to the guest sheet. A side speaks as this login does (the couple, or the parents) for every event;
+     both families = both sets of parents, for the events they hold together */
+  $$('[data-general]').forEach(function (b) { b.addEventListener('click', function () {
+    var from = b.dataset.general, both = from === 'both', side = from === 'manasa' ? 'Manasa' : 'Sridhar';
+    showResult({ general: true, from: from, id: 'general-' + from, name: '', lang: one.lang.value, createdBy: side + (HOSTS[who] ? ' parents' : ''),
+      events: both ? W.events.filter(function (e) { return e.venue !== 'home'; }).map(function (e) { return e.id; }) : [] });
+  }); });
   $('[data-dl-sticker]').addEventListener('click', function () { stickerBlob(current).then(function (b) { download(b, fileName(current, b.type === 'image/webp' ? 'webp' : 'png', 'Sticker')); }); });
   $('[data-dl-video]').addEventListener('click', function () { makeVideo(current, $('[data-preview]')); });
   $('[data-r-sent]').addEventListener('change', function () { setSent(current, this.checked); });
@@ -244,7 +252,7 @@
   }
   function cacheList(change) { var l = lastSeen(); if (l) try { sessionStorage.setItem('wed-list', JSON.stringify(change(l))); } catch (e) {} }
   function setSent(g, on) {
-    if (!g) return Promise.resolve();
+    if (!g || g.general) return Promise.resolve();
     var at = on ? new Date().toISOString() : '';
     g.sent_at = at; pending[g.id] = at; markSent(g.id, at);
     return api('admin.update', { id: g.id, fields: { sent: on } }).then(function (j) { if (!j.ok) throw 0; delete pending[g.id]; refresh(true); }).catch(function () {
@@ -333,8 +341,9 @@
     var tm = IMG['temple-gold']; if (tm) { var tmh = 150 * tm.height / tm.width; ctx.drawImage(tm, 540 - 75, 60, 150, tmh); } /* the temple from the printed cards */
     text(ctx, T.blessing[P], 210, P === 'en' ? 22 : 30, function (px) { return P === 'en' ? '500 ' + px + 'px Jost' : fontFor(P, px); }, C.goldD, a(.1), 0, P === 'en' ? 6 : 0);
     var w0 = window.Share.who(g, P), FN = w0.fam ? T.forFamily : T.forName, we = window.Share.who(g, 'en'), EN = we.fam ? T.forFamily.en : T.forName.en;
-    text(ctx, FN[P].replace('{name}', w0.name), 274, P === 'en' ? 50 : 46, function (px) { return fontFor(P, px, P === 'en' ? 'italic 400' : ''); }, C.plum, a(.3), 14 * (1 - a(.3)));
-    if (two) text(ctx, EN.replace('{name}', g.name).toUpperCase(), 316, 20, function (px) { return '500 ' + px + 'px Jost'; }, C.goldD, a(.5), 0, 5);
+    var ALL = function (l) { return T.dearAll[l].replace(/,$/, ''); };
+    text(ctx, g.general ? ALL(P) : FN[P].replace('{name}', w0.name), 274, P === 'en' ? 50 : 46, function (px) { return fontFor(P, px, P === 'en' ? 'italic 400' : ''); }, C.plum, a(.3), 14 * (1 - a(.3)));
+    if (two) text(ctx, (g.general ? ALL('en') : EN.replace('{name}', g.name)).toUpperCase(), 316, 20, function (px) { return '500 ' + px + 'px Jost'; }, C.goldD, a(.5), 0, 5);
     /* the painted namam with its leaves (as on the site), with the two of us as a little sticker beside it */
     var art = IMG['namam-couple-ivory'];
     if (art) {

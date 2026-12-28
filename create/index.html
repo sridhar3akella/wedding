@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#fbf4e8">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../css/maker.min.css?v=739546279342">
+  <link rel="stylesheet" href="../css/maker.min.css?v=385114463270">
   <script src="../js/door.min.js?v=1037251435287"></script><!-- arriving through the rings: the flower is drawn before the page's first paint -->
   <script>/* decided before anything is drawn: whether we are already unlocked (skip the lock screen) */
     try { if (sessionStorage.getItem('wed-key')) document.documentElement.classList.add('keyed'); } catch (x) {}</script>
@@ -107,7 +107,13 @@
         </details>
         <p class="err" hidden data-err></p>
         <button class="btn" type="submit" data-submit>Create invite</button>
-        <p class="muted small alt">Need one with no name on it? <button class="link" type="button" data-pdf-general>Get the general PDF</button></p>
+        <fieldset class="fld general"><legend>No name on it, from whose side? <em>for groups</em></legend>
+          <div class="seg seg--grid seg--three">
+            <button class="pill" type="button" data-general="sridhar">Sridhar’s</button>
+            <button class="pill" type="button" data-general="manasa">Manasa’s</button>
+            <button class="pill" type="button" data-general="both">Both families</button>
+          </div>
+        </fieldset>
       </form>
 
       <div class="panel result" data-result hidden>
@@ -115,7 +121,7 @@
           <canvas class="result__card" width="1080" height="1350" data-preview></canvas>
         </div>
         <div class="result__side">
-          <p class="eyebrow">Ready for</p>
+          <p class="eyebrow" data-r-for>Ready for</p>
           <h2 class="result__name" data-r-name></h2>
           <div class="linkbox"><input class="inp" readonly data-r-link><button class="pill" type="button" data-copy>Copy</button></div>
           <button class="btn btn--wa" type="button" data-share>Share on WhatsApp</button>
@@ -235,6 +241,6 @@
   <div class="toast" role="status" aria-live="polite" data-toast></div>
 
   <!-- packed from the readable files in js/ by  npm run build  (tools/build.js) -->
-  <script src="../js/maker.min.js?v=448961509192" defer></script>
+  <script src="../js/maker.min.js?v=582753067925" defer></script>
 </body>
 </html>
