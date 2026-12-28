@@ -20,7 +20,7 @@ window.T = {
   day2:      { en: 'The wedding day', te: 'పెళ్లి జరిగే రోజు', hi: 'शादी का दिन' },
   dear:      { en: 'Dear {name},', te: 'ప్రియమైన {name} గారికి,', hi: 'प्रिय {name},' },
   dearFam:   { en: 'Dear {name} & family,', te: 'ప్రియమైన {name} గారి కుటుంబానికి,', hi: 'प्रिय {name} और परिवार,' },
-  dearAll:   { en: 'Dear family and friends,', te: 'ప్రియమైన బంధుమిత్రులారా,', hi: 'प्रिय परिवारजन और मित्रो,' },
+  dearAll:   { en: 'To our dear family and friends,', te: 'మా ఆత్మీయ బంధుమిత్రులకు,', hi: 'हमारे प्रिय परिजनों और मित्रों के लिए,' }, /* the general invite (Sridhar's words, 2026-12-28) */
   bride:     { en: 'Manasa', te: 'మానస', hi: 'मानसा' },
   groom:     { en: 'Sridhar', te: 'శ్రీధర్', hi: 'श्रीधर' },
   when:      { en: '20\u00a0– 21 February 2027\u00a0· Hyderabad', te: '20\u00a0– 21 ఫిబ్రవరి 2027\u00a0· హైదరాబాద్', hi: '20\u00a0– 21 फ़रवरी 2027\u00a0· हैदराबाद' },
@@ -104,8 +104,8 @@ window.T = {
   /* 2026-12-25 (Sridhar): the parents' versions (?from=manasa or ?from=sridhar): the invitation page that names both sets of parents. */
   hostGroom:  { en: 'Sri Ravi Shankar Akella<br>&amp; Smt Udaya Lakshmi', te: 'శ్రీ ఆకెళ్ల రవిశంకర్<br>&amp; శ్రీమతి ఉదయలక్ష్మి', hi: 'श्री आकेल्ला रवि शंकर<br>एवं श्रीमती उदय लक्ष्मी' },
   hostBride:  { en: 'Sri Kavali Manohar Rao<br>&amp; Smt Kalyani Rao', te: 'శ్రీ కావలి మనోహర్ రావు<br>&amp; శ్రీమతి కళ్యాణి రావు', hi: 'श्री कावली मनोहर राव<br>एवं श्रीमती कल्याणी राव' },
-  hostInviteBride: { en: 'warmly invite you to the wedding of their daughter', te: 'మా కుమార్తె వివాహ మహోత్సవానికి మిమ్మల్ని సాదరంగా ఆహ్వానిస్తున్నాము', hi: 'अपनी सुपुत्री के शुभ विवाह में आपको सादर आमंत्रित करते हैं' },
-  hostInviteGroom: { en: 'warmly invite you to the wedding of their son', te: 'మా కుమారుని వివాహ మహోత్సవానికి మిమ్మల్ని సాదరంగా ఆహ్వానిస్తున్నాము', hi: 'अपने सुपुत्र के शुभ विवाह में आपको सादर आमंत्रित करते हैं' },
+  hostInviteBride: { en: 'warmly invite you to the wedding of our daughter', te: 'మా కుమార్తె వివాహ మహోత్సవానికి మిమ్మల్ని సాదరంగా ఆహ్వానిస్తున్నాము', hi: 'अपनी सुपुत्री के शुभ विवाह में आपको सादर आमंत्रित करते हैं' },
+  hostInviteGroom: { en: 'warmly invite you to the wedding of our son', te: 'మా కుమారుని వివాహ మహోత్సవానికి మిమ్మల్ని సాదరంగా ఆహ్వానిస్తున్నాము', hi: 'अपने सुपुत्र के शुभ विवाह में आपको सादर आमंत्रित करते हैं' },
   hostDaughter: { en: 'Daughter of', te: 'గార్ల కుమార్తె', hi: 'की सुपुत्री' },
   hostSon:    { en: 'Son of', te: 'గార్ల కుమారుడు', hi: 'के सुपुत्र' }
 };

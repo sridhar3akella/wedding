@@ -177,6 +177,22 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
     }
     ok('naming files: no script errors', !errors.length, errors.join(' | '));
   }
+  /* 2026-12-28 (Sridhar): the general invite greets "our dear family and friends" on one line inside the arch card, and the parents speak of "our" son or daughter */
+  {
+    const c = await b.newContext(), p = await c.newPage(); await c.route(u => u.origin !== home, rt => rt.abort());
+    for (const lang of ['en', 'te', 'hi-en']) for (const [host, child] of [['', 'son'], ['&from=manasa', 'daughter']]) {
+      await p.goto(home + '/?lang=' + lang + host); await p.waitForFunction(() => document.querySelector('[data-dear-host] .tx__p')); await p.evaluate(() => document.fonts.ready);
+      const rows = [];
+      for (const w of [280, 320, 375, 390, 430, 768, 1440]) {
+        await p.setViewportSize({ width: w, height: 800 }); await p.waitForTimeout(60);
+        rows.push(await p.evaluate(w => { const e = document.querySelector('[data-dear-host] .tx__p'), r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), d = e.closest('.dear').getBoundingClientRect(); return { w, clear: Math.round(Math.min(t.left - d.left, d.right - t.right)), lines: Math.round(t.height / parseFloat(getComputedStyle(e).lineHeight)) }; }, w));
+      }
+      const said = await p.evaluate(() => [document.querySelector('[data-dear-host]').textContent, document.querySelector('[data-host-inv]').textContent]);
+      ok(lang + (host ? ' (Manasa\'s side)' : '') + ': "' + said[0] + '" on one line, clear each side ' + rows.map(r => r.w + ': ' + r.clear + 'px').join(', '), rows.every(r => r.clear >= 0 && r.lines <= 1), JSON.stringify(rows));
+      if (lang === 'en') ok('the parents say: ' + said[1], said[1] === 'warmly invite you to the wedding of our ' + child);
+    }
+    await c.close();
+  }
   await b.close(); srv.close();
   console.log(failed ? 'CREATE AN INVITE: ' + failed + ' FAILED' : 'CREATE AN INVITE: PASS'); process.exit(failed ? 1 : 0);
 })();
