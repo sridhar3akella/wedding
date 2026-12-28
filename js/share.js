@@ -37,7 +37,7 @@
     var AND = /\s*(?:&|\+|\band\b)\s*family\s*$/i, w = who(g, 'en'), raw = w.name || String(g.native || '').trim(), n = plain(raw.replace(AND, ''));
     return ('A Wedding ' + (what || 'Invite') + (n ? ' for ' + n + (w.fam || AND.test(raw) ? ' & Family' : '') : ' from ' + couple(g, 'en').join(' & '))).replace(/[\s.]+$/, '');
   }
-  function eventsOf(g) { var ids = g.general ? null : g.events && g.events.length ? g.events : ['wedding']; /* no event ticked: the wedding, as on the site (js/invite.js listed) */ return W.events.filter(function (e) { return !ids || ids.indexOf(e.id) > -1; }); }
+  function eventsOf(g) { var ids = g.general && !(g.events && g.events.length) ? null : g.events && g.events.length ? g.events : ['wedding']; /* no event ticked: the wedding, as on the site (js/invite.js listed) */ return W.events.filter(function (e) { return !ids || ids.indexOf(e.id) > -1; }); }
   function venueOf(g, ev) { return W.venues[ev.venue === 'home' ? (g.side === 'bride' ? 'bride' : g.side === 'groom' ? 'groom' : 'homes') : ev.venue]; }
   function days(g) { var out = []; eventsOf(g).forEach(function (e) { var d = out[out.length - 1]; if (!d || d.date !== e.date) out.push(d = { date: e.date, evs: [] }); d.evs.push(e); }); return out; }
   function dayName(date, l, long) { return new Intl.DateTimeFormat(l + '-IN', { weekday: long ? 'long' : 'short', day: 'numeric', month: long ? 'long' : 'short', timeZone: 'Asia/Kolkata' }).format(new Date(date + 'T12:00:00+05:30')); }
@@ -62,11 +62,12 @@
   };
   /* no "and your family" in the asking itself (Sridhar, 2026-12-26), as on the site's arch card: a family is already greeted as one */
   function hostAsk(g, l) {
-    var who = HOST[g.host][l];
+    var who = g.host === 'both' ? BOTH[l] : HOST[g.host][l];
     if (l === 'te') return who + ' నిశ్చయమైంది. మీరు విచ్చేయగలరు.';
     if (l === 'hi') return who + ' तय हुआ है। आप अवश्य पधारें।';
     return 'We are delighted to invite you to the wedding of ' + who + '.';
   }
+  var BOTH = { en: 'our children, *Sridhar* and *Manasa*', te: 'మా పిల్లలు *శ్రీధర్ & మానసల* వివాహం', hi: 'हमारे बच्चों *श्रीधर* और *मानसा* का विवाह' };
   function parents(side, l) { return T[side === 'bride' ? 'hostBride' : 'hostGroom'][l].replace('<br>', ' ').replace(/&amp;/g, '&'); }
   function mySide(g) { return g.host === 'manasa' ? 'bride' : 'groom'; }
 
@@ -75,13 +76,13 @@
     var P = langsOf(g)[0], w = who(g, P);
     var names = function (l) { return '*' + couple(g, l).join(' & ') + '*'; };
     var out = [T.blessing[touch(g) ? 'te' : P] + (P === 'hi' ? '' : ' 🙏'), ''], stop = P === 'hi' ? '।' : '.';
-    out.push(T[w.fam ? 'dearFam' : 'dear'][P].replace('{name}', w.name));
+    out.push(g.general ? T.dearAll[P] : T[w.fam ? 'dearFam' : 'dear'][P].replace('{name}', w.name));
     if (g.host) out.push(hostAsk(g, P), '');
     else out.push(S.ask[P], names(P), '');
     days(g).forEach(function (d) { out.push('🗓 *' + dayName(d.date, P, true) + '*', d.evs.map(function (e) { return T[e.id][P] + (e.time ? ' · ' + (P === 'en' ? clockTime(e.time, P) : eventWhen(e, P).replace(' · ', ' ')) : '') + (e.venue === 'home' ? ' · ' + venueOf(g, e)[P] : ''); /* the Haldi is at home, not where the pin below says */ }).join('\n')); });
     out.push('📍 ' + place(g, P), '');
-    out.push('✨ ' + S.link[P] + ':', link, '');
-    out.push(T.presence[touch(g) ? 'te' : P] + stop, (g.host ? S.regards : S.love)[P] + ',', g.host ? parents(mySide(g), P) : couple(g, P).join(' & '));
+    out.push('✨ ' + (g.general ? S.openAll : S.link)[P] + ':', link, '');
+    out.push(T.presence[touch(g) ? 'te' : P] + stop, (g.host ? S.regards : S.love)[P] + ',', g.host === 'both' ? parents('groom', P) + '\n' + parents('bride', P) : g.host ? parents(mySide(g), P) : couple(g, P).join(' & '));
     return out.join('\n');
   }
 
@@ -197,12 +198,14 @@
     art(x, 'temple-gold', MID, 118, 250); /* 250 x 199 */
     if (touch(g)) text(T.wedding.te, 0, 84, C.goldD, { kind: 'head' }, 'te');
     text(dear, touch(g) ? 46 : 0, en ? 48 : 43, C.berry, { kind: en ? 'it' : 'head', max: 920 });
+    var both = g.host === 'both';
     if (g.host) family(order[0], 42, en ? 44 : 43);
-    var ask = g.host ? T[order[0] === 'bride' ? 'hostInviteBride' : 'hostInviteGroom'][P] : S.ask[P], apx = 38;
+    if (both) { text(T.hostAnd[P], 24, en ? 32 : 31, C.goldD, { kind: en ? 'it' : '' }); family(order[1], 24, en ? 44 : 43); } /* both families invite, each set alike */
+    var ask = both ? T.hostInviteBoth[P] : g.host ? T[order[0] === 'bride' ? 'hostInviteBride' : 'hostInviteGroom'][P] : S.ask[P], apx = 38;
     wrap(x, ask, P, apx, en ? 'it' : '', g.host ? 860 : 900).forEach(function (r, i) { text(r, i ? 24 : g.host ? 30 : 36, apx, C.muted, { kind: en ? 'it' : '' }); });
     name(order[0], 44); if (!g.host) related(order[0]);
     ampersand(38);
-    name(order[1], en ? 22 : 28); related(order[1]);
+    name(order[1], en ? 22 : 28); if (!both) related(order[1]);
     add(48, 10, function (y) { rule(x, MID, y + 5, 170); });
     text(T.when[P].split('\u00b7')[0].trim(), 40, en ? 46 : 44, C.plum);
     text(en ? place(g, P).toUpperCase() : place(g, P), 24, en ? 24 : 35, C.goldD, { kind: 'label', track: 4 });

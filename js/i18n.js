@@ -106,6 +106,9 @@ window.T = {
   hostBride:  { en: 'Sri Kavali Manohar Rao<br>&amp; Smt Kalyani Rao', te: 'శ్రీ కావలి మనోహర్ రావు<br>&amp; శ్రీమతి కళ్యాణి రావు', hi: 'श्री कावली मनोहर राव<br>एवं श्रीमती कल्याणी राव' },
   hostInviteBride: { en: 'warmly invite you to the wedding of our daughter', te: 'మా కుమార్తె వివాహ మహోత్సవానికి మిమ్మల్ని సాదరంగా ఆహ్వానిస్తున్నాము', hi: 'अपनी सुपुत्री के शुभ विवाह में आपको सादर आमंत्रित करते हैं' },
   hostInviteGroom: { en: 'warmly invite you to the wedding of our son', te: 'మా కుమారుని వివాహ మహోత్సవానికి మిమ్మల్ని సాదరంగా ఆహ్వానిస్తున్నాము', hi: 'अपने सुपुत्र के शुभ विवाह में आपको सादर आमंत्रित करते हैं' },
+  /* the joint invite, from both families (?from=both; Sridhar, 2026-12-28) */
+  hostInviteBoth: { en: 'warmly invite you to the wedding of our children', te: 'మా పిల్లల వివాహ మహోత్సవానికి మిమ్మల్ని సాదరంగా ఆహ్వానిస్తున్నాము', hi: 'अपने बच्चों के शुभ विवाह में आपको सादर आमंत्रित करते हैं' },
+  hostAnd:   { en: 'and', te: 'మరియు', hi: 'तथा' },
   hostDaughter: { en: 'Daughter of', te: 'గార్ల కుమార్తె', hi: 'की सुपुत्री' },
   hostSon:    { en: 'Son of', te: 'గార్ల కుమారుడు', hi: 'के सुपुत्र' }
 };
