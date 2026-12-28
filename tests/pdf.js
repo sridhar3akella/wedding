@@ -31,6 +31,12 @@ V.long_te = { lang: 'te', name: 'V', native: 'వెంకట సత్యనా
     const err = r.words.filter(w => w[1] < 85 || w[2] > 1155 || w[3] < 85 || w[4] > 1669).map(w => w[0]);
     if (r.count !== 4) err.push(r.count + ' pages'); if (r.boxes.some(q => q[0] < 57 || q[0] + q[2] > 1183 || q[1] + q[3] > 1697)) err.push('a link is off the card');
     if (/your family|సకుటుంబ|सपरिवार/.test(r.msg + r.words.map(w => w[0]).join(' '))) err.push('"your family"');
+    /* 2026-12-28 (Sridhar): Telugu + English is the English invite with Telugu blessings, titles, శ్రీ and శ్రీమతి; dates, times and places in English only, and nothing said twice */
+    if (V[k].lang === 'te-en') {
+      const all = r.msg + ' ' + r.words.map(w => w[0]).join(' ');
+      if (!/శుభ వివాహం/.test(all) || !/వేడుకలు/.test(all) || !/శ్రీమతి/.test(all)) err.push('its Telugu is missing');
+      if (/\b(Sri|Smt) |The celebrations|Your presence|ఫిబ్రవరి|గంటలకు|సికింద్రాబాద్/.test(all)) err.push('a line in the wrong language, or said twice');
+    } else if (V[k].lang === 'en' && /[\u0C00-\u0C7F]/.test(r.msg + r.words.map(w => w[0]).join(' '))) err.push('Telugu on an English invite');
     console.log((err.length ? 'FAIL ' : 'ok   ') + k + (err.length ? ': ' + err.join(' | ') : '')); bad += err.length;
   }
   await b.close(); srv.close(); console.log(bad ? 'PDF CHECK FAILED' : 'PDF CHECK PASSED: ' + Object.keys(V).length + ' versions, pages in tests/out/pdf'); process.exit(bad ? 1 : 0);

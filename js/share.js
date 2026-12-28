@@ -68,6 +68,8 @@
     return 'We are delighted to invite you to the wedding of ' + who + '.';
   }
   var BOTH = { en: 'our children, *Sridhar* and *Manasa*', te: 'మా పిల్లలు *శ్రీధర్ & మానసల* వివాహం', hi: 'हमारे बच्चों *श्रीधर* और *मानसा* का विवाह' };
+  /* 2026-12-28 (Sridhar: "Sri and Srimati can be in Telugu"): on Telugu + English invites, before the names in English */
+  function titled(g, s) { return touch(g) ? s.replace(/\bSri(?= )/g, 'శ్రీ').replace(/\bSmt(?= )/g, 'శ్రీమతి') : s; }
   function parents(side, l) { return T[side === 'bride' ? 'hostBride' : 'hostGroom'][l].replace('<br>', ' ').replace(/&amp;/g, '&'); }
   function mySide(g) { return g.host === 'manasa' ? 'bride' : 'groom'; }
 
@@ -82,7 +84,7 @@
     days(g).forEach(function (d) { out.push('🗓 *' + dayName(d.date, P, true) + '*', d.evs.map(function (e) { return T[e.id][P] + (e.time ? ' · ' + (P === 'en' ? clockTime(e.time, P) : eventWhen(e, P).replace(' · ', ' ')) : '') + (e.venue === 'home' ? ' · ' + venueOf(g, e)[P] : ''); /* the Haldi is at home, not where the pin below says */ }).join('\n')); });
     out.push('📍 ' + place(g, P), '');
     out.push('✨ ' + (g.general ? S.openAll : S.link)[P] + ':', link, '');
-    out.push(T.presence[touch(g) ? 'te' : P] + stop, (g.host ? S.regards : S.love)[P] + ',', g.host === 'both' ? parents('groom', P) + '\n' + parents('bride', P) : g.host ? parents(mySide(g), P) : couple(g, P).join(' & '));
+    out.push(T.presence[touch(g) ? 'te' : P] + stop, (g.host ? S.regards : S.love)[P] + ',', g.host === 'both' ? titled(g, parents('groom', P)) + '\n' + titled(g, parents('bride', P)) : g.host ? titled(g, parents(mySide(g), P)) : couple(g, P).join(' & '));
     return out.join('\n');
   }
 
@@ -127,9 +129,9 @@
   /* a parents' line: the Sri and Smt a size smaller, in gold, as on the site's arch card */
   function honoured(x, s, y, l, px) {
     var re = /(Sri|Smt|శ్రీమతి|శ్రీ|श्रीमती|श्री)(?= )/, parts = s.split(re), small = Math.round(px * (l === 'en' ? .78 : .84));
-    var f = function (i) { return i % 2 ? font(l, small, 'it') : font(l, px); }, w = 0; x.save(); x.textAlign = 'left';
+    var f = function (i) { return i % 2 ? (l === 'en' && /[\u0C00-\u0C7F]/.test(parts[i]) ? font('te', Math.round(px * .88), 'head') : font(l, small, 'it')) : font(l, px); }, w = 0; x.save(); x.textAlign = 'left';
     parts.forEach(function (p, i) { x.font = f(i); w += x.measureText(p).width; }); var left = MID - w / 2;
-    parts.forEach(function (p, i) { x.font = f(i); x.fillStyle = i % 2 ? C.goldD : C.plum; x.fillText(p, left, y); left += x.measureText(p).width; }); x.restore();
+    parts.forEach(function (p, i) { x.font = f(i); x.fillStyle = i % 2 ? C.goldD : C.plum; x.fillText(p, left, i % 2 && l === 'en' && /[\u0C00-\u0C7F]/.test(p) ? y - px * .05 : y); /* శ్రీ hangs below the line: lifted a hair beside English names */ left += x.measureText(p).width; }); x.restore();
   }
   /* a thin gold rule with a diamond in the middle */
   function rule(x, cx, y, half) {
@@ -182,7 +184,7 @@
     var p = page('pdf-inside'), x = p.x, P = langsOf(g)[0], en = P === 'en', B = [];
     var dear = g.general ? T.dearAll[P] : T[who(g, P).fam ? 'dearFam' : 'dear'][P].replace('{name}', who(g, P).name);
     var order = brideFirst(g) ? ['bride', 'groom'] : ['groom', 'bride'];
-    var rows = function (side) { return T[side === 'bride' ? 'hostBride' : 'hostGroom'][P].replace(/&amp;/g, '&').split('<br>'); };
+    var rows = function (side) { return titled(g, T[side === 'bride' ? 'hostBride' : 'hostGroom'][P].replace(/&amp;/g, '&')).split('<br>'); };
     var add = function (gap, h, draw) { B.push([gap, h, draw]); }, text = function (s, gap, px, color, o, l) { B.push(textBlock(x, s, gap, l || P, px, color, o)); };
     var family = function (side, gap, px) { rows(side).forEach(function (r, i) { add(i ? px * .55 : gap, px, function (y) { honoured(x, r, y + px * .82, P, px); }); }); };
     var name = function (side, gap) {
