@@ -320,7 +320,7 @@
   }
   var C = { plum: '#5c4339', gold: '#b0853a', goldD: '#9b5877', berry: '#8c2f5b', rose: '#f08aa6', goldL: '#e2c486', ink: '#2b1a27', muted: '#6f5b68' };
   function langsOf(g) { return window.Share.langsOf(g); }
-  function fontFor(l, px, style) { return (style || '') + ' ' + px + 'px ' + (l === 'te' ? '"Telugu Display"' : l === 'hi' ? '"Hindi Display"' : 'Bodoni'); }
+  function fontFor(l, px, style) { return (style || '') + ' ' + px + 'px ' + (l === 'te' ? '"Telugu Display", "Hindi Display"' : l === 'hi' ? '"Hindi Display", "Telugu Display"' : 'Bodoni, "Telugu Display", "Hindi Display"'); } /* the others too: a name can be typed in any script */
   function ease(x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); }
   function text(ctx, s, y, px, font, color, alpha, rise, spacing) {
     ctx.save(); ctx.globalAlpha = alpha == null ? 1 : alpha; ctx.font = font(px);
@@ -345,7 +345,7 @@
     var w0 = window.Share.who(g, P), FN = w0.fam ? T.forFamily : T.forName, we = window.Share.who(g, 'en'), EN = we.fam ? T.forFamily.en : T.forName.en;
     var ALL = function (l) { return T.dearAll[l].replace(/,$/, ''); };
     text(ctx, g.general ? ALL(P) : FN[P].replace('{name}', w0.name), 274, P === 'en' ? 50 : 46, function (px) { return fontFor(P, px, P === 'en' ? 'italic 400' : ''); }, C.plum, a(.3), 14 * (1 - a(.3)));
-    if (two) text(ctx, (g.general ? ALL('en') : EN.replace('{name}', g.name)).toUpperCase(), 316, 20, function (px) { return '500 ' + px + 'px Jost'; }, C.goldD, a(.5), 0, 5);
+    if (two) text(ctx, (g.general ? ALL('en') : EN.replace('{name}', g.name)).toUpperCase(), 316, 20, function (px) { return '500 ' + px + 'px Jost, "Telugu Display", "Hindi Display"'; }, C.goldD, a(.5), 0, 5);
     /* the painted namam with its leaves (as on the site), with the two of us as a little sticker beside it */
     var art = IMG['namam-couple-ivory'];
     if (art) {

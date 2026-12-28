@@ -109,10 +109,12 @@
   }
   /* kinds of lettering: head = the display hands, label = small spaced capitals (English), it = italic (English), text = the reading face.
      Bodoni comes first in the Telugu and Hindi reading faces: those fonts have no figures or "&", and the browser would put its own there. */
+  /* 2026-12-28: a name typed only in Telugu or Hindi on an English line (or the other script's) takes the card's own faces, not whatever the phone has */
+  var ALSO = ', "Telugu Display", "Hindi Display"';
   function font(l, px, kind) {
-    if (l === 'en') return kind === 'label' ? '500 ' + px + 'px Jost' : (kind === 'it' ? 'italic ' : '') + '400 ' + px + 'px Bodoni';
+    if (l === 'en') return (kind === 'label' ? '500 ' + px + 'px Jost' : (kind === 'it' ? 'italic ' : '') + '400 ' + px + 'px Bodoni') + ALSO;
     var te = l === 'te';
-    return kind === 'head' ? Math.round(px * (te ? 1.16 : 1.08)) + 'px "Bodoni", "' + (te ? 'Telugu' : 'Hindi') + ' Display"' : px + 'px "Bodoni", "' + (te ? 'Telugu' : 'Hindi') + ' Text"';
+    return (kind === 'head' ? Math.round(px * (te ? 1.16 : 1.08)) + 'px "Bodoni", "' + (te ? 'Telugu' : 'Hindi') + ' Display"' : px + 'px "Bodoni", "' + (te ? 'Telugu' : 'Hindi') + ' Text"') + ALSO;
   }
   /* one line, centred on cx, made smaller if it is wider than o.max */
   function line(x, s, cx, y, l, px, color, o) {
