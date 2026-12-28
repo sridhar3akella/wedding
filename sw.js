@@ -148,8 +148,8 @@ self.addEventListener('fetch', e => {
   const p = u.pathname.slice(PATH.length);
   if (q.mode === 'navigate') {
     if (p === '' || p === 'index.html') e.respondWith(page(q).catch(() => fetch(q)));
-    /* the two families' links only pass the guest on to the invite: do it here, line or no line */
-    else if (/^(manasa|sridhar)\/(index\.html)?$/.test(p)) e.respondWith(store().then(c => c.match(PAGE)).then(s => s ? Response.redirect(BASE + '?from=' + p.split('/')[0] + (u.search ? '&' + u.search.slice(1) : '')) : fetch(q)).catch(() => fetch(q)));
+    /* the families' links (manasa/, sridhar/, both/) only pass the guest on to the invite: do it here, line or no line */
+    else if (/^(manasa|sridhar|both)\/(index\.html)?$/.test(p)) e.respondWith(store().then(c => c.match(PAGE)).then(s => s ? Response.redirect(BASE + '?from=' + p.split('/')[0] + (u.search ? '&' + u.search.slice(1) : '')) : fetch(q)).catch(() => fetch(q)));
     return;
   }
   if (FILES[p]) e.respondWith(file(q, p));

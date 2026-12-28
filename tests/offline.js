@@ -9,7 +9,7 @@ let bad = 0; const ok = (c, what) => { console.log((c ? 'ok    ' : 'FAIL  ') + w
 /* another release: a copy of the site with some files changed, packed as a real one is */
 function release(change) {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'invite-'));
-  for (const f of ['css', 'js', 'fonts', 'create', 'manasa', 'sridhar', 's', 'tools', 'index.html', 'sw.js']) fs.cpSync(path.join(ROOT, f), path.join(d, f), { recursive: true });
+  for (const f of ['css', 'js', 'fonts', 'create', 'manasa', 'sridhar', 'both', 's', 'tools', 'index.html', 'sw.js']) fs.cpSync(path.join(ROOT, f), path.join(d, f), { recursive: true });
   (function link(a, b) { fs.mkdirSync(b); for (const x of fs.readdirSync(a, { withFileTypes: true })) x.isDirectory() ? link(path.join(a, x.name), path.join(b, x.name)) : fs.symlinkSync(path.join(a, x.name), path.join(b, x.name)); })(path.join(ROOT, 'assets'), path.join(d, 'assets'));
   change((f, fn) => fs.writeFileSync(path.join(d, f), fn(fs.readFileSync(path.join(d, f), 'utf8'))), d);
   execFileSync('node', [path.join(d, 'tools/build.js')], { cwd: d }); return d;
@@ -74,7 +74,7 @@ const LINK = '?offline&lamp=0&g=abc1234&n=Test+Guest&l=en';
     ok(/hasn.t been sent/.test(r.err || '') && !r.done && !r.saved && r.form === 2, 'no signal: a reply says it was not sent, and the answers stay on the form');
     s.down = false; await p.context().setOffline(false); await p.evaluate(() => document.querySelector('.reply__form').requestSubmit()); await wait(1500);
     ok(await p.evaluate(() => sheet.some(x => /"rsvp"/.test(x)) && !document.querySelector('.reply__done').hidden), 'signal back: the same reply goes through');
-    await p.goto(s.url + 'manasa/' + LINK); s.down = true; await p.goto(s.url + 'manasa/' + LINK); ok(/from=manasa.*g=abc1234/.test(p.url()), 'no signal: her family\'s link opens too'); s.down = false;
+    await p.goto(s.url + 'manasa/' + LINK); s.down = true; await p.goto(s.url + 'manasa/' + LINK); ok(/from=manasa.*g=abc1234/.test(p.url()), 'no signal: her family\'s link opens too'); await p.goto(s.url + 'both/?offline&lamp=0'); ok(/from=both/.test(p.url()) && await p.isVisible('.cover__open'), 'no signal: the joint link opens too'); s.down = false;
     /* a line that says nothing */
     s.slow = 9000; t = Date.now(); await p.goto(s.url + LINK, { waitUntil: 'commit' }); await p.waitForSelector('.cover__open'); const ms = Date.now() - t; ok(ms < 5000, 'a line that says nothing: the kept copy shows after ' + ms + ' ms'); s.slow = 0;
     /* a new release */
