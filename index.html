@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-font="c">
+<html lang="en" data-font="c" data-files="d10fb2cb464b">
 <head>
   <script>
   if (/[?&]g=/.test(location.search)) {
@@ -22,7 +22,9 @@
     document.addEventListener('change', function () { typed = true; }, true);
     function check(back) { /* back = the guest has just returned to a tab left alone for a while */
       if (busy) return; busy = true;
-      fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+      fetch(location.pathname, { method: 'HEAD', cache: 'no-store', redirect: 'manual' }).then(function (r) {
+        /* 2026-12-28: the site has moved, and this is the copy kept on the phone (sw.js), shown because the line was slow: load again, which leads to the new address */
+        if (r.type === 'opaqueredirect') { if (typed || (entered && !back) || sessionStorage.getItem('fresh') === 'moved') return; sessionStorage.setItem('fresh', 'moved'); location.reload(); return; }
         var live = Date.parse(r.headers.get('last-modified') || '');
         if (!(live > mine + 1000) || typed || (entered && !back)) return;
         if (sessionStorage.getItem('fresh') === String(live)) return; /* tried once already: never loop */
@@ -356,6 +358,6 @@
   <a class="nudge" href="#rsvp" aria-label="Reply to the invitation"><span class="nudge__q" data-nudge-q></span><span class="nudge__go" data-nudge-go></span></a>
 
   <!-- packed from the readable files in js/ by  npm run build  (tools/build.js) -->
-  <script onerror="again(this)" src="js/site.min.js?v=521266917442" defer></script>
+  <script onerror="again(this)" src="js/site.min.js?v=35428188471" defer></script>
 </body>
 </html>

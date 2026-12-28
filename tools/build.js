@@ -29,4 +29,15 @@ for (const page of ['index.html', 'create/index.html']) {
   if (n === s) continue;
   if (CHECK) { stale++; console.log(page + ' asks for an old version number'); } else fs.writeFileSync(path.join(ROOT, page), n);
 }
+/* the invite without internet (2026-12-28): sw.js gets the list of files a phone may keep, each with its own fingerprint, and index.html the list's number, so a changed picture, letter or script is never shown from an old copy */
+{
+  const has = d => fs.readdirSync(path.join(ROOT, d)).map(f => d + '/' + f), art = /^assets\/art\/(amp-c\.svg|cue-lotus\.svg|skip-lotus\.svg|kalash\.svg|(bride|groom|night-arch|temple-gold-sm|together|together-sm|v-\w+|wreath2|wreath2-dusk|wreath2-wide)\.(avif|webp)|(namam-couple-sm|paper-tall|paper-short|paper-wide|us-blessing|us-engagement-sq)\.webp|us-2\.mp4|us-poster\.jpg)$/;
+  const list = ['css/site.min.css', 'js/site.min.js', 'assets/favicon.svg', 'assets/music/song.mp3', ...has('fonts').filter(f => /\.woff2$/.test(f) && !/cormorant/.test(f)), ...has('assets/art').filter(f => art.test(f)), ...has('assets/intro').filter(f => /\.webp$/.test(f))].sort();
+  const files = {}; for (const f of list) files[f] = crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, f))).digest('hex').slice(0, 16);
+  const on = /^\s*offline: true,/m.test(read('js/config.js')), number = sha(on + JSON.stringify(files)).slice(0, 12);
+  for (const [f, n] of [
+    ['sw.js', read('sw.js').replace(/(\/\*<files>\*\/)[\s\S]*?(\/\*<\/files>\*\/)/, (m, a, z) => `${a}\nconst ON = ${on}, VERSION = '${number}', FILES = ${JSON.stringify(files, null, 1)};\n${z}`)],
+    ['index.html', read('index.html').replace(/ data-files="\w*"/, ` data-files="${number}"`)]
+  ]) { if (n === read(f)) continue; if (CHECK) { stale++; console.log(f + ' lists old files'); } else fs.writeFileSync(path.join(ROOT, f), n); }
+}
 if (CHECK) { console.log(stale ? 'PACKED FILES: OLD. Run  npm run build' : 'PACKED FILES: up to date'); process.exit(stale ? 1 : 0); }
