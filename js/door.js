@@ -1,9 +1,9 @@
 /* The secret door (2026-12-28, Sridhar: "The petals all get lost and don't look good"): a double tap on the rings opens one large flower out of them, petal by petal, until it fills the screen; the creator page
-   comes up under that same flower, which then lets go: the outer petals part, the inner ones tumble down over the page.
+   comes up under that same flower, which then opens on outwards and dissolves from its middle into the page.
    One drawing, two pages. Every petal's place is worked out from the clock alone (T: since the tap, u: since it let go), so the creator page can carry on from the very frame the invite left off on.
    In js/site.min.js for the invite, and by itself (js/door.min.js) in the head of create/index.html, where it draws before the page's first paint. */
 (function () {
-  var TAU = Math.PI * 2, KEY = 'door', LEAVE = 1.6, RINGS = 11, N = 11, STEP = 1.36, SPR = 384;
+  var TAU = Math.PI * 2, KEY = 'door', LEAVE = 1.6, OPEN = 1.5, RINGS = 11, N = 11, STEP = 1.36, SPR = 384;
   /* heart to edge, each: base, body, tip. The site's own gold, peach, rose and berry */
   var TINTS = [['#d98a3c', '#f9cf7e', '#fff0c4'], ['#dc7a52', '#fbb987', '#ffe6c6'], ['#cf5f63', '#f99f86', '#ffd9c4'], ['#b94a70', '#ee8a97', '#fdcfcd'], ['#9c3a68', '#d9739a', '#f6bccb'], ['#87305f', '#c4628f', '#ecaac3'], ['#742450', '#ac4a7b', '#dc91b2']];
   var LOOSE = [['#e9a48f', '#fde0d2', '#fffaf3'], ['#d9718f', '#f9c1cd', '#fff0ee'], ['#d99a3a', '#fbdc8c', '#fff6d6']];
@@ -59,41 +59,35 @@
   }
 
   function draw() {
-    var i, p, spin = .06 * T, go = u > 0 ? u : 0; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.clearRect(0, 0, cv.width, cv.height);
-    var tips = []; for (i = 0; i < petals.length; i++) { p = petals[i]; tips[p.j] = Math.min(tips[p.j] || 1e9, p.R * out(Math.pow(clamp((T - p.d) / 1.2), 1.3))); }
+    var i, p, go = u > 0 ? u : 0, q = clamp(go / OPEN), g = q * q * (3 - 2 * q), spin = .06 * T + .3 * g; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.clearRect(0, 0, cv.width, cv.height); if (q >= 1) return;
+    /* letting go (2026-12-28, Sridhar: "final small flower petals are a bit much"): the flower stays whole. It turns and opens on outwards, the outer rings a little faster, and its middle dissolves softly into the page. Nothing breaks off, nothing falls. */
+    function grow(p) { return p.R * out(Math.pow(clamp((T - p.d) / 1.2), 1.3)) * (1 + g * (.45 + .06 * p.j)); }
+    var tips = []; for (i = 0; i < petals.length; i++) { p = petals[i]; tips[p.j] = Math.min(tips[p.j] || 1e9, grow(p)); }
     for (i = 0; i < petals.length; i++) { p = petals[i];
       var e = out(Math.pow(clamp((T - p.d) / 1.2), 1.3)); if (e <= 0) continue;
-      var b = p.j ? .1 : 0, a = p.a + spin - (1 - e) * 1.25, R = p.R * e * (1 + .008 * Math.sin(T * 1.5 + p.j)), wide = R * .8 * (.4 + .6 * e), c = Math.cos(a), n = Math.sin(a);
-      if (!go) { put(sprite(p.k, TINTS[p.c], p.v, p.S), O.x + c * R * b, O.y + n * R * b, a, wide, R * .9, p.j ? (tips[p.j - 1] * .56 / R - .1) / .9 : 0); continue; }
-      if (p.j > 4) { /* the big ones part: outwards and round, the way they came */
-        var q = clamp((go - p.r1 * .16) / 1.25); if (q >= 1) continue; q = q * q * (1.6 - .6 * q);
-        var far2 = far * (1.35 + .3 * p.r2) * q; a += q * (.35 + .4 * p.r3); c = Math.cos(a); n = Math.sin(a);
-        put(sprite(p.k, TINTS[p.c], p.v, p.S), O.x + c * (R * .1 + far2), O.y + n * (R * .1 + far2), a + q * (p.r2 - .5), wide * (1 - .25 * q), R * .9, p.j > 5 && go < .3 ? ((tips[p.j - 1] * .56 / R - .1) / .9) * (1 - go / .3) : 0); continue;
-      }
-      /* the heart of the flower comes loose and falls (its smallest petals only melt away, or the page would be full of crumbs) */
-      if (p.j === 0) { x.globalAlpha = 1 - soft(go / .3); if (x.globalAlpha > 0) put(sprite(p.k, TINTS[p.c], p.v, p.S), O.x, O.y, a, wide, R * .9); x.globalAlpha = 1; continue; }
-      fall(sprite(p.k, TINTS[p.c], p.v, p.S), O.x + c * R * .1, O.y + n * R * .1, a, wide, R * .9, go - .05 - (4 - p.j) * .04 - p.r1 * .2, far * (.22 + .5 * p.r2), p, 1);
+      var b = p.j ? .1 : 0, a = p.a + spin - (1 - e) * 1.25, R = grow(p) * (1 + .008 * Math.sin(T * 1.5 + p.j)), c = Math.cos(a), n = Math.sin(a);
+      put(sprite(p.k, TINTS[p.c], p.v, p.S), O.x + c * R * b, O.y + n * R * b, a, R * .8 * (.4 + .6 * e), R * .9, p.j ? (tips[p.j - 1] * .56 / R - .1) / .9 : 0);
     }
     /* gold at the very middle, as the rings settle into it */
-    var h = out((T - .95) / .6); if (h > 0) for (i = 0; i < dust.length; i++) { p = dust[i];
-      var m = far * .021, g2 = go ? 1 - Math.exp(-2.2 * go) : 0, rr = m * p.s * h + g2 * far * (.2 + .55 * p.r1), da = p.a + spin, al = go ? 1 - clamp((go - .5 - p.r2 * .7) / .7) : h; if (al <= 0) continue;
-      x.setTransform(dpr, 0, 0, dpr, 0, 0); x.globalAlpha = al; x.fillStyle = p.r1 < .5 ? '#fff3c9' : '#eebb55'; x.beginPath(); x.arc(O.x + Math.cos(da) * rr, O.y + Math.sin(da) * rr + 70 * go * go * p.r2, m * (.085 + .09 * p.r2) * (go ? .8 : 1), 0, TAU); x.fill(); }
+    var h = out((T - .95) / .6); x.setTransform(dpr, 0, 0, dpr, 0, 0); if (h > 0) for (i = 0; i < dust.length; i++) { p = dust[i];
+      var m = far * .021, rr = m * p.s * h * (1 + g); x.globalAlpha = h; x.fillStyle = p.r1 < .5 ? '#fff3c9' : '#eebb55'; x.beginPath(); x.arc(O.x + Math.cos(p.a + spin) * rr, O.y + Math.sin(p.a + spin) * rr, m * (.085 + .09 * p.r2), 0, TAU); x.fill(); }
+    /* pale petals that fly ahead of the flower and float in front of it; they are gone before the page shows */
+    var pale = 1 - soft(go / .55); if (pale > 0) for (i = 0; i < loose.length; i++) { p = loose[i]; var t = T - p.d; if (t <= 0) continue;
+      var o = 1 - Math.exp(-2.3 * t), aa = p.a + spin * 1.5 + (1 - o) * -.9, s = p.s * o * (1 + g), z = p.z * (.45 + .55 * o) * (W > 700 ? 1.35 : 1);
+      var turn = Math.cos(p.w + t * (1.6 + p.r1)); turn = (turn < 0 ? -1 : 1) * (.35 + .65 * Math.abs(turn)); x.globalAlpha = pale;
+      put(sprite('l' + p.c, LOOSE[p.c], 0, 128), O.x + Math.cos(aa) * s, O.y + Math.sin(aa) * s, p.w + t * (p.r2 - .5) * 1.8, z * turn, z);
+    }
     x.globalAlpha = 1;
-    /* pale petals that fly ahead of the flower and float in front of it */
-    for (i = 0; i < loose.length; i++) { p = loose[i]; var t = T - p.d; if (t <= 0) continue;
-      var o = 1 - Math.exp(-2.3 * t), aa = p.a + spin * 1.5 + (1 - o) * -.9, s = p.s * o, z = p.z * (.45 + .55 * o) * (W > 700 ? 1.35 : 1);
-      var turn = Math.cos(p.w + t * (1.6 + p.r1)); turn = (turn < 0 ? -1 : 1) * (.35 + .65 * Math.abs(turn));
-      fall(sprite('l' + p.c, LOOSE[p.c], 0, 128), O.x + Math.cos(aa) * s, O.y + Math.sin(aa) * s, p.w + t * (p.r2 - .5) * 1.8, z * turn, z, go - p.r3 * .25, far * .16, p, 0);
+    if (go) { /* the soft opening, from the middle out: the petals turn to the page's own ivory light first, and the page comes up inside that light, so its words are never read through petals */
+      var edge = far * .5, r1 = (far + edge * 1.7) * g - edge; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      light(r1, edge, '251,244,232'); x.globalCompositeOperation = 'destination-out'; light(r1 - edge * .7, edge, '0,0,0'); x.globalCompositeOperation = 'source-over';
     }
   }
-  function fall(s, px, py, a, w, h, t, reach, p, flip) {
-    if (t > 0) {
-      var o = 1 - Math.exp(-2.4 * t), dx = px - O.x, dy = py - O.y, l = Math.hypot(dx, dy) || 1, big = Math.min(1, 74 / h); /* no petal lands on the page larger than a petal */
-      px += dx / l * reach * o + Math.sin(t * 2.4 + p.r3 * TAU) * 16 * t; py += dy / l * reach * o + (260 + 170 * p.r1) * t * t * (1 - .12 * t);
-      a += (p.r2 - .5) * 4.5 * t; if (flip) w *= .3 + .7 * Math.abs(Math.cos(t * (2 + 1.5 * p.r1))); var k = 1 + (big - 1) * soft(t / .7); w *= k; h *= k;
-      if (py - h > H + 20) return; var al = 1 - clamp((t - 1.7) / .5); if (al <= 0) return; x.globalAlpha = al;
-    }
-    put(s, px, py, a, w, h); x.globalAlpha = 1;
+
+  function light(r1, edge, rgb) { /* full up to r1, then softly down to nothing over edge */
+    var r2 = r1 + edge, i; if (r2 <= 0) return; var f = x.createRadialGradient(O.x, O.y, 0, O.x, O.y, r2);
+    for (i = 0; i <= 12; i++) f.addColorStop(i / 12, 'rgba(' + rgb + ',' + (1 - soft((i / 12 * r2 - r1) / edge)).toFixed(3) + ')');
+    x.fillStyle = f; x.beginPath(); x.arc(O.x, O.y, r2, 0, TAU); x.fill();
   }
 
   function tick(now) {
@@ -102,7 +96,7 @@
     draw();
     if (ring) { var r = soft(T / 1.15), f = 1 - soft((T - 1.05) / .4); ring.style.transform = 'rotate(' + (360 * r).toFixed(1) + 'deg) scale(' + (1 + .5 * soft(T / .6) - .9 * soft((T - 1) / .45)).toFixed(3) + ')'; ring.style.opacity = f.toFixed(3); }
     if (!left && onLeave && T >= LEAVE) { left = true; save(); onLeave(); }
-    if (u > 2.7) { clear(); return; }
+    if (u >= OPEN) { clear(); return; }
     raf = requestAnimationFrame(tick);
   }
   function save() { try { sessionStorage.setItem(KEY, JSON.stringify({ x: O.x, y: O.y, T: T, s: seed, r: rough })); } catch (e) {} }
