@@ -37,6 +37,9 @@
 
   /* ================================================================ text */
   var MODES = { 'te-en': ['te', 'en'], te: ['te'], 'hi-en': ['hi', 'en'], en: ['en'] };
+  /* 2026-12-28 (Sridhar: "Telugu + English clickers should get English on the actual website"): their invite is in both, the website opens in English; Telugu is one tap away on the language button.
+     Worked out here from the guest's language, so links already sent and guests already remembered on a phone get it too */
+  function siteLang(l) { return l === 'te-en' ? 'en' : l; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fill(str, v) { return str.replace(/\{(\w+)\}/g, function (_, k) { return v && v[k] != null ? v[k] : ''; }); }
   function L() { return MODES[mode]; }
@@ -1304,7 +1307,7 @@
   /* remembered against the guest's set language; no base while a personal link's guest is still unknown */
   function saveLang(m) { try { localStorage.setItem(langKey(), JSON.stringify({ m: m, base: gid && !guest ? null : homeMode })); } catch (e) {} }
   function savedLang() { try { var s = JSON.parse(localStorage.getItem(langKey())); return s && MODES[s.m] ? s : null; } catch (e) { return null; } }
-  function urlLang() { var l = params.get('lang'); if (l === 'hi') l = 'hi-en'; return MODES[l] ? l : null; } /* ?lang=hi is the natural way to write it */
+  function urlLang() { var l = params.get('lang'); if (l === 'hi') l = 'hi-en'; return MODES[l] && l !== 'te-en' ? l : null; } /* ?lang=hi is the natural way to write it. ?lang=te-en (the general invite in both) is the site's own English, so a language picked with the button wins over it */
   /* a ?lang= in the address must not undo the visitor's own switch on the next reload */
   function dropLangParam() {
     if (!params.has('lang')) return;
@@ -1495,11 +1498,11 @@
     listed(g);
     if (g && mine) g.rsvp = mine; /* a lookup made before they replied must not bring the empty form back */
     guest = g;
-    homeMode = g && MODES[g.lang] ? g.lang : linkGuest ? linkGuest.lang : 'en';
+    homeMode = siteLang(g && MODES[g.lang] ? g.lang : linkGuest ? linkGuest.lang : 'en');
     /* the visitor's own switch wins on later visits, unless the guest's language was since changed in the creator.
        A failed lookup (no guest) keeps the visitor's choice. */
     var saved = savedLang();
-    if (saved && g && saved.base && saved.base !== homeMode) saved = null;
+    if (saved && g && saved.base && siteLang(saved.base) !== homeMode) saved = null; /* only a tap on the button is ever saved, so one made while the site still opened in Telugu is kept */
     mode = picked || urlLang() || (saved ? saved.m : homeMode);
     if (picked) saveLang(picked); /* switched while the guest was still loading: keep it, against the now-known language */
     render();

@@ -23,7 +23,7 @@
   function herFirst(g) { var h = hostOf(g); return h ? h === 'manasa' : /^Manasa/.test((g && g.createdBy) || who); }
   function linkFor(g) { var h = hostOf(g) || (herFirst(g) ? 'manasa' : ''); return SITE + (h ? h + '/' : '') + (g.general ? (g.lang && g.lang !== 'en' ? '?lang=' + g.lang : '') : '?g=' + g.id + nameBits(g)); }
   /* the link carries the guest's name, so their card shows it the moment it opens (read by js/invite.js, linkGuest). n = name, m = Telugu or Hindi spelling (two hex digits a letter, far shorter than
-     percent codes), f = and family, l = language when not Telugu + English. Punctuation is coded, or WhatsApp cuts a full stop or bracket off the end of the link. */
+     percent codes), f = and family, l = language when not Telugu + English (those open the site in English: siteLang() in js/invite.js). Punctuation is coded, or WhatsApp cuts a full stop or bracket off the end of the link. */
   function nameBits(g) {
     var n = String(g.name || '').trim(); if (!n) return '';
     var lang = g.lang || 'en', base = lang === 'te' || lang === 'te-en' ? 0xC00 : lang === 'hi-en' ? 0x900 : 0, m = '';

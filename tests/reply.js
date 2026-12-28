@@ -23,6 +23,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   async function visit(o) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
     if (o.cache) await ctx.addInitScript(c => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('guest:abc1234', c); } }, JSON.stringify(o.cache));
+    if (o.keep) await ctx.addInitScript(k => { if (!sessionStorage.getItem('kept')) { sessionStorage.setItem('kept', '1'); localStorage.setItem(k.key, k.value); } }, o.keep);
     const page = await ctx.newPage(), log = { gets: 0, posts: [], errors: [] };
     page.on('pageerror', e => log.errors.push(e.message));
     await page.route(/script\.google(usercontent)?\.com/, async route => {
@@ -34,7 +35,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       if (a === 'drop') return route.abort().catch(() => {});
       route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(a) }).catch(() => {});
     });
-    await page.goto(base + '?open&lamp=0&g=abc1234' + (o.link == null ? '&n=Test+Guest&l=en' : o.link));
+    await page.goto(base + '?open&lamp=0' + (o.url || '&g=abc1234' + (o.link == null ? '&n=Test+Guest&l=en' : o.link)));
     await page.waitForSelector('.rq', { state: 'attached' });
     await wait(400);
     return { ctx, page, log };
@@ -141,6 +142,30 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await pick(v.page, 'puja', 'yes'); await pick(v.page, 'wedding', 'yes'); await submit(v.page); await wait(600);
   ok(v.log.posts[0] && v.log.posts[0].id === 'abc1234', 'a full stop pasted after the code is dropped');
   await v.ctx.close();
+
+  /* 2026-12-28: Telugu + English guests get the website in English (their invite is in both), whichever link they hold, until they pick a language themselves */
+  const both = { lang: 'te-en', native: '\u0c30\u0c35\u0c3f' }, first = p => p.$eval('html', h => h.lang), told = m => ({ key: 'lang:abc1234', value: JSON.stringify(m) });
+  for (const [name, o, want] of [
+    ['Telugu + English, a link already sent (no language in it)', { get: () => found(both), link: '&n=Test+Guest&m=30353f' }, 'en'],
+    ['Telugu + English, an old link with no name', { get: () => found(both), link: '' }, 'en'],
+    ['Telugu + English, the lookup fails', { get: () => 'drop', link: '&n=Test+Guest' }, 'en'],
+    ['Telugu + English, been here while the site still opened in Telugu', { cache: Object.assign({}, GUEST, both), get: () => found(both) }, 'en'],
+    ['Telugu + English, who had picked Telugu with the button', { keep: told({ m: 'te', base: 'te-en' }), get: () => found(both) }, 'te'],
+    ['Telugu + English, who had picked English with the button', { keep: told({ m: 'en', base: 'te-en' }), get: () => found(both) }, 'en'],
+    ['the general link in Telugu + English', { url: '&lang=te-en', get: () => 'drop' }, 'en'],
+    ['Telugu', { get: () => found({ lang: 'te' }), link: '&n=Test+Guest&l=te' }, 'te'],
+    ['Hindi + English', { get: () => found({ lang: 'hi-en' }), link: '&n=Test+Guest&l=hi-en' }, 'hi']
+  ]) {
+    v = await visit(o);
+    const got = await first(v.page); ok(got === want, name + ': the site opens in ' + got);
+    if (name.startsWith('Telugu + English, a link')) {
+      await v.page.$eval('.lang__menu [data-l="te"]', b => b.click()); await wait(900);
+      ok(await first(v.page) === 'te', 'and one tap on the language button turns it to Telugu');
+      await v.page.reload(); await v.page.waitForSelector('.rq', { state: 'attached' }); await wait(400);
+      ok(await first(v.page) === 'te', 'which is kept on the next visit');
+    }
+    await v.ctx.close();
+  }
 
   await browser.close(); srv.close();
   console.log(fails ? fails + ' FAILED' : 'all passed'); process.exit(fails ? 1 : 0);
