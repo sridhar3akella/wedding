@@ -180,7 +180,7 @@
     var fam = isFam(named()), who = named();
     $('[data-gate-for]').innerHTML = who ? tx(fam ? 'forFamily' : 'forName', nameVars()) : tx('forAll');
     writeWords(fam); /* the 3D test link's own invitation line */
-    $('[data-dear-host]').innerHTML = who ? tx(fam ? 'dearFam' : 'dear', nameVars()) : tx('dearAll');
+    $('[data-dear-host]').innerHTML = who ? tx(fam ? 'dearFam' : 'dear', nameVars()) : tx('dearAll'); $('[data-dear-host]').classList.toggle('dear--all', !who);
     /* 2026-12-25 (Sridhar: "A and B combined"): the titles before the parents' names are set small, the names stay readable */
     function hon(html) { return html.replace(/(Sri|Smt|శ్రీమతి|శ్రీ|श्रीमती|श्री) /g, '<span class="hon">$1</span> '); }
     {
