@@ -67,6 +67,7 @@ window.WED = {
   },
 
   /* order here is the order on the invite. time: 'HH:MM' (24h) or null while not fixed */
+  /* venue 'home' = at each family's own home: not on the joint invite from both families, whose guests are asked to what the two families hold together */
   events: [
     { id: 'haldi',   date: '2027-02-20', time: '05:45', end: null, venue: 'home',   icon: 'haldi',   part: 'morning' },
     { id: 'puja',    date: '2027-02-20', time: '17:00', end: null, venue: 'tivoli', icon: 'puja',    part: 'evening' },
