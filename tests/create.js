@@ -161,6 +161,15 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
         await press('[data-dl-pdf]', 'A Wedding Invite from ' + order + '.pdf'); await press('[data-dl-img]', 'A Wedding Invite from ' + order + '.jpg'); await press('[data-dl-sticker]', 'A Wedding Sticker from ' + order + '.webp');
       }
       if (phone) { await press('[data-share]', 'A Wedding Invite from Sridhar & Manasa.jpg'); await p.waitForTimeout(300); }
+      /* 2026-12-28: Telugu + English, from each side and both: English facts, Telugu blessings, శ్రీ and శ్రీమతి for the parents, and the link's language */
+      await p.evaluate(() => { document.querySelector('[data-another]').click(); document.querySelector('[data-form="one"] input[name=lang][value="te-en"]').click(); });
+      for (const [from, link] of [['sridhar', '/'], ['manasa', '/manasa/'], ['both', '/both/']]) {
+        await p.evaluate(f => { document.querySelector('[data-another]').click(); document.querySelector(`[data-general=${f}]`).click(); }, from);
+        const r = await p.evaluate(() => ({ link: document.querySelector('[data-r-link]').value, msg: document.querySelector('[data-r-msg]').value }));
+        ok(tag + 'Telugu + English, ' + from, r.link === home + link + '?lang=te-en' && r.msg.startsWith(await p.evaluate(() => T.blessing.te)) && r.msg.includes('To our dear family and friends,') && r.msg.includes('Sunday, 21 February') && r.msg.includes(await p.evaluate(() => T.presence.te)) && !/Your presence|\bSri |\bSmt |ఫిబ్రవరి/.test(r.msg) && (from !== 'both' || (r.msg.match(/శ్రీమతి/g) || []).length === 2), r.link + '\n' + r.msg);
+        await press('[data-dl-pdf]', 'A Wedding Invite from ' + (from === 'manasa' ? 'Manasa & Sridhar' : 'Sridhar & Manasa') + '.pdf');
+      }
+      await p.evaluate(() => { document.querySelector('[data-another]').click(); document.querySelector('[data-form="one"] input[name=lang][value="en"]').click(); });
       ok(tag + 'general invites leave the guest sheet alone', gs.made().length === rowsBefore);
       await p.evaluate(() => document.querySelector('[data-another]').click());
       await p.click('[data-tab="bulk"]'); await p.evaluate(() => { document.querySelector('[data-form="bulk"]').family.checked = false; }); await p.fill('[data-form="bulk"] textarea', 'Ravi\nravi\nSita'); await p.click('[data-form="bulk"] .btn'); await p.waitForSelector('[data-bulk-out]:not([hidden])');

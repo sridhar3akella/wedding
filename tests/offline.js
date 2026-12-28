@@ -38,12 +38,12 @@ const LINK = '?offline&lamp=0&g=abc1234&n=Test+Guest&l=en';
   const b = await chromium.launch({ args: ['--host-resolver-rules=MAP script.google.com ~NOTFOUND, MAP script.googleusercontent.com ~NOTFOUND'] });
   async function phone(o = {}) {
     const ctx = await b.newContext({ ...(o.wide ? { viewport: { width: 1440, height: 900 }, hasTouch: true } : { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), ...(o.film ? {} : { reducedMotion: 'reduce' }) });
-    await ctx.addInitScript(() => { /* the guest sheet, made up */
+    await ctx.addInitScript(lang => { /* the guest sheet, made up */
       const real = window.fetch; window.sheet = []; window.fetch = function (u, q) {
         if (!/script\.google/.test(String(u && u.url || u))) return real.apply(this, arguments);
         if (window.noLine || !navigator.onLine) return Promise.reject(new TypeError('no line'));
-        if (q && q.body) window.sheet.push(q.body); return Promise.resolve(new Response(JSON.stringify(q && q.body ? { ok: true } : { ok: true, guest: { name: 'Test Guest', native: '', lang: 'en', side: 'groom', family: false, events: ['puja', 'wedding'], max: 3, rsvp: null } })));
-      }; });
+        if (q && q.body) window.sheet.push(q.body); return Promise.resolve(new Response(JSON.stringify(q && q.body ? { ok: true } : { ok: true, guest: { name: 'Test Guest', native: '', lang, side: 'groom', family: false, events: ['puja', 'wedding'], max: 3, rsvp: null } })));
+      }; }, o.lang || 'en');
     const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); return p;
   }
   /* the browser's own ten-minute copies would flatter the result: throw them away */
@@ -108,6 +108,16 @@ const LINK = '?offline&lamp=0&g=abc1234&n=Test+Guest&l=en';
     const r = await p.evaluate(async () => ({ sw: (await navigator.serviceWorker.getRegistrations()).length, kept: await caches.has('invite') })); ok(!r.sw && !r.kept, 'switched off: one visit with signal and nothing is kept any more');
     await p.goto(s.url + LINK); ok(await p.isVisible('.cover__open'), 'switched off: the invite opens as before'); s.close();
   }
+  /* Telugu + English: the site is in English, and without signal the language button still turns it to Telugu in the invite's own letters */
+  async function telugu() {
+    const link = '?offline&lamp=0&g=abc1234&n=Test+Guest', s = await serve(ROOT), p = await first(s, { lang: 'te-en', link }), keys = await kept(p);
+    ok(['sree-krushnadevaraya-telugu', 'tiro-telugu-telugu'].every(f => keys.some(k => k.includes(f))), 'Telugu + English: the Telugu letters are kept too');
+    s.down = true; await forget(p); await p.context().setOffline(true); await p.goto(s.url + link); await p.waitForSelector('.cover__open'); await wait(500);
+    ok(await p.evaluate(() => document.documentElement.lang) === 'en', 'Telugu + English, no signal: opens in English'); await open(p);
+    await p.evaluate(() => document.querySelector('.lang__menu [data-l="te"]').click()); await wait(2500);
+    const r = await p.evaluate(() => ({ lang: document.documentElement.lang, faces: [...document.fonts].filter(f => /^.?Telugu/.test(f.family) && f.status === 'loaded').length }));
+    ok(r.lang === 'te' && r.faces === 2, 'Telugu + English, no signal: one tap turns it to Telugu, in its own letters (' + r.faces + ' of 2)'); ok(!p.errs.length, 'no page errors in Telugu ' + p.errs.join(' | ')); s.close();
+  }
   async function film(wide) {
     const s = await serve(ROOT), p = await first(s, { film: true, wide }), on = wide ? 'laptop, ' : 'phone, '; await wait(4500); const f = await p.evaluate(async () => (await (await caches.open('film')).keys()).map(q => q.url.split('/').pop()));
     s.down = true; await forget(p); await p.context().setOffline(true); await p.goto(s.url + LINK); await p.waitForTimeout(2500); await p.tap('.cover__open'); await wait(2500);
@@ -118,7 +128,7 @@ const LINK = '?offline&lamp=0&g=abc1234&n=Test+Guest&l=en';
     await p.evaluate(() => caches.delete('film')); await p.goto(s.url + LINK); await p.waitForTimeout(1500); const t0 = Date.now(); await p.tap('.cover__open'); await p.waitForFunction(() => document.body.classList.contains('is-open'), null, { timeout: 15000 }).catch(() => {});
     const ms = Date.now() - t0; ok(ms < 4000, on + 'no signal and no film kept: the names are up ' + ms + ' ms after Enter'); ok(!p.errs.length, 'no page errors with the film ' + p.errs.join(' | ')); s.close();
   }
-  const jobs = { everyday, redirect: () => moved('redirect'), slow: () => moved('slow redirect'), page: () => moved('forwarding page'), off, film: () => film(false), laptop: () => film(true) }, only = process.argv[2];
+  const jobs = { everyday, telugu, redirect: () => moved('redirect'), slow: () => moved('slow redirect'), page: () => moved('forwarding page'), off, film: () => film(false), laptop: () => film(true) }, only = process.argv[2];
   const todo = Object.entries(jobs).filter(([k]) => !only || k === only); /* three at a time: more, and a small machine is too busy to answer in time */
   await Promise.all([0, 1, 2].map(async () => { for (let j; j = todo.shift();) await j[1]().catch(e => ok(false, j[0] + ': ' + e.message.split('\n')[0])); }));
   console.log(bad ? 'WITHOUT INTERNET: FAILED' : 'WITHOUT INTERNET: PASSED'); await b.close(); process.exit(bad ? 1 : 0);

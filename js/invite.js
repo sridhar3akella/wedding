@@ -1361,6 +1361,8 @@
       $$('.page img, .page source').forEach(function (n) { if (n.tagName === 'SOURCE' && !(n.srcset && matchMedia(n.media).matches)) return; add(n.getAttribute('src')); (n.srcset || '').split(',').forEach(function (x) { add(x.trim().split(' ')[0]); }); });
       add(tall ? 'assets/art/wreath2.' + (avif ? 'avif' : 'webp') : ''); add(tall ? 'assets/art/wreath2-dusk.' + (avif ? 'avif' : 'webp') : ''); /* the invite may be opened again at another time of day */
       if (vid.poster) add(vid.poster);
+      /* 2026-12-28: a Telugu + English guest reads the site in English, so its Telugu letters were never fetched, and the language button had none without signal */
+      if ((named() && named().lang || params.get('lang')) === 'te-en') { add('fonts/sree-krushnadevaraya-telugu-400-normal.woff2'); add('fonts/tiro-telugu-telugu-400-normal.woff2'); }
       r.active.postMessage({ keep: all });
     }).catch(function () {});
   }
