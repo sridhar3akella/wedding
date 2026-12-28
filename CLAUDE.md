@@ -28,6 +28,13 @@ Put the gate's output tables in the commit message body and in your report, not 
 - The gate fails when the packed files are older than their sources, when index.html and js/config.js name different guest sheets, and when the page grows past its weight limits (part 9).
 - Paintings: the `.webp` is the original, the `.avif` beside it is what most phones get. After changing one run `python3 tools/pictures.py --all`.
 
+## The invite without internet (2026-12-28, Sridhar: "Do 2")
+- `sw.js` keeps a copy of the invite on each phone after one visit. A guest with signal always gets the page from the line first; the kept copy shows only after 3 silent seconds. Every picture, letter and script in it carries its fingerprint, written by `npm run build`: so after changing ANY picture, font or the song, build, or the gate fails.
+- Off for everyone: `offline: false` in js/config.js, build, push. Never delete or rename sw.js: phones that have it could then never be told anything.
+- The site moving to another address: a redirect (GitHub's own, or a page that forwards) gets through to phones with a kept copy, link and code intact (tests/offline.js, 'moved'). At the new address the copy is simply made again on the first visit there; its paths are relative, so nothing in sw.js changes. Keep the old address forwarding; don't leave the old site up beside the new one.
+- After touching sw.js, stowAway(), loadFilm() or open(): `node tests/offline.js`. It runs in the gate too. A page that must never be kept (the creator) stays out of the list in tools/build.js.
+- iPhones: Safari clears it after 7 days of browsing without a tap on the invite (webkit.org/tracking-prevention). Nobody here can test Safari.
+
 ## Also
 - Pull before you push: more than one agent works here.
 - Phones (iPhone Safari) are the primary view. Chromium emulation does not prove iOS behaviour, so say what you could not test there.

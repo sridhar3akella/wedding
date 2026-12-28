@@ -535,7 +535,7 @@
         else if (guest) { localStorage.setItem('guest:' + gid, JSON.stringify(guest)); if (byName) localStorage.setItem('rsvp:unlisted:' + gid, JSON.stringify(sent)); } /* the next visit shows the thanks at once, not an empty form */
       } catch (e) {}
       editing = false; showDone(true, true);
-    }).catch(function () { err.hidden = false; })
+    }).catch(function () { err.dataset.t = navigator.onLine === false ? 'offline' : 'failed'; err.innerHTML = tx(err.dataset.t); err.hidden = false; })
       .then(ready);
   }
 
@@ -566,7 +566,7 @@
         if (j && j.ok) return j.guest;
         if (j && j.error === 'not found') return false;
         throw 0; /* the sheet's own hiccup */
-      }).catch(function () { return n > 1 ? new Promise(function (r) { setTimeout(r, (4 - n) * 1500 + 500); }).then(function () { return go(n - 1); }) : null; });
+      }).catch(function () { return n > 1 && navigator.onLine !== false ? new Promise(function (r) { setTimeout(r, (4 - n) * 1500 + 500); }).then(function () { return go(n - 1); }) : null; });
     }
     return go(tries || 3);
   }
@@ -730,7 +730,7 @@
   /* THE 3D FILM IS FETCHED WHOLE BEFORE IT PLAYS (2026-12-24, Sridhar: "zero lag"). Once it starts, nothing depends on the line any more, so it cannot stop half way.
      It starts with the sharpest size the line and the phone can take and steps down (1080, 720, 540 wide) if that would keep the guest waiting; a download that dies is tried again.
      Where a page cannot fetch (a file opened from disk, a very old browser) the video streams as before. */
-  var filmIn=!TRIAL, onFilm=null, dropFilm=function(){};
+  var filmIn=!TRIAL, noFilm=false, onFilm=null, dropFilm=function(){};
   function loadFilm(done){
     var A=W.trialFilm, fixed=OPENING!=='live', list=(fixed?[TRIAL]:['3d','3d-light','3d-mini'].map(function(k){ var x=A[k]; return x&&(FILM.w>FILM.h?x.wide:FILM.h/FILM.w<2?x.short:x); }).filter(Boolean)).map(function(x){ return x.src; });
     var WAIT=[3500,4500], at=0, tries=0, stop=null, over=false, c=navigator.connection;
@@ -768,6 +768,7 @@
     if(!fixed){ if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))at=list.length-1; else if(c&&c.downlink&&slowLine())at=1; } /* an iPhone does not tell, so there the first moments of the download itself decide */
     var mc=navigator.mediaCapabilities, go=function(){ if(go.on||over)return; go.on=true; get(Math.min(at,list.length-1)); };
     stored(function(){
+    if(navigator.onLine===false){ over=noFilm=true; if(opened&&!finishing)fallback(); return; } /* no line and no film kept: Enter goes straight to the names (2026-12-28) */
     if(fixed||at||!mc||!mc.decodingInfo){ go(); return; }
     setTimeout(go,250); /* can this phone play the large size smoothly? */
     try{ mc.decodingInfo({type:'file',video:{contentType:'video/mp4; codecs="avc1.640033"',width:FILM.w,height:FILM.h,bitrate:6600000,framerate:60}}).then(function(q){ if(!q.supported||!q.smooth)at=1; go(); },go); }catch(e){ go(); }
@@ -941,6 +942,7 @@
     /* iPhone: the tap is the one moment Safari lets a video start fetching and decoding, so warm it now (muted play then pause on frame 0) while the ribbon unties; the film then starts from a full buffer, not a cold decoder */
     document.documentElement.classList.remove('card-wait');
     var here=filmIn&&gate.readyState>=(TRIAL?2:4); /* the film is in and its first frame is drawn: play it inside the tap itself */
+    if(noFilm){ leave(); fallback(); return; }
     loadTimer=setTimeout(function(){ if(!filmStarted)fallback(); },TRIAL?14000:9000);
     if(here)startFilm();
     else { prime(); nearer(); }
@@ -1337,7 +1339,24 @@
       n.src = pic(n.dataset.src); n.removeAttribute('data-src'); });
     $$('[data-poster]').forEach(function (n) { n.poster = n.dataset.poster; n.removeAttribute('data-poster'); });
   }
-  function afterOpen() { wake(); watchScroll(); }
+  function afterOpen() { wake(); watchScroll(); setTimeout(stowAway, 6000); }
+  /* the invite without internet (2026-12-28): once the film is over and all is quiet, sw.js is told what this screen uses and keeps it on the phone. Almost all of it is here already, so it costs next to no data.
+     js/config.js  offline: false  switches it off for everyone. On a computer's own test server it stays off unless the address has ?offline */
+  function stowAway() {
+    var sw = navigator.serviceWorker, here = location.protocol === 'https:' || /[?&]offline/.test(location.search);
+    if (!sw || !here) return;
+    if (!W.offline) { sw.getRegistration('./').then(function (r) { if (r) r.unregister(); }).catch(function () {}); if (window.caches) caches.delete('invite').catch(function () {}); return; }
+    sw.register('sw.js', { updateViaCache: 'none' }).then(function () { return sw.ready; }).then(function (r) {
+      var c = navigator.connection, root = document.baseURI.replace(/[^\/]*([?#].*)?$/, ''), all = [];
+      if (c && c.saveData) return;
+      function add(u) { if (!u) return; u = new URL(u, root).href; if (u.indexOf(root) === 0) all.push(u.slice(root.length).split('?')[0]); }
+      performance.getEntriesByType('resource').forEach(function (e) { add(e.name); });
+      $$('.page img, .page source').forEach(function (n) { if (n.tagName === 'SOURCE' && !(n.srcset && matchMedia(n.media).matches)) return; add(n.getAttribute('src')); (n.srcset || '').split(',').forEach(function (x) { add(x.trim().split(' ')[0]); }); });
+      add(tall ? 'assets/art/wreath2.' + (avif ? 'avif' : 'webp') : ''); add(tall ? 'assets/art/wreath2-dusk.' + (avif ? 'avif' : 'webp') : ''); /* the invite may be opened again at another time of day */
+      if (vid.poster) add(vid.poster);
+      r.active.postMessage({ keep: all });
+    }).catch(function () {});
+  }
   function inView(n) { var r = n.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; }
   var langTimer;
   function closeLang() { langBox.classList.remove('is-open'); langCur.setAttribute('aria-expanded', 'false'); }

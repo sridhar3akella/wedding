@@ -87,6 +87,7 @@ window.T = {
   thanksNo:  { en: 'Thank you for letting us know. You’ll be missed.', te: 'తెలియజేసినందుకు ధన్యవాదాలు. మీరు లేని లోటు తెలుస్తుంది.', hi: 'बताने के लिए धन्यवाद। आपकी कमी महसूस होगी।' },
   change:    { en: 'Change my response', te: 'సమాధానం మార్చండి', hi: 'अपना जवाब बदलें' },
   failed:    { en: 'That didn’t go through. Please try again.', te: 'పంపడం కుదరలేదు. మళ్లీ ప్రయత్నించండి.', hi: 'भेज नहीं पाए। कृपया दोबारा कोशिश करें।' },
+  offline:   { en: 'You’re offline, so your reply hasn’t been sent yet. Please send it again once you have signal.', te: 'ఇంటర్నెట్ లేదు, అందుకే మీ సమాధానం ఇంకా వెళ్లలేదు. సిగ్నల్ వచ్చాక మళ్లీ పంపండి.', hi: 'इंटरनेट नहीं है, इसलिए आपका जवाब अभी नहीं गया। सिग्नल आने पर दोबारा भेजें।' },
   tabRegistry: { en: 'Registry', te: 'కానుకలు', hi: 'उपहार' },
   tabPhotos:   { en: 'Photos', te: 'ఫోటోలు', hi: 'तस्वीरें' },
   tabOurs:     { en: 'Us', te: 'మేము', hi: 'हम' },

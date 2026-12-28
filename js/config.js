@@ -43,6 +43,9 @@ window.WED = {
      Each pair = a piece of a file name above and what replaces it. A new film needs its Manasa-first cut too (only the seal's face is rendered again; see the film's source notes). */
   herFilm: [['-v18-', '-v18m-'], ['trial-3d-v8', 'trial-3d-v8m'], ['trial-3d-wide.webp', 'trial-3d-widem.webp']],
 
+  /* 2026-12-28 (Sridhar: "Do 2"): the invite opens without internet after a first visit (sw.js). false = switched off for everyone: npm run build, push, and each phone drops its kept copy on its next visit with signal. */
+  offline: true,
+
   /* 2026-12-22: the wedding registry. Paste the registry link (Hazlnut) between the quotes and the "View our registry" button appears. Empty = the card says it is coming soon, with no button. */
   /* 2026-12-23: use the guest /wishlist/ link, never the /hostpage/ one (that one sends visitors to a login page) */
   registry: 'https://hazlnut.in/wishlist/Manasa-sridhar-21022027',
