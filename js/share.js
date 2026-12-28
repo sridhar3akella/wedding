@@ -7,7 +7,7 @@
   var ART = location.href.replace(/create\/.*$/, '').split('?')[0] + 'assets/art/';
 
   /* 2026-12-28 (Sridhar: "the Telugu + English invites are mostly in Telugu"; saying every line twice was turned down): Telugu + English is the English invite, with Telugu where it is a blessing or a title,
-     never a translation of a line beside it: the blessing that opens it, శుభ వివాహం over the letter, and the closing blessing */
+     never a translation of a line beside it: the blessing that opens it, the names under the script ones, శుభ వివాహం over the letter, వేడుకలు over the celebrations, and the closing blessing with its sign-off */
   function touch(g) { return g.lang === 'te-en'; }
   function langsOf(g) { return ({ 'te-en': ['en'], te: ['te'], 'hi-en': ['hi', 'en'], en: ['en'] })[g.lang] || ['en']; }
   /* whose name comes first: a parents' version always follows the parents who are inviting (g.host, set by the creator), whoever first added the guest */
@@ -168,10 +168,12 @@
     else line(x, T.blessing[P], MID, 172, P, en ? 25 : 35, C.goldD, { kind: 'label', max: 900 });
     line(x, g.general ? T.families[P] : T[who(g, P).fam ? 'forFamily' : 'forName'][P].replace('{name}', who(g, P).name), MID, 268, P, en ? 48 : 44, C.berry, { kind: en ? 'it' : 'head', max: 940 });
     art(x, 'namam-couple-ivory', MID, 336, 640); /* 640 x 538 */
-    names(x, g, 1052, 146);
-    rule(x, MID, 1136, 190);
-    line(x, when, MID, 1216, P, en ? 48 : 46, C.plum);
-    line(x, en ? place(g, P).toUpperCase() : place(g, P), MID, 1280, P, en ? 24 : 35, C.goldD, { kind: 'label', track: 4, max: 700 });
+    var low = touch(g) ? 26 : 0; /* the names once more in Telugu, small under the script ones */
+    names(x, g, 1052 - low / 2, 146);
+    if (low) line(x, couple(g, 'te').join('  &  '), MID, 1112, 'te', 40, C.goldD, { kind: 'head' });
+    rule(x, MID, 1136 + low, 190);
+    line(x, when, MID, 1216 + low, P, en ? 48 : 46, C.plum);
+    line(x, en ? place(g, P).toUpperCase() : place(g, P), MID, 1280 + low, P, en ? 24 : 35, C.goldD, { kind: 'label', track: 4, max: 700 });
     return p;
   }
   /* inside: who invites whom, under the site's temple arch. Each name and each family once, both families set alike */
@@ -229,7 +231,8 @@
   }
   function celebrations(g) {
     var p = page('pdf-plain'), x = p.x, L = langsOf(g), P = L[0], en = P === 'en', two = L.length > 1;
-    line(x, T.joinUs[P], MID, 184, P, en ? 70 : 60, C.plum, { kind: en ? 'it' : 'head' });
+    if (touch(g)) line(x, T.joinUs.te, MID, 184, 'te', 78, C.goldD, { kind: 'head' });
+    else line(x, T.joinUs[P], MID, 184, P, en ? 70 : 60, C.plum, { kind: en ? 'it' : 'head' });
     if (two) line(x, T.joinUs.en.toUpperCase(), MID, 234, 'en', 20, C.goldD, { kind: 'label', track: 6 });
     rule(x, MID, two ? 274 : 238, 200);
     var D = days(g), n = eventsOf(g).length, map = atTivoli(g), top = two ? 296 : 262, bottom = map ? 1516 : 1640;
@@ -263,7 +266,8 @@
     if (touch(g)) line(x, T.presence.te, MID, 1104, 'te', 66, C.plum, { kind: 'head', max: 980 });
     else line(x, T.presence[P], MID, 1102, P, en ? 54 : 48, C.plum, { kind: en ? 'it' : 'head', max: 980 });
     rule(x, MID, 1164, 190);
-    line(x, T.withLove[P], MID, 1242, P, 38, C.goldD, { max: 900 });
+    if (touch(g)) line(x, T.withLove.te, MID, 1244, 'te', 42, C.goldD, { max: 900 });
+    else line(x, T.withLove[P], MID, 1242, P, 38, C.goldD, { max: 900 });
     button(p, (g.general ? S.openAll : S.open)[P], P, 1440, link, true);
     line(x, link.replace(/^https?:\/\//, '').replace(/\?lang=.*$|&[nmfl]=[^&]*/g, ''), MID, 1532, 'en', 24, C.muted, { kind: 'label', track: .5 });
     p.links.push({ url: link, box: [200, 1506, 840, 38] });

@@ -363,8 +363,9 @@
     ctx.fillStyle = C.plum; ctx.textAlign = 'left'; ctx.fillText(NM[0], x, y);
     if (R) ctx.drawImage(R, x + w1 + gap, y - rh - 4, rw, rh); /* the gold rings, as on the engagement sign */
     ctx.fillText(NM[1], x + w1 + rw + gap * 2, y); ctx.restore();
+    if (te) text(ctx, T[NK[0]].te + '  &  ' + T[NK[1]].te, 1122, 36, function (px) { return fontFor('te', px); }, C.goldD, a(1.9));
     if (two) text(ctx, T[NK[0]][P] + '  &  ' + T[NK[1]][P], 1116, 32, function (px) { return fontFor(P, px); }, C.goldD, a(1.9));
-    text(ctx, P === 'en' ? T.when.en.toUpperCase() : T.when[P], two ? 1178 : 1150, P === 'en' ? 22 : 30, function (px) { return P === 'en' ? '500 ' + px + 'px Jost' : px + 'px Bodoni, "' + (P === 'te' ? 'Telugu' : 'Hindi') + ' Text"'; }, C.ink, a(2.2), 0, P === 'en' ? 6 : 0); /* Bodoni first: the other faces have no figures */
+    text(ctx, P === 'en' ? T.when.en.toUpperCase() : T.when[P], two || te ? 1182 : 1150, P === 'en' ? 22 : 30, function (px) { return P === 'en' ? '500 ' + px + 'px Jost' : px + 'px Bodoni, "' + (P === 'te' ? 'Telugu' : 'Hindi') + ' Text"'; }, C.ink, a(2.2), 0, P === 'en' ? 6 : 0); /* Bodoni first: the other faces have no figures */
     if (te) text(ctx, T.presence.te, 1264, 48, function (px) { return fontFor('te', px); }, C.plum, a(2.6));
     else text(ctx, T.presence[P], 1262, P === 'en' ? 36 : 32, function (px) { return fontFor(P, px, P === 'en' ? 'italic 400' : ''); }, C.plum, a(2.6));
     if (petals) drawPetals(ctx, petals);
