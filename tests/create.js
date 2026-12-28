@@ -139,7 +139,7 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
       await p.addInitScript(share => { sessionStorage.setItem('wed-key', 'test'); window.sent = []; window.kept = {};
         Object.defineProperty(navigator, 'canShare', { configurable: true, value: share ? () => true : undefined });
         Object.defineProperty(navigator, 'share', { configurable: true, value: d => { d.files.forEach(f => { sent.push(f.name); kept[f.name] = f; }); return Promise.resolve(); } });
-        const click = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (!this.download) return click.call(this); sent.push(this.download); fetch(this.href).then(r => r.blob()).then(b => { kept[this.download] = b; }); };
+        const click = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (!this.download) return click.call(this); fetch(this.href).then(r => r.blob()).then(b => { kept[this.download] = b; sent.push(this.download); }); };
       }, phone);
       const press = async (sel, want) => { await p.evaluate(s => { sent.length = 0; document.querySelector(s).click(); }, sel); await p.waitForFunction(() => sent.length, null, { timeout: 40000 }).catch(() => {}); const got = (await p.evaluate(() => sent)).join('; '); ok(tag + want, got === want, got); };
       await p.goto(home + '/create/'); await p.waitForSelector('[data-form="one"] [data-submit]');
@@ -153,7 +153,7 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
       await p.evaluate(() => { sent.length = 0; document.querySelector('[data-dl-video]').click(); }); await p.waitForFunction(() => sent.length, null, { timeout: 40000 }).catch(() => {});
       const film = (await p.evaluate(() => sent)).join('; '); ok(tag + 'the video', film === WHO + '.webm' || film === WHO + '.mp4', film);
       if (phone) await press('[data-share]', WHO + '.jpg');
-      await p.click('[data-tab="bulk"]'); await p.fill('[data-form="bulk"] textarea', 'Ravi\nravi\nSita'); await p.click('[data-form="bulk"] .btn'); await p.waitForSelector('[data-bulk-out]:not([hidden])');
+      await p.click('[data-tab="bulk"]'); await p.evaluate(() => { document.querySelector('[data-form="bulk"]').family.checked = false; }); await p.fill('[data-form="bulk"] textarea', 'Ravi\nravi\nSita'); await p.click('[data-form="bulk"] .btn'); await p.waitForSelector('[data-bulk-out]:not([hidden])');
       await press('[data-bulk-zip]', 'Wedding Invites.zip');
       const inside = await p.evaluate(async () => { await new Promise(r => setTimeout(r, 300)); return Object.keys((await JSZip.loadAsync(kept['Wedding Invites.zip'])).files).join('; '); });
       ok(tag + 'the pictures in the zip', inside === 'A Wedding Invite for Ravi.jpg; A Wedding Invite for ravi (2).jpg; A Wedding Invite for Sita.jpg; Messages to Send.txt', inside);
