@@ -379,7 +379,8 @@
     };
     var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//manasa-sridhar//invite//EN'].concat(evs.map(vevent), ['END:VCALENDAR']).join('\r\n') + '\r\n';
     var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = (all ? 'wedding' : evs[0].id) + '-manasa-sridhar.ics';
+    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); /* a name to read, as for the invites (Sridhar, 2026-12-28): "Haldi at Manasa & Sridhar's Wedding.ics" */
+    a.download = (all || evs[0].id === 'wedding' ? '' : T[evs[0].id].en + ' at ') + NAMES.join(' & ') + "'s Wedding.ics";
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   });
 
