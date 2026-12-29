@@ -6,13 +6,15 @@
 (function () {
   var AC = window.AudioContext || window.webkitAudioContext, line = navigator.connection;
   if (!AC || !window.fetch || line && line.saveData) return;
-  var DROP = 11.6, NAMES = 17.6, CALM = 0.5; /* the song's seconds; how loud it stays after the first scroll */
+  /* TRIAL (2026-12-29, Sridhar): a friend's flute cover, heard only with ?song=flute on the address. It is cut so the flute enters at 13.7 s, as the venue comes into view. Guests without that word get the song above. */
+  var trial = /[?&]song=flute\b/.test(location.search);
+  var DROP = trial ? 13.7 : 11.6, NAMES = 17.6, CALM = 0.5; /* the song's seconds; how loud it stays after the first scroll */
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches, film = still ? null : document.querySelector('.gate'), ctx, out, room;
   try { ctx = new AC(); out = ctx.createGain(); room = ctx.createGain(); } catch (e) { return; }
   var song = null, now = null, asked = null, tapped = false, begun = false, muted = false, piano = false, calm = false, skipped = false, done = false, button = null;
   room.connect(out); out.connect(ctx.destination);
   function get() {
-    return asked = asked || fetch('assets/music/song.mp3?v=2612262315').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, no) { ctx.decodeAudioData(b, ok, no); }); }).then(function (b) { song = b; });
+    return asked = asked || fetch(trial ? 'assets/music/try-flute.mp3?v=2612292100' : 'assets/music/song.mp3?v=2612262315').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, no) { ctx.decodeAudioData(b, ok, no); }); }).then(function (b) { song = b; });
   }
   function warm() { get().catch(finish); }
   if (still) warm(); else document.addEventListener('film-in', warm, { once: true });
