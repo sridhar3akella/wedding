@@ -6,15 +6,18 @@
 (function () {
   var AC = window.AudioContext || window.webkitAudioContext, line = navigator.connection;
   if (!AC || !window.fetch || line && line.saveData) return;
-  /* TRIAL (2026-12-29, Sridhar): a friend's flute cover, heard only with ?song=flute on the address. It is cut so the flute enters at 13.7 s, as the venue comes into view. Guests without that word get the song above. */
-  var trial = /[?&]song=flute\b/.test(location.search);
-  var DROP = trial ? 13.7 : 11.6, NAMES = 17.6, CALM = 0.5; /* the song's seconds; how loud it stays after the first scroll */
+  /* TRIALS (2026-12-29, Sridhar), heard only with ?song=violin or ?song=flute on the address; guests without that word get the song above.
+     violin: a violin cover, 2 minutes from its 34th second, nothing looped or joined. Its big return lands at 13.75 s as the venue comes into view, and it ends in a lull. Only turned down a little on the first scroll.
+     flute: a friend's cover, the flute entering at 13.7 s. */
+  var trial = (/[?&]song=(violin|flute)\b/.exec(location.search) || [])[1];
+  var SRC = 'assets/music/' + (trial === 'violin' ? 'try-violin.mp3?v=2612292345' : trial ? 'try-flute.mp3?v=2612292100' : 'song.mp3?v=2612262315');
+  var DROP = trial === 'violin' ? 13.75 : trial ? 13.7 : 11.6, NAMES = 17.6, CALM = trial === 'violin' ? 0.75 : 0.5; /* the song's seconds; how loud it stays after the first scroll */
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches, film = still ? null : document.querySelector('.gate'), ctx, out, room;
   try { ctx = new AC(); out = ctx.createGain(); room = ctx.createGain(); } catch (e) { return; }
   var song = null, now = null, asked = null, tapped = false, begun = false, muted = false, piano = false, calm = false, skipped = false, done = false, button = null;
   room.connect(out); out.connect(ctx.destination);
   function get() {
-    return asked = asked || fetch(trial ? 'assets/music/try-flute.mp3?v=2612292100' : 'assets/music/song.mp3?v=2612262315').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, no) { ctx.decodeAudioData(b, ok, no); }); }).then(function (b) { song = b; });
+    return asked = asked || fetch(SRC).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, no) { ctx.decodeAudioData(b, ok, no); }); }).then(function (b) { song = b; });
   }
   function warm() { get().catch(finish); }
   if (still) warm(); else document.addEventListener('film-in', warm, { once: true });
