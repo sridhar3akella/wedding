@@ -126,6 +126,16 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(dear === 'ప్రియమైన రవి గారి కుటుంబానికి,', 'no doubled "garu" or "family" in the greeting (' + dear + ')');
   await v.ctx.close();
 
+  /* 2026-12-29: names typed as "... Family" with & Family ticked too */
+  for (const [g, want] of [
+    [{ name: 'Test Family', family: true }, 'Dear Test Family,'], [{ name: 'Test Family', family: false }, 'Dear Test Family,'], [{ name: 'Test', family: true }, 'Dear Test & family,'], [{ name: 'Test & Family', family: true }, 'Dear Test & family,'],
+    [{ name: 'Test Family', family: true, lang: 'te-en' }, 'Dear Test Family,'], [{ name: 'Test Family', family: true, lang: 'te' }, 'ప్రియమైన Test గారి కుటుంబానికి,'], [{ name: 'Family', family: false }, 'Dear Family,']]) {
+    v = await visit({ get: () => found(g), link: '' });
+    const d = await v.page.$eval('[data-dear-host]', e => e.textContent.trim());
+    ok(d === want, 'greeting for "' + g.name + '"' + (g.family ? ' with & Family' : '') + ' (' + (g.lang || 'en') + '): ' + d);
+    await v.ctx.close();
+  }
+
   v = await visit({ get: () => found({ max: 1 }) });
   ok((await v.page.$$eval('[data-step]', a => a.map(b => b.disabled))).join() === 'true,true', 'a party of one: the minus and plus are faded');
   await pick(v.page, 'puja', 'no'); await pick(v.page, 'puja', 'no'); await pick(v.page, 'wedding', 'no'); await pick(v.page, 'wedding', 'no');

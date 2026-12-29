@@ -67,11 +67,19 @@
   function named() { return guest || linkGuest; }
   /* a name typed into the sheet as "Ravi garu & family" or "రవి గారు" must not be greeted "& family & family" or "గారు గారికి" (the Telugu lines add గారు themselves) */
   var AND_FAMILY = /\s*(&|\+|\band\b)\s*family\s*$/i;
-  function isFam(g) { return !!g && (g.family === true || g.family === 'yes' || AND_FAMILY.test(g.name)); }
+  /* 2026-12-29: a name that itself ends in "family" ("Shyamala Family", with & Family ticked too) was greeted "Shyamala Family & family". The same rule as the PDF and the message (who() in js/share.js) */
+  var SAYS_FAMILY = /\s*(?:\bfamily|కుటుంబం|परिवार)\s*$/i;
+  function isFam(g) { /* in the language showing */
+    if (!g) return false;
+    var l = L()[0], says = SAYS_FAMILY.test(spelt(g, l).replace(AND_FAMILY, ''));
+    return l === 'en' ? !says && (g.family === true || g.family === 'yes' || AND_FAMILY.test(g.name)) : says || g.family === true || g.family === 'yes' || AND_FAMILY.test(g.name);
+  }
+  function spelt(g, l) { return String((g.native && SCRIPT[l] && SCRIPT[l].test(g.native) ? g.native : g.name) || ''); }
   function nameIn(l) { /* use the native spelling only when it is written in this language's script */
     var g = named(); if (!g) return '';
-    var n = g.native && SCRIPT[l] && SCRIPT[l].test(g.native) ? g.native : g.name;
-    n = String(n).replace(AND_FAMILY, '') || n;
+    var n = spelt(g, l);
+    n = n.replace(AND_FAMILY, '') || n;
+    if (l !== 'en') n = n.replace(SAYS_FAMILY, '') || n;
     if (l === 'te') n = n.replace(/\s+(గారు|garu)\.?\s*$/i, '') || n;
     return esc(n);
   }
