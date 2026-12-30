@@ -7,10 +7,10 @@
   var AC = window.AudioContext || window.webkitAudioContext, line = navigator.connection;
   if (!AC || !window.fetch || line && line.saveData) return;
   /* TRIAL (2026-12-30, Sridhar), heard only with ?song=test on the address (the older ?song=violin and ?song=flute play it too); guests without that word get the song above.
-     The riff of an instrumental "Gehra Hua", from 76.74 s of the recording, 108.6 s, nothing looped or joined: it opens about 2 s in, a hit lands at 13.75 s with the venue, and the drums' roll breaks at 17.6 s with the names. It ends in a lull and is only turned down a little on the first scroll. */
+     The riff of an instrumental "Gehra Hua", from 77.64 s of the recording, 107.7 s, nothing looped or joined: the drums' roll breaks at 16.7 s as the doves start pulling the silk across (Sridhar: "have the beat hit when the birds start pulling"); a smaller hit lands at 12.85 s. It ends in a lull and is only turned down a little on the first scroll. */
   var trial = /[?&]song=(test|violin|flute)\b/.test(location.search);
-  var SRC = trial ? 'assets/music/try-riff.mp3?v=2612301400' : 'assets/music/song.mp3?v=2612262315';
-  var DROP = trial ? 17.6 : 11.6, NAMES = 17.6, CALM = trial ? 0.75 : 0.5; /* the song's seconds; how loud it stays after the first scroll */
+  var SRC = trial ? 'assets/music/try-riff.mp3?v=2612301430' : 'assets/music/song.mp3?v=2612262315';
+  var DROP = trial ? 16.7 : 11.6, SKIPPED = trial ? 0.75 : 1.6 /* from a tap on the skip arrow to the drop */, NAMES = 17.6, CALM = trial ? 0.75 : 0.5; /* the song's seconds; how loud it stays after the first scroll */
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches, film = still ? null : document.querySelector('.gate'), ctx, out, room;
   try { ctx = new AC(); out = ctx.createGain(); room = ctx.createGain(); } catch (e) { return; }
   var song = null, now = null, asked = null, tapped = false, begun = false, muted = false, piano = false, calm = false, skipped = false, done = false, button = null;
@@ -68,7 +68,7 @@
     if (!e.target.closest || done) return;
     if (e.target.closest('.cover__open')) tap();
     else if (tapped && !open() && ctx.state === 'suspended') ctx.resume().then(meet);
-    if (e.target.closest('.skip')) { skipped = true; if (now && at() < DROP - 1.6) play(DROP - 1.6, 0.4); } /* the arrow brings the names in 1.6 s later: the drop lands with them */
+    if (e.target.closest('.skip')) { skipped = true; if (now && at() < DROP - SKIPPED) play(DROP - SKIPPED, 0.4); } /* the arrow brings the names in 1.6 s later and the doves pull at 0.75 s: the drop lands with one of them */
   }, true);
   if (window.enterTapped) tap();
   /* the first scroll on the names: the same song, further away */
