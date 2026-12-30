@@ -9,13 +9,22 @@
   /* TRIAL (2026-12-30, Sridhar), heard only with ?song=test on the address (the older ?song=violin and ?song=flute play it too); guests without that word get the song above.
      The riff of an instrumental "Gehra Hua", from 76.84 s of the recording, 108.5 s, nothing looped or joined: the drums' roll breaks at 17.5 s, as the silk comes across (Sridhar: "have the beat hit when the birds start pulling", then "move it half a second earlier", then "forward 0.3 seconds", then "has to hit at 17 seconds", then 17.5); a smaller hit lands at 13.67 s. It ends in a lull and is only turned down a little on the first scroll. */
   var trial = /[?&]song=(test|violin|flute)\b/.test(location.search);
-  var SRC = trial ? 'assets/music/try-riff.mp3?v=2612301700' : 'assets/music/song.mp3?v=2612262315';
+  /* the test link's control panel (js/tune.js, 2026-12-30): which song, the second its beat lands on, and how fast it runs. A new song is one more line here.
+     file: assets/music/<file>.mp3 and <file>-head.mp3, and for each other speed <file>-90, -95, -105, -110 (made with ffmpeg's rubberband, which keeps the pitch). built: where the beat sits in the file at speed 1 */
+  var SONGS = { riff: { name: 'Gehra Hua riff', file: 'try-riff', v: '2612301730', built: 17.5 } }, SPEEDS = [0.9, 0.95, 1, 1.05, 1.1];
+  var pick = 'riff', beat = 17.5, speed = 1, hold = false;
+  if (trial) try {
+    var p0 = localStorage.getItem('trialSong'); if (SONGS.hasOwnProperty(p0)) pick = p0;
+    beat = SONGS[pick].built;
+    var kept = (localStorage.getItem('trialMix:' + pick + ':' + beat) || '').split(',');
+    var b0 = +(kept[0] || pick === 'riff' && localStorage.getItem('trialBeat:17.5')), s0 = +kept[1];
+    if (b0 >= 15 && b0 <= 19) beat = b0;
+    if (SPEEDS.indexOf(s0) >= 0) speed = s0;
+  } catch (e) {}
+  function address(id, r) { return 'assets/music/' + SONGS[id].file + (r === 1 ? '' : '-' + Math.round(r * 100)) + '.mp3?v=' + SONGS[id].v; }
+  var SRC = trial ? address(pick, speed) : 'assets/music/song.mp3?v=2612262315';
   var HEAD = SRC.replace('.mp3', '-head.mp3'); /* the same song's first 25 s, small enough to come beside the film: so it is ready when the film is (2026-12-30, Sridhar: "Sometimes it plays but way into the intro") */
-  /* the test link's beat can be tuned on the phone (js/tune.js, 2026-12-30: Sridhar "would love that"). The file's beat is at BUILT; OFF moves the whole song against the film */
-  var BUILT = 17.5, beat = BUILT, hold = false;
-  var KEPT = 'trialBeat:' + BUILT; /* a number tuned against an earlier default is not carried over a new one */
-  if (trial) try { var b0 = +localStorage.getItem(KEPT); if (b0 >= 15 && b0 <= 19) beat = b0; } catch (e) {}
-  var OFF = trial ? BUILT - beat : 0;
+  var OFF = trial ? SONGS[pick].built / speed - beat : 0; /* moves the whole song against the film, so the beat lands where asked */
   var DROP = trial ? beat : 11.6, SKIPPED = trial ? 1.55 : 1.6 /* from a tap on the skip arrow to the drop */, NAMES = 17.6, CALM = trial ? 0.75 : 0.5; /* the song's seconds; how loud it stays after the first scroll */
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches, film = still ? null : document.querySelector('.gate'), ctx, out, room;
   window.songHere = true; /* from here the tap is this script's (index.html wakes the sound only before it) */
@@ -98,10 +107,9 @@
   document.addEventListener('click', room4piano); document.addEventListener('keydown', function (e) { if (e.key === 'Escape') room4piano(); });
   document.addEventListener('visibilitychange', function () { if (!tapped || done) return; if (document.hidden) ctx.suspend(); else ctx.resume().then(function () { setTimeout(meet, 500); }); });
   if (trial) {
-    window.songTune = { built: BUILT, src: SRC, beat: function () { return beat; },
-      set: function (b) { beat = b; OFF = BUILT - b; DROP = b; try { localStorage.setItem(KEPT, b); } catch (e) {} if (now && !done) play(at(), 0.1); },
+    window.songTune = { songs: SONGS, speeds: SPEEDS, song: pick, beat: beat, speed: speed, address: address,
       hold: function (on) { hold = on; level(); } };
-    var tune = document.createElement('script'); tune.src = 'js/tune.js?v=2612301700'; document.head.appendChild(tune);
+    var tune = document.createElement('script'); tune.src = 'js/tune.js?v=2612301730'; document.head.appendChild(tune);
   }
   window.filmSong = function () { return { at: at(), loud: room.gain.value * out.gain.value, state: ctx.state, done: done, here: !!song }; }; /* tests/song.js */
 })();
