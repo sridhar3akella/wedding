@@ -13,7 +13,7 @@
   document.head.appendChild(css);
   var at = { song: T.song, beat: T.beat, speed: T.speed };
   var pill = document.createElement('button'); pill.type = 'button'; pill.className = 'tune-pill';
-  pill.textContent = 'Controls \u00b7 ' + at.beat.toFixed(1) + ' s \u00b7 ' + at.speed.toFixed(2) + '\u00d7'; document.body.appendChild(pill);
+  pill.textContent = 'Controls \u00b7 ' + T.songs[at.song].name + ' \u00b7 ' + at.beat.toFixed(1) + ' s \u00b7 ' + at.speed.toFixed(2) + '\u00d7'; document.body.appendChild(pill);
   var box = null, ctx, v, play, beatOut, speedOut, src = null, buf = null, got = {}, film = false, stopper = 0;
   function el(tag, props, parent) { var n = document.createElement(tag); for (var k in props) n[k] = props[k]; if (parent) parent.appendChild(n); return n; }
   function quiet() { clearTimeout(stopper); if (src) { try { src.stop(); } catch (e) {} src = null; } }

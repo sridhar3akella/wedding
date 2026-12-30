@@ -11,7 +11,7 @@
   var trial = /[?&]song=(test|violin|flute)\b/.test(location.search);
   /* the test link's control panel (js/tune.js, 2026-12-30): which song, the second its beat lands on, and how fast it runs. A new song is one more line here.
      file: assets/music/<file>.mp3 and <file>-head.mp3, and for each other speed <file>-90, -95, -105, -110 (made with ffmpeg's rubberband, which keeps the pitch). built: where the beat sits in the file at speed 1 */
-  var SONGS = { riff: { name: 'Gehra Hua riff', file: 'try-riff', v: '2612301730', built: 17.5 } }, SPEEDS = [0.9, 0.95, 1, 1.05, 1.1];
+  var SONGS = { riff: { name: 'GH', file: 'try-riff', v: '2612301730', built: 17.5 }, chanakya: { name: 'Chanakya', file: 'try-chanakya', v: '2612301800', built: 17.6 } /* from 27.16 s of the recording, where it turns instrumental: the big drum at film 14.1 (venue), the next at 17.6 (names) */ }, SPEEDS = [0.9, 0.95, 1, 1.05, 1.1];
   var pick = 'riff', beat = 17.5, speed = 1, hold = false;
   if (trial) try {
     var p0 = localStorage.getItem('trialSong'); if (SONGS.hasOwnProperty(p0)) pick = p0;
@@ -47,6 +47,7 @@
   function play(from, rise) {
     var pos = from + OFF; /* from is always the film's second; pos is the song's */
     if (pos >= song.duration - 1) return whole ? finish() : more();
+    if (trial && !rise && from < 1 && pos > 0.1) rise = 0.5; /* a slower speed or an earlier beat starts inside the file: eased in */
     var s = ctx.createBufferSource(), g = ctx.createGain(), old = now;
     s.buffer = song; s.connect(g); g.connect(room);
     if (rise) { g.gain.value = 0; glide(g.gain, 1, rise); }
@@ -109,7 +110,7 @@
   if (trial) {
     window.songTune = { songs: SONGS, speeds: SPEEDS, song: pick, beat: beat, speed: speed, address: address,
       hold: function (on) { hold = on; level(); } };
-    var tune = document.createElement('script'); tune.src = 'js/tune.js?v=2612301730'; document.head.appendChild(tune);
+    var tune = document.createElement('script'); tune.src = 'js/tune.js?v=2612301800'; document.head.appendChild(tune);
   }
   window.filmSong = function () { return { at: at(), loud: room.gain.value * out.gain.value, state: ctx.state, done: done, here: !!song }; }; /* tests/song.js */
 })();
