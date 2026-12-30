@@ -7,15 +7,16 @@
   var AC = window.AudioContext || window.webkitAudioContext, line = navigator.connection;
   if (!AC || !window.fetch || line && line.saveData) return;
   /* TRIAL (2026-12-30, Sridhar), heard only with ?song=test on the address (the older ?song=violin and ?song=flute play it too); guests without that word get the song above.
-     The riff of an instrumental "Gehra Hua", from 77.34 s of the recording, 108 s, nothing looped or joined: the drums' roll breaks at 17 s, as the doves pull the silk across (Sridhar: "have the beat hit when the birds start pulling", then "move it half a second earlier", then "forward 0.3 seconds", then "has to hit at 17 seconds"); a smaller hit lands at 13.17 s. It ends in a lull and is only turned down a little on the first scroll. */
+     The riff of an instrumental "Gehra Hua", from 76.84 s of the recording, 108.5 s, nothing looped or joined: the drums' roll breaks at 17.5 s, as the silk comes across (Sridhar: "have the beat hit when the birds start pulling", then "move it half a second earlier", then "forward 0.3 seconds", then "has to hit at 17 seconds", then 17.5); a smaller hit lands at 13.67 s. It ends in a lull and is only turned down a little on the first scroll. */
   var trial = /[?&]song=(test|violin|flute)\b/.test(location.search);
-  var SRC = trial ? 'assets/music/try-riff.mp3?v=2612301630' : 'assets/music/song.mp3?v=2612262315';
+  var SRC = trial ? 'assets/music/try-riff.mp3?v=2612301700' : 'assets/music/song.mp3?v=2612262315';
   var HEAD = SRC.replace('.mp3', '-head.mp3'); /* the same song's first 25 s, small enough to come beside the film: so it is ready when the film is (2026-12-30, Sridhar: "Sometimes it plays but way into the intro") */
   /* the test link's beat can be tuned on the phone (js/tune.js, 2026-12-30: Sridhar "would love that"). The file's beat is at BUILT; OFF moves the whole song against the film */
-  var BUILT = 17, beat = BUILT, hold = false;
-  if (trial) try { var b0 = +localStorage.getItem('trialBeat'); if (b0 >= 15 && b0 <= 19) beat = b0; } catch (e) {}
+  var BUILT = 17.5, beat = BUILT, hold = false;
+  var KEPT = 'trialBeat:' + BUILT; /* a number tuned against an earlier default is not carried over a new one */
+  if (trial) try { var b0 = +localStorage.getItem(KEPT); if (b0 >= 15 && b0 <= 19) beat = b0; } catch (e) {}
   var OFF = trial ? BUILT - beat : 0;
-  var DROP = trial ? beat : 11.6, SKIPPED = trial ? 1.05 : 1.6 /* from a tap on the skip arrow to the drop */, NAMES = 17.6, CALM = trial ? 0.75 : 0.5; /* the song's seconds; how loud it stays after the first scroll */
+  var DROP = trial ? beat : 11.6, SKIPPED = trial ? 1.55 : 1.6 /* from a tap on the skip arrow to the drop */, NAMES = 17.6, CALM = trial ? 0.75 : 0.5; /* the song's seconds; how loud it stays after the first scroll */
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches, film = still ? null : document.querySelector('.gate'), ctx, out, room;
   window.songHere = true; /* from here the tap is this script's (index.html wakes the sound only before it) */
   try { ctx = window.enterSound || new AC(); out = ctx.createGain(); room = ctx.createGain(); } catch (e) { return; }
@@ -84,7 +85,7 @@
   document.addEventListener('click', function (e) {
     if (!e.target.closest || done) return;
     if (e.target.closest('.cover__open')) tap();
-    if (e.target.closest('.skip')) { skipped = true; if (now && at() < DROP - SKIPPED) play(DROP - SKIPPED, 0.4); } /* the arrow brings the names in 1.6 s later and the doves pull at about 1 s: the drop lands with one of them */
+    if (e.target.closest('.skip')) { skipped = true; if (now && at() < DROP - SKIPPED) play(DROP - SKIPPED, 0.4); } /* the arrow brings the names in 1.6 s later and the silk is across at about 1.5 s: the drop lands with one of them */
   }, true);
   if (window.enterTapped) tap();
   /* a sound the phone has put to sleep (another app, a call, a tap that came too early) wakes only inside a touch: any touch will do, before or after the names */
@@ -98,7 +99,7 @@
   document.addEventListener('visibilitychange', function () { if (!tapped || done) return; if (document.hidden) ctx.suspend(); else ctx.resume().then(function () { setTimeout(meet, 500); }); });
   if (trial) {
     window.songTune = { built: BUILT, src: SRC, beat: function () { return beat; },
-      set: function (b) { beat = b; OFF = BUILT - b; DROP = b; try { localStorage.setItem('trialBeat', b); } catch (e) {} if (now && !done) play(at(), 0.1); },
+      set: function (b) { beat = b; OFF = BUILT - b; DROP = b; try { localStorage.setItem(KEPT, b); } catch (e) {} if (now && !done) play(at(), 0.1); },
       hold: function (on) { hold = on; level(); } };
     var tune = document.createElement('script'); tune.src = 'js/tune.js?v=2612301700'; document.head.appendChild(tune);
   }
