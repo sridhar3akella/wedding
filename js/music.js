@@ -14,8 +14,9 @@
      hit: the recording's second of its strong hit. beat: the film second that hit lands on unless changed. end: the recording's second of a lull, where it stops. hush, rise: how it comes in at Enter */
   var SONGS = { /* in the panel's order; the first is what the test link plays until another is picked */
     chanakya: { name: 'Chanakya', file: 'full-chanakya', v: '2612301830', hit: 44.76, beat: 17.6, end: 98.7, hush: 0, rise: 0.4 },
-    neeti: { name: 'Neeti Mullai', file: 'full-neeti', v: '2612301900', hit: 9.3, beat: 12.3, end: 108.5, hush: 0, rise: 0.4 }, /* comes in at film 3 s (Sridhar) */
-    riff: { name: 'Gehra Hua', file: 'full-gh', v: '2612301830', hit: 94.34, beat: 17.5, end: 185.3, hush: 0.6, rise: 0.8 }
+    neeti: { name: 'Neeti Mullai', file: 'full-neeti', v: '2612301900', hit: 9.3, beat: 6.8, end: 108.5, hush: 0, rise: 0.4, keepStart: true, trim: 0.45 }, /* from 0:03 of the recording (Sridhar); the file has its first 0.45 s of silence cut */
+    riff: { name: 'Gehra Hua', file: 'full-gh', v: '2612301830', hit: 94.34, beat: 17.5, end: 185.3, hush: 0.6, rise: 0.8 },
+    restaurant: { name: 'Restaurant music', file: 'full-restaurant', v: '2612301930', hit: 62.31, beat: 15.2, end: 141, hush: 0, rise: 0.4, keepStart: true } /* from 0:47, "when it becomes beautiful" (Sridhar: 48 s ish) */
   }, SPEEDS = [0.9, 0.95, 1, 1.05, 1.1];
   var pick = 'chanakya', beat = 17.6, speed = 1, hold = false;
   if (trial) try {
@@ -34,12 +35,12 @@
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches, film = still ? null : document.querySelector('.gate'), ctx, out, room;
   window.songHere = true; /* from here the tap is this script's (index.html wakes the sound only before it) */
   try { ctx = window.enterSound || new AC(); out = ctx.createGain(); room = ctx.createGain(); } catch (e) { return; }
-  var song = null, now = null, first = null, asked = null, whole = false, tapped = false, begun = false, muted = false, piano = false, calm = false, skipped = false, done = false, button = null;
+  var song = null, now = null, first = null, asked = null, whole = false, tapped = false, begun = false, muted = false, piano = false, calm = false, skipped = false, done = false, button = null, full = null;
   room.connect(out); out.connect(ctx.destination);
   function fetched(url) { return fetch(url, { priority: 'low' }).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, no) { ctx.decodeAudioData(b, ok, no); }); }); }
   function head() { if (trial) return get(); /* a placement can start anywhere in the song: the whole of it */ return first = first || fetched(HEAD).then(function (b) { if (!song) song = b; }, function (e) { first = null; throw e; }); } /* a failed fetch can be asked again */
   function get() {
-    return asked = asked || fetched(SRC).then(function (b) { song = b; whole = true; if (now && !done) play(at(), 0.3); /* take over from the head, at the same second */ }, function (e) { asked = null; throw e; });
+    return asked = asked || fetched(SRC).then(function (b) { song = full = b; whole = true; if (now && !done) play(at(), 0.3); /* take over from the head, at the same second */ }, function (e) { asked = null; throw e; });
   }
   function warm() { get().catch(function () {}); }
   function early() { head().catch(function () {}); }
@@ -124,8 +125,8 @@
   document.addEventListener('visibilitychange', function () { if (!tapped || done) return; if (document.hidden) ctx.suspend(); else ctx.resume().then(function () { setTimeout(meet, 500); }); });
   if (trial) {
     window.songTune = { songs: SONGS, speeds: SPEEDS, song: pick, beat: beat, speed: speed, address: address,
-      hold: function (on) { hold = on; level(); } };
-    var tune = document.createElement('script'); tune.src = 'js/tune.js?v=2612301900'; document.head.appendChild(tune);
+      hold: function (on) { hold = on; level(); }, mine: function () { return get().then(function () { return full; }); } }; /* the panel plays the song already here */
+    var tune = document.createElement('script'); tune.src = 'js/tune.js?v=2612302000'; document.head.appendChild(tune);
   }
   window.filmSong = function () { return { at: at(), loud: room.gain.value * out.gain.value, state: ctx.state, done: done, here: !!song }; }; /* tests/song.js */
 })();
