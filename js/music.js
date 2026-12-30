@@ -12,13 +12,14 @@
   /* the test link's control panel (js/tune.js, 2026-12-30): which song, how fast, and where it sits against the film. The whole recording is on the site, so it can be placed anywhere.
      file: assets/music/<file>.mp3, and for each other speed <file>-90, -95, -105, -110 (made with ffmpeg's rubberband, which keeps the pitch).
      hit: the recording's second of its strong hit. beat: the film second that hit lands on unless changed. end: the recording's second of a lull, where it stops. hush, rise: how it comes in at Enter */
-  var SONGS = {
-    riff: { name: 'GH', file: 'full-gh', v: '2612301830', hit: 94.34, beat: 17.5, end: 185.3, hush: 0.6, rise: 0.8 },
-    chanakya: { name: 'Chanakya', file: 'full-chanakya', v: '2612301830', hit: 44.76, beat: 17.6, end: 98.7, hush: 0, rise: 0.4 }
+  var SONGS = { /* in the panel's order; the first is what the test link plays until another is picked */
+    chanakya: { name: 'Chanakya', file: 'full-chanakya', v: '2612301830', hit: 44.76, beat: 17.6, end: 98.7, hush: 0, rise: 0.4 },
+    neeti: { name: 'Neeti Mullai', file: 'full-neeti', v: '2612301900', hit: 9.3, beat: 12.3, end: 108.5, hush: 0, rise: 0.4 }, /* comes in at film 3 s (Sridhar) */
+    riff: { name: 'Gehra Hua', file: 'full-gh', v: '2612301830', hit: 94.34, beat: 17.5, end: 185.3, hush: 0.6, rise: 0.8 }
   }, SPEEDS = [0.9, 0.95, 1, 1.05, 1.1];
-  var pick = 'riff', beat = 17.5, speed = 1, hold = false;
+  var pick = 'chanakya', beat = 17.6, speed = 1, hold = false;
   if (trial) try {
-    var p0 = localStorage.getItem('trialSong'); if (SONGS.hasOwnProperty(p0)) pick = p0;
+    var p0 = localStorage.getItem('trialPick'); /* 'trialSong' was the pick before Chanakya became the default */ if (SONGS.hasOwnProperty(p0)) pick = p0;
     beat = SONGS[pick].beat;
     var kept = (localStorage.getItem('trialMix:' + pick + ':' + beat) || '').split(',');
     var b0 = parseFloat(kept[0] || pick === 'riff' && localStorage.getItem('trialBeat:17.5')), s0 = +kept[1];
@@ -124,7 +125,7 @@
   if (trial) {
     window.songTune = { songs: SONGS, speeds: SPEEDS, song: pick, beat: beat, speed: speed, address: address,
       hold: function (on) { hold = on; level(); } };
-    var tune = document.createElement('script'); tune.src = 'js/tune.js?v=2612301850'; document.head.appendChild(tune);
+    var tune = document.createElement('script'); tune.src = 'js/tune.js?v=2612301900'; document.head.appendChild(tune);
   }
   window.filmSong = function () { return { at: at(), loud: room.gain.value * out.gain.value, state: ctx.state, done: done, here: !!song }; }; /* tests/song.js */
 })();

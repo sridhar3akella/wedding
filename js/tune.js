@@ -4,7 +4,7 @@
    Each song keeps its own on the phone. Done starts the invite again with what was chosen. */
 (function () {
   var T = window.songTune, AC = window.AudioContext || window.webkitAudioContext; if (!T || !AC) return;
-  var FROM = 9, TO = 26, LO = 6, HI = 27, FRAMES = 20; /* the film seconds played, those the two strips show, and the frames in tune-strip.jpg */
+  var TO = 26, HI = 27, FRAMES = 20, FROM = 9, LO = 6; /* the film seconds played, those the two strips show, and the frames in tune-strip.jpg */
   var MARKS = [[14.1, 'Venue'], [16.2, 'Doves'], [17.6, 'Names']];
   var css = document.createElement('style');
   css.textContent = '.tune-pill{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));translate:-50% 0;z-index:400;border:0;border-radius:999px;padding:9px 16px;font:500 13px/1 -apple-system,system-ui,sans-serif;background:#5a1f45;color:#fff;white-space:nowrap}' +
@@ -31,6 +31,7 @@
   function song() { return T.songs[at.song]; }
   function offset() { return song().hit / at.speed - at.beat; } /* the file's second at the film's first */
   function clock(t) { return Math.floor(t / 60) + ':' + (t % 60 < 10 ? '0' : '') + (t % 60).toFixed(1); }
+  function frameUp() { var comes = -offset(), early = comes > 0 && comes < 9; FROM = early ? Math.max(0, comes - 1.5) : 9; LO = early ? 0 : 6; } /* a song that comes in early is shown and played from before it does */
   function quiet() { if (src) { try { src.stop(); } catch (e) {} src = null; } }
   function stop() { on = false; cancelAnimationFrame(frame); quiet(); v.pause(); ready(); draw(); }
   function sound() { /* the song at the film's second */
@@ -44,9 +45,9 @@
     if (head >= TO) return stop();
     draw(); frame = requestAnimationFrame(run);
   }
-  function ready() { play.disabled = !(buf && film); play.textContent = play.disabled ? 'Loading\u2026' : on ? '\u25a0 Stop' : '\u25b6 Play around the venue'; }
+  function ready() { play.disabled = !(buf && film); play.textContent = play.disabled ? 'Loading\u2026' : on ? '\u25a0 Stop' : FROM < 9 ? '\u25b6 Play from the start' : '\u25b6 Play around the venue'; }
   function replay() {
-    if (!(buf && film)) return; ctx.resume(); on = false; cancelAnimationFrame(frame); quiet(); v.pause(); head = FROM;
+    if (!(buf && film)) return; ctx.resume(); on = false; cancelAnimationFrame(frame); quiet(); v.pause(); frameUp(); head = FROM;
     v.currentTime = FROM; var p = v.play(); if (p && p.catch) p.catch(function () {});
   }
   /* what is drawn: the low end of the song (the drums) bright over its whole loudness, in the file's own seconds */
@@ -89,19 +90,20 @@
     note.textContent = offset() >= 0 ? 'At Enter the song starts from ' + clock(offset() * at.speed) + ' of the recording' : 'At Enter: ' + (-offset()).toFixed(1) + ' s of quiet, then the song from its start';
   }
   function load(then) { /* the chosen song at the chosen speed; only one is held in memory */
-    var want = T.address(at.song, at.speed), mine = box; url = want; buf = low = null; quiet(); ready(); draw();
+    var want = T.address(at.song, at.speed), mine = box; url = want; buf = low = null; quiet(); frameUp(); ready(); draw();
     fetch(want).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, no) { ctx.decodeAudioData(b, ok, no); }); }).then(function (b) {
       if (box !== mine || url !== want) return; buf = b; low = peaks(b, 0.03); all = peaks(b, 0.5); ready(); draw(); if (then) then();
     }).catch(function () { if (box === mine && url === want) play.textContent = 'The song did not load. Close and try again.'; });
   }
-  function keep() { try { localStorage.setItem('trialSong', at.song); localStorage.setItem('trialMix:' + at.song + ':' + song().beat, at.beat + ',' + at.speed); } catch (e) {} }
+  function keep() { try { localStorage.setItem('trialPick', at.song); localStorage.setItem('trialMix:' + at.song + ':' + song().beat, at.beat + ',' + at.speed); } catch (e) {} }
   function place(b) { /* the song moved: anywhere that leaves something of it under the film */
     var H = song().hit / at.speed, length = buf ? buf.duration : H + 60;
     at.beat = Math.round(Math.min(H + 15, Math.max(H - length + 15, b)) * 10) / 10; keep(); draw();
   }
   function nudge(by) { if (on) stop(); place(at.beat + by); replay(); }
   function speed(by) { var i = T.speeds.indexOf(at.speed) + by; if (i < 0 || i >= T.speeds.length) return; stop(); var was = at.speed; at.speed = T.speeds[i];
-    at.beat = Math.round((17.6 - (17.6 - at.beat) * was / at.speed) * 10) / 10; /* what sounds at the names stays there */ keep(); ctx.resume(); load(replay); }
+    var H = song().hit, starts = at.beat - H / was; /* a song that comes in after Enter keeps coming in then; else what sounds at the names stays there */
+    at.beat = Math.round((starts > 0 ? starts + H / at.speed : 17.6 - (17.6 - at.beat) * was / at.speed) * 10) / 10; keep(); ctx.resume(); load(replay); }
   function choose(id) {
     if (id === at.song) return; stop();
     at.song = id; at.beat = T.songs[id].beat; at.speed = 1;
@@ -139,7 +141,7 @@
     waveLane = el('canvas', { className: 'tune__wave' }, lanes); waveLane.setAttribute('aria-label', 'Drag the song against the film');
     allLane = el('canvas', { className: 'tune__all' }, lanes); allLane.setAttribute('aria-label', 'The whole song: tap or drag to jump');
     drag(waveLane, null, function (ev, dx, b0) { place(b0 + dx / waveLane.getBoundingClientRect().width * (HI - LO)); });
-    var jump = function (ev) { var r = allLane.getBoundingClientRect(), pos = (ev.clientX - r.left) / r.width * buf.duration; place(song().hit / at.speed - (pos - (LO + HI) / 2)); };
+    var jump = function (ev) { var r = allLane.getBoundingClientRect(), pos = (ev.clientX - r.left) / r.width * buf.duration; place(song().hit / at.speed - (pos - 16.5)); };
     drag(allLane, jump, jump);
     note = el('div', { className: 'tune__note' }, box);
     el('div', { className: 'tune__note', textContent: 'Drag the song to move it. The thin bar below is all of it.' }, box);
