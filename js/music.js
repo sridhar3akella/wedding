@@ -11,7 +11,11 @@
   var trial = /[?&]song=(test|violin|flute)\b/.test(location.search);
   var SRC = trial ? 'assets/music/try-riff.mp3?v=2612301630' : 'assets/music/song.mp3?v=2612262315';
   var HEAD = SRC.replace('.mp3', '-head.mp3'); /* the same song's first 25 s, small enough to come beside the film: so it is ready when the film is (2026-12-30, Sridhar: "Sometimes it plays but way into the intro") */
-  var DROP = trial ? 17 : 11.6, SKIPPED = trial ? 1.05 : 1.6 /* from a tap on the skip arrow to the drop */, NAMES = 17.6, CALM = trial ? 0.75 : 0.5; /* the song's seconds; how loud it stays after the first scroll */
+  /* the test link's beat can be tuned on the phone (js/tune.js, 2026-12-30: Sridhar "would love that"). The file's beat is at BUILT; OFF moves the whole song against the film */
+  var BUILT = 17, beat = BUILT, hold = false;
+  if (trial) try { var b0 = +localStorage.getItem('trialBeat'); if (b0 >= 15 && b0 <= 19) beat = b0; } catch (e) {}
+  var OFF = trial ? BUILT - beat : 0;
+  var DROP = trial ? beat : 11.6, SKIPPED = trial ? 1.05 : 1.6 /* from a tap on the skip arrow to the drop */, NAMES = 17.6, CALM = trial ? 0.75 : 0.5; /* the song's seconds; how loud it stays after the first scroll */
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches, film = still ? null : document.querySelector('.gate'), ctx, out, room;
   window.songHere = true; /* from here the tap is this script's (index.html wakes the sound only before it) */
   try { ctx = window.enterSound || new AC(); out = ctx.createGain(); room = ctx.createGain(); } catch (e) { return; }
@@ -27,16 +31,17 @@
   if (document.readyState === 'complete') early(); else addEventListener('load', early, { once: true }); /* the card and its painting come first */
   if (still) warm(); else document.addEventListener('film-in', warm, { once: true });
   function glide(gain, to, secs) { var t = ctx.currentTime, v = gain.value; gain.cancelScheduledValues(t); gain.setValueAtTime(v, t); gain.linearRampToValueAtTime(to, t + secs); }
-  function level() { glide(out.gain, muted || piano ? 0 : 1, 0.35); }
+  function level() { glide(out.gain, muted || piano || hold ? 0 : 1, 0.35); }
   function at() { return now ? now.from + ctx.currentTime - now.since : 0; }
   function open() { return document.body.classList.contains('is-open'); }
   function play(from, rise) {
-    if (from >= song.duration - 1) return whole ? finish() : more();
+    var pos = from + OFF; /* from is always the film's second; pos is the song's */
+    if (pos >= song.duration - 1) return whole ? finish() : more();
     var s = ctx.createBufferSource(), g = ctx.createGain(), old = now;
     s.buffer = song; s.connect(g); g.connect(room);
     if (rise) { g.gain.value = 0; glide(g.gain, 1, rise); }
     if (old) { glide(old.gain, 0, rise); old.src.onended = null; old.src.stop(ctx.currentTime + rise + 0.1); }
-    s.onended = whole ? finish : more; s.start(0, from);
+    s.onended = whole ? finish : more; s.start(ctx.currentTime + Math.max(0, -pos), Math.max(0, pos));
     now = { src: s, gain: g.gain, from: from, since: ctx.currentTime };
   }
   function more() { get().catch(finish); } /* the head ran out before the whole song was in */
@@ -48,7 +53,7 @@
   }
   function begin(where) {
     if (begun) return; begun = true;
-    head().catch(get).then(function () { if (!whole && where() >= song.duration - 1) return get(); }).then(function () {
+    head().catch(get).then(function () { if (!whole && where() + OFF >= song.duration - 1) return get(); }).then(function () {
       if (done) return; if (scrollY > innerHeight) return finish(); /* far too late: the guest is reading */
       if (scrollY > 40) { calm = true; room.gain.value = CALM; }
       var t = where(); play(t, t > 0.5 ? 0.6 : 0); setTimeout(meet, 600); /* a sound slow to wake falls behind the film: catch up */
@@ -91,5 +96,11 @@
   function room4piano() { setTimeout(function () { var up = !!document.querySelector('.ptab[aria-expanded="true"]'); if (up === piano) return; piano = up; if (!done) { level(); if (!up && tapped) try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} } }, 0); }
   document.addEventListener('click', room4piano); document.addEventListener('keydown', function (e) { if (e.key === 'Escape') room4piano(); });
   document.addEventListener('visibilitychange', function () { if (!tapped || done) return; if (document.hidden) ctx.suspend(); else ctx.resume().then(function () { setTimeout(meet, 500); }); });
+  if (trial) {
+    window.songTune = { built: BUILT, src: SRC, beat: function () { return beat; },
+      set: function (b) { beat = b; OFF = BUILT - b; DROP = b; try { localStorage.setItem('trialBeat', b); } catch (e) {} if (now && !done) play(at(), 0.1); },
+      hold: function (on) { hold = on; level(); } };
+    var tune = document.createElement('script'); tune.src = 'js/tune.js?v=2612301700'; document.head.appendChild(tune);
+  }
   window.filmSong = function () { return { at: at(), loud: room.gain.value * out.gain.value, state: ctx.state, done: done, here: !!song }; }; /* tests/song.js */
 })();
