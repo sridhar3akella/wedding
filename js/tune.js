@@ -8,7 +8,7 @@
   var css = document.createElement('style');
   css.textContent = '.tune-pill{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));translate:-50% 0;z-index:400;border:0;border-radius:999px;padding:9px 16px;font:500 13px/1 -apple-system,system-ui,sans-serif;background:#5a1f45;color:#fff;white-space:nowrap}' +
     '.tune{position:fixed;inset:0;z-index:401;background:#1d1017;color:#fff;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px calc(10px + env(safe-area-inset-bottom,0px));font:500 14px/1.3 -apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}' +
-    '.tune video{flex:1;min-height:110px;width:100%;object-fit:contain}.tune>*:not(video){width:100%;max-width:640px;flex:none}' +
+    '.tune__screen{position:relative;flex:1;min-height:110px;width:100%}.tune__screen>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.tune__screen img{opacity:0;transition:opacity .5s;pointer-events:none}.tune__screen.is-names img{opacity:1}.tune>*:not(.tune__screen){width:100%;max-width:640px;flex:none}' +
     '.tune button{border:0;border-radius:999px;padding:11px 16px;font:600 15px/1 -apple-system,system-ui,sans-serif;background:#fbf4e8;color:#3b1a30;touch-action:manipulation}.tune button:disabled{opacity:.45}' +
     '.tune__songs{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;max-width:340px!important}.tune__songs button{background:#3a2431;color:#fbf4e8;white-space:nowrap}.tune__songs button[aria-pressed=true]{background:#fbf4e8;color:#3b1a30}' +
     '.tune__lanes canvas{display:block;width:100%;border-radius:8px;touch-action:none}.tune__film{height:52px;background:#2b1a24}.tune__wave{height:72px;margin-top:4px;background:#3a2431;cursor:grab}' +
@@ -21,7 +21,7 @@
   var pill = document.createElement('button'); pill.type = 'button'; pill.className = 'tune-pill';
   pill.textContent = 'Song: ' + T.songs[at.song].name + ' \u00b7 change'; document.body.appendChild(pill);
   var strip = new Image(); strip.onload = function () { if (box) draw(); };
-  var box = null, ctx, v, play, startOut, speedOut, filmLane, waveLane, chips = {}, got = 0;
+  var box = null, screen, ctx, v, play, startOut, speedOut, filmLane, waveLane, chips = {}, got = 0;
   var src = null, buf = null, url = '', low = null, film = false, on = false, since = 0, head = FROM, frame = 0;
   function el(tag, props, parent) { var n = document.createElement(tag); for (var k in props) n[k] = props[k]; if (parent) parent.appendChild(n); return n; }
   function song() { return T.songs[at.song]; }
@@ -79,6 +79,7 @@
     }
     w.g.fillStyle = '#fbf4e8'; w.g.fillText(low ? '\u25c0  drag the song  \u25b6' : 'Loading the song\u2026', 8, w.h - 6);
     if (on) { line(f, x(head), '#fff', 2); line(w, x(head), '#fff', 2); }
+    screen.classList.toggle('is-names', head >= 17.6);
     startOut.textContent = startsAt(); speedOut.textContent = at.speed.toFixed(2) + '\u00d7';
   }
   function arrive(want) { /* the song's file, saying how far it has come */
@@ -149,7 +150,9 @@
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (x) {}
     ctx = new AC(); ctx.resume(); film = on = false;
     box = el('div', { className: 'tune' }); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Song controls');
-    v = el('video', { muted: true, playsInline: true, preload: 'auto' }, box); v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.addEventListener('playing', sound);
+    screen = el('div', { className: 'tune__screen' }, box);
+    v = el('video', { muted: true, playsInline: true, preload: 'auto' }, screen); v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.addEventListener('playing', sound);
+    el('img', { src: 'assets/intro/tune-names-' + (innerWidth > innerHeight ? 'wide' : 'tall') + '.jpg', alt: 'Sridhar and Manasa' }, screen); /* the names are the page's own words over the film, so the film alone ends on white: a picture of them */
     var songs = el('div', { className: 'tune__songs' }, box); chips = {};
     Object.keys(T.songs).forEach(function (id) { var c = chips[id] = el('button', { type: 'button', textContent: T.songs[id].name }, songs); c.setAttribute('aria-pressed', id === at.song); c.addEventListener('click', function () { choose(id); }); });
     var lanes = el('div', { className: 'tune__lanes' }, box);

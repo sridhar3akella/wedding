@@ -126,7 +126,7 @@
   if (trial) {
     window.songTune = { songs: SONGS, speeds: SPEEDS, song: pick, beat: beat, speed: speed, address: address,
       hold: function (on) { hold = on; level(); }, mine: function () { return get().then(function () { return full; }); } }; /* the panel plays the song already here */
-    var tune = document.createElement('script'); tune.src = 'js/tune.js?v=2612302000'; document.head.appendChild(tune);
+    var tune = document.createElement('script'); tune.src = 'js/tune.js?v=2612302040'; document.head.appendChild(tune);
   }
   window.filmSong = function () { return { at: at(), loud: room.gain.value * out.gain.value, state: ctx.state, done: done, here: !!song }; }; /* tests/song.js */
 })();
