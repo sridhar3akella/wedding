@@ -9,30 +9,34 @@
   /* TRIAL (2026-12-30, Sridhar), heard only with ?song=test on the address (the older ?song=violin and ?song=flute play it too); guests without that word get the song above.
      The riff of an instrumental "Gehra Hua", from 76.84 s of the recording, 108.5 s, nothing looped or joined: the drums' roll breaks at 17.5 s, as the silk comes across (Sridhar: "have the beat hit when the birds start pulling", then "move it half a second earlier", then "forward 0.3 seconds", then "has to hit at 17 seconds", then 17.5); a smaller hit lands at 13.67 s. It ends in a lull and is only turned down a little on the first scroll. */
   var trial = /[?&]song=(test|violin|flute)\b/.test(location.search);
-  /* the test link's control panel (js/tune.js, 2026-12-30): which song, the second its beat lands on, and how fast it runs. A new song is one more line here.
-     file: assets/music/<file>.mp3 and <file>-head.mp3, and for each other speed <file>-90, -95, -105, -110 (made with ffmpeg's rubberband, which keeps the pitch). built: where the beat sits in the file at speed 1 */
-  var SONGS = { riff: { name: 'GH', file: 'try-riff', v: '2612301730', built: 17.5 }, chanakya: { name: 'Chanakya', file: 'try-chanakya', v: '2612301800', built: 17.6 } /* from 27.16 s of the recording, where it turns instrumental: the big drum at film 14.1 (venue), the next at 17.6 (names) */ }, SPEEDS = [0.9, 0.95, 1, 1.05, 1.1];
+  /* the test link's control panel (js/tune.js, 2026-12-30): which song, how fast, and where it sits against the film. The whole recording is on the site, so it can be placed anywhere.
+     file: assets/music/<file>.mp3, and for each other speed <file>-90, -95, -105, -110 (made with ffmpeg's rubberband, which keeps the pitch).
+     hit: the recording's second of its strong hit. beat: the film second that hit lands on unless changed. end: the recording's second of a lull, where it stops. hush, rise: how it comes in at Enter */
+  var SONGS = {
+    riff: { name: 'GH', file: 'full-gh', v: '2612301830', hit: 94.34, beat: 17.5, end: 185.3, hush: 0.6, rise: 0.8 },
+    chanakya: { name: 'Chanakya', file: 'full-chanakya', v: '2612301830', hit: 44.76, beat: 17.6, end: 98.7, hush: 0, rise: 0.4 }
+  }, SPEEDS = [0.9, 0.95, 1, 1.05, 1.1];
   var pick = 'riff', beat = 17.5, speed = 1, hold = false;
   if (trial) try {
     var p0 = localStorage.getItem('trialSong'); if (SONGS.hasOwnProperty(p0)) pick = p0;
-    beat = SONGS[pick].built;
+    beat = SONGS[pick].beat;
     var kept = (localStorage.getItem('trialMix:' + pick + ':' + beat) || '').split(',');
-    var b0 = +(kept[0] || pick === 'riff' && localStorage.getItem('trialBeat:17.5')), s0 = +kept[1];
-    if (b0 >= 15 && b0 <= 19) beat = b0;
+    var b0 = parseFloat(kept[0] || pick === 'riff' && localStorage.getItem('trialBeat:17.5')), s0 = +kept[1];
+    if (b0 > -400 && b0 < 60) beat = b0;
     if (SPEEDS.indexOf(s0) >= 0) speed = s0;
   } catch (e) {}
   function address(id, r) { return 'assets/music/' + SONGS[id].file + (r === 1 ? '' : '-' + Math.round(r * 100)) + '.mp3?v=' + SONGS[id].v; }
   var SRC = trial ? address(pick, speed) : 'assets/music/song.mp3?v=2612262315';
   var HEAD = SRC.replace('.mp3', '-head.mp3'); /* the same song's first 25 s, small enough to come beside the film: so it is ready when the film is (2026-12-30, Sridhar: "Sometimes it plays but way into the intro") */
-  var OFF = trial ? SONGS[pick].built / speed - beat : 0; /* moves the whole song against the film, so the beat lands where asked */
-  var DROP = trial ? beat : 11.6, SKIPPED = trial ? 1.55 : 1.6 /* from a tap on the skip arrow to the drop */, NAMES = 17.6, CALM = trial ? 0.75 : 0.5; /* the song's seconds; how loud it stays after the first scroll */
+  var OFF = trial ? SONGS[pick].hit / speed - beat : 0; /* the song's second at the film's first: moves the whole song against the film */
+  var DROP = trial ? (beat >= 14 && beat <= 19 ? beat : 17.6) : 11.6, SKIPPED = trial ? 1.55 : 1.6 /* from a tap on the skip arrow to the drop */, NAMES = 17.6, CALM = trial ? 0.75 : 0.5; /* the song's seconds; how loud it stays after the first scroll */
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches, film = still ? null : document.querySelector('.gate'), ctx, out, room;
   window.songHere = true; /* from here the tap is this script's (index.html wakes the sound only before it) */
   try { ctx = window.enterSound || new AC(); out = ctx.createGain(); room = ctx.createGain(); } catch (e) { return; }
   var song = null, now = null, first = null, asked = null, whole = false, tapped = false, begun = false, muted = false, piano = false, calm = false, skipped = false, done = false, button = null;
   room.connect(out); out.connect(ctx.destination);
   function fetched(url) { return fetch(url, { priority: 'low' }).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, no) { ctx.decodeAudioData(b, ok, no); }); }); }
-  function head() { return first = first || fetched(HEAD).then(function (b) { if (!song) song = b; }, function (e) { first = null; throw e; }); } /* a failed fetch can be asked again */
+  function head() { if (trial) return get(); /* a placement can start anywhere in the song: the whole of it */ return first = first || fetched(HEAD).then(function (b) { if (!song) song = b; }, function (e) { first = null; throw e; }); } /* a failed fetch can be asked again */
   function get() {
     return asked = asked || fetched(SRC).then(function (b) { song = b; whole = true; if (now && !done) play(at(), 0.3); /* take over from the head, at the same second */ }, function (e) { asked = null; throw e; });
   }
@@ -44,15 +48,25 @@
   function level() { glide(out.gain, muted || piano || hold ? 0 : 1, 0.35); }
   function at() { return now ? now.from + ctx.currentTime - now.since : 0; }
   function open() { return document.body.classList.contains('is-open'); }
+  /* the second of the file where a trial song stops: its lull if that is still a good way off, else the file's end, and never more than two minutes of film */
+  function ending(length) { var e = SONGS[pick].end / speed; if (e - OFF < 40) e = length; return Math.min(e, OFF + 120, length); }
   function play(from, rise) {
     var pos = from + OFF; /* from is always the film's second; pos is the song's */
-    if (pos >= song.duration - 1) return whole ? finish() : more();
-    if (trial && !rise && from < 1 && pos > 0.1) rise = 0.5; /* a slower speed or an earlier beat starts inside the file: eased in */
+    var last = trial ? ending(song.duration) : song.duration;
+    if (pos >= last - 1) return whole ? finish() : more();
+    var hush = 0;
+    if (trial && !rise && from < 1 && pos > 0.1) { hush = SONGS[pick].hush / speed; rise = SONGS[pick].rise; } /* it starts inside the recording: eased in */
     var s = ctx.createBufferSource(), g = ctx.createGain(), old = now;
     s.buffer = song; s.connect(g); g.connect(room);
-    if (rise) { g.gain.value = 0; glide(g.gain, 1, rise); }
+    var t0 = ctx.currentTime;
+    if (hush) { g.gain.setValueAtTime(0, t0); g.gain.setValueAtTime(0, t0 + hush); g.gain.linearRampToValueAtTime(1, t0 + hush + rise); }
+    else if (rise) { g.gain.value = 0; glide(g.gain, 1, rise); }
     if (old) { glide(old.gain, 0, rise); old.src.onended = null; old.src.stop(ctx.currentTime + rise + 0.1); }
     s.onended = whole ? finish : more; s.start(ctx.currentTime + Math.max(0, -pos), Math.max(0, pos));
+    if (trial) { /* out at the lull, or two minutes in */
+      var stop = t0 + last - pos, down = Math.max(t0 + hush + rise, stop - 2.5);
+      g.gain.setValueAtTime(1, down); g.gain.linearRampToValueAtTime(0, stop); s.stop(stop);
+    }
     now = { src: s, gain: g.gain, from: from, since: ctx.currentTime };
   }
   function more() { get().catch(finish); } /* the head ran out before the whole song was in */
@@ -110,7 +124,7 @@
   if (trial) {
     window.songTune = { songs: SONGS, speeds: SPEEDS, song: pick, beat: beat, speed: speed, address: address,
       hold: function (on) { hold = on; level(); } };
-    var tune = document.createElement('script'); tune.src = 'js/tune.js?v=2612301800'; document.head.appendChild(tune);
+    var tune = document.createElement('script'); tune.src = 'js/tune.js?v=2612301850'; document.head.appendChild(tune);
   }
   window.filmSong = function () { return { at: at(), loud: room.gain.value * out.gain.value, state: ctx.state, done: done, here: !!song }; }; /* tests/song.js */
 })();
