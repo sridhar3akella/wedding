@@ -6,12 +6,11 @@
 (function () {
   var AC = window.AudioContext || window.webkitAudioContext, line = navigator.connection;
   if (!AC || !window.fetch || line && line.saveData) return;
-  /* TRIALS (2026-12-29, Sridhar), heard only with ?song=violin or ?song=flute on the address; guests without that word get the song above.
-     violin: a violin cover, 2 minutes from its 34th second, nothing looped or joined. Its big return lands at 13.75 s as the venue comes into view, and it ends in a lull. Only turned down a little on the first scroll.
-     flute: a friend's cover, the flute entering at 13.7 s. */
-  var trial = (/[?&]song=(violin|flute)\b/.exec(location.search) || [])[1];
-  var SRC = 'assets/music/' + (trial === 'violin' ? 'try-violin.mp3?v=2612292345' : trial ? 'try-flute.mp3?v=2612292100' : 'song.mp3?v=2612262315');
-  var DROP = trial === 'violin' ? 13.75 : trial ? 13.7 : 11.6, NAMES = 17.6, CALM = trial === 'violin' ? 0.75 : 0.5; /* the song's seconds; how loud it stays after the first scroll */
+  /* TRIAL (2026-12-30, Sridhar), heard only with ?song=test on the address (the older ?song=violin and ?song=flute play it too); guests without that word get the song above.
+     The riff of an instrumental "Gehra Hua", from 76.74 s of the recording, 108.6 s, nothing looped or joined: it opens about 2 s in, a hit lands at 13.75 s with the venue, and the drums' roll breaks at 17.6 s with the names. It ends in a lull and is only turned down a little on the first scroll. */
+  var trial = /[?&]song=(test|violin|flute)\b/.test(location.search);
+  var SRC = trial ? 'assets/music/try-riff.mp3?v=2612301400' : 'assets/music/song.mp3?v=2612262315';
+  var DROP = trial ? 17.6 : 11.6, NAMES = 17.6, CALM = trial ? 0.75 : 0.5; /* the song's seconds; how loud it stays after the first scroll */
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches, film = still ? null : document.querySelector('.gate'), ctx, out, room;
   try { ctx = new AC(); out = ctx.createGain(); room = ctx.createGain(); } catch (e) { return; }
   var song = null, now = null, asked = null, tapped = false, begun = false, muted = false, piano = false, calm = false, skipped = false, done = false, button = null;
