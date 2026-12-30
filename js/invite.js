@@ -1177,6 +1177,15 @@
   $('.cover__open').addEventListener('click',open);
   /* first visit (2026-12-24, Sridhar: "the painting jumps and appears"): the card, the painting, the words and Enter come up together in one soft fade, once all of them are ready to draw.
      html.card-wait is set in index.html's head, which also lifts it by itself after 3 s, so nothing can stay hidden. */
+  /* the names, "you" and the signature are all one script face. A phone that failed to fetch it once would show them in the plain serif for the whole visit: ask again */
+  function scriptFace(left){
+    if(!document.fonts||!window.FontFace)return;
+    function again(){ if(left<1)return; setTimeout(function(){
+      new FontFace('Great Vibes','url(fonts/great-vibes-latin-400-normal.woff2?again='+left+')').load().then(function(f){ document.fonts.add(f); layWords(); },function(){ left--; again(); });
+    },(4-left)*1500); }
+    document.fonts.load('40px "Great Vibes"').then(layWords,again);
+  }
+  scriptFace(3);
   if(TRIAL)(function(){
     var root=document.documentElement, pic=new Image(); pic.src=FILM.poster;
     var ready=[pic,still,signs,paper].filter(Boolean).map(function(i){ return i.decode?i.decode().catch(function(){}):0; });

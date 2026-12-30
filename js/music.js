@@ -7,11 +7,11 @@
   var AC = window.AudioContext || window.webkitAudioContext, line = navigator.connection;
   if (!AC || !window.fetch || line && line.saveData) return;
   /* TRIAL (2026-12-30, Sridhar), heard only with ?song=test on the address (the older ?song=violin and ?song=flute play it too); guests without that word get the song above.
-     The riff of an instrumental "Gehra Hua", from 78.14 s of the recording, 107.2 s, nothing looped or joined: the drums' roll breaks at 16.2 s as the doves first appear (Sridhar: "have the beat hit when the birds start pulling", then "move it half a second earlier"); a smaller hit lands at 12.37 s. It ends in a lull and is only turned down a little on the first scroll. */
+     The riff of an instrumental "Gehra Hua", from 77.84 s of the recording, 107.5 s, nothing looped or joined: the drums' roll breaks at 16.5 s, just after the doves appear (Sridhar: "have the beat hit when the birds start pulling", then "move it half a second earlier", then "forward 0.3 seconds"); a smaller hit lands at 12.67 s. It ends in a lull and is only turned down a little on the first scroll. */
   var trial = /[?&]song=(test|violin|flute)\b/.test(location.search);
-  var SRC = trial ? 'assets/music/try-riff.mp3?v=2612301530' : 'assets/music/song.mp3?v=2612262315';
+  var SRC = trial ? 'assets/music/try-riff.mp3?v=2612301600' : 'assets/music/song.mp3?v=2612262315';
   var HEAD = SRC.replace('.mp3', '-head.mp3'); /* the same song's first 25 s, small enough to come beside the film: so it is ready when the film is (2026-12-30, Sridhar: "Sometimes it plays but way into the intro") */
-  var DROP = trial ? 16.2 : 11.6, SKIPPED = trial ? 0.25 : 1.6 /* from a tap on the skip arrow to the drop */, NAMES = 17.6, CALM = trial ? 0.75 : 0.5; /* the song's seconds; how loud it stays after the first scroll */
+  var DROP = trial ? 16.5 : 11.6, SKIPPED = trial ? 0.55 : 1.6 /* from a tap on the skip arrow to the drop */, NAMES = 17.6, CALM = trial ? 0.75 : 0.5; /* the song's seconds; how loud it stays after the first scroll */
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches, film = still ? null : document.querySelector('.gate'), ctx, out, room;
   window.songHere = true; /* from here the tap is this script's (index.html wakes the sound only before it) */
   try { ctx = window.enterSound || new AC(); out = ctx.createGain(); room = ctx.createGain(); } catch (e) { return; }
@@ -79,7 +79,7 @@
   document.addEventListener('click', function (e) {
     if (!e.target.closest || done) return;
     if (e.target.closest('.cover__open')) tap();
-    if (e.target.closest('.skip')) { skipped = true; if (now && at() < DROP - SKIPPED) play(DROP - SKIPPED, 0.4); } /* the arrow brings the names in 1.6 s later and the doves appear at 0.25 s: the drop lands with one of them */
+    if (e.target.closest('.skip')) { skipped = true; if (now && at() < DROP - SKIPPED) play(DROP - SKIPPED, 0.4); } /* the arrow brings the names in 1.6 s later and the doves come at 0.55 s: the drop lands with one of them */
   }, true);
   if (window.enterTapped) tap();
   /* a sound the phone has put to sleep (another app, a call, a tap that came too early) wakes only inside a touch: any touch will do, before or after the names */
