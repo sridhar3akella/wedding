@@ -1,5 +1,6 @@
 /* THE FILM'S SONG (live since 2026-12-26, Sridhar: "Lets make it live"). One soulful instrumental, 65 s: a flight that drops into a wedding song at 11.6 s, as Hussain Sagar fills the screen; its next phrase opens at 17.6 s, as the names come in.
-   Made with ElevenLabs music through Agensi, whose written OK for a public site Sridhar has. The file is assets/music/song.mp3: take 6 cleaned and remastered (earlier takes: git history).
+   The guests' song is Chanakya (2026-12-31, Sridhar: "Make Chanakya live"; "I've been given the blessing to use it"). assets/music/song-chanakya.mp3 is cut so that its second is the film's: from 0:24.1 of the recording, 9% softer than the test link played it,
+   down to 70% after the riff in the lull (film 41 to 44.4 s), slowly out from 61 s and over at 74 s. Those levels are in the file itself, so a scroll no longer turns it down. Take 6 (song.mp3) stays on the site, unused.
    The film comes first: the song is fetched only once the film is here ("film-in", js/invite.js), so it never takes any of the film's line. If it arrives late it fades in at the film's own second.
    The tap on Enter wakes the sound (iPhones allow it at no other moment). The first scroll on the names turns the same song down; it then plays to its own ending. The round button mutes and leaves with the song.
    No song on data saver; if anything fails the film and the page carry on silently. */
@@ -28,10 +29,10 @@
     if (SPEEDS.indexOf(s0) >= 0) speed = s0;
   } catch (e) {}
   function address(id, r) { return 'assets/music/' + SONGS[id].file + (r === 1 ? '' : '-' + Math.round(r * 100)) + '.mp3?v=' + SONGS[id].v; }
-  var SRC = trial ? address(pick, speed) : 'assets/music/song.mp3?v=2612262315';
+  var SRC = trial ? address(pick, speed) : 'assets/music/song-chanakya.mp3?v=2612310110';
   var HEAD = SRC.replace('.mp3', '-head.mp3'); /* the same song's first 25 s, small enough to come beside the film: so it is ready when the film is (2026-12-30, Sridhar: "Sometimes it plays but way into the intro") */
   var OFF = trial ? SONGS[pick].hit / speed - beat : 0; /* the song's second at the film's first: moves the whole song against the film */
-  var DROP = trial ? (beat >= 14 && beat <= 19 ? beat : 17.6) : 11.6, SKIPPED = trial ? 1.55 : 1.6 /* from a tap on the skip arrow to the drop */, NAMES = 17.6, CALM = trial ? 0.75 : 0.5; /* the song's seconds; how loud it stays after the first scroll */
+  var DROP = trial ? (beat >= 14 && beat <= 19 ? beat : 17.6) : 17.17 /* the big drum, as the names come in */, SKIPPED = trial ? 1.55 : 1.6 /* from a tap on the skip arrow to the drop */, NAMES = 17.6, CALM = trial ? 0.75 : 1; /* the song's seconds; how loud it stays after the first scroll (the guests' song carries its own levels) */
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches, film = still ? null : document.querySelector('.gate'), ctx, out, room;
   window.songHere = true; /* from here the tap is this script's (index.html wakes the sound only before it) */
   try { ctx = window.enterSound || new AC(); out = ctx.createGain(); room = ctx.createGain(); } catch (e) { return; }
