@@ -234,6 +234,28 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
     }
     ok('naming files: no script errors', !errors.length, errors.join(' | '));
   }
+  /* 2026-12-31: the number of people beside a phone number in Add many, and a line that could be either is asked about, with nothing written */
+  {
+    const gs = script(now, 3), c = await b.newContext(), p = await c.newPage(), errors = [];
+    p.on('pageerror', e => errors.push(e.message));
+    await c.route(u => u.origin !== home, rt => /script\.google/.test(rt.request().url()) ? rt.fulfill({ contentType: 'application/json', body: gs.post(rt.request().postData()) }) : rt.abort());
+    await p.addInitScript(() => sessionStorage.setItem('wed-key', 'test'));
+    await p.goto(home + '/create/'); await p.click('[data-tab="bulk"]');
+    const put = async t => { await p.fill('[data-form="bulk"] textarea', t); await p.click('[data-form="bulk"] .btn'); };
+    for (const line of ['Test Um 1 917 555 0123', 'Test Uk 44 7911 123456', 'Test Us 1 202 555 0123', 'Test Big 45 98480 12345']) {
+      await p.evaluate(() => { document.querySelector('[data-form="bulk"] [data-err]').textContent = ''; }); await put(line); await p.waitForTimeout(300);
+      const said = await p.textContent('[data-form="bulk"] [data-err]');
+      ok('either reading: ' + line + ' is asked about, nothing written', said.includes(line) && !gs.made().length, said);
+    }
+    const lines = [['Test A 4 98480 12345', '9848012345', 4], ['Test B 12 98480 12346', '9848012346', 12], ['Test C 3 +91 98480 12347', '+919848012347', 3], ['Test D 98480 12348 5', '9848012348', 5], ['+91 98480 12349 6 Test E', '+919848012349', 6],
+      ['Test F 0 98480 12350', '9848012350', 2], ['Test G +1 202 555 0123', '+12025550123', 2], ['Test H +65 8123 4567', '+6581234567', 2], ['Test I 98 480 12 351', '9848012351', 2], ['Test J 91 98480 12352', '919848012352', 2], ['Flat 12 Test K 9848012353', '9848012353', 2]];
+    await put(lines.map(l => l[0]).join('\n')); await p.waitForSelector('[data-bulk-out]:not([hidden])', { timeout: 8000 }).catch(() => {});
+    const got = gs.made().map(g => [g['Guest / Family Name'], String(g.Phone).replace(/^'/, ''), g['Total Pax']].join('|')).sort().join('; ');
+    const want = lines.map((l, i) => [i === 10 ? 'Flat 12 Test K' : 'Test ' + 'ABCDEFGHIJ'[i], l[1], l[2]].join('|')).sort().join('; ');
+    ok('people and numbers are read apart', got === want, got);
+    ok('counting lines: no script errors', !errors.length, errors.join(' | '));
+    await c.close();
+  }
   /* 2026-12-31, bug hunt: sent marks that fail, a namesake's row, an edit with no day ticked, the voice switch, the language after a reload */
   {
     const gs = script(now, 3), errors = [], c = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(), sent = [];
