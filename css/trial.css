@@ -85,12 +85,15 @@ html.trial-film:not([data-lamp]) .warm { opacity: min(.2, calc(var(--warm, 0) * 
 /* 2026-12-23 (Sridhar): the scroll arrow. It was pinned to the bottom of the tallest screen, so Safari's address bar hid it until you scrolled. Now it stands in the space under the date, in view as soon as the names rest,
    and it is a fine lotus pointing down. --cue-h is its height; it keeps a little more room below than above */
 html.trial-film { --cue-h: 58px; }
-html.trial-film .hero .cue { width: calc(var(--cue-h) * .686); height: var(--cue-h); border: 0; rotate: none; background: url(../assets/art/cue-lotus.svg) 50% 50% / contain no-repeat; animation: trialCue 3.6s ease-in-out infinite;
+html.trial-film .hero .cue { width: calc(var(--cue-h) * .686); height: var(--cue-h); border: 0; rotate: none; animation: none;
   bottom: calc(100lvh - 100svh + (15svh + var(--lift, 4.6svh) - var(--cue-h)) * .6); }
-@keyframes trialCue { 50% { transform: translateY(5px); } }
+/* 2026-12-31 (Sridhar: "Not move downward, but... appear downward... the best way to tell people to scroll"): the lotus draws itself from the top to its tip, rests, melts, and draws again,
+   drifting only a little downward. The drawing is a layer of its own: an animation on the button's opacity would beat its fade-in. */
+html.trial-film .hero .cue::before { content: ""; position: absolute; inset: 0; background: url(../assets/art/cue-lotus.svg) 50% 50% / contain no-repeat; animation: trialCue 2.2s ease-in-out infinite; }
+@keyframes trialCue { 0% { opacity: 1; clip-path: inset(0 0 100% 0); transform: translateY(-3px); } 50%, 72% { opacity: 1; clip-path: inset(0); } 92% { opacity: 0; clip-path: inset(0); transform: translateY(5px); } 100% { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateY(-3px); } }
 @media (max-height: 700px) { html.trial-film { --cue-h: 48px; } }
 @media (max-height: 600px) { html.trial-film { --cue-h: 36px; } }
-@media (prefers-reduced-motion: reduce) { html.trial-film .hero .cue { animation: none; } }
+@media (prefers-reduced-motion: reduce) { html.trial-film .hero .cue::before { animation: none; } }
 /* the test note keeps off the arrow: right at the bottom edge, and gone once the names show on short phones */
 .trial-note { bottom: 3px; padding: 3px 10px; }
 @media (max-height: 700px) { body.is-open .trial-note { display: none; } }
@@ -249,7 +252,7 @@ html.trial-film body.is-open .hero__tint { will-change: auto; }
 html.film-away.wide-film .hero__pin.has-film > :is(.gate--hero, .hero__tint, .doves, .doves__src) { display: none; }
 html.wide-film body.is-open .hero__pin { -webkit-mask-image: none; mask-image: none; } /* it faded ivory into the same ivory. The one thing it touched was the foot of the lotus arrow, which keeps that same fade by itself: */
 html.wide-film body.is-open .hero .cue:not(:focus-visible) { -webkit-mask-image: linear-gradient(0deg, rgba(0, 0, 0, .556), #000 4svh); mask-image: linear-gradient(0deg, rgba(0, 0, 0, .556), #000 4svh); }
-html.film-away.wide-film .hero__pin.is-far .cue, html.film-away.wide-film .days.is-far .tl__vis img, html.film-away.wide-film .days.is-far .tl__badge::after, html.film-away.wide-film body:not(.has-dock) .piano__play::after { animation: none; }
+html.film-away.wide-film .hero__pin.is-far .cue::before, html.film-away.wide-film .days.is-far .tl__vis img, html.film-away.wide-film .days.is-far .tl__badge::after, html.film-away.wide-film body:not(.has-dock) .piano__play::after { animation: none; }
 html.wide-film .flip { -webkit-backdrop-filter: none; backdrop-filter: none; } /* a blur of plain ivory is plain ivory */
 /* the timeline's thread: its length is for the thread alone. Handed down to everything inside, it restyled all four events on every frame */
 @property --p { syntax: "<number>"; inherits: false; initial-value: 0; }
