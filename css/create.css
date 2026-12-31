@@ -230,3 +230,8 @@ html.keyed [data-view="lock"] { display: none; }
 .general { display: grid; gap: 6px; text-align: center; }
 .general .pill { justify-content: center; min-height: 46px; }
 .general p { margin: 0; }
+@media (min-width: 640px) { .general { justify-items: center; } .general .pill { min-width: 200px; } } /* on laptops it is no wider than Create invite above it */
+/* a guest who was sent and is not in the sheet (js/create.js, showUnsaved) */
+.unsaved { display: grid; gap: 10px; margin-bottom: 18px;text-align: center; border-color: #8c2f5b; color: #8c2f5b; }
+.unsaved p { margin: 0; }
+.unsaved .acts { justify-content: center; }

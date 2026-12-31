@@ -28,7 +28,7 @@ function script(code, room) {
   const rule = { requireValueInList: () => rule, build: () => rule };
   const ctx = {
     Logger: { log() {} },
-    SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: n => sheets[n] || null }), newDataValidation: () => rule },
+    SpreadsheetApp: { flush() {}, getActiveSpreadsheet:() => ({ getSheetByName: n => sheets[n] || null }), newDataValidation: () => rule },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => k === 'ADMIN_KEY' ? 'test' : null }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     ContentService: { MimeType: {}, createTextOutput: s => ({ setMimeType: () => s }) }, Utilities: { sleep() {} }
@@ -50,10 +50,10 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
   ok('the deployed-script copy really is without the guard', asDeployed !== now);
   for (const [which, code] of [['script now', now], ['script as deployed 27 Dec', asDeployed]]) for (const room of [0, 3]) {
     const gs = script(code, room), errors = [], tag = `${which}, ${room ? 'tab with empty rows' : 'tab full'}: `;
-    let lose = false;
-    const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), p = await c.newPage();
+    let lose = false, drop = false, fake = false;
+    const c =await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), p = await c.newPage();
     p.on('pageerror', e => errors.push(e.message));
-    await c.route(u => u.origin !== home, rt => { if (!/script\.google/.test(rt.request().url())) return rt.abort(); const body = gs.post(rt.request().postData()); if (lose && /admin\.add/.test(rt.request().postData())) { lose = false; return rt.abort(); } return rt.fulfill({ contentType: 'application/json', body }); });
+    await c.route(u => u.origin !== home, rt => { if (!/script\.google/.test(rt.request().url())) return rt.abort(); const adding = /admin\.add/.test(rt.request().postData()); if (adding && drop) return rt.abort(); if (adding && fake) return rt.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, guests: [{ id: 'nowhere', name: 'Test Jaya', side: 'groom' }] }) }); const body = gs.post(rt.request().postData()); if (lose&& /admin\.add/.test(rt.request().postData())) { lose = false; return rt.abort(); } return rt.fulfill({ contentType: 'application/json', body }); });
     await p.addInitScript(() => sessionStorage.setItem('wed-key', 'test'));
     await p.goto(home + '/create/'); await p.waitForSelector('[data-form="one"] [data-submit]');
     const want = [];
@@ -88,6 +88,23 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
       gs.post(JSON.stringify({ action: 'rsvp', id: asha['Invite Code'], answers: { wedding: 'yes' }, count: 1, message: '=Congratulations\r\nto you both', messageTo: 'couple' }));
       const said = gs.made().find(g => g['Guest / Family Name'] === 'Test Asha').Message;
       ok(tag + 'a message keeps its lines', said === "'=Congratulations\nto you both", JSON.stringify(said));
+    }
+    /* 2026-12-31 (Sridhar): added means in the sheet. A save that never arrives, or an "ok" with no row behind it, is never shown as an invite, is said out loud after a reload too, and Add again finishes it */
+    const state = () => p.evaluate(() => ({ invite: !document.querySelector('[data-result]').hidden, err: document.querySelector('[data-form="one"] [data-err]').textContent, warn: document.querySelector('[data-unsaved]').hidden ? '' : document.querySelector('[data-unsaved-text]').textContent }));
+    const inSheet = n => gs.made().filter(g => g['Guest / Family Name'] === n).length;
+    for (const [name, how] of [['Test Jaya', 'the answer is ok but no row was written'], ['Test Kiran', 'the request never arrives']]) {
+      if (name === 'Test Jaya') fake = true; else drop = true;
+      await p.evaluate(n => { document.querySelector('[data-tab="add"]').click(); document.querySelector('[data-another]').click(); const f = document.querySelector('[data-form="one"]'); f.name.value = n; f.querySelector('[data-submit]').click(); }, name);
+      await p.waitForFunction(() => !document.querySelector('[data-unsaved]').hidden, null, { timeout: 8000 }).catch(() => {});
+      let s = await state();
+      ok(tag + how + ': no invite shown, and it says so', !s.invite && /NOT saved/.test(s.err) && s.warn.includes(name) && !inSheet(name), JSON.stringify(s));
+      fake = drop = false;
+      await p.reload(); await p.waitForFunction(() => !document.querySelector('[data-unsaved]').hidden, null, { timeout: 8000 }).catch(() => {});
+      ok(tag + how + ': still said after closing the page', (await state()).warn.includes(name));
+      await p.click('[data-unsaved-again]'); await p.click('[data-form="one"] [data-submit]');
+      await p.waitForFunction(() => !document.querySelector('[data-result]').hidden, null, { timeout: 8000 }).catch(() => {});
+      s = await state();
+      ok(tag + how + ': Add again puts them in the sheet, once', s.invite && !s.warn && inSheet(name) === 1, JSON.stringify(s));
     }
     ok(tag + 'no script errors', !errors.length, errors.join(' | '));
     await c.close();

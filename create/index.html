@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#fbf4e8">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../css/maker.min.css?v=1006952087966">
+  <link rel="stylesheet" href="../css/maker.min.css?v=1086455399693">
   <script src="../js/door.min.js?v=880960472887"></script><!-- arriving through the rings: the flower is drawn before the page's first paint -->
   <script>/* decided before anything is drawn: whether we are already unlocked (skip the lock screen) */
     try { if (sessionStorage.getItem('wed-key')) document.documentElement.classList.add('keyed'); } catch (x) {}</script>
@@ -52,6 +52,11 @@
     </div>
 
     <datalist id="groups"></datalist>
+
+    <div class="panel unsaved" role="alert" data-unsaved hidden>
+      <p data-unsaved-text></p>
+      <div class="acts"><button class="pill" type="button" data-unsaved-again>Add again</button><button class="link" type="button" data-unsaved-no>Dismiss</button></div>
+    </div>
 
     <!-- ===== add / edit one guest ===== -->
     <section class="pane" data-pane="add">
@@ -240,6 +245,6 @@
   <div class="toast" role="status" aria-live="polite" data-toast></div>
 
   <!-- packed from the readable files in js/ by  npm run build  (tools/build.js) -->
-  <script src="../js/maker.min.js?v=630767553575" defer></script>
+  <script src="../js/maker.min.js?v=277043148493" defer></script>
 </body>
 </html>

@@ -51,23 +51,93 @@
     data = data || {};
     if (!API) return Promise.resolve(demo(action, data));
     data.action = action; data.key = key; data.by = who;
-    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) }).then(function (r) { return r.json(); });
+    var stop = window.AbortController ? new AbortController() : null, late = stop && setTimeout(function () { stop.abort(); }, 45000); /* a silent line must end in an answer, never in "Creating…" for ever */
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data), signal: stop ? stop.signal : undefined }).then(function (r) { return r.json(); })
+      .then(function (j) { clearTimeout(late); return j; }, function (e) { clearTimeout(late); throw e; });
+  }
+  /* 2026-12-31 (Sridhar: "Once I have added, it needs to be added and go to the sheet"). A guest counts as added only when their row has been read back from the sheet: the script's "ok" is not enough,
+     and a lost answer is not a failure. What was sent is kept on this device until then ('wed-unsaved'), so a phone that closes the page half way is told about it the next time. */
+  var saving = 0, loaded = false;
+  function nameKey(g) { return (g.side === 'bride' ? 'bride' : 'groom') + '|' + String(g.name || '').trim().slice(0, 120).toLowerCase(); }
+  function namesakes(list, k) { return list.filter(function (x) { return nameKey(x) === k; }); }
+  function unsaved(v) {
+    try { if (v) localStorage.setItem('wed-unsaved', JSON.stringify(v)); return v || JSON.parse(localStorage.getItem('wed-unsaved') || '[]'); } catch (e) { return v || []; }
+  }
+  function tickWedding(id, events) {
+    function tick() { return api('admin.update', { id: id, fields: { events: events } }).then(function (u) { if (!u.ok) throw new Error(u.error); }); }
+    return tick().catch(tick);
+  }
+  function readSheet() {
+    function once() { return api('admin.list').then(function (j) { if (!j.ok) throw new Error(j.error || 'failed'); return j.guests; }); }
+    return once().catch(once);
   }
   /* 2026-12-27: the sheet script crashes ("reading '11'") when it has to tick the Wedding on a row below the last filled one, leaving half a guest behind.
-     So a guest goes in without the Wedding first, and it is ticked once their row exists. Answers as admin.add does; a guest whose tick did not go in is marked missed. */
+     So a guest goes in without the Wedding first, and it is ticked once their row exists. Gives { guests: the rows now in the sheet, lost: who is not }; a guest whose tick did not go in is marked missed. */
   function addGuests(list) {
     var bare = list.map(function (g) { var o = {}; for (var k in g) o[k] = g[k]; o.events = g.events.filter(function (e) { return e !== 'wedding'; }); return o; });
-    return api('admin.add', { guests: bare }).then(function (j) {
-      if (!j.ok || !j.guests.length) throw new Error(j.error || 'failed');
-      return j.guests.reduce(function (before, made, i) {
-        return before.then(function () {
-          if (list[i].events.indexOf('wedding') < 0) return;
-          function tick() { return api('admin.update', { id: made.id, fields: { events: list[i].events } }).then(function (u) { if (!u.ok) throw new Error(u.error); }); }
-          return tick().catch(tick).then(function () { made.events = list[i].events.join(','); }, function () { made.missed = true; });
+    var known = {}, sure = loaded, mine = list.map(nameKey), by = who;
+    guests.forEach(function (g) { known[g.id] = 1; });
+    unsaved(unsaved().filter(function (u) { return mine.indexOf(nameKey(u.g)) < 0; }).concat(list.map(function (g) { return { g: g, by: by, had: namesakes(guests, nameKey(g)).length }; })));
+    saving++; showUnsaved();
+    function over() { saving--; }
+    return api('admin.add', { guests: bare }).then(function (j) { return j.ok && j.guests.length ? j.guests : null; }, function () { return null; }).then(function (made) {
+      return readSheet().then(function (raw) {
+        var sheet = raw.map(norm), used = {};
+        var rows = list.map(function (g) { /* each one asked for, against the sheet: by the code the script gave, or after a lost answer a new row of this login's under that name */
+          var row = sheet.filter(function (x) {
+            if (used[x.id] || nameKey(x) !== nameKey(g)) return false;
+            return made ? made.some(function (m) { return m.id === x.id; }) : sure && !known[x.id] && x.createdBy === by;
+          })[0];
+          if (row) used[row.id] = 1;
+          return row;
         });
-      }, Promise.resolve()).then(function () { return j; });
-    });
+        if (!rows.some(Boolean)) throw new Error('NOT saved: nothing reached the guest sheet. Press the button again.');
+        return rows.reduce(function (before, row, i) {
+          return before.then(function () {
+            if (!row || list[i].events.indexOf('wedding') < 0 || row.events.indexOf('wedding') > -1) return;
+            return tickWedding(row.id, list[i].events).then(function () { row.events = list[i].events.slice(); }, function () { row.missed = true; });
+          });
+        }, Promise.resolve()).then(function () {
+          over(); fillList(raw); reconcile();
+          return { guests: rows.filter(Boolean), lost: list.filter(function (g, i) { return !rows[i]; }) };
+        });
+      }, function () { throw new Error('Couldn’t check that this reached the guest sheet. Check the internet, then look under Guests before adding again.'); });
+    }).catch(function (e) { over(); showUnsaved(); throw e; });
   }
+  /* whatever was sent and is not in the sheet is said out loud, with a way to add it again */
+  function showUnsaved() {
+    var left = saving ? [] : unsaved();
+    $('[data-unsaved]').hidden = !left.length;
+    $('[data-unsaved-text]').textContent = 'Not in the guest sheet: ' + left.map(function (u) { return u.g.name; }).join(', ');
+  }
+  function reconcile() { /* called with a list fresh from the sheet */
+    if (saving) return;
+    unsaved(unsaved().filter(function (u) {
+      var now = namesakes(guests, nameKey(u.g));
+      if (now.length <= u.had) return true;
+      var row = now[0]; /* closed between the row and its Wedding tick: finish it */
+      if (u.g.events.indexOf('wedding') > -1 && row.events.indexOf('wedding') < 0 && row.createdBy === u.by) tickWedding(row.id, u.g.events).catch(function () {});
+      return false;
+    }));
+    showUnsaved();
+  }
+  window.addEventListener('beforeunload', function (e) { if (saving) { e.preventDefault(); e.returnValue = ''; } });
+  /* 2026-12-31: a tab left open (a laptop keeps one for days) goes on running the old page, and saves the old way. Coming back to it, with nothing half typed, it takes the newest one */
+  var mine = Date.parse(document.lastModified);
+  function busyHere() {
+    return saving || editingId || !$('[data-result]').hidden || ['name', 'native', 'phone', 'group'].some(function (n) { return one[n].value.trim(); }) || !!bulk.lines.value.trim();
+  }
+  function takeNewest() {
+    if (document.hidden || busyHere()) return;
+    fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+      var live = Date.parse(r.headers.get('last-modified') || '');
+      if (!(live > mine + 1000) || busyHere() || sessionStorage.getItem('fresh-maker') === String(live)) return; /* tried once already: never loop */
+      sessionStorage.setItem('fresh-maker', String(live));
+      return fetch(location.href, { cache: 'reload' }).then(function () { if (!busyHere()) location.reload(); });
+    }).catch(function () {});
+  }
+  document.addEventListener('visibilitychange', takeNewest);
+  window.addEventListener('focus', takeNewest);
   function demo(action, d) { /* the same shapes the Apps Script returns, kept in this browser */
     var st = demoStore();
     if (action === 'admin.check') return { ok: true };
@@ -131,7 +201,12 @@
   function lastSeen() { try { return JSON.parse(sessionStorage.getItem('wed-list') || 'null'); } catch (e) { return null; } }
   function unlock() { showFrom(); ownSide(); $('[data-view="lock"]').hidden = true; $('[data-view="app"]').hidden = false;
     var seen = lastSeen(); if (seen) { fillList(seen); restoreBatch(); }
-    refresh(true).then(restoreBatch); }
+    refresh(true).then(function () { restoreBatch(); showUnsaved(); }); }
+  $('[data-unsaved-no]').addEventListener('click', function () { unsaved([]); showUnsaved(); });
+  $('[data-unsaved-again]').addEventListener('click', function () {
+    var u = unsaved()[0]; if (!u) return;
+    tab('add'); stopEdit(); $('[data-result]').hidden = true; one.hidden = false; fillForm(u.g); groupOffer();
+  });
   $('.lock__form').addEventListener('submit', function (e) {
     e.preventDefault();
     var f = e.target, btn = $('.btn', f);
@@ -204,7 +279,7 @@
     var job = editingId
       ? api('admin.update', { id: editingId, fields: changed(g) }).then(function (j) { if (!j.ok) throw new Error(j.error); var note = j.note; var old = guests.filter(function (x) { return x.id === editingId; })[0] || {}; var o = norm(old); for (var k in g) o[k] = g[k]; o.id = editingId; if (note === 'side') { o.side = old.side; o._note = 'side'; } return o; })
       : addGuests([g]).then(function (j) { var m = norm(j.guests[0]); m.phone = g.phone; m.createdBy = who; return m; }); /* so flipping "Invites from" afterwards cannot change this invite's voice */
-    btn.textContent = editingId ? 'Saving…' : 'Creating…';
+    btn.textContent = editingId ? 'Saving…' : 'Saving to the sheet…';
     job.then(function (made) {
       var wasEdit = !!editingId; stopEdit();
       if (made.missed) { /* saved, but not fully: open them for editing, so the same button finishes the job and no second copy is made */
@@ -212,7 +287,7 @@
         err.textContent = made.name + ' is saved, but the Wedding tick did not go in. Press Save changes to finish. Don’t create them again.'; err.hidden = false; refresh(true); return;
       }
       showResult(made); refresh(true); toast(made._note === 'side' ? 'Saved. To move them to the other side, move their row to the other tab in the sheet.' : wasEdit ? 'Saved. Their link stays the same.' : 'Invite ready'); })
-      .catch(function (x) { err.textContent = 'That didn’t work: ' + x.message; err.hidden = false; if (!editingId) refresh(true); /* it may have been saved all the same */ btn.textContent = editingId ? 'Save changes' : 'Create invite'; })
+      .catch(function (x) { err.textContent = editingId ? 'That didn’t work: ' + x.message : x.message;err.hidden = false; if (!editingId) refresh(true); /* it may have been saved all the same */ btn.textContent = editingId ? 'Save changes' : 'Create invite'; })
       .then(function () { btn.disabled = false; });
   });
 
@@ -503,14 +578,15 @@
     if (!base.events.length) { err.textContent = 'Pick at least one event.'; err.hidden = false; return; }
     if (lost.length && !confirm('No name on ' + (lost.length > 1 ? 'these lines' : 'this line') + ', so no invite for: ' + lost.join(', ') + '. Make the others?')) return;
     if (!mayAdd(list)) return;
-    err.hidden = true; btn.disabled = true; btn.textContent = 'Creating ' + list.length + '…';
+    err.hidden = true; btn.disabled = true; btn.textContent = 'Saving ' + list.length + ' to the sheet…';
     addGuests(list).then(function (j) {
       var missed = j.guests.filter(function (g) { return g.missed; }).map(function (g) { return g.name; });
       if (missed.length) { err.textContent = 'All saved, but the Wedding tick did not go in for ' + missed.join(', ') + '. Tick it under Guests; don’t create them again.'; err.hidden = false; }
       var made = j.guests.map(norm);
-      made.forEach(function (g, i) { if (!g.phone && list[i]) g.phone = list[i].phone; if (!g.createdBy) g.createdBy = who; });
+      made.forEach(function (g) { var from = list.filter(function (x) { return nameKey(x) === nameKey(g); })[0]; if (!g.phone && from) g.phone = from.phone; if (!g.createdBy) g.createdBy = who; });
       bulk.lines.value = ''; showBatch(made); refresh(true); scrollTo({ top: 0, behavior: 'smooth' });
-    }).catch(function (x) { err.textContent = 'Couldn’t create them: ' + x.message; err.hidden = false; refresh(true); })
+      if (j.lost.length) alert('NOT saved to the guest sheet: ' + j.lost.map(function (g) { return g.name; }).join(', ') + '. Add them again.');
+    }).catch(function (x) { err.textContent = x.message; err.hidden = false; refresh(true); })
       .then(function () { btn.disabled = false; btn.textContent = createLabel(); });
   });
   /* the send list: everyone just made, one tap each. It is kept so it is still there after a trip to WhatsApp reloads the page */
@@ -578,7 +654,7 @@
     return api('admin.list').then(function (j) {
       if (!j.ok) { if (!quiet) toast('Couldn’t load guests'); return; }
       try { sessionStorage.setItem('wed-list', JSON.stringify(j.guests)); } catch (e) {}
-      fillList(j.guests);
+      fillList(j.guests); loaded = true; reconcile();
     }).catch(function () { if (!quiet) toast('Couldn’t load guests'); });
   }
   function fillList(list) {

@@ -119,7 +119,8 @@ function doPost(e) {
 }
 
 function json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-function withLock(fn) { var l = LockService.getScriptLock(); l.waitLock(15000); try { return fn(); } finally { l.releaseLock(); } }
+/* flush before letting go of the lock: the sheet writes late, and a second add starting meanwhile would take the same empty row and write over the first guest */
+function withLock(fn) { var l = LockService.getScriptLock(); l.waitLock(15000); try { var r = fn(); SpreadsheetApp.flush(); return r; } finally { l.releaseLock(); } }
 
 function isAdmin(key) {
   var real = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
