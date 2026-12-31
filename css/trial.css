@@ -87,10 +87,17 @@ html.trial-film:not([data-lamp]) .warm { opacity: min(.2, calc(var(--warm, 0) * 
 html.trial-film { --cue-h: 58px; }
 html.trial-film .hero .cue { width: calc(var(--cue-h) * .686); height: var(--cue-h); border: 0; rotate: none; animation: none;
   bottom: calc(100lvh - 100svh + (15svh + var(--lift, 4.6svh) - var(--cue-h)) * .6); }
-/* 2026-12-31 (Sridhar: "Not move downward, but... appear downward... the best way to tell people to scroll"): the lotus draws itself from the top to its tip, rests, melts, and draws again,
-   drifting only a little downward. The drawing is a layer of its own: an animation on the button's opacity would beat its fade-in. */
-html.trial-film .hero .cue::before { content: ""; position: absolute; inset: 0; background: url(../assets/art/cue-lotus.svg) 50% 50% / contain no-repeat; animation: trialCue 2.2s ease-in-out infinite; }
-@keyframes trialCue { 0% { opacity: 1; clip-path: inset(0 0 100% 0); transform: translateY(-3px); } 50%, 72% { opacity: 1; clip-path: inset(0); } 92% { opacity: 0; clip-path: inset(0); transform: translateY(5px); } 100% { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateY(-3px); } }
+/* 2026-12-31 (Sridhar: "appear downward... the best way to tell people to scroll", then "redraw a tad faster... It's movement should really signify that"): the lotus draws itself from the top to its tip, then is
+   pulled down, quickening like a thumb's swipe, melts, and draws again. The pull is a third of its height, so it stays clear of the screen's edge. The drawing is a layer of its own: an animation on the button's opacity would beat its fade-in. */
+html.trial-film .hero .cue::before { content: ""; position: absolute; inset: 0; background: url(../assets/art/cue-lotus.svg) 50% 50% / contain no-repeat; animation: trialCue 1.9s linear infinite; }
+@keyframes trialCue {
+  0% { opacity: 1; clip-path: inset(0 0 100% 0); transform: translateY(-3px); animation-timing-function: ease-out; }
+  46% { clip-path: inset(0); transform: translateY(0); }
+  54% { transform: translateY(0); animation-timing-function: cubic-bezier(.5, 0, .75, .6); }
+  68% { opacity: 1; }
+  90% { opacity: 0; clip-path: inset(0); transform: translateY(calc(var(--cue-h) * .34)); }
+  100% { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateY(-3px); }
+}
 @media (max-height: 700px) { html.trial-film { --cue-h: 48px; } }
 @media (max-height: 600px) { html.trial-film { --cue-h: 36px; } }
 @media (prefers-reduced-motion: reduce) { html.trial-film .hero .cue::before { animation: none; } }
@@ -250,8 +257,7 @@ html.trial-film body.is-open .hero__tint { will-change: auto; }
 /* 2026-12-27 (Sridhar: "the scroll does feel heavy on laptops"): the same look with far fewer full-screen sheets for the graphics chip to move on every frame. Laptops only; phones keep what they had.
    html.film-away is set by filmAway() in js/invite.js once the names stand still. The film ends on the page's own ivory, so nothing is seen to go. */
 html.film-away.wide-film .hero__pin.has-film > :is(.gate--hero, .hero__tint, .doves, .doves__src) { display: none; }
-html.wide-film body.is-open .hero__pin { -webkit-mask-image: none; mask-image: none; } /* it faded ivory into the same ivory. The one thing it touched was the foot of the lotus arrow, which keeps that same fade by itself: */
-html.wide-film body.is-open .hero .cue:not(:focus-visible) { -webkit-mask-image: linear-gradient(0deg, rgba(0, 0, 0, .556), #000 4svh); mask-image: linear-gradient(0deg, rgba(0, 0, 0, .556), #000 4svh); }
+html.wide-film body.is-open .hero__pin { -webkit-mask-image: none; mask-image: none; } /* it faded ivory into the same ivory. (2026-12-31: the arrow no longer keeps that fade by itself: a mask on the button cut off the lotus as it is pulled down) */
 html.film-away.wide-film .hero__pin.is-far .cue::before, html.film-away.wide-film .days.is-far .tl__vis img, html.film-away.wide-film .days.is-far .tl__badge::after, html.film-away.wide-film body:not(.has-dock) .piano__play::after { animation: none; }
 html.wide-film .flip { -webkit-backdrop-filter: none; backdrop-filter: none; } /* a blur of plain ivory is plain ivory */
 /* the timeline's thread: its length is for the thread alone. Handed down to everything inside, it restyled all four events on every frame */
