@@ -247,7 +247,7 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
       if (lose(d)) return rt.fulfill({ contentType: 'text/html', body: '<html>Sorry, unable to open the file</html>' });
       return rt.fulfill({ contentType: 'application/json', body });
     });
-    await p.addInitScript(() => { sessionStorage.setItem('wed-key', 'test'); window.open = () => null; window.said = []; });
+    await p.addInitScript(() => { sessionStorage.setItem('wed-key', 'test'); window.open = () => null; window.said = []; window.CHECK_WAITS = [200, 300, 400, 500, 1500]; });
     await p.goto(home + '/create/'); await p.waitForSelector('[data-form="one"] [data-submit]');
     await p.evaluate(() => new MutationObserver(() => said.push(document.querySelector('[data-toast]').textContent)).observe(document.querySelector('[data-toast]'), { childList: true }));
     const said = () => p.evaluate(() => said.splice(0).join(' | '));
@@ -281,12 +281,18 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
     /* the sheet cannot be read back after an add: not called missing, and found once it answers */
     let dark = true; lose = () => false; never = d => dark && d.action === 'admin.list' && gs.made().some(g => g['Guest / Family Name'] === 'Test Dark');
     await p.evaluate(() => { document.querySelector('[data-another]').click(); const f = document.querySelector('[data-form="one"]'); f.name.value = 'Test Dark'; f.querySelector('[data-submit]').click(); });
-    await p.waitForFunction(() => !document.querySelector('[data-unsaved]').hidden, null, { timeout: 30000 }).catch(() => {});
+    await p.waitForFunction(() => !document.querySelector('[data-form="one"] [data-err]').hidden, null, { timeout: 30000 }).catch(() => {});
     v = await screen(); dark = false;
-    ok('unreadable after adding: "not confirmed", never "not in the sheet"', /^Not confirmed/.test(v.warn) && /Couldn’t check/.test(v.err), JSON.stringify(v));
-    await p.waitForFunction(() => document.querySelector('[data-unsaved]').hidden, null, { timeout: 30000 }).catch(() => {});
+    ok('unreadable for long after adding: only "not confirmed", nothing called failed', !v.warn && /^Not confirmed yet/.test(v.err) && !v.invite, JSON.stringify(v));
+    await p.waitForFunction(() => !document.querySelector('[data-result]').hidden, null, { timeout: 30000 }).catch(() => {});
     v = await screen();
-    ok('and it clears itself when the sheet answers', !v.warn && !v.err && gs.made().filter(g => g['Guest / Family Name'] === 'Test Dark').length === 1, JSON.stringify(v));
+    ok('and the invite comes up when the sheet answers', v.invite && !v.warn && !v.err && gs.made().filter(g => g['Guest / Family Name'] === 'Test Dark').length === 1, JSON.stringify(v));
+    /* unreadable for a moment: not a word, the invite just comes */
+    let misses = 0; never = d => d.action === 'admin.list' && gs.made().some(g => g['Guest / Family Name'] === 'Test Slow') && misses++ < 3;
+    await p.evaluate(() => { document.querySelector('[data-another]').click(); const f = document.querySelector('[data-form="one"]'); f.name.value = 'Test Slow'; f.querySelector('[data-submit]').click(); });
+    await p.waitForFunction(() => !document.querySelector('[data-result]').hidden, null, { timeout: 30000 }).catch(() => {});
+    v = await screen(); never = () => false;
+    ok('unreadable for a moment: no error at all, the invite shows', v.invite && !v.warn && !v.err && misses >= 3, JSON.stringify(v) + misses);
     ok('lost answers: no script errors', !errors.length, errors.join(' | '));
     await c.close();
   }
