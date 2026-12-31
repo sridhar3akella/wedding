@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-font="c" data-files="1b03f2bad79c">
+<html lang="en" data-font="c" data-files="f4a2013c706c">
 <head>
   <script>
   if (/[?&]g=/.test(location.search)) {
@@ -25,6 +25,8 @@
     if (!/^https?:$/.test(location.protocol)) return;
     var mine = Date.parse(document.lastModified), entered = false, typed = false, busy = false, hiddenAt = 0;
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.cover__open')) entered = true; }, true);
+    /* 2026-12-31 (Sridhar: a link must not affect our page): a guest who has gone out to a map, the photos, the registry or their calendar comes back to the page as they left it, even if a newer release is out */
+    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a[target="_blank"], [data-ics]')) typed = true; }, true);
     document.addEventListener('input', function () { typed = true; }, true);
     document.addEventListener('change', function () { typed = true; }, true);
     function check(back) { /* back = the guest has just returned to a tab left alone for a while */
@@ -367,6 +369,6 @@
   <a class="nudge" href="#rsvp" aria-label="Reply to the invitation"><span class="nudge__q" data-nudge-q></span><span class="nudge__go" data-nudge-go></span></a>
 
   <!-- packed from the readable files in js/ by  npm run build  (tools/build.js) -->
-  <script onerror="again(this)" src="js/site.min.js?v=939992854140" defer></script>
+  <script onerror="again(this)" src="js/site.min.js?v=449301007436" defer></script>
 </body>
 </html>
