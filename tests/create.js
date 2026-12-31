@@ -234,6 +234,62 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
     }
     ok('naming files: no script errors', !errors.length, errors.join(' | '));
   }
+  /* 2026-12-31 (Sridhar saw a save "fail" that had gone in): an answer lost after the sheet wrote is never a failure, and a change that never arrives still is */
+  {
+    const gs = script(now, 3), errors = [], c = await b.newContext(), p = await c.newPage();
+    let lose = () => false, never = () => false;
+    p.on('pageerror', e => errors.push(e.message)); p.on('dialog', d => d.accept());
+    await c.route(u => u.origin !== home, rt => {
+      if (!/script\.google/.test(rt.request().url())) return rt.abort();
+      const d = JSON.parse(rt.request().postData());
+      if (never(d)) return rt.abort();
+      const body = gs.post(rt.request().postData()); /* the sheet has it before the answer is dropped */
+      if (lose(d)) return rt.fulfill({ contentType: 'text/html', body: '<html>Sorry, unable to open the file</html>' });
+      return rt.fulfill({ contentType: 'application/json', body });
+    });
+    await p.addInitScript(() => { sessionStorage.setItem('wed-key', 'test'); window.open = () => null; window.said = []; });
+    await p.goto(home + '/create/'); await p.waitForSelector('[data-form="one"] [data-submit]');
+    await p.evaluate(() => new MutationObserver(() => said.push(document.querySelector('[data-toast]').textContent)).observe(document.querySelector('[data-toast]'), { childList: true }));
+    const said = () => p.evaluate(() => said.splice(0).join(' | '));
+    const row = () => gs.made().find(g => g['Guest / Family Name'] === 'Test Lost') || {};
+    const screen = () => p.evaluate(() => ({ invite: !document.querySelector('[data-result]').hidden, sent: document.querySelector('[data-r-sent]').checked, warn: document.querySelector('[data-unsaved]').hidden ? '' : document.querySelector('[data-unsaved-text]').textContent, err: document.querySelector('[data-form="one"] [data-err]').hidden ? '' : document.querySelector('[data-form="one"] [data-err]').textContent }));
+    /* added, the Wedding tick's answer lost */
+    lose = d => d.action === 'admin.add' || (d.action === 'admin.update' && !!d.fields.events);
+    await p.evaluate(() => { const f = document.querySelector('[data-form="one"]'); f.name.value = 'Test Lost'; f.querySelector('[data-submit]').click(); });
+    await p.waitForFunction(() => !document.querySelector('[data-result]').hidden, null, { timeout: 20000 }).catch(() => {});
+    let v = await screen();
+    ok('lost answers on adding: the invite shows, nothing is called failed', v.invite && !v.warn && !v.err && row()['Wedding Day 2'] === 'Yes', JSON.stringify(v));
+    await p.waitForTimeout(500); await said();
+    /* sent mark: the answer is lost */
+    lose = d => d.action === 'admin.update'; await p.click('[data-share]'); await p.waitForTimeout(3000);
+    let heard = await said(); v = await screen();
+    ok('a sent mark whose answer is lost stays ticked and says nothing', v.sent && row()['Invite Sent'] === 'Yes' && !/sent tick|save/.test(heard), heard);
+    /* unticking never arrives: that one did fail */
+    lose = () => false; never = d => d.action === 'admin.update'; await p.click('.sent-toggle'); await p.waitForTimeout(4000);
+    heard = await said(); v = await screen();
+    ok('a sent mark that never arrives is said to have failed', v.sent && row()['Invite Sent'] === 'Yes' && /did not save/.test(heard), heard);
+    /* refused once (a busy sheet), then fine */
+    let n = 0; never = d => d.action === 'admin.update' && !n++; await p.click('.sent-toggle'); await p.waitForTimeout(4000);
+    heard = await said(); v = await screen(); never = () => false;
+    ok('one refused try is tried again, quietly', !v.sent && row()['Invite Sent'] === 'No' && !/did not save|confirm/.test(heard), heard + ' ' + row()['Invite Sent']);
+    /* an edit whose answer is lost */
+    lose = d => d.action === 'admin.update';
+    await p.click('[data-edit-current]'); await p.fill('[data-form="one"] [name=phone]', '9848077777'); await p.click('[data-form="one"] [data-submit]');
+    await p.waitForFunction(() => !document.querySelector('[data-result]').hidden, null, { timeout: 20000 }).catch(() => {});
+    v = await screen();
+    ok('an edit whose answer is lost is shown as saved', v.invite && !v.err && String(row().Phone) === '9848077777', JSON.stringify(v));
+    /* the sheet cannot be read back after an add: not called missing, and found once it answers */
+    let dark = true; lose = () => false; never = d => dark && d.action === 'admin.list' && gs.made().some(g => g['Guest / Family Name'] === 'Test Dark');
+    await p.evaluate(() => { document.querySelector('[data-another]').click(); const f = document.querySelector('[data-form="one"]'); f.name.value = 'Test Dark'; f.querySelector('[data-submit]').click(); });
+    await p.waitForFunction(() => !document.querySelector('[data-unsaved]').hidden, null, { timeout: 30000 }).catch(() => {});
+    v = await screen(); dark = false;
+    ok('unreadable after adding: "not confirmed", never "not in the sheet"', /^Not confirmed/.test(v.warn) && /Couldn’t check/.test(v.err), JSON.stringify(v));
+    await p.waitForFunction(() => document.querySelector('[data-unsaved]').hidden, null, { timeout: 30000 }).catch(() => {});
+    v = await screen();
+    ok('and it clears itself when the sheet answers', !v.warn && !v.err && gs.made().filter(g => g['Guest / Family Name'] === 'Test Dark').length === 1, JSON.stringify(v));
+    ok('lost answers: no script errors', !errors.length, errors.join(' | '));
+    await c.close();
+  }
   /* 2026-12-31: the number of people beside a phone number in Add many, and a line that could be either is asked about, with nothing written */
   {
     const gs = script(now, 3), c = await b.newContext(), p = await c.newPage(), errors = [];

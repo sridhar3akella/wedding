@@ -63,14 +63,25 @@
   function unsaved(v) {
     try { if (v) localStorage.setItem('wed-unsaved', JSON.stringify(v)); return v || JSON.parse(localStorage.getItem('wed-unsaved') || '[]'); } catch (e) { return v || []; }
   }
-  function tickWedding(id, events) {
-    function tick() { return api('admin.update', { id: id, fields: { events: events } }).then(function (u) { if (!u.ok) throw new Error(u.error); }); }
-    return tick().catch(tick);
-  }
+  function later(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
   function readSheet() {
     function once() { return api('admin.list').then(function (j) { if (!j.ok) throw new Error(j.error || 'failed'); return j.guests; }); }
-    return once().catch(once);
+    return once().catch(function () { return later(1500).then(once).catch(function () { return later(4000).then(once); }); });
   }
+  /* 2026-12-31 (Sridhar saw a save "fail" that had gone in): the script's answer can be lost or refused while the sheet holds the change. So a change counts as failed only when the sheet,
+     asked again, does not hold it, and a second try does not take either. holds(row) says whether the row has it. An error with .unknown: the sheet could not be read, so nobody knows */
+  var turns = {};
+  function write(id, fields, holds) {
+    var key = id + ' ' + Object.keys(fields).join(), mine = turns[key] = (turns[key] || 0) + 1;
+    function send() { return api('admin.update', { id: id, fields: fields }).then(function (j) { if (!j.ok) throw new Error(j.error || 'failed'); return j; }); }
+    function look(e) {
+      return later(1000).then(readSheet).then(function (raw) { if (holds(raw.map(norm).filter(function (x) { return x.id === id; })[0])) return { ok: true }; throw e; }, function () { e.unknown = true; throw e; });
+    }
+    return send().catch(function (e) {
+      return look(e).catch(function () { return turns[key] !== mine ? { ok: true } /* a newer tap has taken over: never send the old one again */ : send().catch(look); });
+    });
+  }
+  var blind = false; /* true while what was sent could not be looked for */
   /* 2026-12-27: the sheet script crashes ("reading '11'") when it has to tick the Wedding on a row below the last filled one, leaving half a guest behind.
      So a guest goes in without the Wedding first, and it is ticked once their row exists. Gives { guests: the rows now in the sheet, lost: who is not }; a guest whose tick did not go in is marked missed. */
   function addGuests(list) {
@@ -83,9 +94,11 @@
     return api('admin.add', { guests: bare }).then(function (j) { return j.ok && j.guests.length ? j.guests : null; }, function () { return null; }).then(function (made) {
       return readSheet().then(function (raw) {
         var sheet = raw.map(norm), used = {};
-        var rows = list.map(function (g) { /* each one asked for, against the sheet: by the code the script gave, or after a lost answer a new row of this login's under that name */
+        var rows = list.map(function (g, i) { /* each one asked for, against the sheet: by the code the script gave (however the sheet spells the name), or after a lost answer a new row of this login's under that name */
           var row = sheet.filter(function (x) {
-            if (used[x.id] || nameKey(x) !== nameKey(g)) return false;
+            if (used[x.id]) return false;
+            if (made && made.length === list.length) return x.id === made[i].id;
+            if (nameKey(x) !== nameKey(g)) return false;
             return made ? made.some(function (m) { return m.id === x.id; }) : sure && !known[x.id] && x.createdBy === by;
           })[0];
           if (row) used[row.id] = 1;
@@ -95,33 +108,38 @@
         return rows.reduce(function (before, row, i) {
           return before.then(function () {
             if (!row || list[i].events.indexOf('wedding') < 0 || row.events.indexOf('wedding') > -1) return;
-            return tickWedding(row.id, list[i].events).then(function () { row.events = list[i].events.slice(); raw.forEach(function (r) { if (r.id === row.id) r.events = list[i].events.join(); }); }, function () { row.missed = true; });
+            return write(row.id, { events: list[i].events }, function (r) { return r && r.events.indexOf('wedding') > -1; }).then(function () { row.events = list[i].events.slice(); raw.forEach(function (r) { if (r.id === row.id) r.events = list[i].events.join(); }); }, function () { row.missed = true; });
           });
         }, Promise.resolve()).then(function () {
           over(); fillList(raw); reconcile();
           return { guests: rows.filter(Boolean), lost: list.filter(function (g, i) { return !rows[i]; }) };
         });
-      }, function () { throw new Error('Couldn’t check that this reached the guest sheet. Check the internet, then look under Guests before adding again.'); });
+      }, function () {
+        blind = true; [6000, 20000].forEach(function (ms) { setTimeout(function () { refresh(true); }, ms); }); /* look again: it has very likely gone in */
+        throw new Error('Couldn’t check that this reached the guest sheet. Check the internet, then look under Guests before adding again.');
+      });
     }).catch(function (e) { over(); showUnsaved(); throw e; });
   }
   /* whatever was sent and is not in the sheet is said out loud, with a way to add it again */
   function showUnsaved() {
     var left = saving ? [] : unsaved();
     $('[data-unsaved]').hidden = !left.length;
-    $('[data-unsaved-text]').textContent = 'Not in the guest sheet: ' + left.map(function (u) { return u.g.name; }).join(', ');
+    $('[data-unsaved-text]').textContent = (blind || !loaded ? 'Not confirmed yet in the guest sheet: ' : 'Not in the guest sheet: ') + left.map(function (u) { return u.g.name; }).join(', ');
   }
   function reconcile() { /* called with a list fresh from the sheet */
     if (saving) return;
+    var waited = blind; blind = false;
     unsaved(unsaved().filter(function (u) {
       var now = namesakes(guests, nameKey(u.g));
       if (!Array.isArray(u.had)) return now.length <= u.had; /* kept by a page from before 31 Dec, which only counted them: never tick on a guess */
       /* only a row that was not there before, made by the same login, is this guest: never a namesake who was already in the list */
       var row = now.filter(function (x) { return u.had.indexOf(x.id) < 0 && x.createdBy === u.by; })[0];
       if (!row) return true;
-      if (u.g.events.indexOf('wedding') > -1 && row.events.indexOf('wedding') < 0) tickWedding(row.id, u.g.events).catch(function () {}); /* closed between the row and its Wedding tick: finish it */
+      if (u.g.events.indexOf('wedding') > -1 && row.events.indexOf('wedding') < 0) write(row.id, { events: u.g.events }, function (r) { return r && r.events.indexOf('wedding') > -1; }).catch(function () {}); /* closed between the row and its Wedding tick: finish it */
       return false;
     }));
     showUnsaved();
+    if (waited && !unsaved().length) { $$('[data-err]').forEach(function (p) { if (/^Couldn’t check that this reached/.test(p.textContent)) p.hidden = true; }); toast('Checked: it is in the guest sheet.'); }
   }
   window.addEventListener('beforeunload', function (e) { if (saving) { e.preventDefault(); e.returnValue = ''; } });
   /* 2026-12-31: a tab left open (a laptop keeps one for days) goes on running the old page, and saves the old way. Coming back to it, with nothing half typed, it takes the newest one */
@@ -300,6 +318,13 @@
     $('[data-form-title]').textContent = 'Add a guest'; $('[data-submit]').textContent = 'Create invite'; $('[data-cancel-edit]').hidden = true;
   }
   $('[data-cancel-edit]').addEventListener('click', stopEdit);
+  function saveEdit(id, fields) {
+    return write(id, fields, function (row) { /* the row with the changes laid over it is the row as it is: they are in */
+      if (!row) return false;
+      var want = {}, k; for (k in row) want[k] = row[k]; for (k in fields) if (k !== 'side') want[k] = fields[k];
+      return sameAll(row, want);
+    });
+  }
   one.addEventListener('submit', function (e) {
     e.preventDefault();
     var g = formGuest(one), err = $('[data-err]', one), btn = $('[data-submit]');
@@ -320,7 +345,7 @@
     }
     btn.textContent = editingId ? 'Saving…' : 'Checking the list…';
     var job = editingId
-      ? api('admin.update', { id: editingId, fields: changed(g) }).then(function (j) { if (!j.ok) throw new Error(j.error); var note = j.note; var old = guests.filter(function (x) { return x.id === editingId; })[0] || {}; var o = norm(old); for (var k in g) o[k] = g[k]; o.id = editingId; if (note === 'side') { o.side = old.side; o._note = 'side'; } return o; })
+      ? saveEdit(editingId, changed(g)).then(function (j) { var note = j.note; var old = guests.filter(function (x) { return x.id === editingId; })[0] || {}; var o = norm(old); for (var k in g) o[k] = g[k]; o.id = editingId; if (note === 'side') { o.side = old.side; o._note = 'side'; } return o; })
       : checkSheet().then(add);
     job.then(function (made) {
       if (!made) return;
@@ -330,7 +355,7 @@
         err.textContent = made.name + ' is saved, but the Wedding tick did not go in. Press Save changes to finish. Don’t create them again.'; err.hidden = false; refresh(true); return;
       }
       showResult(made); refresh(true); toast(made._note === 'side' ? 'Saved. To move them to the other side, move their row to the other tab in the sheet.' : wasEdit ? 'Saved. Their link stays the same.' : 'Invite ready'); })
-      .catch(function (x) { err.textContent = editingId ? 'That didn’t work: ' + x.message : x.message;err.hidden = false; if (!editingId) refresh(true); /* it may have been saved all the same */ btn.textContent = editingId ? 'Save changes' : 'Create invite'; })
+      .catch(function (x) { err.textContent = !editingId ? x.message : x.unknown ? 'Couldn’t confirm the change was saved. Check the internet, then look under Guests.' : 'That didn’t save: ' + x.message;err.hidden = false; if (!editingId) refresh(true); /* it may have been saved all the same */ btn.textContent = editingId ? 'Save changes' : 'Create invite'; })
       .then(function () { btn.disabled = false; });
   });
 
@@ -382,10 +407,10 @@
     if (!saves[id]) before[id] = g.sent_at || '';
     saves[id] = (saves[id] || 0) + 1;
     g.sent_at = at; pending[id] = at; markSent(id, at);
-    return api('admin.update', { id: id, fields: { sent: on } }).then(function (j) { if (!j.ok) throw 0; before[id] = at; if (!--saves[id]) delete pending[id]; refresh(true); }).catch(function () {
-      /* the sheet did not take it: say so and put back what it had ("Send again" must not untick a guest already sent), then ask it what it holds */
+    return write(id, { sent: on }, function (r) { return r && !!r.sent_at === on; }).then(function () { before[id] = at; if (!--saves[id]) delete pending[id]; refresh(true); }, function (e) {
+      /* the sheet does not have it: put back what it had ("Send again" must not untick a guest already sent), then ask it again what it holds */
       if (!--saves[id]) { delete pending[id]; g.sent_at = before[id]; markSent(id, before[id]); }
-      toast('Couldn\u2019t save that to the guest sheet. Please check the tick.'); refresh(true);
+      toast(e.unknown ? 'Couldn\u2019t confirm the sent tick for ' + g.name + '. Check it under Guests.' : g.name + '\u2019s sent tick did not save. Tick it under Guests.'); refresh(true);
     });
   }
 
@@ -825,6 +850,9 @@
         busy = 'Deleting ' + (i + 1) + ' of ' + list.length + '\u2026'; selBar();
         return api('admin.delete', { id: g.id }).then(function (j) {
           if (!j.ok) throw new Error(j.error);
+        }).catch(function (e) {
+          return later(1000).then(readSheet).then(function (raw) { if (raw.some(function (r) { return r.id === g.id; })) throw e; }, function () { throw e; });
+        }).then(function () {
           done++; drop(g.id);
         }).catch(function (e) { failed++; why = e && e.message || ''; });
       });
