@@ -74,8 +74,20 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
     const asked = []; p.on('dialog', d => { asked.push(d.message()); d.dismiss(); });
     const tryIndu = () => p.evaluate(() => { document.querySelector('[data-tab="add"]').click(); const f = document.querySelector('[data-form="one"]'); f.name.value = 'Test Indu'; f.querySelector('[data-submit]').click(); });
     lose = true; await tryIndu(); await p.waitForFunction(() => [...document.querySelectorAll('.g__name')].some(x => x.textContent === 'Test Indu'), null, { timeout: 8000 }).catch(() => {});
-    await tryIndu(); await p.waitForTimeout(500);
-    ok(tag + 'a retry after a lost answer asks first', asked.length === 1 && /Test Indu is already/.test(asked[0]), asked.join(' | '));
+    /* 2026-12-31: every detail the same is never written again, and the invite that is there is put up; only the name the same is asked about */
+    await p.evaluate(() => document.querySelector('[data-another]').click()); await tryIndu(); await p.waitForFunction(() => !document.querySelector('[data-result]').hidden, null, { timeout: 8000 }).catch(() => {});
+    const again = await p.textContent('[data-r-for]');
+    ok(tag + 'a retry after a lost answer adds nothing and shows the invite there is', !asked.length && /Already in your guest list/.test(again), again);
+    await p.evaluate(() => document.querySelector('[data-another]').click());
+    await p.evaluate(() => { document.querySelector('[data-form="one"] [name=phone]').value = '9848012345'; }); await tryIndu(); await p.waitForTimeout(900);
+    ok(tag + 'the same name with another number asks first', asked.length === 1 && /Test Indu is already/.test(asked[0]), asked.join(' | '));
+    await p.click('[data-tab="bulk"]');
+    const rowsNow = gs.made().length;
+    await p.evaluate(() => { document.querySelector('[data-bulk-more]').click(); const f = document.querySelector('[data-form="bulk"]'); f.lines.value = 'Test Farhan\nTest  gita'; f.querySelectorAll('input[name=events]').forEach(x => { x.checked = x.value === 'wedding' || x.value === 'haldi'; }); f.querySelector('.btn').click(); });
+    await p.waitForFunction(() => !document.querySelector('[data-form="bulk"] [data-err]').hidden, null, { timeout: 8000 }).catch(() => {});
+    const bulkSaid = await p.textContent('[data-form="bulk"] [data-err]');
+    ok(tag + 'Add many does not write exact copies', /nothing was added: Test Farhan, Test {1,2}gita/.test(bulkSaid) && gs.made().length === rowsNow && asked.length === 1, bulkSaid);
+    await p.click('[data-tab="add"]');
     const all = gs.made(), indu = all.filter(g => g['Guest / Family Name'] === 'Test Indu'), made = all.filter(g => g['Guest / Family Name'] !== 'Test Indu');
     ok(tag + 'and makes no second copy', indu.length === 1, String(indu.length));
     ok(tag + 'one row each, no half-made or second copies', made.length === want.length, made.map(g => g['Guest / Family Name']).join(', '));
@@ -137,13 +149,13 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
     await p.fill('[data-form="bulk"] textarea', 'Ravi 98480.12345\nSita (9848012346)\n9848012347 Gopal\n9848012348\nDr. Rao, Hyderabad, 98480 12349\n1.Kiran 9848012350\nMeena 98480 12351 / 98480 12352\nLakshmi\nLakshmi');
     await p.click('[data-form="bulk"] .btn'); await p.waitForSelector('[data-bulk-out]:not([hidden])');
     const got = await p.$$eval('.b__who', a => a.map(x => [x.querySelector('.b__name').textContent, (x.querySelector('.b__no') || {}).textContent || ''].join(' ').trim()));
-    ok('Add many reads odd lines', got.join('; ') === 'Ravi 9848012345; Sita 9848012346; Gopal 9848012347; Dr. Rao, Hyderabad 9848012349; Kiran 9848012350; Meena 9848012351; Lakshmi; Lakshmi', got.join('; '));
-    ok('Add many asks about a nameless line and a repeated name', asked.length === 2 && /9848012348/.test(asked[0]) && /Lakshmi/.test(asked[1]), asked.join(' | '));
+    ok('Add many reads odd lines', got.join('; ') === 'Ravi 9848012345; Sita 9848012346; Gopal 9848012347; Dr. Rao, Hyderabad 9848012349; Kiran 9848012350; Meena 9848012351; Lakshmi', got.join('; '));
+    ok('Add many asks about a nameless line, and writes a line repeated exactly only once', asked.length === 2 && /9848012348/.test(asked[0]) && /Lakshmi/.test(asked[1]), asked.join(' | '));
     const m = await p.evaluate(() => [Share.message({ lang: 'te', name: 'Ravi', native: 'రవి గారు', events: ['haldi'], side: 'bride' }, 'x'), Share.message({ lang: 'en', name: 'Sharma family', family: true, events: ['haldi', 'wedding'], side: 'groom' }, 'x'), Share.brideFirst({ host: 'sridhar', herFirst: true })]);
     ok('one "garu", one "family", and the Haldi says whose home', !/గారు గారికి/.test(m[0]) && m[0].includes('మానస గారి ఇంటి వద్ద') && m[1].includes('Dear Sharma family,') && m[1].includes("Sridhar's family home") && m[2] === false, m.join('\n'));
     /* coming back from WhatsApp reloads the page: with the remembered list it must still work */
     errors.length = 0; await p.reload(); await p.waitForSelector('[data-form="bulk"]', { state: 'attached' }); await p.click('[data-tab="list"]');
-    ok('after a reload the tabs still work, and the send list is back', !errors.length && await p.$eval('[data-pane="list"]', x => !x.hidden) && (await p.$$('.b__name')).length === 8, errors.join(' | '));
+    ok('after a reload the tabs still work, and the send list is back', !errors.length && await p.$eval('[data-pane="list"]', x => !x.hidden) && (await p.$$('.b__name')).length === 7, errors.join(' | '));
     await c.close();
   }
   /* 2026-12-28 (Sridhar: never "invite-lakshmi.pdf" again): the name of every file that leaves the site, pressed for real, both ways out: the phone's share sheet and a plain download */
@@ -189,7 +201,7 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
       await p.evaluate(() => { document.querySelector('[data-another]').click(); document.querySelector('[data-form="one"] input[name=lang][value="en"]').click(); });
       ok(tag + 'general invites leave the guest sheet alone', gs.made().length === rowsBefore);
       await p.evaluate(() => document.querySelector('[data-another]').click());
-      await p.click('[data-tab="bulk"]'); await p.evaluate(() => { document.querySelector('[data-form="bulk"]').family.checked = false; }); await p.fill('[data-form="bulk"] textarea', 'Ravi\nravi\nSita'); await p.click('[data-form="bulk"] .btn'); await p.waitForSelector('[data-bulk-out]:not([hidden])');
+      await p.click('[data-tab="bulk"]'); await p.evaluate(() => { document.querySelector('[data-form="bulk"]').family.checked = false; }); await p.fill('[data-form="bulk"] textarea', phone ? 'Ravi 9848000001\nravi 9848000002\nSita 9848000003' : 'Ravi 9848000011\nravi 9848000012\nSita 9848000013'); await p.click('[data-form="bulk"] .btn'); await p.waitForSelector('[data-bulk-out]:not([hidden])');
       await press('[data-bulk-zip]', 'Wedding Invites.zip');
       const inside = await p.evaluate(async () => { await new Promise(r => setTimeout(r, 300)); return Object.keys((await JSZip.loadAsync(kept['Wedding Invites.zip'])).files).join('; '); });
       ok(tag + 'the pictures in the zip', inside === 'A Wedding Invite for Ravi.jpg; A Wedding Invite for ravi (2).jpg; A Wedding Invite for Sita.jpg; Messages to Send.txt', inside);

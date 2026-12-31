@@ -241,6 +241,29 @@
     if (twins.length && !confirm(twins.join(', ') + (twins.length > 1 ? ' are' : ' is') + ' already in the guest list. Add again anyway?')) return false;
     return !twice.length || confirm(twice.join(', ') + (twice.length > 1 ? ' are' : ' is') + ' written more than once. Make an invite for each line?');
   }
+  /* 2026-12-31 (Sridhar: "make sure there's validation so the exact exact same details are not added"). Every detail the same, as the sheet would hold it, is the same invite: never written twice, the one there is opened.
+     A shared name alone is only asked about (mayAdd), two guests can share a name. Checked against the sheet read just before adding, not the list on screen, which another phone may have added to */
+  function sameAll(there, asked) { /* there: a guest as listed; asked: as the form gives it, with createdBy */
+    function words(s) { return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+    function number(s) { return firstNumber(s).replace(/\D/g, '').slice(-10); }
+    function family(v) { return v === true || v === 'yes'; }
+    var want = asked.events.slice();
+    /* Manasa's tab has one column for the Saturday evening: Puja or Sangeet alone comes back as both */
+    if (there.side === 'bride' && there.events.indexOf('puja') > -1 && there.events.indexOf('sangeet') > -1 && (want.indexOf('puja') > -1 || want.indexOf('sangeet') > -1))
+      ['puja', 'sangeet'].forEach(function (e) { if (want.indexOf(e) < 0) want.push(e); });
+    return there.side === asked.side && words(there.name) === words(asked.name) && words(there.native) === words(asked.native) && number(there.phone) === number(asked.phone) && words(there.group) === words(asked.group) &&
+      (there.lang || 'en') === asked.lang && (+there.max || 1) === asked.max && family(there.family) === family(asked.family) && there.events.slice().sort().join() === want.sort().join() &&
+      (HOSTS[there.createdBy] || '') === (HOSTS[asked.createdBy] || '');
+  }
+  function asMine(g) { var o = { createdBy: who }; for (var k in g) o[k] = g[k]; return o; }
+  function twinOf(g) { var mine = asMine(g); return guests.filter(function (x) { return sameAll(x, mine); })[0]; }
+  function checkSheet() {
+    return readSheet().then(function (raw) { fillList(raw); loaded = true; }, function () { throw new Error('Couldn’t check the guest list, so nothing was added. Check the internet and try again.'); });
+  }
+  function notWaiting(list) { /* they are in the sheet: no more "not in the guest sheet" about them */
+    var keys = list.map(nameKey);
+    unsaved(unsaved().filter(function (u) { return keys.indexOf(nameKey(u.g)) < 0; })); showUnsaved();
+  }
   function formGuest(f) {
     return {
       name: (f.name ? f.name.value : '').trim(), native: (f.native ? f.native.value : '').trim(), group: (f.group ? f.group.value : '').trim(),
@@ -274,13 +297,25 @@
     var g = formGuest(one), err = $('[data-err]', one), btn = $('[data-submit]');
     if (!g.name) return;
     if (!g.events.length) { err.textContent = 'Pick at least one event.'; err.hidden = false; return; }
-    if (!editingId && !mayAdd([g])) return;
     err.hidden = true; btn.disabled = true;
+    function back() { btn.disabled = false; btn.textContent = editingId ? 'Save changes' : 'Create invite'; }
+    function add() {
+      var twin = twinOf(g);
+      if (twin) { /* nothing is written: their invite is put up instead */
+        notWaiting([g]); stopEdit(); back(); showResult(twin);
+        $('[data-r-for]').textContent = 'Already in your guest list · nothing new added';
+        toast('Already added. This is their invite.'); return null;
+      }
+      if (!mayAdd([g])) { back(); return null; }
+      btn.textContent = 'Saving to the sheet…';
+      return addGuests([g]).then(function (j) { var m = norm(j.guests[0]); m.phone = g.phone; m.createdBy = who; return m; }); /* so flipping "Invites from" afterwards cannot change this invite's voice */
+    }
+    btn.textContent = editingId ? 'Saving…' : 'Checking the list…';
     var job = editingId
       ? api('admin.update', { id: editingId, fields: changed(g) }).then(function (j) { if (!j.ok) throw new Error(j.error); var note = j.note; var old = guests.filter(function (x) { return x.id === editingId; })[0] || {}; var o = norm(old); for (var k in g) o[k] = g[k]; o.id = editingId; if (note === 'side') { o.side = old.side; o._note = 'side'; } return o; })
-      : addGuests([g]).then(function (j) { var m = norm(j.guests[0]); m.phone = g.phone; m.createdBy = who; return m; }); /* so flipping "Invites from" afterwards cannot change this invite's voice */
-    btn.textContent = editingId ? 'Saving…' : 'Saving to the sheet…';
+      : checkSheet().then(add);
     job.then(function (made) {
+      if (!made) return;
       var wasEdit = !!editingId; stopEdit();
       if (made.missed) { /* saved, but not fully: open them for editing, so the same button finishes the job and no second copy is made */
         var all = norm(made); all.events = g.events; guests.push(made); startEdit(all); asFilled = {}; /* all of it goes again */
@@ -577,15 +612,26 @@
     if (!list.length) { if (lost.length) { err.textContent = 'Each line needs a name, not only a number.'; err.hidden = false; } return; }
     if (!base.events.length) { err.textContent = 'Pick at least one event.'; err.hidden = false; return; }
     if (lost.length && !confirm('No name on ' + (lost.length > 1 ? 'these lines' : 'this line') + ', so no invite for: ' + lost.join(', ') + '. Make the others?')) return;
-    if (!mayAdd(list)) return;
-    err.hidden = true; btn.disabled = true; btn.textContent = 'Saving ' + list.length + ' to the sheet…';
-    addGuests(list).then(function (j) {
+    err.hidden = true; btn.disabled = true; btn.textContent = 'Checking the list…';
+    var names = function (l) { return l.map(function (g) { return g.name; }).join(', '); };
+    checkSheet().then(function () {
+      var there = [], fresh = [];
+      list.forEach(function (g) { /* already in the sheet, or the same line written twice */
+        if (twinOf(g) || fresh.some(function (x) { return sameAll(asMine(x), asMine(g)); })) there.push(g); else fresh.push(g);
+      });
+      if (there.length) notWaiting(there.filter(twinOf));
+      if (!fresh.length) { err.textContent = 'Already in your guest list, so nothing was added: ' + names(there) + '.'; err.hidden = false; return; }
+      if (!mayAdd(fresh)) return;
+      btn.textContent = 'Saving ' + fresh.length + ' to the sheet…';
+      return addGuests(fresh).then(function (j) {
       var missed = j.guests.filter(function (g) { return g.missed; }).map(function (g) { return g.name; });
       if (missed.length) { err.textContent = 'All saved, but the Wedding tick did not go in for ' + missed.join(', ') + '. Tick it under Guests; don’t create them again.'; err.hidden = false; }
       var made = j.guests.map(norm);
-      made.forEach(function (g) { var from = list.filter(function (x) { return nameKey(x) === nameKey(g); })[0]; if (!g.phone && from) g.phone = from.phone; if (!g.createdBy) g.createdBy = who; });
+      made.forEach(function (g) { var from = fresh.filter(function (x) { return nameKey(x) === nameKey(g); })[0]; if (!g.phone && from) g.phone = from.phone; if (!g.createdBy) g.createdBy = who; });
       bulk.lines.value = ''; showBatch(made); refresh(true); scrollTo({ top: 0, behavior: 'smooth' });
-      if (j.lost.length) alert('NOT saved to the guest sheet: ' + j.lost.map(function (g) { return g.name; }).join(', ') + '. Add them again.');
+      var said = [j.lost.length ? 'NOT saved to the guest sheet: ' + names(j.lost) + '. Add them again.' : '', there.length ? 'Already there, not added again: ' + names(there) + '.' : ''].filter(Boolean);
+      if (said.length) alert(said.join('\n'));
+      });
     }).catch(function (x) { err.textContent = x.message; err.hidden = false; refresh(true); })
       .then(function () { btn.disabled = false; btn.textContent = createLabel(); });
   });
