@@ -6,7 +6,7 @@ const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 const NAMES = ['Test Asha', 'Test Bharat', 'Test Chitra', 'Test Dev', 'Test Esha', 'Test Farhan', 'Test Gita', 'Test Hari', 'Test Indu', 'Test Jai', 'Test Kavya', 'Test Lalit', 'Test Mira', 'Test Nikhil'];
 const guests = NAMES.map((name, i) => {
   const st = ['Coming', '', 'Maybe', 'Coming', 'Not coming', '', 'Coming'][i % 7], ev = i % 3 ? 'puja,sangeet,wedding' : 'haldi,puja,sangeet,wedding', g = { id: 'test' + i, name, native: '', lang: 'en', side: i % 5 < 2 ? 'bride' : 'groom', events: ev, max: 4, phone: '', group: ['Sample office', 'Sample school', ''][i % 3], family: i % 2 ? 'yes' : '',
-    sent_at: i % 4 ? '2026-12-20T10:00:00Z' : '', opened_at: i % 4 && i % 6 ? '2026-12-21T10:00:00Z' : '', createdBy: i % 5 < 2 ? 'Manasa' : 'Sridhar', rsvp_status: st, rsvp_count: st && st !== 'Not coming' ? 1 + i % 4 : '', helper: i === 3 || i === 10 ? 'yes' : '', message: i === 6 ? 'A made-up message' : '', message_to: '' };
+    sent_at: i % 4 ? '2026-12-20T10:00:00Z' : '', opened_at: i % 4 && i % 6 ? '2026-12-21T10:00:00Z' : '', createdBy: i % 5 < 2 ? 'Manasa' : 'Sridhar', rsvp_status: st, rsvp_count: st && st !== 'Not coming' ? 1 + i % 4 : '', helper: i === 3 || i === 10 ? 'yes' : '', message: i === 6 ? 'A made-up message https://example.com/' + 'x'.repeat(160) : '', message_to: '' };
   if (st) ev.split(',').forEach((e, k) => { g[e] = st === 'Coming' ? (k === 1 && i % 2 ? 'no' : 'yes') : st === 'Maybe' ? 'maybe' : 'no'; });
   return g;
 });
@@ -62,7 +62,7 @@ let failed = 0; const ok = (what, good, more) => { if (!good) failed++; if (!goo
     await p.evaluate(() => sessionStorage.removeItem('wed-batch')); await p.reload(); await p.click('[data-tab="list"]'); await p.waitForSelector('.g');
     /* sizes, and the tap by finger: the first guests come into view */
     await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400);
-    const box = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth - innerWidth, low: Math.min(...[...document.querySelectorAll('.stat, .seg--three span')].map(x => x.getBoundingClientRect().height)), cut: [...document.querySelectorAll('.stat span, .seg--three span')].filter(x => x.scrollWidth > x.clientWidth + 1).length }));
+    const box = await p.evaluate(() => ({ wide: Math.max(document.documentElement.scrollWidth - innerWidth, innerWidth - screen.width), low: Math.min(...[...document.querySelectorAll('.stat, .seg--three span')].map(x => x.getBoundingClientRect().height)), cut: [...document.querySelectorAll('.stat span, .seg--three span')].filter(x => x.scrollWidth > x.clientWidth + 1).length }));
     if (w < 700) await p.tap('[data-show="wedding"]'); else await p.click('[data-show="wedding"]'); await p.waitForTimeout(900);
     const top = await p.evaluate(() => document.querySelector('.g').getBoundingClientRect().top / innerHeight);
     ok(w + ' wide', box.wide <= 0 && box.low >= 44 && !box.cut && top < .75, `${taps} taps matched · lowest button ${box.low.toFixed(0)}px · sideways ${box.wide}px · cut words ${box.cut} · first guest at ${(top * 100).toFixed(0)}% of the screen`);

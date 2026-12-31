@@ -228,6 +228,54 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
     }
     ok('naming files: no script errors', !errors.length, errors.join(' | '));
   }
+  /* 2026-12-31, bug hunt: sent marks that fail, a namesake's row, an edit with no day ticked, the voice switch, the language after a reload */
+  {
+    const gs = script(now, 3), errors = [], c = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(), sent = [];
+    let failSent = false, noTick = false, noList = false;
+    p.on('pageerror', e => errors.push(e.message)); p.on('dialog', d => d.accept());
+    await c.route(u => u.origin !== home, rt => {
+      if (!/script\.google/.test(rt.request().url())) return rt.abort();
+      const d = JSON.parse(rt.request().postData()); sent.push(d);
+      if (noTick && d.action === 'admin.update' && d.fields.events) return; /* never answered: the page is closed while it waits */
+      if (failSent && d.action === 'admin.update' && 'sent' in d.fields) return rt.abort();
+      if (noList && d.action === 'admin.list' && sent.some(x => x.action === 'admin.update' && x.fields.events)) return rt.abort();
+      return rt.fulfill({ contentType: 'application/json', body: gs.post(rt.request().postData()) });
+    });
+    const ask = (action, more) => JSON.parse(gs.post(JSON.stringify({ action, key: 'test', by: 'Sridhar', ...more })));
+    await p.addInitScript(() => { sessionStorage.setItem('wed-key', 'test'); window.open = () => null; });
+    await p.goto(home + '/create/'); await p.waitForSelector('[data-form="one"] [data-submit]');
+    const make = async (name, more) => { await p.evaluate(([name, more]) => { document.querySelector('[data-tab="add"]').click(); document.querySelector('[data-another]').click(); const f = document.querySelector('[data-form="one"]'); f.name.value = name; if (more) f.phone.value = more; f.querySelector('[data-submit]').click(); }, [name, more]); await p.waitForFunction(() => !document.querySelector('[data-result]').hidden, null, { timeout: noTick ? 1500 : 8000 }).catch(() => {}); };
+    const row = n => ask('admin.list').guests.filter(g => g.name === n);
+    noList = true; await make('Test Tick'); noList = false;
+    const chips = await p.evaluate(() => [...document.querySelectorAll('.g')].filter(x => x.textContent.includes('Test Tick')).map(x => x.querySelector('.g__evs').textContent).join());
+    ok('hunt: the list has the Wedding even when the next read fails', /Wedding/.test(chips), chips);
+    await p.click('[data-share]'); await p.waitForTimeout(500);
+    failSent = true; await p.click('[data-share]'); await p.waitForTimeout(800); failSent = false;
+    ok('hunt: a failed "send again" leaves a sent guest sent', await p.isChecked('[data-r-sent]') && !!row('Test Tick')[0].sent_at);
+    /* a namesake already there, in a later row, without the Wedding; the new one's tick is lost and the page closed */
+    ask('admin.add', { guests: [{ name: 'Test Pad', side: 'groom', events: ['wedding'] }, { name: 'Test Twin', side: 'groom', events: ['puja'] }] });
+    ask('admin.delete', { id: row('Test Pad')[0].id });
+    noTick = true; await p.evaluate(() => { document.querySelector('[data-another]').click(); document.querySelector('[data-form="one"] [name=phone]').value = '9848011111'; }); await make('Test Twin', '9848011111'); await p.waitForTimeout(500);
+    p.once('dialog', () => {}); noTick = false; await p.reload(); await p.waitForTimeout(1500);
+    const twins = row('Test Twin').map(g => g.events + (g.phone ? ' new' : ' old')).sort().join('; ');
+    ok('hunt: a lost Wedding tick is finished on the new guest, never on a namesake', twins === 'puja old; wedding new', twins);
+    ask('admin.add', { guests: [{ name: 'Test Bare', side: 'groom', events: [] }] });
+    await p.click('[data-tab="list"]'); await p.click('[data-refresh]'); await p.waitForTimeout(700);
+    await p.evaluate(() => [...document.querySelectorAll('.g')].find(x => x.textContent.includes('Test Bare')).querySelector('[data-act=edit]').click());
+    await p.fill('[data-form="one"] [name=phone]', '0065 8123 4567'); await p.click('[data-form="one"] [data-submit]'); await p.waitForTimeout(900);
+    const bare = row('Test Bare')[0];
+    ok('hunt: a guest with no day ticked can have their number saved, 00 read as +', bare.phone.replace(/^'/, '') === '+6581234567' && bare.events === '', JSON.stringify([bare.phone, bare.events]));
+    await p.evaluate(() => { document.querySelector('[data-another]').click(); document.querySelector('[data-general=sridhar]').click(); });
+    const mine = await p.inputValue('[data-r-msg]');
+    await p.evaluate(() => document.querySelector('input[name=as][value=" parents"]').click());
+    const theirs = await p.inputValue('[data-r-msg]');
+    ok('hunt: flipping to "My parents" redraws the invite on screen', !/our son/.test(mine) && /our son/.test(theirs), theirs.slice(0, 200));
+    await p.evaluate(() => { document.querySelector('input[name=as][value=""]').click(); document.querySelector('[data-another]').click(); document.querySelector('[data-form="one"] input[name=lang][value=te]').click(); });
+    await p.reload(); await p.waitForTimeout(600);
+    ok('hunt: the language picked is still picked after a reload', await p.evaluate(() => [...document.querySelectorAll('input[name=lang]:checked')].map(x => x.value).join()) === 'te,te');
+    ok('hunt: no script errors', !errors.length, errors.join(' | '));
+    await c.close();
+  }
   /* 2026-12-28 (Sridhar): the general invite greets "our dear family and friends" on one line inside the arch card, and the parents speak of "our" son or daughter */
   {
     const c = await b.newContext({ viewport: { width: 280, height: 800 } }), p = await c.newPage(); await c.route(u => u.origin !== home, rt => rt.abort());

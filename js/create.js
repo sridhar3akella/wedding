@@ -77,7 +77,7 @@
     var bare = list.map(function (g) { var o = {}; for (var k in g) o[k] = g[k]; o.events = g.events.filter(function (e) { return e !== 'wedding'; }); return o; });
     var known = {}, sure = loaded, mine = list.map(nameKey), by = who;
     guests.forEach(function (g) { known[g.id] = 1; });
-    unsaved(unsaved().filter(function (u) { return mine.indexOf(nameKey(u.g)) < 0; }).concat(list.map(function (g) { return { g: g, by: by, had: namesakes(guests, nameKey(g)).length }; })));
+    unsaved(unsaved().filter(function (u) { return mine.indexOf(nameKey(u.g)) < 0; }).concat(list.map(function (g) { return { g: g, by: by, had: namesakes(guests, nameKey(g)).map(function (x) { return x.id; }) }; })));
     saving++; showUnsaved();
     function over() { saving--; }
     return api('admin.add', { guests: bare }).then(function (j) { return j.ok && j.guests.length ? j.guests : null; }, function () { return null; }).then(function (made) {
@@ -95,7 +95,7 @@
         return rows.reduce(function (before, row, i) {
           return before.then(function () {
             if (!row || list[i].events.indexOf('wedding') < 0 || row.events.indexOf('wedding') > -1) return;
-            return tickWedding(row.id, list[i].events).then(function () { row.events = list[i].events.slice(); }, function () { row.missed = true; });
+            return tickWedding(row.id, list[i].events).then(function () { row.events = list[i].events.slice(); raw.forEach(function (r) { if (r.id === row.id) r.events = list[i].events.join(); }); }, function () { row.missed = true; });
           });
         }, Promise.resolve()).then(function () {
           over(); fillList(raw); reconcile();
@@ -114,9 +114,11 @@
     if (saving) return;
     unsaved(unsaved().filter(function (u) {
       var now = namesakes(guests, nameKey(u.g));
-      if (now.length <= u.had) return true;
-      var row = now[0]; /* closed between the row and its Wedding tick: finish it */
-      if (u.g.events.indexOf('wedding') > -1 && row.events.indexOf('wedding') < 0 && row.createdBy === u.by) tickWedding(row.id, u.g.events).catch(function () {});
+      if (!Array.isArray(u.had)) return now.length <= u.had; /* kept by a page from before 31 Dec, which only counted them: never tick on a guess */
+      /* only a row that was not there before, made by the same login, is this guest: never a namesake who was already in the list */
+      var row = now.filter(function (x) { return u.had.indexOf(x.id) < 0 && x.createdBy === u.by; })[0];
+      if (!row) return true;
+      if (u.g.events.indexOf('wedding') > -1 && row.events.indexOf('wedding') < 0) tickWedding(row.id, u.g.events).catch(function () {}); /* closed between the row and its Wedding tick: finish it */
       return false;
     }));
     showUnsaved();
@@ -125,7 +127,7 @@
   /* 2026-12-31: a tab left open (a laptop keeps one for days) goes on running the old page, and saves the old way. Coming back to it, with nothing half typed, it takes the newest one */
   var mine = Date.parse(document.lastModified);
   function busyHere() {
-    return saving || editingId || !$('[data-result]').hidden || ['name', 'native', 'phone', 'group'].some(function (n) { return one[n].value.trim(); }) || !!bulk.lines.value.trim();
+    return saving || busy || Object.keys(pending).length || editingId || !$('[data-result]').hidden || ['name', 'native', 'phone', 'group'].some(function (n) { return one[n].value.trim(); }) || !!bulk.lines.value.trim();
   }
   function takeNewest() {
     if (document.hidden || busyHere()) return;
@@ -185,7 +187,8 @@
     $$('.general [data-general]').forEach(function (b) { b.hidden = b.dataset.general !== mine; });
   }
   /* English until another language is picked; what is picked then stays, in both forms, after every invite (Sridhar, 2026-12-27) */
-  function keepLang(v) { $$('input[name="lang"]').forEach(function (r) { r.checked = r.defaultChecked = r.value === v; }); }
+  function keepLang(v) { $$('input[name="lang"]').forEach(function (r) { r.checked = r.defaultChecked = r.value === v; }); sessionStorage.setItem('wed-lang', v); }
+  if (sessionStorage.getItem('wed-lang')) keepLang(sessionStorage.getItem('wed-lang'));
   $$('input[name="lang"]').forEach(function (r) { r.addEventListener('change', function () { if (!editingId) keepLang(r.value); }); });
   /* each of the two can also invite in their parents' name: the switch sits inside their own login */
   function showFrom() { $$('input[name="as"]').forEach(function (r) { r.checked = r.value === (HOSTS[who] ? ' parents' : ''); }); simpler(); }
@@ -195,7 +198,12 @@
     $$('details.more').forEach(function (d) { d.open = !p; $('h3', d).textContent = p ? 'More, if you need it' : 'Details'; });
   }
   $$('input[name="as"]').forEach(function (r) {
-    r.addEventListener('change', function () { who = who.split(' ')[0] + r.value; localStorage.setItem('wed-who', who); if (HOSTS[who]) ownSide(); /* the side is hidden now: not one picked a moment ago */ simpler(); refresh(true); });
+    r.addEventListener('change', function () { who = who.split(' ')[0] + r.value; localStorage.setItem('wed-who', who); if (HOSTS[who]) ownSide(); /* the side is hidden now: not one picked a moment ago */ simpler(); refresh(true);
+      if (current && !$('[data-result]').hidden) { /* the invite on screen speaks as whoever is picked now, not as a moment ago */
+        if (current.general) current.createdBy = (current.from === 'manasa' ? 'Manasa' : 'Sridhar') + (HOSTS[who] ? ' parents' : '');
+        showResult(current);
+      }
+    });
   });
   /* 2026-12-27: the list last seen in this tab shows at once (coming back from WhatsApp reloads the page, and the sheet takes seconds); the sheet's own answer then replaces it. Kept only until the tab closes or Lock is pressed */
   function lastSeen() { try { return JSON.parse(sessionStorage.getItem('wed-list') || 'null'); } catch (e) { return null; } }
@@ -216,7 +224,7 @@
     api('admin.check').then(function (j) { if (j.ok) { sessionStorage.setItem('wed-key', key); unlock(); } else fail('That passphrase didn’t work.'); })
       .catch(function () { fail('Couldn’t reach the guest sheet. Check the internet and try again.'); }).then(function () { btn.disabled = false; });
   });
-  $('[data-logout]').addEventListener('click', function () { sessionStorage.removeItem('wed-key'); sessionStorage.removeItem('wed-list'); location.reload(); });
+  $('[data-logout]').addEventListener('click', function () { ['wed-key', 'wed-list', 'wed-batch', 'wed-lang'].forEach(function (k) { sessionStorage.removeItem(k); }); location.reload(); });
   function tab(name) {
     $$('.tabs [data-tab]').forEach(function (b) { b.classList.toggle('is-on', b.dataset.tab === name); });
     $$('[data-pane]').forEach(function (p) { p.hidden = p.dataset.pane !== name; });
@@ -251,7 +259,7 @@
     /* Manasa's tab has one column for the Saturday evening: Puja or Sangeet alone comes back as both */
     if (there.side === 'bride' && there.events.indexOf('puja') > -1 && there.events.indexOf('sangeet') > -1 && (want.indexOf('puja') > -1 || want.indexOf('sangeet') > -1))
       ['puja', 'sangeet'].forEach(function (e) { if (want.indexOf(e) < 0) want.push(e); });
-    return there.side === asked.side && words(there.name) === words(asked.name) && words(there.native) === words(asked.native) && number(there.phone) === number(asked.phone) && words(there.group) === words(asked.group) &&
+    return there.side === asked.side && words(there.name) === words(String(asked.name).slice(0, 120)) && words(there.native) === words(String(asked.native || '').slice(0, 120)) && number(there.phone) === number(asked.phone) && words(there.group) === words(String(asked.group || '').slice(0, 40)) &&
       (there.lang || 'en') === asked.lang && (+there.max || 1) === asked.max && family(there.family) === family(asked.family) && there.events.slice().sort().join() === want.sort().join() &&
       (HOSTS[there.createdBy] || '') === (HOSTS[asked.createdBy] || '');
   }
@@ -267,7 +275,7 @@
   function formGuest(f) {
     return {
       name: (f.name ? f.name.value : '').trim(), native: (f.native ? f.native.value : '').trim(), group: (f.group ? f.group.value : '').trim(),
-      lang: f.lang.value, side: f.side.value, max: +f.max.value || 1, phone: f.phone ? firstNumber(f.phone.value).replace(/[^\d+]/g, '') : '',
+      lang: f.lang.value, side: f.side.value, max: +f.max.value || 1, phone: f.phone ? firstNumber(f.phone.value).replace(/[^\d+]/g, '').replace(/^00/, '+') : '',
       events: $$('input[name="events"]:checked', f).map(function (c) { return c.value; }),
       family: !!(f.family && f.family.checked) && !/family|కుటుంబ|परिवार/i.test((f.name ? f.name.value : '') + ' ' + (f.native ? f.native.value : '')) /* not "Sharma family & family" */
     };
@@ -296,7 +304,7 @@
     e.preventDefault();
     var g = formGuest(one), err = $('[data-err]', one), btn = $('[data-submit]');
     if (!g.name) return;
-    if (!g.events.length) { err.textContent = 'Pick at least one event.'; err.hidden = false; return; }
+    if (!g.events.length && !(editingId && asFilled.events && !asFilled.events.length)) { err.textContent = 'Pick at least one event.'; err.hidden = false; return; } /* many sheet rows have no day ticked: their number can still be fixed */
     err.hidden = true; btn.disabled = true;
     function back() { btn.disabled = false; btn.textContent = editingId ? 'Save changes' : 'Create invite'; }
     function add() {
@@ -360,7 +368,7 @@
   $('[data-r-sent]').addEventListener('change', function () { setSent(current, this.checked); });
 
   /* 2026-12-27: the tick shows at once everywhere (list, counts, send list, the copy kept for a reload); a list the sheet sent before it heard of the tick must not undo it */
-  var pending = {}, gone = {};
+  var pending = {}, gone = {}, saves = {}, before = {}; /* saves = how many are on their way for a guest; before = what the sheet last had */
   function markSent(id, at) {
     guests.concat(lastBulk, current ? [current] : []).forEach(function (x) { if (x.id === id) x.sent_at = at; });
     cacheList(function (list) { list.forEach(function (x) { if (x.id === id) x.sent_at = at; }); return list; });
@@ -370,12 +378,14 @@
   function cacheList(change) { var l = lastSeen(); if (l) try { sessionStorage.setItem('wed-list', JSON.stringify(change(l))); } catch (e) {} }
   function setSent(g, on) {
     if (!g || g.general) return Promise.resolve();
-    var at = on ? new Date().toISOString() : '';
-    g.sent_at = at; pending[g.id] = at; markSent(g.id, at);
-    return api('admin.update', { id: g.id, fields: { sent: on } }).then(function (j) { if (!j.ok) throw 0; delete pending[g.id]; refresh(true); }).catch(function () {
-      /* the sheet did not take it: say so and put the tick back, never show "sent" for something the sheet does not know */
-      delete pending[g.id]; g.sent_at = on ? '' : new Date().toISOString(); markSent(g.id, g.sent_at);
-      toast('Couldn\u2019t save that to the guest sheet. Please tick it again.');
+    var at = on ? new Date().toISOString() : '', id = g.id;
+    if (!saves[id]) before[id] = g.sent_at || '';
+    saves[id] = (saves[id] || 0) + 1;
+    g.sent_at = at; pending[id] = at; markSent(id, at);
+    return api('admin.update', { id: id, fields: { sent: on } }).then(function (j) { if (!j.ok) throw 0; before[id] = at; if (!--saves[id]) delete pending[id]; refresh(true); }).catch(function () {
+      /* the sheet did not take it: say so and put back what it had ("Send again" must not untick a guest already sent), then ask it what it holds */
+      if (!--saves[id]) { delete pending[id]; g.sent_at = before[id]; markSent(id, before[id]); }
+      toast('Couldn\u2019t save that to the guest sheet. Please check the tick.'); refresh(true);
     });
   }
 
@@ -558,7 +568,7 @@
         recording = false;
         var mp4 = type.indexOf('mp4') > -1, blob = new Blob(chunks, { type: mp4 ? 'video/mp4' : 'video/webm' }), name = fileName(g, mp4 ? 'mp4' : 'webm'), file = new File([blob], name, { type: blob.type });
         st.textContent = mp4 ? '· ready' : '· saved as WebM (WhatsApp prefers MP4: try Chrome or Safari)';
-        drawCard(ctx, g, 99, null);
+        drawCard(ctx, current || g, 99, null); /* another guest may be on screen by now: the preview is theirs */
         if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], text: said }).catch(function (e) {
           if (e && e.name === 'NotAllowedError') { waiting = { id: g.id, file: file, text: said }; st.textContent = '· ready, tap again to send'; }
           else if (!e || e.name !== 'AbortError') download(blob, name);
@@ -597,7 +607,7 @@
     var name = words.shift() || '', native = '';
     words.forEach(function (x) { if (!native && /[\u0900-\u097F\u0C00-\u0C7F]/.test(x)) native = x; else name += ', ' + x; /* nothing typed is dropped unseen */ });
     if (!name) return null;
-    return { name: name, native: native, phone: phone.replace(/[^\d+]/g, ''), max: max, lang: base.lang, side: base.side, events: base.events, group: base.group,
+    return { name: name, native: native, phone: phone.replace(/[^\d+]/g, '').replace(/^00/, '+'), max: max, lang: base.lang, side: base.side, events: base.events, group: base.group,
       family: base.family && !/family|కుటుంబ|परिवार/i.test(name + ' ' + native) };
   }
   function bulkLines(base) { return bulk.lines.value.split(/\r?\n/).map(function (l) { return parseLine(l, base); }).filter(Boolean); }
