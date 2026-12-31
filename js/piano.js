@@ -62,6 +62,7 @@
     tab.setAttribute('aria-label', isOpen ? 'Hide the piano' : 'Open the piano');
     if (isOpen) { box.classList.add('is-hint'); unlock(); } else hush();
     /* keep the page end glued to the bottom edge while it grows or shrinks, so it moves up and down with the dock */
+    document.dispatchEvent(new Event('piano')); /* the film's song makes way, or comes back (js/music.js): the dock also shuts by itself on a scroll up, with no tap */
     cancelAnimationFrame(raf); var t0 = performance.now();
     (function follow(t) { if (atEnd) scrollTo(0, de.scrollHeight - innerHeight); if (t - t0 < 700) raf = requestAnimationFrame(follow); })(t0);
   }
@@ -227,7 +228,7 @@
   var TYPE = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG'];
   addEventListener('keydown', function (e) {
     var i = TYPE.indexOf(e.code), t = e.target;
-    if (i < 0 || !isOpen || e.repeat || e.ctrlKey || e.metaKey || e.altKey || (t.closest && t.closest('input, textarea, select, [contenteditable]'))) return;
+    if (i < 0 || !isOpen || e.repeat || e.ctrlKey || e.metaKey || e.altKey || (t.closest && t.closest('input:not([type="radio"]):not([type="checkbox"]), textarea, select, [contenteditable]'))) return;
     e.preventDefault(); strike(i);
   });
 
@@ -268,5 +269,6 @@
     playing = { bus: bus, timers: timers };
   });
   function hush() { stop(); session('auto'); }
-  document.addEventListener('visibilitychange', function () { if (document.hidden) hush(); });
+  /* only while the piano is open: shut, it has nothing to stop, and handing the sound back to "auto" left the film's song silent on an iPhone with its silent switch on, after a look at a map or a message (2026-12-31) */
+  document.addEventListener('visibilitychange', function () { if (document.hidden && isOpen) hush(); });
 })();

@@ -122,7 +122,7 @@
   addEventListener('scroll', function () { if (calm || !now || scrollY < 40) return; calm = true; glide(room.gain, CALM, 6); }, { passive: true });
   /* the little piano has the room to itself while it is open */
   function room4piano() { setTimeout(function () { var up = !!document.querySelector('.ptab[aria-expanded="true"]'); if (up === piano) return; piano = up; if (!done) { level(); if (!up && tapped) try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} } }, 0); }
-  document.addEventListener('click', room4piano); document.addEventListener('keydown', function (e) { if (e.key === 'Escape') room4piano(); });
+  document.addEventListener('piano', room4piano); /* sent by js/piano.js whenever its dock opens or shuts */
   document.addEventListener('visibilitychange', function () { if (!tapped || done) return; if (document.hidden) ctx.suspend(); else ctx.resume().then(function () { setTimeout(meet, 500); }); });
   if (trial) {
     window.songTune = { songs: SONGS, speeds: SPEEDS, song: pick, beat: beat, speed: speed, address: address,
