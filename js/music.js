@@ -29,10 +29,12 @@
     if (SPEEDS.indexOf(s0) >= 0) speed = s0;
   } catch (e) {}
   function address(id, r) { return 'assets/music/' + SONGS[id].file + (r === 1 ? '' : '-' + Math.round(r * 100)) + '.mp3?v=' + SONGS[id].v; }
-  var SRC = trial ? address(pick, speed) : 'assets/music/song-chanakya.mp3?v=2612310110';
+  var pace = !trial && window.WED && WED.pace || 1, rate = !trial && window.WED && WED.rate || 1; /* ?slow=5 (js/config.js): the same song stretched to the slower film, pitch kept; every film second below comes that much later. filmAt() = seconds of watching */
+  var SRC = trial ? address(pick, speed) : pace === 1 ? 'assets/music/song-chanakya.mp3?v=2612310110' : 'assets/music/song-chanakya-slow.mp3?v=2612311500';
   var HEAD = SRC.replace('.mp3', '-head.mp3'); /* the same song's first 25 s, small enough to come beside the film: so it is ready when the film is (2026-12-30, Sridhar: "Sometimes it plays but way into the intro") */
   var OFF = trial ? SONGS[pick].hit / speed - beat : 0; /* the song's second at the film's first: moves the whole song against the film */
-  var DROP = trial ? (beat >= 14 && beat <= 19 ? beat : 17.6) : 17.17 /* the big drum, as the names come in */, SKIPPED = trial ? 1.55 : 1.6 /* from a tap on the skip arrow to the drop */, NAMES = 17.6, CALM = trial ? 0.75 : 1; /* the song's seconds; how loud it stays after the first scroll (the guests' song carries its own levels) */
+  var DROP = trial ? (beat >= 14 && beat <= 19 ? beat : 17.6) : 17.17 /* the big drum, as the names come in */, SKIPPED = trial ? 1.55 : 1.6 /* from a tap on the skip arrow to the drop */, NAMES = 17.6 / pace, CALM = trial ? 0.75 : 1; /* the song's seconds; how loud it stays after the first scroll (the guests' song carries its own levels) */
+  DROP = DROP / pace;
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches, film = still ? null : document.querySelector('.gate'), ctx, out, room;
   window.songHere = true; /* from here the tap is this script's (index.html wakes the sound only before it) */
   try { ctx = window.enterSound || new AC(); out = ctx.createGain(); room = ctx.createGain(); } catch (e) { return; }
@@ -53,6 +55,7 @@
   function open() { return document.body.classList.contains('is-open'); }
   /* the second of the file where a trial song stops: its lull if that is still a good way off, else the file's end, and never more than two minutes of film */
   function ending(length) { var e = SONGS[pick].end / speed; if (e - OFF < 40) e = length; return Math.min(e, OFF + 120, length); }
+  function filmAt() { return film.currentTime / rate; }
   function play(from, rise) {
     var pos = from + OFF; /* from is always the film's second; pos is the song's */
     var last = trial ? ending(song.duration) : song.duration;
@@ -90,7 +93,7 @@
   /* back from another app, or a sound that woke late: meet the film where it is */
   function meet() {
     if (done || !now || !film || skipped || open() || film.ended || ctx.state !== 'running') return;
-    if (Math.abs(film.currentTime - at()) > 0.25) play(film.currentTime, 0.4);
+    if (Math.abs(filmAt() - at()) > 0.25) play(filmAt(), 0.4);
   }
   function makeButton() {
     button = document.createElement('button'); button.type = 'button'; button.className = 'mute'; button.setAttribute('aria-label', 'Mute the music'); button.setAttribute('aria-pressed', 'false');
@@ -105,7 +108,7 @@
     head().catch(function () {}); /* tapped before the page was done: ask now */
     makeButton();
     if (!film) { begin(function () { return DROP; }); return; } /* Reduce Motion: the names are up at once, so is the song */
-    var on = function () { if (film.currentTime > 0.03 && !film.paused) { film.removeEventListener('timeupdate', on); film.removeEventListener('playing', on); begin(function () { return open() ? NAMES : film.currentTime; }); } };
+    var on = function () { if (film.currentTime > 0.03 && !film.paused) { film.removeEventListener('timeupdate', on); film.removeEventListener('playing', on); begin(function () { return open() ? NAMES : filmAt(); }); } };
     film.addEventListener('playing', on); film.addEventListener('timeupdate', on);
     (function wait() { if (begun || done) return; if (open()) begin(function () { return NAMES; }); else setTimeout(wait, 500); })(); /* a film that never ran: the names are up */
   }

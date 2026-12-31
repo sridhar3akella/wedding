@@ -86,3 +86,6 @@ window.WED = {
     english: { name: 'Sam', native: '', lang: 'en', side: 'bride', events: ['puja', 'sangeet', 'wedding'], max: 1 }
   }
 };
+/* TEST LINK ONLY (2026-12-31, a friend of Sridhar's: "incredible, but slightly overstimulating"): ?slow=5 plays the film and its song 5% slower; without that word nothing changes.
+   pace = how fast it all runs. rate = the speed the video itself is played at: 0.95 is the preview (today's film, played slower); 1 once the test has its own film files. The song is its own file (rubberband, same pitch). */
+window.WED.pace = window.WED.rate = /[?&]slow=5\b/.test(location.search) ? 0.95 : 1;

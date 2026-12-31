@@ -1042,7 +1042,7 @@
     if(gate.readyState<4&&!/^blob:/.test(gate.src)&&Date.now()-primeAt<3500){ setTimeout(startFilm,TRIAL?40:120); return; } /* a film that is already whole in the phone's memory (loadFilm) needs no more waiting. Otherwise wait (up to 3.5 s after the tap) until the whole film is buffered, so it never stalls half way */
     clearTimeout(loadTimer);filmStarted=true;
     rewind(); ownSize(); whenDrawn(part);
-    gate.playbackRate=1; var p=gate.play();if(p&&p.catch)p.catch(fallback);
+    gate.playbackRate=W.rate||1; var p=gate.play();if(p&&p.catch)p.catch(fallback);
     watchGate();
     openingTimer=setTimeout(function(){if(!finishing)fallback();},Math.max(20000,((gate.duration||0)+12)*1000)); /* never cut a longer film short */
   }
@@ -1056,15 +1056,15 @@
   document.addEventListener('visibilitychange',function(){ seenAt=Date.now(); if(!document.hidden&&filmStarted&&!finishing&&gate.paused&&!gate.ended){ var p=gate.play(); if(p&&p.catch)p.catch(function(){}); } });
   function watchGate(){
     if(finishing)return;
-    var t=gate.currentTime, end=filmEnd(), left=end-t;
+    var t=gate.currentTime, end=filmEnd(), left=end-t, at=t*PACE/RATE; /* at = the second of the film as it was made: the same moment on the slower test link */
     if(TRIAL){ /* a film that stands still for two seconds is nudged once a second; after five the names come in anyway */
       if(t!==seenT){ seenT=t; seenAt=Date.now(); }
       else if(left>.1&&Date.now()-seenAt>5000){ fallback(); return; }
       else if(left>.1&&gate.paused&&Date.now()-seenAt>1000&&!watchGate.asked){ watchGate.asked=setTimeout(function(){ watchGate.asked=0; },1000); var q=gate.play(); if(q&&q.catch)q.catch(function(){}); }
     }
     if(!tall&&!TRIAL){ var r=left<.5?Math.max(.45,left/.5):1; if(Math.abs(gate.playbackRate-r)>.04)gate.playbackRate=r; } /* the 3D film: never touch the rate */
-    if(TRIAL){ showSkip(t); if(!flying)edge(t); if(!flying||!flock.c.parentNode)warmth(t); }
-    if(left<(TRIAL?PULL:.9)&&!wordsIn){wordsIn=true;intro();}
+    if(TRIAL){ showSkip(at); if(!flying)edge(at); if(!flying||!flock.c.parentNode)warmth(at); }
+    if(left<(TRIAL?PULL*RATE/PACE:.9)&&!wordsIn){wordsIn=true;intro();}
     if(left<=.02||gate.ended){gate.pause();settle();return;}
     requestAnimationFrame(watchGate);
   }
@@ -1265,9 +1265,9 @@
   }
   /* test film: the doves draw the next screen on. All the words come in together on the silk, from the right at the doves' own pace, in one long glide that slows softly to rest:
      no ripple, tilt or bounce (Sridhar, 2026-12-23: the wobble was "slightly cartoonish"). PULL = seconds before the film's end when the silk has opened enough to carry them. */
-  var PULL=1.68;
+  var PULL=1.68, PACE=W.pace||1, RATE=W.rate||1; /* below 1 on the slower test link (js/config.js), where the words glide in that much slower too */
   function pullIn(late){
-    var D=3.2, words=$('.hero__text'), tl=G.timeline();
+    var D=3.2, words=$('.hero__text'), tl=G.timeline(); tl.timeScale(PACE);
     G.set(veil,{opacity:0}); G.set('.hero__text > *, .names .ch, .names .n, .names .amp, .names .nat',{opacity:1,clearProps:'transform'}); /* no transform left on a letter: iPhone would paint it in its own box and slice what hangs over */
     tl.fromTo(words,{x:innerWidth},{x:0,duration:D,ease:'power3.out',clearProps:'transform'},0)
       .to([gate,tint],{opacity:0,duration:.8,ease:'sine.inOut'},.75) /* the film ends on plain ivory; the page's own ivory takes over in any case, so a phone that stalls near the end never leaves a half-drawn picture behind the names (Sridhar's iPhone, 2026-12-23) */
@@ -1278,7 +1278,7 @@
     tl.time(Math.max(0,late||0));
   }
   function intro(){
-    if(TRIAL&&!gate.error&&pin.classList.contains('has-film')){ pullIn(PULL-(filmEnd()-gate.currentTime)); return; }
+    if(TRIAL&&!gate.error&&pin.classList.contains('has-film')){ pullIn(PULL-(filmEnd()-gate.currentTime)*PACE/RATE); return; }
     var tl=G.timeline({defaults:{ease:'power2.out'}});
     tl.to(veil,{opacity:1,duration:1,ease:'sine.inOut'},0)
       .to(gate,{filter:'blur(14px) brightness(.5) saturate(1.1)',duration:1.6,ease:'sine.inOut'},0)
