@@ -136,6 +136,12 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
     const one = ask('admin.add', { guests: [{ name: 'Test Stale', side: 'groom', events: ['wedding'], lang: 'en', max: 2 }] }).guests[0].id;
     const stale = JSON.parse(gs.post(JSON.stringify({ action: 'rsvp', id: one, answers: { puja: 'yes' }, count: 1 })));
     ok('a reply for a function they are no longer invited to does not mark them Not Attending', stale.error === 'not found' && ask('admin.list').guests.find(g => g.id === one).rsvp_status === '', JSON.stringify(stale));
+    /* a name wiped by hand leaves its sent tick and reply on the row: the next guest added there starts clean */
+    const sr = gs.sheets['Guests - Sridhar'], head = sr.rows[2], wiped = ask('admin.add', { guests: [{ name: 'Test Wiped', side: 'groom', events: ['wedding'] }] }).guests[0].id;
+    ask('admin.update', { id: wiped, fields: { sent: true } }); gs.post(JSON.stringify({ action: 'rsvp', id: wiped, answers: { wedding: 'yes' }, count: 1, message: 'hello' }));
+    const at = sr.rows.findIndex(r => r[0] === 'Test Wiped'); sr.rows[at][0] = '';
+    const next = ask('admin.add', { guests: [{ name: 'Test Next', side: 'groom', events: ['wedding'] }] }).guests[0].id, got = ask('admin.list').guests.find(g => g.id === next);
+    ok('a guest added into a wiped row is not sent, opened or replied', sr.rows[at][0] === 'Test Next' && !got.sent_at && !got.opened_at && !got.rsvp_status && !got.message && !got.wedding && head.includes('Invite Sent'), JSON.stringify(got));
     ok('a wrong passphrase gets nothing', ask('admin.list', { key: 'nope' }).ok === false);
   }
   /* 2026-12-27, bug jackpot: what Add many reads from a pasted list, and what goes out to a guest */

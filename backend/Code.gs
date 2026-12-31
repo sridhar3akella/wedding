@@ -311,6 +311,10 @@ function addGuests(list, by) {
     var name = clean(x.name); if (!name) return;
     var side = x.side === 'bride' ? 'bride' : 'groom', t = tabs[side], row = freeRow(t, used[side]); used[side][row] = 1;
     var id = newId(taken), events = (x.events || []).filter(function (e) { return EVENTS.indexOf(e) > -1; });
+    /* a row whose name was wiped by hand still holds that guest's sent tick and reply: the new guest must not take them over */
+    if (t.v[row - t.h - 1]) [C.sent, W.opened, W.replied, W.count, W.reason, W.to, W.message, W.helper].concat(EVENTS.map(function (e) { return W[e]; })).forEach(function (h) {
+      var was = get(t, row - t.h - 1, h); if (was !== '' && was !== undefined) put(t, row, h, '');
+    });
     var lang = LANG_LABEL[x.lang] ? x.lang : 'en', max = Math.max(1, Math.min(30, Number(x.max) || 1));
     put(t, row, C.name, name);
     if (x.group) put(t, row, C.group, clean(x.group, 40));
