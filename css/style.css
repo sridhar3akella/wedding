@@ -439,6 +439,21 @@ button.cue { padding: 0; background: none; border-radius: 0; -webkit-appearance:
 .reply__thanks .tx__s { margin-top: 8px; font: italic 400 17px/1.5 var(--text); color: var(--muted); }
 .reply__cal { margin: 14px 0 14px; text-align: center; }
 .reply__cal[hidden] { display: none; }
+/* 2026-12-31 (Sridhar): once a link has its reply, a small card: the answers and a way to change them. html in front: it has to beat the wide-screen card rules below */
+.reply__sum { display: none; }
+html .reply__card.is-slim { max-width: 440px; padding: 28px 24px 24px; }
+.is-slim > .h2, .is-slim > .reply__sub, .is-slim .seal, .is-slim .reply__thanks, .is-slim .reply__cal { display: none; }
+.is-slim .reply__done { padding: 0; }
+.is-slim .reply__sum { display: block; }
+.reply__in { margin: 0 0 12px; font: italic 400 25px/1.25 var(--display); color: var(--plum); }
+.reply__in .tx__s, .reply__sum li .tx__s { display: none; }
+.reply__sum ul { list-style: none; margin: 0 auto 10px; padding: 0; display: grid; gap: 7px; }
+.reply__sum li { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 10px; color: var(--muted); }
+.reply__sum li b { font-weight: 600; color: var(--plum); }
+.reply__n { margin: 0 0 6px; color: var(--muted); }
+.reply__again { text-align: center; color: var(--muted); }
+.reply__again[hidden] { display: none; }
+.reply__again p { margin: 0 0 4px; font-size: 14px; }
 .link { border: 0; background: none; padding: 6px; font: 500 11px/1 var(--label); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
 .link .tx__s { display: none; }
 .link :lang(te), .link :lang(hi) { font: 400 15px/1.3 var(--text); letter-spacing: 0; text-transform: none; } /* spaced-out letters pull Telugu and Hindi apart */
@@ -486,7 +501,6 @@ body.is-open .lang { opacity: .92; translate: 0 0; pointer-events: auto; }
 .nudge__q:lang(te), .nudge__q:lang(hi) { font: 400 15px/1.2 var(--text); font-style: normal; }
 .nudge__go { padding: 10px 16px; border-radius: 999px; background: linear-gradient(180deg, #b25a86, #8c2f5b 60%, #742549); color: #fff3ea; font: 500 10.5px/1 var(--label); letter-spacing: .22em; text-transform: uppercase; }
 .nudge__go:lang(te), .nudge__go:lang(hi) { font: 400 14px/1 var(--text); letter-spacing: 0; text-transform: none; }
-.nudge.is-done .nudge__go { background: none; color: var(--berry); box-shadow: inset 0 0 0 1px rgba(140, 47, 91, .35); }
 @media (max-width: 340px) { .nudge { gap: 8px; } .nudge__q { font-size: 15px; } .nudge__go { padding-left: 12px; padding-right: 12px; letter-spacing: .14em; } } /* 2026-12-26: "Thank you for replying" was cut off at 320 */
 
 .no-gsap [data-rv] { opacity: 1 !important; transform: none !important; }
@@ -539,7 +553,7 @@ html.wait .cover__tap { visibility: hidden; }
   .reply__form > * { grid-column: 1; }
   .reply__form > .msg { grid-column: 2; grid-row: 1 / span 2; }
   .reply__form > .crew { grid-column: 2; grid-row: 3 / span 3; }
-  .reply__form > .btn, .reply__form > .reply__err { grid-column: 1 / -1; }
+  .reply__form > .btn, .reply__form > .reply__again, .reply__form > .reply__err { grid-column: 1 / -1; }
   .msg textarea { min-height: 150px; }
 }
 @media (min-width: 1600px) {
@@ -963,7 +977,8 @@ body.is-open .lang.is-beyond:not(.is-open) { opacity: 0; translate: 0 -12px; poi
   .reply__form:has(> [data-open-only][hidden]):has(> .maybe:not([hidden])) > .msg { grid-row: 1 / span 3; }
   .reply__form:has(> [data-open-only][hidden]) > .crew { grid-column: 1 / -1; grid-row: 4; }
   .reply__form:has(> [data-open-only][hidden]) > .btn { grid-row: 5; }
-  .reply__form:has(> [data-open-only][hidden]) > .reply__err { grid-row: 6; }
+  .reply__form:has(> [data-open-only][hidden]) > .reply__again { grid-row: 6; }
+  .reply__form:has(> [data-open-only][hidden]) > .reply__err { grid-row: 7; }
 }
 
 } /* closes the @media (min-width: 900px) block left open at the 2026-12-16 laptop polish; everything above keeps its old scope */

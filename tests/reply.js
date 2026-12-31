@@ -83,11 +83,23 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await v.ctx.close();
 
   v = await visit({ get: () => found({ rsvp: OLD }) });
-  ok(await shown(v.page, '.reply__done'), 'a guest who has replied sees the thanks');
+  ok(await shown(v.page, '.reply__done') && await v.page.$eval('.reply__card', c => c.classList.contains('is-slim')) && /Yes!.*2 coming/s.test(await v.page.$eval('[data-sum]', e => e.textContent)), 'whoever opens a replied link sees the small card with the answers');
+  ok(!await v.page.$eval('.nudge', n => n.classList.contains('is-on')), 'and no reply pill');
+  for (const [w, h] of [[375, 700], [1024, 768], [1920, 1000]]) {
+    await v.page.setViewportSize({ width: w, height: h });
+    const off = await v.page.$$eval('.reply__card, .reply__in, .reply__sum ul, [data-change]', a => Math.max(...a.map(e => { const b = e.getBoundingClientRect(); return Math.abs((b.left + b.right) / 2 - document.documentElement.clientWidth / 2); })));
+    ok(off <= 2, 'the small card is centred at ' + w + ' (' + off.toFixed(1) + 'px off)');
+  }
+  await v.page.setViewportSize({ width: 390, height: 844 });
+  await v.page.$eval('[data-change]', b => b.click());
+  ok(await shown(v.page, '.reply__again'), 'the opened form says sending replaces the reply');
+  await v.page.$eval('[data-stay]', b => b.click());
+  ok(await shown(v.page, '.reply__done') && !v.log.posts.length, 'leaving it as it was closes the form and sends nothing');
   await v.page.$eval('[data-change]', b => b.click());
   ok(await v.page.$eval('#rs-msg', t => t.value) === 'Old words' && await v.page.$eval('#rs-count', i => i.value) === '2', 'changing a reply starts from the old one');
   await pick(v.page, 'wedding', 'maybe'); await submit(v.page); await wait(600);
   ok(v.log.posts[0] && v.log.posts[0].answers.wedding === 'maybe' && v.log.posts[0].answers.puja === 'yes' && v.log.posts[0].message === 'Old words', 'the changed reply is what is sent');
+  ok(await shown(v.page, '.reply__thanks') && !await v.page.$eval('.reply__card', c => c.classList.contains('is-slim')), 'right after sending, the thank-you is shown in full');
   await v.ctx.close();
 
   v = await visit({ get: () => found({ events: ['haldi', 'puja', 'wedding'], rsvp: OLD }) });
