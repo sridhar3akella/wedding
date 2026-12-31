@@ -5,7 +5,7 @@
    TO SWITCH IT OFF FOR EVERYONE: js/config.js  offline: false , npm run build, push. Every phone drops its kept copy on its next visit with signal. Never delete this file: a phone that cannot fetch it keeps its old one.
    The block between the marks is written by  npm run build  (tools/build.js). Test: node tests/offline.js */
 /*<files>*/
-const ON = true, VERSION = 'f4a2013c706c', FILES = {
+const ON = true, VERSION = 'dc1c88cd0357', FILES = {
  "assets/art/amp-c.svg": "8f1ccae38a9d9d1d",
  "assets/art/bride.avif": "eefdef9c69aa7a7c",
  "assets/art/bride.webp": "d0abbc600542cf65",
@@ -53,7 +53,7 @@ const ON = true, VERSION = 'f4a2013c706c', FILES = {
  "assets/intro/trial-3d-widem.webp": "1ceef4bac1819d89",
  "assets/music/song-chanakya-head.mp3": "8413b825fa5dd45e",
  "assets/music/song-chanakya.mp3": "29cf273a311d3187",
- "css/site.min.css": "338626c6bd6709f8",
+ "css/site.min.css": "b042c7d3c20a9979",
  "fonts/bodoni-moda-latin-400-italic.woff2": "783fd966b8ebb260",
  "fonts/bodoni-moda-latin-400-normal.woff2": "e2863d3bbe2e094f",
  "fonts/bodoni-moda-latin-500-italic.woff2": "af6bca11d9b800c9",
