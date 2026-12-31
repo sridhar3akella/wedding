@@ -74,7 +74,7 @@ window.WED = {
   events: [
     { id: 'haldi',   date: '2027-02-20', time: '05:45', end: null, venue: 'home',   icon: 'haldi',   part: 'morning' },
     { id: 'puja',    date: '2027-02-20', time: '17:00', end: null, venue: 'tivoli', icon: 'puja',    part: 'evening' },
-    { id: 'sangeet', date: '2027-02-20', time: null, end: null, venue: 'tivoli', icon: 'sangeet', part: 'night' },
+    { id: 'sangeet', date: '2027-02-20', time: '19:30', end: null, venue: 'tivoli', icon: 'sangeet', part: 'night' },
     { id: 'wedding', date: '2027-02-21', time: '10:42', end: null, venue: 'tivoli', icon: 'wedding', part: 'morning' }
   ],
 

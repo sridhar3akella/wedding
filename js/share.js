@@ -49,7 +49,7 @@
     ask:   { en: 'With the blessings of our elders, we invite you to the wedding of',
              te: 'పెద్దల ఆశీస్సులతో మా వివాహం నిశ్చయమైంది. మీరు విచ్చేసి మమ్మల్ని ఆశీర్వదించగలరు.',
              hi: 'बड़ों के आशीर्वाद से हमारा विवाह तय हुआ है। आप पधारकर हमें आशीर्वाद दें।' },
-    link:  { en: 'An invitation made just for you. Do open it', te: 'మీ కోసం ప్రత్యేకంగా చేసిన శుభలేఖ, ఒకసారి తెరిచి చూడండి', hi: 'आपके लिए खास निमंत्रण, एक बार खोलकर ज़रूर देखें' },
+    link:  { en: 'We made this invitation for you. Open the link, and tell us if you\'re coming', te: 'ఈ శుభలేఖ మీ కోసమే చేశాం. లింక్ తెరిచి, మీరు వస్తున్నారో లేదో తెలియజేయండి', hi: 'यह निमंत्रण हमने आपके लिए बनाया है। लिंक खोलिए और बताइए कि आप आ रहे हैं या नहीं' },
     open:  { en: 'Open your invitation and reply', te: 'శుభలేఖ తెరిచి, మీ రాక తెలియజేయండి', hi: 'निमंत्रण खोलें और अपना जवाब दें' },
     openAll: { en: 'Open the invitation online', te: 'శుభలేఖ ఆన్‌లైన్‌లో చూడండి', hi: 'निमंत्रण ऑनलाइन देखें' },
     love:  { en: 'With love', te: 'ప్రేమతో', hi: 'सप्रेम' },
@@ -81,9 +81,9 @@
     out.push(g.general ? T.dearAll[P] : T[w.fam ? 'dearFam' : 'dear'][P].replace('{name}', w.name));
     if (g.host) out.push(hostAsk(g, P), '');
     else out.push(S.ask[P], names(P), '');
+    out.push('✨ ' + (g.general ? S.openAll : S.link)[P] + ':', link, '');
     days(g).forEach(function (d) { out.push('🗓 *' + dayName(d.date, P, true) + '*', d.evs.map(function (e) { return T[e.id][P] + (e.time ? ' · ' + (P === 'en' ? clockTime(e.time, P) : eventWhen(e, P).replace(' · ', ' ')) : '') + (e.venue === 'home' ? ' · ' + venueOf(g, e)[P] : ''); /* the Haldi is at home, not where the pin below says */ }).join('\n')); });
     out.push('📍 ' + place(g, P), '');
-    out.push('✨ ' + (g.general ? S.openAll : S.link)[P] + ':', link, '');
     out.push(T.presence[touch(g) ? 'te' : P] + stop, (g.host ? S.regards : S.love)[P] + ',', g.host === 'both' ? titled(g, parents('groom', P)) + '\n' + titled(g, parents('bride', P)) : g.host ? titled(g, parents(mySide(g), P)) : couple(g, P).join(' & '));
     return out.join('\n');
   }
