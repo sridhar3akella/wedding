@@ -12,7 +12,7 @@ const FOR = { en: n => 'For ' + n, te: n => n + ' గారికి', hi: n => 
 const FOR_FAM = { en: n => 'For ' + n + ' & family', te: n => n + ' గారి కుటుంబానికి', hi: n => n + ' और परिवार के लिए' };
 
 /* 2026-12-31 (Sridhar: "why not make our website preview exactly like this", with the creator's invite picture): the preview is that picture, made square.
-   The picture itself is 4:5 (drawCard in js/create.js), and WhatsApp may cut a tall preview; a square one is shown large and whole. Same pieces, same order; the painting is a little smaller.
+   The picture itself is 4:5 (drawCard in js/create.js), and WhatsApp may cut a tall preview; a square one is shown large and whole. Same pieces, same order, but for the gold temple at the top: left out here (2026-12-31, Sridhar: "remove that top sticker for now"), which gives the rest its room.
    The general previews carry no name line: one picture serves every guest's link. */
 const SIDE = 1080;
 function cardHtml(g) {
@@ -21,7 +21,7 @@ function cardHtml(g) {
   const line = !g || g.from ? '' : (fam ? FOR_FAM : FOR)[nat ? lang : 'en'](nat ? g.native : g.name);
   const f = n => 'file://' + path.join(ROOT, 'fonts', n), art = n => 'file://' + path.join(ROOT, 'assets/art', n);
   const names = g && g.from === 'manasa' ? ['Manasa', 'Sridhar'] : ['Sridhar', 'Manasa'];
-  const top = line ? 312 : 236, high = line ? 470 : 540; /* the painting */
+  const top = line ? 238 : 170, high = line ? 478 : 542; /* the painting */
   return `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:Bodoni;src:url(${f('bodoni-moda-latin-400-italic.woff2')});font-style:italic}
 @font-face{font-family:Signature;src:url(${f('great-vibes-latin-400-normal.woff2')})}
@@ -32,15 +32,13 @@ function cardHtml(g) {
 background:radial-gradient(circle 500px at 540px 500px,rgba(242,221,211,.9),rgba(255,255,255,0)),radial-gradient(circle 350px at 760px 620px,rgba(226,196,134,.35),rgba(255,255,255,0)),radial-gradient(circle 310px at 300px 470px,rgba(110,46,96,.07),rgba(255,255,255,0)),linear-gradient(180deg,#fcf7ec,#f4ead6)}
 .fr{position:absolute;inset:30px;border:2px solid rgba(176,133,58,.55)}.fr2{position:absolute;inset:42px;border:1.5px solid rgba(176,133,58,.28)}
 .l{position:absolute;left:0;right:0;text-align:center;white-space:nowrap}
-.temple{position:absolute;left:465px;top:54px;width:150px}
-.b{top:178px;font:500 25px/1.2 Jost;letter-spacing:.28em;padding-left:.28em;color:#9b5877}
-.for{top:232px;font:italic 400 52px/1.3 Bodoni}.for.te{font:400 44px/1.5 TeluguD}.for.hi{font:400 42px/1.5 HindiD}
+.b{top:96px;font:500 25px/1.2 Jost;letter-spacing:.28em;padding-left:.28em;color:#9b5877}
+.for{top:150px;font:italic 400 52px/1.3 Bodoni}.for.te{font:400 44px/1.5 TeluguD}.for.hi{font:400 42px/1.5 HindiD}
 .art{position:absolute;left:0;right:0;top:${top}px;display:flex;justify-content:center}.art img{height:${high}px;display:block;filter:drop-shadow(0 8px 12px rgba(92,52,40,.22))}
 .us{position:absolute;width:220px;left:${line ? 700 : 724}px;top:${top + high - 180}px;transform:rotate(-5.7deg);filter:drop-shadow(0 8px 14px rgba(60,30,30,.32))}
-.nm{top:780px;height:160px;display:flex;justify-content:center;align-items:center;gap:22px;font:400 128px/1.25 Signature}.nm img{width:74px;margin-top:6px}
-.d{top:935px;font:500 25px/1.2 Jost;letter-spacing:.28em;padding-left:.28em;color:#2b1a27}.p{top:980px;font:italic 400 38px/1.3 Bodoni}
+.nm{top:753px;height:160px;display:flex;justify-content:center;align-items:center;gap:22px;font:400 128px/1.25 Signature}.nm img{width:74px;margin-top:6px}
+.d{top:906px;font:500 25px/1.2 Jost;letter-spacing:.28em;padding-left:.28em;color:#2b1a27}.p{top:951px;font:italic 400 38px/1.3 Bodoni}
 </style><div class="fr"></div><div class="fr2"></div>
-<img class="temple" src="${art('temple-gold.webp')}">
 <div class="l b">Srirastu · Subhamastu · Avighnamastu</div>
 ${line ? `<div class="l for ${nat ? lang : ''}">${esc(line)}</div>` : ''}
 <div class="art"><img src="${art('namam-couple-ivory.webp')}"></div>
