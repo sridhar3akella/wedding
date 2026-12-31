@@ -854,8 +854,17 @@
     if(still){ still.style.objectFit=gate.style.objectFit; still.style.objectPosition=gate.style.objectPosition; } /* the closed card's picture lies exactly on the film */
   }
   /* the landing page is centred on the screen; the film is cut so its door seam is the centre line too */
+  /* ENTER IS ALWAYS ON THE SCREEN (2026-12-31, a guest's S24 Ultra showed none). The card is drawn for the screen with the browser's bars away; many Android browsers keep a bar at the top and another at the bottom,
+     and WhatsApp's own browser too, which hid the foot of the card with Enter on it. Measured, not guessed: whatever hangs below what can be seen lifts Enter, to at least 14px above the edge. */
+  function seeEnter(){
+    if(opened||!landIn)return;
+    if(window.visualViewport&&visualViewport.scale>1.01)return; /* pinched in: leave it */
+    var hidden=Math.max(0,land.offsetHeight-innerHeight), under=parseFloat(getComputedStyle(landIn).paddingBottom)||0;
+    landIn.style.marginBottom=Math.max(0,Math.min(hidden,260)+14-under).toFixed(0)+'px';
+  }
   function alignRibbon(){
     if(opened)return;
+    seeEnter();
     cover.dataset.hx=innerWidth/2; cover.dataset.hy=innerHeight/2;
     dressCard();
   }
@@ -1198,6 +1207,9 @@
   });
 
   addEventListener('resize',function(){alignRibbon();fit();});
+  /* some in-app browsers slide their bars in without saying the page was resized */
+  if(window.visualViewport)visualViewport.addEventListener('resize',alignRibbon);
+  addEventListener('load',alignRibbon); addEventListener('pageshow',alignRibbon); setTimeout(alignRibbon,1200);
   /* 2026-12-26: a phone turned over (or a window dragged from tall to wide). The film's cut and the card's layout are chosen once, for one shape of screen:
      before Enter the page simply starts again in the right one; after Enter only the words' layout follows the screen. */
   var shape=matchMedia('(max-aspect-ratio: 1/1)'), turned=0;

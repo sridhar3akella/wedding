@@ -1,3 +1,4 @@
 tests/out/
 node_modules/
 tools/.card.html
+tests/out-visible/

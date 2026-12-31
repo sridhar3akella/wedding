@@ -16,7 +16,7 @@ const log = s => console.log(s);
    Force a full run with  node tests/gate.js --force  (or GATE_FORCE=1). The stamp list lives in .git/gate-pass (never committed). */
 function inputHash() {
   const root = path.resolve(__dirname, '..'), h = crypto.createHash('sha1');
-  const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '--', 'index.html', 'sw.js', 'css', 'js', 'fonts', 'assets', 'create', 'backend/Code.gs', 'tests/gate.js', 'tests/alignment.js', 'tests/create.js', 'tests/door.js', 'tests/offline.js'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean).sort();
+  const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '--', 'index.html', 'sw.js', 'css', 'js', 'fonts', 'assets', 'create', 'backend/Code.gs', 'tests/gate.js', 'tests/alignment.js', 'tests/create.js', 'tests/door.js', 'tests/offline.js', 'tests/visible.js'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean).sort();
   for (const f of files) { try { h.update(f + '\0'); h.update(fs.readFileSync(path.join(root, f))); } catch (e) { h.update('missing'); } }
   return h.digest('hex');
 }
@@ -34,6 +34,9 @@ const T0 = Date.now();
   const createP = new Promise(res => execFile('node', [path.join(__dirname, 'create.js')], { encoding: 'utf8', maxBuffer: 1 << 24 }, (err, out, e) => res({ out: ((out || '') + (err ? e || '' : '')).trim(), err })));
   /* 11. the secret door from the rings to the creator page (2026-12-28): runs alongside too */
   const doorP = new Promise(res => execFile('node', [path.join(__dirname, 'door.js')], { encoding: 'utf8', maxBuffer: 1 << 24 }, (err, out, e) => res({ out: ((out || '') + (err ? e || '' : '')).trim(), err })));
+
+  /* 13. Enter on the part of the screen a browser's bars leave showing (2026-12-31): runs alongside */
+  const seenP = new Promise(res => execFile('node', [path.join(__dirname, 'visible.js')], { encoding: 'utf8', maxBuffer: 1 << 24 }, (err, out, e) => res({ out: ((out || '') + (err ? e || '' : '')).trim(), err })));
 
   /* 12. the invite without internet, and that a new release always gets through (2026-12-28): after the rest, it times things too */
   const offline = () => new Promise(res => execFile('node', [path.join(__dirname, 'offline.js')], { encoding: 'utf8', maxBuffer: 1 << 24 }, (err, out, e) => res({ out: ((out || '') + (err ? e || '' : '')).trim(), err })));
@@ -155,10 +158,11 @@ const T0 = Date.now();
     await ctx.close();
   }
   await b.close();
-  const al = await alignP, made = await createP, door = await doorP, off = await offline();
+  const al = await alignP, made = await createP, door = await doorP, off = await offline(), seen = await seenP;
   rep.push('\n== 10. CREATE AN INVITE (tests/create.js)', made.out.split('\n').filter(l => !l.startsWith('pass')).join('\n')); if (made.err) failed++;
   rep.push('\n== 11. THE DOOR FROM THE RINGS (tests/door.js)', door.out); if (door.err) failed++;
   rep.push('\n== 12. WITHOUT INTERNET (tests/offline.js)', off.out); if (off.err) failed++;
+  rep.push('\n== 13. ENTER ON SCREEN (tests/visible.js)', seen.out); if (seen.err) failed++;
   log('== 1. ALIGNMENT (tests/alignment.js)');
   if (al.skipped) log('skipped (--skip-align)'); else { log(al.out); if (al.err) failed++; }
   rep.forEach(l => log(l));
