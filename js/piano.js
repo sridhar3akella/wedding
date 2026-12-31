@@ -222,6 +222,15 @@
     k.addEventListener('click', function () { if (k._ptr) { k._ptr = false; return; } strike(i); }); /* keyboard */
   });
 
+  /* 2026-12-31 (Sridhar): on a laptop, A S D F G play the five keys while the piano is open. Read by where the key sits, so a
+     Telugu or Hindi keyboard setting plays too. Left alone: typing in a field, shortcuts such as Ctrl+S, and a held key's repeats. */
+  var TYPE = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG'];
+  addEventListener('keydown', function (e) {
+    var i = TYPE.indexOf(e.code), t = e.target;
+    if (i < 0 || !isOpen || e.repeat || e.ctrlKey || e.metaKey || e.altKey || (t.closest && t.closest('input, textarea, select, [contenteditable]'))) return;
+    e.preventDefault(); strike(i);
+  });
+
   /* the round gold button plays the song through the keys; its own bus fades and cuts it clean when it ends.
      2026-12-23: pressed again (it shows a pause sign), or the piano shut, or the page left, the song stops. */
   var playing = null; /* { bus, timers } while the song runs */
