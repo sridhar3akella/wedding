@@ -64,9 +64,12 @@
     try { if (v) localStorage.setItem('wed-unsaved', JSON.stringify(v)); return v || JSON.parse(localStorage.getItem('wed-unsaved') || '[]'); } catch (e) { return v || []; }
   }
   function later(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
-  function readSheet() {
+  /* a sheet that does not answer is asked again and again, quietly, for about a minute, before anything is said (Sridhar, 2026-12-31: "dont give me that error") */
+  var WAITS = window.CHECK_WAITS || [1500, 4000, 8000, 15000, 25000];
+  function readSheet(patient) {
     function once() { return api('admin.list').then(function (j) { if (!j.ok) throw new Error(j.error || 'failed'); return j.guests; }); }
-    return once().catch(function () { return later(1500).then(once).catch(function () { return later(4000).then(once); }); });
+    var from = Date.now(); /* a line that says nothing takes 45 s a try: stop asking after about a minute and a half */
+    return (patient ? WAITS : WAITS.slice(0, 2)).reduce(function (p, ms) { return p.catch(function (e) { if (Date.now() - from > 75000) throw e; return later(ms).then(once); }); }, once());
   }
   /* 2026-12-31 (Sridhar saw a save "fail" that had gone in): the script's answer can be lost or refused while the sheet holds the change. So a change counts as failed only when the sheet,
      asked again, does not hold it, and a second try does not take either. holds(row) says whether the row has it. An error with .unknown: the sheet could not be read, so nobody knows */
@@ -75,7 +78,7 @@
     var key = id + ' ' + Object.keys(fields).join(), mine = turns[key] = (turns[key] || 0) + 1;
     function send() { return api('admin.update', { id: id, fields: fields }).then(function (j) { if (!j.ok) throw new Error(j.error || 'failed'); return j; }); }
     function look(e) {
-      return later(1000).then(readSheet).then(function (raw) { if (holds(raw.map(norm).filter(function (x) { return x.id === id; })[0])) return { ok: true }; throw e; }, function () { e.unknown = true; throw e; });
+      return later(1000).then(function () { return readSheet(true); }).then(function (raw) { if (holds(raw.map(norm).filter(function (x) { return x.id === id; })[0])) return { ok: true }; throw e; }, function () { e.unknown = true; throw e; });
     }
     return send().catch(function (e) {
       return look(e).catch(function () { return turns[key] !== mine ? { ok: true } /* a newer tap has taken over: never send the old one again */ : send().catch(look); });
@@ -91,8 +94,13 @@
     unsaved(unsaved().filter(function (u) { return mine.indexOf(nameKey(u.g)) < 0; }).concat(list.map(function (g) { return { g: g, by: by, had: namesakes(guests, nameKey(g)).map(function (x) { return x.id; }) }; })));
     saving++; showUnsaved();
     function over() { saving--; }
+    function proof(made) { /* the sheet, once it answers; and asked once more before anyone is called missing */
+      var here = function (raw) { return made ? made.some(function (m) { return raw.some(function (r) { return r.id === m.id; }); }) : raw.some(function (r) { return mine.indexOf(nameKey(norm(r))) > -1 && !known[r.id]; }); };
+      return readSheet(true).then(function (raw) { return here(raw) ? raw : later(WAITS[1]).then(function () { return readSheet(true); }); });
+    }
     return api('admin.add', { guests: bare }).then(function (j) { return j.ok && j.guests.length ? j.guests : null; }, function () { return null; }).then(function (made) {
-      return readSheet().then(function (raw) {
+      $$('[data-submit], [data-form="bulk"] .btn').forEach(function (b) { if (b.disabled) b.textContent = 'Checking it saved…'; });
+      return proof(made).then(function (raw) {
         var sheet = raw.map(norm), used = {};
         var rows = list.map(function (g, i) { /* each one asked for, against the sheet: by the code the script gave (however the sheet spells the name), or after a lost answer a new row of this login's under that name */
           var row = sheet.filter(function (x) {
@@ -115,16 +123,31 @@
           return { guests: rows.filter(Boolean), lost: list.filter(function (g, i) { return !rows[i]; }) };
         });
       }, function () {
-        blind = true; [6000, 20000].forEach(function (ms) { setTimeout(function () { refresh(true); }, ms); }); /* look again: it has very likely gone in */
-        throw new Error('Couldn’t check that this reached the guest sheet. Check the internet, then look under Guests before adding again.');
+        blind = true; keepLooking(mine);
+        throw new Error(UNSURE);
       });
     }).catch(function (e) { over(); showUnsaved(); throw e; });
   }
+  var UNSURE = 'Not confirmed yet: the guest sheet isn’t answering. This page keeps checking, so there’s no need to add them again.';
+  /* after the calm word, it still looks every half minute, and puts the invite up the moment the sheet shows it */
+  var awaited = null, looking = null;
+  function keepLooking(keys) {
+    awaited = keys; clearInterval(looking);
+    var turns = 0; looking = setInterval(function () { if (!blind || ++turns > 20) clearInterval(looking); else refresh(true); }, WAITS[WAITS.length - 1]);
+  }
+  function arrived() {
+    var keys = awaited; awaited = null; if (!keys) return;
+    var found = guests.filter(function (g) { return keys.indexOf(nameKey(g)) > -1; });
+    $$('[data-err]').forEach(function (p) { if (p.textContent === UNSURE) p.hidden = true; });
+    if (keys.length === 1 && found.length && !editingId && !one.hidden && nameKey(formGuest(one)) === keys[0]) { var g = found[0]; stopEdit(); showResult(g); }
+    else if (keys.length > 1 && found.length && keys.indexOf(nameKey(bulkLines(formGuest(bulk))[0] || {})) > -1) { bulk.lines.value = ''; showBatch(found.slice(0, keys.length)); }
+    toast('Confirmed: saved in the guest sheet.');
+  }
   /* whatever was sent and is not in the sheet is said out loud, with a way to add it again */
   function showUnsaved() {
-    var left = saving ? [] : unsaved();
+    var left = saving || (blind && awaited) ? [] : unsaved();
     $('[data-unsaved]').hidden = !left.length;
-    $('[data-unsaved-text]').textContent = (blind || !loaded ? 'Not confirmed yet in the guest sheet: ' : 'Not in the guest sheet: ') + left.map(function (u) { return u.g.name; }).join(', ');
+    $('[data-unsaved-text]').textContent = (loaded ? 'Not in the guest sheet: ' : 'Not confirmed yet in the guest sheet: ') + left.map(function (u) { return u.g.name; }).join(', ');
   }
   function reconcile() { /* called with a list fresh from the sheet */
     if (saving) return;
@@ -139,7 +162,7 @@
       return false;
     }));
     showUnsaved();
-    if (waited && !unsaved().length) { $$('[data-err]').forEach(function (p) { if (/^Couldn’t check that this reached/.test(p.textContent)) p.hidden = true; }); toast('Checked: it is in the guest sheet.'); }
+    if (waited && !unsaved().length) arrived();
   }
   window.addEventListener('beforeunload', function (e) { if (saving) { e.preventDefault(); e.returnValue = ''; } });
   /* 2026-12-31: a tab left open (a laptop keeps one for days) goes on running the old page, and saves the old way. Coming back to it, with nothing half typed, it takes the newest one */
@@ -355,7 +378,7 @@
         err.textContent = made.name + ' is saved, but the Wedding tick did not go in. Press Save changes to finish. Don’t create them again.'; err.hidden = false; refresh(true); return;
       }
       showResult(made); refresh(true); toast(made._note === 'side' ? 'Saved. To move them to the other side, move their row to the other tab in the sheet.' : wasEdit ? 'Saved. Their link stays the same.' : 'Invite ready'); })
-      .catch(function (x) { err.textContent = !editingId ? x.message : x.unknown ? 'Couldn’t confirm the change was saved. Check the internet, then look under Guests.' : 'That didn’t save: ' + x.message;err.hidden = false; if (!editingId) refresh(true); /* it may have been saved all the same */ btn.textContent = editingId ? 'Save changes' : 'Create invite'; })
+      .catch(function (x) { err.textContent = !editingId ? x.message : x.unknown ? 'Not confirmed yet: the guest sheet isn’t answering. Look under Guests in a minute.' : 'That didn’t save: ' + x.message;err.hidden = false; if (!editingId) refresh(true); /* it may have been saved all the same */ btn.textContent = editingId ? 'Save changes' : 'Create invite'; })
       .then(function () { btn.disabled = false; });
   });
 
@@ -410,7 +433,8 @@
     return write(id, { sent: on }, function (r) { return r && !!r.sent_at === on; }).then(function () { before[id] = at; if (!--saves[id]) delete pending[id]; refresh(true); }, function (e) {
       /* the sheet does not have it: put back what it had ("Send again" must not untick a guest already sent), then ask it again what it holds */
       if (!--saves[id]) { delete pending[id]; g.sent_at = before[id]; markSent(id, before[id]); }
-      toast(e.unknown ? 'Couldn\u2019t confirm the sent tick for ' + g.name + '. Check it under Guests.' : g.name + '\u2019s sent tick did not save. Tick it under Guests.'); refresh(true);
+      if (e.unknown) [30000, 90000].forEach(function (ms) { setTimeout(function () { refresh(true); }, ms); });
+      toast(e.unknown ? 'Sent tick for ' + g.name + ' not confirmed yet. Guests will show it once the sheet answers.' : g.name + '\u2019s sent tick did not save. Tick it under Guests.'); refresh(true);
     });
   }
 
