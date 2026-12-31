@@ -110,6 +110,9 @@
   function ownSide() { /* a new guest starts on the side of whoever is making invites */
     var side = /^Manasa/.test(who) ? 'bride' : 'groom';
     $$('input[name="side"]').forEach(function (r) { r.checked = r.defaultChecked = r.value === side; });
+    /* 2026-12-31 (Sridhar): the login is the side, so it is never asked again, here or for the general invite */
+    var mine = /^Manasa/.test(who) ? 'manasa' : 'sridhar';
+    $$('.general [data-general]').forEach(function (b) { b.hidden = b.dataset.general !== mine; });
   }
   /* English until another language is picked; what is picked then stays, in both forms, after every invite (Sridhar, 2026-12-27) */
   function keepLang(v) { $$('input[name="lang"]').forEach(function (r) { r.checked = r.defaultChecked = r.value === v; }); }
@@ -120,7 +123,6 @@
   function simpler() {
     var p = !!HOSTS[who];
     $$('details.more').forEach(function (d) { d.open = !p; $('h3', d).textContent = p ? 'More, if you need it' : 'Details'; });
-    $$('input[name="side"]').forEach(function (r) { r.closest('fieldset').hidden = p; });
   }
   $$('input[name="as"]').forEach(function (r) {
     r.addEventListener('change', function () { who = who.split(' ')[0] + r.value; localStorage.setItem('wed-who', who); if (HOSTS[who]) ownSide(); /* the side is hidden now: not one picked a moment ago */ simpler(); refresh(true); });
@@ -151,6 +153,9 @@
 
   /* ================================================================ add / edit one */
   var one = $('[data-form="one"]');
+  /* 2026-12-31: a name typed, then the general invite tapped below, showed a share screen and saved nobody (a guest of Sridhar's never reached the sheet). It is only offered while the name is empty */
+  function groupOffer() { $('.general', one).hidden = !!(editingId || one.name.value.trim()); }
+  one.name.addEventListener('input', groupOffer);
   /* a second try after a failed one must not quietly make a second copy: a name already on that side is asked about first */
   function mayAdd(list) {
     var key = function (g) { return g.side + '|' + String(g.name).trim().toLowerCase(); }, have = {};
@@ -182,9 +187,10 @@
     editingId = g.id; tab('add'); fillForm(g); asFilled = formGuest(one);
     $('[data-form-title]').textContent = 'Edit ' + g.name; $('[data-submit]').textContent = 'Save changes'; $('[data-cancel-edit]').hidden = false;
     one.hidden = false; $('[data-result]').hidden = true; if (g.group) $('details.more', one).open = true;
+    groupOffer();
   }
   function stopEdit() {
-    editingId = null; one.reset(); simpler();
+    editingId = null; one.reset(); simpler(); groupOffer();
     $('[data-form-title]').textContent = 'Add a guest'; $('[data-submit]').textContent = 'Create invite'; $('[data-cancel-edit]').hidden = true;
   }
   $('[data-cancel-edit]').addEventListener('click', stopEdit);
@@ -215,7 +221,8 @@
     one.hidden = true; $('[data-result]').hidden = false;
     var general = !!current.general; /* no row in the sheet: nothing to edit or to mark as sent */
     $('[data-r-name]').textContent = general ? 'Family & friends' : current.name;
-    $('[data-r-for]').textContent = general ? 'General invite from ' + ({ both: 'both families', manasa: 'Manasa’s side' }[current.from] || 'Sridhar’s side') : 'Ready for';
+    $('[data-r-for]').textContent = general ? 'General invite from ' + ({ both: 'both families', manasa: 'Manasa’s side' }[current.from] || 'Sridhar’s side') + ' · no name, not in your guest list' : 'Ready for';
+    $('[data-result] [data-general="both"]').hidden = !general || current.from === 'both';
     $('.sent-toggle').hidden = $('[data-edit-current]').hidden = general;
     $('[data-r-link]').value = linkFor(current);
     $('[data-open]').href = linkFor(current);

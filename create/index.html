@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#fbf4e8">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../css/maker.min.css?v=385114463270">
+  <link rel="stylesheet" href="../css/maker.min.css?v=1006952087966">
   <script src="../js/door.min.js?v=880960472887"></script><!-- arriving through the rings: the flower is drawn before the page's first paint -->
   <script>/* decided before anything is drawn: whether we are already unlocked (skip the lock screen) */
     try { if (sessionStorage.getItem('wed-key')) document.documentElement.classList.add('keyed'); } catch (x) {}</script>
@@ -92,7 +92,7 @@
           <summary><h3>Details</h3></summary>
           <div class="sec more__body">
           <div class="row row--2">
-          <fieldset class="fld fld--full"><legend>Whose side</legend>
+          <fieldset class="fld fld--full" hidden><legend>Whose side</legend>
             <div class="seg seg--grid">
               <label><input type="radio" name="side" value="groom" checked><span>Sridhar’s</span></label>
               <label><input type="radio" name="side" value="bride"><span>Manasa’s</span></label>
@@ -107,13 +107,11 @@
         </details>
         <p class="err" hidden data-err></p>
         <button class="btn" type="submit" data-submit>Create invite</button>
-        <fieldset class="fld general"><legend>No name on it, from whose side? <em>for groups</em></legend>
-          <div class="seg seg--grid seg--three">
-            <button class="pill" type="button" data-general="sridhar">Sridhar’s</button>
-            <button class="pill" type="button" data-general="manasa">Manasa’s</button>
-            <button class="pill" type="button" data-general="both">Both families</button>
-          </div>
-        </fieldset>
+        <div class="general"><!-- one button: js/create.js shows the one for this login's side -->
+          <button class="pill" type="button" data-general="sridhar">General invite &amp; PDF</button>
+          <button class="pill" type="button" data-general="manasa" hidden>General invite &amp; PDF</button>
+          <p class="muted small">No name on it, for groups.</p>
+        </div>
       </form>
 
       <div class="panel result" data-result hidden>
@@ -134,6 +132,7 @@
           </div>
           <label class="sent-toggle"><input type="checkbox" data-r-sent><span>Marked as sent</span></label>
           <label class="fld"><span>Message</span><textarea class="inp" rows="12" data-r-msg></textarea></label>
+          <div class="acts"><button class="link" type="button" data-general="both" hidden>Make it from both families instead</button></div>
           <div class="acts"><button class="link" type="button" data-another>+ Add another guest</button><button class="link" type="button" data-edit-current>Edit this guest</button></div>
         </div>
       </div>
@@ -172,7 +171,7 @@
           <summary><h3>Details</h3></summary>
           <div class="sec more__body">
           <div class="row row--2">
-          <fieldset class="fld fld--full"><legend>Whose side</legend>
+          <fieldset class="fld fld--full" hidden><legend>Whose side</legend>
             <div class="seg seg--grid">
               <label><input type="radio" name="side" value="groom" checked><span>Sridhar’s</span></label>
               <label><input type="radio" name="side" value="bride"><span>Manasa’s</span></label>
@@ -241,6 +240,6 @@
   <div class="toast" role="status" aria-live="polite" data-toast></div>
 
   <!-- packed from the readable files in js/ by  npm run build  (tools/build.js) -->
-  <script src="../js/maker.min.js?v=733625038860" defer></script>
+  <script src="../js/maker.min.js?v=630767553575" defer></script>
 </body>
 </html>

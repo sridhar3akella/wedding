@@ -227,4 +227,6 @@ html.picking .toast { bottom: calc(150px + env(safe-area-inset-bottom)); }
 html.through::view-transition-group(root), html.through::view-transition-old(root), html.through::view-transition-new(root) { animation: none; }
 html.keyed [data-view="lock"] { display: none; }
 @view-transition { navigation: auto; }
-.general .pill { justify-content: center; }
+.general { display: grid; gap: 6px; text-align: center; }
+.general .pill { justify-content: center; min-height: 46px; }
+.general p { margin: 0; }
