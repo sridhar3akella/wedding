@@ -480,12 +480,23 @@
       var r = form.querySelector('.crew__btn').getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 26);
     }
   });
+  /* 2026-12-31 (Sridhar): a link that has its reply keeps the section small for whoever opens it next: what was answered, and a way to change it.
+     A link is all we know of who is looking, so the words suit the same person and a relative alike. The thank-you stays for the visit that sent it */
+  var justSent = false, againBox = form.querySelector('.reply__again'), replyCard = $('.reply__card');
+  function summary() {
+    var r = rg().rsvp, P = L()[0];
+    $('[data-sum]').innerHTML = '<p class="reply__in">' + tx('replyIn') + '</p><ul>' + myEvents().map(function (ev) {
+      return '<li>' + tx(ev.id) + '<b lang="' + P + '">' + T[r.answers[ev.id]][P] + '</b></li>';
+    }).join('') + '</ul>' + (anyYes(r.answers) ? '<p class="reply__n" lang="' + P + '">' + T.coming[P].replace('{n}', r.count || 1) + '</p>' : '');
+  }
   function showDone(on, animate) {
     if (window.T) setTimeout(renderNudge, 0);
-    var was = form.hidden;
-    form.hidden = on; done.hidden = !on;
-    if (was !== on && ST && opened) ST.refresh(); /* the page is now much shorter or longer: what rises below the card has moved */
+    var slim = on && !justSent && !animate, was = form.hidden + ' ' + replyCard.classList.contains('is-slim');
+    form.hidden = on; done.hidden = !on; replyCard.classList.toggle('is-slim', slim);
+    againBox.hidden = !editing;
+    if (was !== on + ' ' + slim && ST && opened) ST.refresh(); /* the page is now much shorter or longer: what rises below the card has moved */
     if (!on) return;
+    if (slim) { summary(); return; }
     /* just sent: the long form has become a short card far above where the guest tapped Send. Bring the thank-you to them */
     if (animate) done.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
     var a = rg().rsvp.answers;
@@ -504,7 +515,8 @@
   $$('[data-step]').forEach(function (b) {
     b.addEventListener('click', function () { dirty.count = 1; countIn.value = Math.max(1, Math.min(+countIn.max || 10, (+countIn.value || 1) + +b.dataset.step)); syncCount(); });
   });
-  $('[data-change]').addEventListener('click', function () { editing = true; showDone(false); });
+  $('[data-change]').addEventListener('click', function () { editing = true; justSent = false; showDone(false); });
+  $('[data-stay]').addEventListener('click', function () { editing = false; dirty = {}; renderRsvp(); replyCard.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); });
   function label(btn, key) { var s = btn.querySelector('[data-t]'); s.dataset.t = key; s.innerHTML = tx(key); }
   /* a typed head count stays within 1 and the guest's limit */
   function clampCount() { countIn.value = Math.max(1, Math.min(+countIn.max || 10, Math.round(+countIn.value) || 1)); syncCount(); return +countIn.value; }
@@ -547,7 +559,7 @@
         if (!gid) localStorage.setItem('rsvp:_open', JSON.stringify(sent));
         else if (guest) { localStorage.setItem('guest:' + gid, JSON.stringify(guest)); if (byName) localStorage.setItem('rsvp:unlisted:' + gid, JSON.stringify(sent)); } /* the next visit shows the thanks at once, not an empty form */
       } catch (e) {}
-      editing = false; showDone(true, true);
+      editing = false; justSent = true; showDone(true, true);
     }).catch(function () { err.dataset.t = navigator.onLine === false ? 'offline' : 'failed'; err.innerHTML = tx(err.dataset.t); err.hidden = false; })
       .then(ready);
   }
@@ -1440,22 +1452,22 @@
 
   /* ================================================================ the reply nudge, and tucking the language glyph away while scrolling */
   var nudge = $('.nudge'), replySec = document.getElementById('rsvp');
-  function replied() { return !!rg().rsvp; }
+  function replied() { return answeredAll(rg().rsvp && rg().rsvp.answers); } /* no pill once the reply is in */
   function renderNudge() {
-    var P = L()[0], done = replied();
-    $('[data-nudge-q]').innerHTML = '<span lang="' + P + '">' + T[done ? 'nudgeDone' : 'nudgeQ'][P] + '</span>';
-    $('[data-nudge-go]').textContent = T[done ? 'nudgeEdit' : 'nudgeGo'][P]; $('[data-nudge-go]').lang = P;
+    var P = L()[0];
+    $('[data-nudge-q]').innerHTML = '<span lang="' + P + '">' + T.nudgeQ[P] + '</span>';
+    $('[data-nudge-go]').textContent = T.nudgeGo[P]; $('[data-nudge-go]').lang = P;
     $('[data-nudge-q]').lang = P;
-    nudge.classList.toggle('is-done', done);
+    if (replied()) nudge.classList.remove('is-on');
   }
-  var lastY = 0, ticking = false;
+  var ticking = false;
   function onScroll() {
     var y = scrollY, r = replySec.getBoundingClientRect(), nearReply = r.top < innerHeight * .9 && r.bottom > 0;
     var past = y > Math.max(innerHeight * .85, hero.offsetHeight - innerHeight + 40), atEnd = innerHeight + y > document.documentElement.scrollHeight - 40;
     /* the pill steps aside while a button sits underneath it, so it never covers something a guest might tap */
     var zone = innerHeight - 96, under = $$('.page .pill, .page .flip, .venue__map, .venue__how summary, .tl__loc, .today__go, .today__how, .mapcredit a, .keep__switch, .keep__p.is-on .photos__btn, .keep__p.is-on .ours__nav').some(function (b) { var q = b.getBoundingClientRect(); return q.bottom > zone && q.top < innerHeight && q.width > 0; });
     var card = $('.host__card').getBoundingClientRect(), onCard = card && card.top < zone && card.bottom > zone - 20;
-    nudge.classList.toggle('is-on', past && !nearReply && !atEnd && !under && !onCard && !(replied() && y > lastY + 2));
+    nudge.classList.toggle('is-on', past && !nearReply && !atEnd && !under && !onCard && !replied());
     /* 2026-12-16: the language coin stays put all the way down to the timeline, then hides (and returns above it) */
     var dsec = document.querySelector('.days'); langBox.classList.toggle('is-beyond', !!dsec && dsec.getBoundingClientRect().top < innerHeight * .55 && !langBox.classList.contains('is-open'));
     /* 2026-12-16: the first time the piano / photo card comes into view, a quick light runs once round its edge
@@ -1464,7 +1476,7 @@
       var e = document.querySelector(h[0]);
       if (e && !e.dataset.hint) { var q = e.getBoundingClientRect(); if (q.top < innerHeight * .75 && q.bottom > innerHeight * .25) { e.dataset.hint = '1'; e.classList.add(h[1]); setTimeout(function () { e.classList.remove(h[1]); }, 2600); } }
     });
-    lastY = y; ticking = false;
+    ticking = false;
   }
   function watchScroll() { addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true }); onScroll(); }
   nudge.addEventListener('click', function (e) {
