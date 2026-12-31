@@ -15,13 +15,16 @@ const PACKS = {
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), sha = s => crypto.createHash('sha1').update(s).digest('hex');
 let esbuild = null; try { esbuild = require('esbuild'); } catch (e) {}
 let stale = 0; const built = {};
+/* 2026-12-31 (a guest saw no Enter): browsers from before 2022-23 (old Android phones' Chrome and Samsung Internet, old iPhones) do not know lvh, svh or dvh and drop the whole line, which left the closed card with no height:
+   nothing on it, no Enter. Every such line gets a plain vh copy before it, which newer browsers overrule with the real one. */
+const oldToo = css => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/([{;]\s*)([a-z-]+)(\s*:)([^;{}()]*(?:\([^;{}]*?)*?)(?=[;}])/g, (m, a, prop, c, val) => /\d(lvh|svh|dvh)\b/.test(val) && !prop.startsWith('--') ? a + prop + c + val.replace(/(\d)(lvh|svh|dvh)\b/g, '$1vh') + ';' + prop + c + val : m);
 for (const [out, from] of Object.entries(PACKS)) {
-  const mark = '/*! packed by tools/build.js from ' + from.map(f => path.basename(f)).join(', ') + ' | ' + sha(from.map(read).join('\0')).slice(0, 16) + ' */';
+  const mark = '/*! packed by tools/build.js from ' + from.map(f => path.basename(f)).join(', ') + ' | ' + sha(from.map(read).join('\0') + (out.endsWith('.css') ? oldToo.toString() : '')).slice(0, 16) + ' */';
   let old = ''; try { old = read(out); } catch (e) {}
   if (old.startsWith(mark)) { built[out] = old; continue; }
   if (CHECK) { stale++; console.log(out + ' is older than its sources'); continue; }
   const js = out.endsWith('.js');
-  const body = from.map(f => { const s = read(f); if (!esbuild) return s; return /\/vendor\//.test(f) ? s.replace(/\n?\/\/# sourceMappingURL=.*\s*$/, '') : esbuild.transformSync(s, { loader: js ? 'js' : 'css', minify: true, charset: 'utf8', legalComments: 'none', target: js ? 'es2018' : undefined }).code; }).join(js ? ';\n' : '\n');
+  const body = from.map(f => { const s = js ? read(f) : oldToo(read(f)); if (!esbuild) return s; return /\/vendor\//.test(f) ? s.replace(/\n?\/\/# sourceMappingURL=.*\s*$/, '') : esbuild.transformSync(s, { loader: js ? 'js' : 'css', minify: true, charset: 'utf8', legalComments: 'none', target: js ? 'es2018' : undefined }).code; }).join(js ? ';\n' : '\n');
   fs.writeFileSync(path.join(ROOT, out), built[out] = mark + '\n' + body); console.log(out.padEnd(20) + (Buffer.byteLength(body) / 1024).toFixed(0) + ' KB' + (esbuild ? '' : ' (not squeezed: npm install first)'));
 }
 for (const page of ['index.html', 'create/index.html']) {

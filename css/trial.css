@@ -72,6 +72,9 @@ html.trial-film .cover .cover__tap :lang(te), html.trial-film .cover .cover__tap
 /* 2026-12-31 (a friend's S24 Ultra showed no Enter): the card is as tall as the screen with the browser's bars away (100lvh), and Android browsers with bars at top and bottom covered its foot.
    Enter is lifted by whatever the bars hide beyond the room already under it. This is the first guess, before the code arrives; seeEnter() in js/invite.js then measures what really shows. */
 html.trial-film .cover .land__in { margin-bottom: max(0px, 100lvh - 100svh - 44px); }
+@media (max-height: 600px) { html.trial-film .cover .land__in { margin-bottom: max(0px, 100lvh - 100svh - 30px); } }
+html.wide-film .cover .land__in { margin-bottom: max(0px, 100lvh - 100svh + 14px - 13svh); }
+@media (max-height: 500px) { html.wide-film .cover .land__in { margin-bottom: max(0px, 100lvh - 100svh + 14px - 9svh); } }
 /* 2026-12-23 (Sridhar: "keep it entirely ivory"): the page's warm wash turned the names screen faintly pink. It now starts only as you scroll on, and is at its usual strength by the next section */
 html.trial-film:not([data-lamp]) .warm { opacity: min(.2, calc(var(--warm, 0) * 2.4)); }
 /* 2026-12-23 (Sridhar): the words under the painting sit a row higher, closing the gap; the painting stays level with the card's */

@@ -939,7 +939,15 @@
     for(;f>(low?11:14);f--){ st.fontSize=f.toFixed(1)+'px'; if(words.offsetHeight<=room-spare&&wordsTo.scrollWidth<=wide+1)break; } /* scrollWidth: one very long word sticks out of its box and was cut off at the card's edge */
     st.overflowWrap=wordsTo.scrollWidth>wide+1?'anywhere':''; /* longer still than the smallest size allows: break it */
     wordsLb.style.display=''; if(low&&words.offsetHeight>room-spare)wordsLb.style.display='none'; /* still no room: the name matters more than the line above it */
-    var h=words.offsetHeight, w=Math.max(wordsTo.offsetWidth,wordsLb.offsetWidth), y=Math.max(low?8:12,(room-h)*.47);
+    /* 2026-12-31: Enter may be lifted high above a browser's bars. The words never run into it: they close up and lose the line above the name, and where there is no room even for the name, they stand away (it is on the pages after) */
+    var min=low?8:12;
+    if(words.offsetHeight>room-min-4){
+      wordsLb.style.display='none'; st.overflowWrap=''; min=3;
+      for(f=parseFloat(st.fontSize);f>13&&(words.offsetHeight>room-6||wordsTo.scrollWidth>wide+1);f--)st.fontSize=(f-1).toFixed(1)+'px';
+      if(wordsTo.scrollWidth>wide+1)st.overflowWrap='anywhere';
+    }
+    words.style.opacity=words.offsetHeight>room-4?'0':'';
+    var h=words.offsetHeight, w=Math.max(wordsTo.offsetWidth,wordsLb.offsetWidth), y=Math.max(min,(room-h)*.47);
     words.style.top=y.toFixed(1)+'px';
     var P=FILM.paper, g=place(), u=g.sc*(P[3]?FILM.w/1920:FILM.w/1080), px=g.left+(P[2]||84)*u, py=g.top+P[1]*u;
     paper.style.width=((P[3]||912)*u).toFixed(2)+'px'; paper.style.left=px.toFixed(2)+'px'; paper.style.top=py.toFixed(2)+'px';
