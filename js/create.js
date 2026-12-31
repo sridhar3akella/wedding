@@ -345,8 +345,8 @@
   $('[data-another]').addEventListener('click', function () { $('[data-result]').hidden = true; one.hidden = false; stopEdit(); one.name.focus(); });
   $('[data-edit-current]').addEventListener('click', function () { if (current) startEdit(current); });
   $('[data-copy]').addEventListener('click', function () { copy($('[data-r-link]').value); });
-  $('[data-share]').addEventListener('click', function () { var g = current; shareImage(g, $('[data-r-msg]').value).then(function (went) { if (went) setSent(g, true); }); });
-  $('[data-dl-img]').addEventListener('click', function () { cardBlob(current).then(function (b) { download(b, fileName(current, 'jpg')); }); });
+  $('[data-share]').addEventListener('click', function () { sendWa(current, $('[data-r-msg]').value); });
+  $('[data-dl-img]').addEventListener('click', function () { var g = current; sendImage(g, $('[data-r-msg]').value).then(function (went) { if (went) setSent(g, true); }); });
   $('[data-dl-pdf]').addEventListener('click', function () { var b = this; b.disabled = true; sharePdf(current, fileName(current, 'pdf'), $('[data-r-msg]').value).then(function () { b.disabled = false; }); });
   /* general invites, with no name on them (2026-12-28, Sridhar: one from each side and a joint one). Nothing is saved to the guest sheet. A side speaks as this login does (the couple, or the parents) for every event;
      both families = both sets of parents, for the events they hold together */
@@ -406,18 +406,16 @@
   function waLink(phone, text) { var raw = firstNumber(phone).replace(/[^\d+]/g, ''), to = raw.replace(/\D/g, '');
     if (/^(\+|00)/.test(raw)) to = to.replace(/^00/, ''); else { if (to.length === 11 && to.charAt(0) === '0') to = to.slice(1); if (to.length === 10) to = '91' + to; }
     return 'https://wa.me/' + to + '?text=' + encodeURIComponent(text); }
-  function canSend(type) { try { return !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.' + type.split('/')[1], { type: type })] })); } catch (e) { return false; } }
-  function shareImage(g, text) {
-    var win = canSend('image/jpeg') ? null : window.open('', '_blank'); /* desktop: opened now, inside the tap; after the picture is drawn Safari would block it */
+  /* 2026-12-31 (Sridhar: the link preview card "is somehow not going"): WhatsApp draws that card only under a message of words. A picture sent with the message as its caption
+     never gets one, so "Share on WhatsApp" sends the words alone, into the guest's chat (no number: WhatsApp asks which chat), and the picture goes by the Image button */
+  function sendWa(g, text) { window.open(waLink(g.phone, text), '_blank', 'noopener'); setSent(g, true); }
+  function sendImage(g, text) {
     return cardBlob(g).then(function (blob) {
       var file = new File([blob], fileName(g, 'jpg'), { type: 'image/jpeg' });
       /* true = it went; closing the share sheet must not tick the guest off as sent */
       if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], text: text }).then(function () { return true; }, function (e) { if (!e || e.name !== 'AbortError') toast('Couldn’t open sharing. Tap once more.'); return false; });
-      download(blob, fileName(g, 'jpg')); /* desktop: open WhatsApp with the message, the image is downloaded to attach */
-      if (!win) { toast('Image downloaded. Allow pop-ups for this page, then tap again to open WhatsApp.'); return false; } /* not sent: no tick */
-      win.opener = null; win.location.href = waLink(g.phone, text);
-      toast('Image downloaded: attach it in WhatsApp');
-      return true;
+      download(blob, fileName(g, 'jpg'));
+      return false;
     });
   }
 
@@ -669,9 +667,7 @@
     if (b.dataset.b === 'open') { tab('add'); stopEdit(); showResult(g); }
     if (b.dataset.b === 'unsent') setSent(g, false);
     if (b.dataset.b === 'wa') {
-      /* with a number: straight into their chat. Without: the share sheet with the card, as for a single invite */
-      if (g.phone) { window.open(waLink(g.phone, message(g)), '_blank', 'noopener'); setSent(g, true); }
-      else shareImage(g, message(g)).then(function (went) { if (went) setSent(g, true); });
+      sendWa(g, message(g));
     }
   });
   $('[data-bulk-more]').addEventListener('click', function () { showBatch([]); $('.btn', bulk).textContent = createLabel(); bulk.lines.focus(); });

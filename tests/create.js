@@ -180,7 +180,10 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
       await press('[data-dl-img]', WHO + '.jpg'); await press('[data-dl-sticker]', 'A Wedding Sticker for Lakshmi & Family.webp');
       await p.evaluate(() => { sent.length = 0; document.querySelector('[data-dl-video]').click(); }); await p.waitForFunction(() => sent.length, null, { timeout: 40000 }).catch(() => {});
       const film = (await p.evaluate(() => sent)).join('; '); ok(tag + 'the video', film === WHO + '.webm' || film === WHO + '.mp4', film);
-      if (phone) await press('[data-share]', WHO + '.jpg');
+      /* 2026-12-31: Share on WhatsApp sends words alone, so WhatsApp draws the link's preview card: no picture, the message with its link */
+      const wa = async tag2 => { const r = await p.evaluate(() => { const o = window.open; let u = ''; window.open = x => { u = x; }; sent.length = 0; document.querySelector('[data-share]').click(); window.open = o; return { u, files: sent.length, msg: document.querySelector('[data-r-msg]').value }; });
+        ok(tag2, /^https:\/\/wa\.me\/\d*\?text=/.test(r.u) && decodeURIComponent(r.u.split('?text=')[1]) === r.msg && /http/.test(r.msg) && !r.files, r.u.slice(0, 80)); };
+      await wa(tag + 'Share on WhatsApp sends the words and link, no picture');
       /* the general invites: one from each side and the joint one, with every kind of file, and nothing saved to the sheet */
       const rowsBefore = gs.made().length;
       for (const [from, order, link, events] of [['sridhar', 'Sridhar & Manasa', '/', 4], ['manasa', 'Manasa & Sridhar', '/manasa/', 4], ['both', 'Sridhar & Manasa', '/both/', 3]]) {
@@ -189,7 +192,7 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
         ok(tag + 'general invite, ' + from + ': its link, greeting and events', r.link === home + link && r.msg.includes('To our dear family and friends,') && ['Haldi', 'Puja', 'Sangeet', 'The Wedding'].filter(e => r.msg.includes(e)).length === events && r.msg.includes('Haldi') === (events === 4) && r.msg.includes('our children') === (from === 'both') && r.sent && r.edit, r.link + '\n' + r.msg);
         await press('[data-dl-pdf]', 'A Wedding Invite from ' + order + '.pdf'); await press('[data-dl-img]', 'A Wedding Invite from ' + order + '.jpg'); await press('[data-dl-sticker]', 'A Wedding Sticker from ' + order + '.webp');
       }
-      if (phone) { await press('[data-share]', 'A Wedding Invite from Sridhar & Manasa.jpg'); await p.waitForTimeout(300); }
+      await wa(tag + 'general invite: Share on WhatsApp sends the words and link');
       /* 2026-12-28: Telugu + English, from each side and both: English facts, Telugu blessings, శ్రీ and శ్రీమతి for the parents, and the link's language */
       await p.evaluate(() => { document.querySelector('[data-another]').click(); document.querySelector('[data-form="one"] input[name=lang][value="te-en"]').click(); });
       for (const [from, link] of [['sridhar', '/'], ['manasa', '/manasa/'], ['both', '/both/']]) {
