@@ -142,9 +142,8 @@
     box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
     box.addEventListener('dragstart', function (e) { e.preventDefault(); });
     box.addEventListener('click', function (e) { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true); /* a swipe that starts on a button must not open it */
-    /* every fresh look starts on the first card: once the section is out of sight, and when the page is brought back from the back button */
+    /* every fresh look starts on the first card, once the section is out of sight. Not on coming back from a link (2026-12-31): the card stays the one they left */
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (!es[es.length - 1].isIntersecting) pick(0); }).observe(sec);
-    addEventListener('pageshow', function (e) { if (e.persisted) pick(0); });
     pick(0);
   })();
 
@@ -178,7 +177,6 @@
     /* every fresh look starts on the first picture */
     function first() { win.scrollLeft = 0; sync(); }
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (!es[es.length - 1].isIntersecting) first(); }).observe($('#photos'));
-    addEventListener('pageshow', function (e) { if (e.persisted) first(); });
     first();
   })();
 
