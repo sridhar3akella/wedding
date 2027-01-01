@@ -25,6 +25,7 @@ h2 { font: 400 23px/1.3 Bodoni, serif; margin: 0 0 18px; }
 .on .vid { opacity: 1; }
 .on .art { opacity: 0; filter: blur(6px); }
 
+@font-face { font-family: "Great Vibes"; src: url(fonts/great-vibes-latin-400-normal.woff2) format("woff2"); font-display: swap; }
 /* the pill, redrawn: one quiet track, one solid knob, two solid signs of equal strength (a faint one reads as switched off) */
 .flip { --t: .6s cubic-bezier(.65, 0, .25, 1); position: relative; display: block; width: 116px; height: 56px; margin: 20px auto 0; padding: 0; border: 0; border-radius: 99px; background: #f1e4d6; cursor: pointer; overflow: hidden; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .flip:focus-visible { outline: 2px solid #c29a52; outline-offset: 4px; }
@@ -63,6 +64,9 @@ h2 { font: 400 23px/1.3 Bodoni, serif; margin: 0 0 18px; }
 .tri { position: absolute; inset: 0; display: grid; place-items: end center; padding-bottom: 4px; transition: opacity .3s; }
 .tri svg { width: 13px; height: 13px; fill: #fff; filter: drop-shadow(0 1px 3px rgba(43, 26, 39, .6)); }
 .on .pic.b .tri { opacity: 0; }
+/* 2: a small handwritten "tap" under the play side (Sridhar, 2027-01-01: "Small font. Cute font"), in the names' own script. It keeps its room when it goes, so nothing jumps */
+.tap { display: block; width: 116px; margin: 4px auto 0; padding-left: 60px; font: 400 27px/1.1 "Great Vibes", cursive; color: #8c2f5b; transition: opacity .4s; pointer-events: none; }
+.touched .tap { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition-duration: .01s !important; } }
 </style>
 </head>
@@ -82,6 +86,7 @@ h2 { font: 400 23px/1.3 Bodoni, serif; margin: 0 0 18px; }
   <div class="o lean">
     <div class="stage"><img class="art" src="assets/art/together-sm.webp" alt="Painting of Manasa and Sridhar"><video class="vid" muted loop playsinline preload="metadata" poster="assets/art/us-poster.jpg" src="switch/us.mp4"></video></div>
     <button class="flip" type="button" role="switch" aria-checked="false" aria-label="Painting or video of us"><span class="knob"></span><span class="side a"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm9.5 4a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zM5 18l5-6.2 3.3 4 2-2.3L19 18z"/></svg></span><span class="side b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6c0-1.1 1.2-1.8 2.2-1.2l9.6 6.4c.8.6.8 1.8 0 2.4l-9.6 6.4c-1 .6-2.2-.1-2.2-1.2z"/></svg></span></button>
+    <span class="tap" aria-hidden="true">tap</span>
   </div>
 </section>
 
@@ -104,7 +109,7 @@ h2 { font: 400 23px/1.3 Bodoni, serif; margin: 0 0 18px; }
     var b = o.querySelector('.flip');
     b.addEventListener('click', function () {
       var on = b.getAttribute('aria-checked') !== 'true';
-      o.touched = true; o.classList.remove('go');
+      o.touched = true; o.classList.remove('go'); o.classList.add('touched');
       b.setAttribute('aria-checked', on); o.classList.toggle('on', on);
       play(o);
     });
