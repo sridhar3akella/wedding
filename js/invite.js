@@ -397,7 +397,10 @@
 
   /* ================================================================ the painting ↔ the real us */
   var together = $('.together'), vid = $('.together__vid'), flip = $('.flip'), vidVisible = true;
+  /* until the first tap the switch shows what it does, each time it comes into view (Sridhar, 2027-01-01) */
+  new IntersectionObserver(function (es) { together.classList.toggle('go', es[es.length - 1].isIntersecting && !together.classList.contains('touched')); }, { threshold: 1 }).observe(flip);
   flip.addEventListener('click', function () {
+    together.classList.add('touched'); together.classList.remove('go');
     var on = flip.getAttribute('aria-checked') !== 'true';
     flip.setAttribute('aria-checked', on); together.classList.toggle('is-real', on);
     if (on) { vid.preload = 'auto'; if (vidVisible) vid.play().catch(function () {}); }

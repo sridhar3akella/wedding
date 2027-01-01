@@ -140,7 +140,7 @@ html.dusk .tl__item[data-ev="sangeet"] { --ev: #cdb4f7; }
 html.dusk .tl__item[data-ev="wedding"] { --ev: #f0a5c5; }
 html.dusk .nudge { background: #5e314e; }
 html.dusk:not(.dusk-day) .lang, html.dusk:not(.dusk-day) .lang.is-open { background: rgba(94, 49, 78, .95); }
-html.dusk .flip { background: rgba(60, 27, 49, .9); }
+html.dusk:not(.wide-film) .flip { --knob: #fbeee4; --on-knob: #67294a; --sign: #fbeee4; background: rgba(255, 232, 226, .15); } /* evening: the switch turns over, ivory on the plum. Laptops keep the day's, their painting stands on ivory */
 html.dusk .pill--gold { background: linear-gradient(180deg, #6a3a56, #562b47); }
 html.dusk .reply__card, html.dusk .photos__card, html.dusk .today__card { background: radial-gradient(110% 80% at 50% 0%, #65364f, var(--paper) 70%); }
 html.dusk .story__ph { background: radial-gradient(90% 70% at 50% 35%, #65364f, #522842); }
@@ -223,7 +223,6 @@ html.dusk.wide-film .hero { background: #fbf4e8; }
 html.dusk.wide-film .invite-sec { position: relative; isolation: isolate; padding-bottom: 200px; --ivory: #fbf4e8; --paper: #fffcf5; --plum: #5c4339; --ink: #2b1a27; --muted: #6f5b68; --berry: #8c2f5b; --gold-d: #9b5877; }
 html.dusk.wide-film .invite-sec::before { content: ""; display: block; position: absolute; z-index: -1; top: 0; bottom: -150px; left: calc(50% - 50vw); right: calc(50% - 50vw); background: linear-gradient(180deg, #fbf4e8 calc(100% - 340px), #fbeedf calc(100% - 306px), #f9e6d3 calc(100% - 268px), #f0c3a6 calc(100% - 204px), #d08f8d calc(100% - 136px), #8d4f66 calc(100% - 62px), #47213a); }
 html.dusk.wide-film .invite-sec ~ * { position: relative; z-index: 2; } /* the garland and what follows lie over the end of the sky */
-html.dusk.wide-film .flip { background: rgba(255, 252, 245, .92); }
 
 /* 2026-12-25 (Sridhar): the lotus arrow lying down, low on the film. Later that day, from their iPhone: "too big and not central", so it is small and in the middle. Placed by the visible height, so Safari's bar never covers it.
    The line drawing is 42px wide, the part that takes the tap 88 by 60. The doves' canvas lies exactly on the film and under the names. */
@@ -265,7 +264,6 @@ html.trial-film body.is-open .hero__tint { will-change: auto; }
 html.film-away.wide-film .hero__pin.has-film > :is(.gate--hero, .hero__tint, .doves, .doves__src) { display: none; }
 html.wide-film body.is-open .hero__pin { -webkit-mask-image: none; mask-image: none; } /* it faded ivory into the same ivory. (2026-12-31: the arrow no longer keeps that fade by itself: a mask on the button cut off the lotus as it is pulled down) */
 html.film-away.wide-film .hero__pin.is-far .cue::before, html.film-away.wide-film .days.is-far .tl__vis img, html.film-away.wide-film .days.is-far .tl__badge::after, html.film-away.wide-film body:not(.has-dock) .piano__play::after { animation: none; }
-html.wide-film .flip { -webkit-backdrop-filter: none; backdrop-filter: none; } /* a blur of plain ivory is plain ivory */
 /* the timeline's thread: its length is for the thread alone. Handed down to everything inside, it restyled all four events on every frame */
 @property --p { syntax: "<number>"; inherits: false; initial-value: 0; }
 .tl__evs::after { --p: inherit; }
