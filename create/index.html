@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#fbf4e8">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../css/maker.min.css?v=358221468134">
+  <link rel="stylesheet" href="../css/maker.min.css?v=439401867694">
   <script src="../js/door.min.js?v=880960472887"></script><!-- arriving through the rings: the flower is drawn before the page's first paint -->
   <script>/* decided before anything is drawn: whether we are already unlocked (skip the lock screen) */
     try { if (sessionStorage.getItem('wed-key')) document.documentElement.classList.add('keyed'); } catch (x) {}</script>
@@ -232,6 +232,11 @@
         <p class="muted small hintline pickhint" data-hint hidden>Tick guests to delete them or mark them sent.</p>
         <ul class="guests" data-rows></ul>
         <p class="muted small" data-empty hidden>No guests here yet.</p>
+        <div class="others" data-others hidden>
+          <h3 class="others__h">Replies without an invite</h3>
+          <p class="muted small">Sent from the general link, or by a guest with no day ticked. They are not in the counts above.</p>
+          <ul class="guests" data-others-rows></ul>
+        </div>
         <p class="list__foot"><button class="link" type="button" data-previews>Copy guest list for previews</button></p>
       </div>
     </section>
@@ -245,6 +250,6 @@
   <div class="toast" role="status" aria-live="polite" data-toast></div>
 
   <!-- packed from the readable files in js/ by  npm run build  (tools/build.js) -->
-  <script src="../js/maker.min.js?v=258559792558" defer></script>
+  <script src="../js/maker.min.js?v=554453247589" defer></script>
 </body>
 </html>
