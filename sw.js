@@ -5,7 +5,7 @@
    TO SWITCH IT OFF FOR EVERYONE: js/config.js  offline: false , npm run build, push. Every phone drops its kept copy on its next visit with signal. Never delete this file: a phone that cannot fetch it keeps its old one.
    The block between the marks is written by  npm run build  (tools/build.js). Test: node tests/offline.js */
 /*<files>*/
-const ON = true, VERSION = 'c5fed77cfb32', FILES = {
+const ON = true, VERSION = '2bb8f2cf2ffa', FILES = {
  "assets/art/amp-c.svg": "8f1ccae38a9d9d1d",
  "assets/art/bride.avif": "eefdef9c69aa7a7c",
  "assets/art/bride.webp": "d0abbc600542cf65",
@@ -26,7 +26,7 @@ const ON = true, VERSION = 'c5fed77cfb32', FILES = {
  "assets/art/together-sm.webp": "0a9b6c56b3df14fc",
  "assets/art/together.avif": "5961f17f940d5477",
  "assets/art/together.webp": "61cb100861f6022c",
- "assets/art/us-2.mp4": "64f397bf8a9a5c7b",
+ "assets/art/us-3.mp4": "0dbfb33618fee14e",
  "assets/art/us-blessing.webp": "6010154c797e41ea",
  "assets/art/us-engagement-sq.webp": "a10c7ab94f713425",
  "assets/art/us-poster.jpg": "720ea9d1d04b8ebf",
@@ -53,7 +53,7 @@ const ON = true, VERSION = 'c5fed77cfb32', FILES = {
  "assets/intro/trial-3d-widem.webp": "1ceef4bac1819d89",
  "assets/music/song-chanakya-head.mp3": "8413b825fa5dd45e",
  "assets/music/song-chanakya.mp3": "29cf273a311d3187",
- "css/site.min.css": "cbf4c37faf29662b",
+ "css/site.min.css": "bb0526521c1eacca",
  "fonts/bodoni-moda-latin-400-italic.woff2": "783fd966b8ebb260",
  "fonts/bodoni-moda-latin-400-normal.woff2": "e2863d3bbe2e094f",
  "fonts/bodoni-moda-latin-500-italic.woff2": "af6bca11d9b800c9",
@@ -68,7 +68,7 @@ const ON = true, VERSION = 'c5fed77cfb32', FILES = {
  "fonts/sree-krushnadevaraya-telugu-400-normal.woff2": "0254377ec1def99f",
  "fonts/tiro-devanagari-hindi-devanagari-400-normal.woff2": "ba48f7ea671ac3a0",
  "fonts/tiro-telugu-telugu-400-normal.woff2": "f72dac3704d8a138",
- "js/site.min.js": "0f44e99288c16420"
+ "js/site.min.js": "d3b8c4aa873bb137"
 };
 /*</files>*/
 const STORE = 'invite', BASE = new URL('./', self.location).href, PATH = new URL(BASE).pathname, WAIT = 3000;
