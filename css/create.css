@@ -167,6 +167,11 @@ textarea.inp { resize: vertical; }
   display: grid; grid-template-columns: auto 1fr auto; gap: 12px 14px; align-items: start; padding: 18px 16px; border-radius: 14px;
   background: #fffdf8; box-shadow: 0 0 0 1px rgba(176, 133, 58, .22);
 }
+.g--other { grid-template-columns: 1fr auto; }
+.g--other .g__notes { grid-column: 1 / -1; }
+.others { margin-top: 26px; }
+.others__h { margin: 0 0 4px; font: italic 400 22px/1.2 var(--display); color: var(--plum); }
+.others > p { margin: 0 2px 12px; }
 .g__pick { display: block; margin: -10px -8px -10px -10px; padding: 14px 8px 14px 10px; cursor: pointer; }
 .g__pick input { display: block; width: 22px; height: 22px; margin: 0; accent-color: var(--plum); cursor: pointer; }
 .g--picked { box-shadow: 0 0 0 2px var(--plum); }

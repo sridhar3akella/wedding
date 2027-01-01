@@ -779,9 +779,21 @@
     return api('admin.list').then(function (j) {
       if (!j.ok) { if (!quiet) toast('Couldn’t load guests'); return; }
       try { sessionStorage.setItem('wed-list', JSON.stringify(j.guests)); } catch (e) {}
-      fillList(j.guests); loaded = true; reconcile();
+      fillList(j.guests); loaded = true; reconcile(); renderOthers(j.others || []);
     }).catch(function () { if (!quiet) toast('Couldn’t load guests'); });
   }
+  /* replies that have no guest row (the sheet script sends them since 2027-01-01) */
+  function renderOthers(list) {
+    $('[data-others]').hidden = !list.length;
+    $('[data-others-rows]').innerHTML = list.map(function (g) {
+      var chips = W.events.filter(function (e) { return g[e.id]; }).map(function (e) { return '<span class="ev-chip ev-chip--' + g[e.id] + '">' + EV[e.id] + '</span>'; }).join('');
+      var st = g.count ? '<span class="st st--' + (W.events.some(function (e) { return g[e.id] === 'yes'; }) ? 'yes">Coming' : 'maybe">Maybe') + ' · ' + (+g.count) + '</span>' : '<span class="st st--no">Not coming</span>';
+      var notes = (g.maybe_reason ? '<p class="g__note"><b>Maybe because</b>' + esc(g.maybe_reason) + '</p>' : '') + (g.message ? '<p class="g__note"><b>Message</b>' + esc(g.message) + '</p>' : '');
+      return '<li class="g g--other"><div><div class="g__name">' + esc(g.name) + '</div><div class="g__evs">' + chips + '</div></div><div class="g__side">' + st + (g.helper === 'yes' ? '<span class="st st--crew">Helping hand</span>' : '') + '</div>' + (notes ? '<div class="g__notes">' + notes + '</div>' : '') + '</li>';
+    }).join('');
+  }
+  /* back on an open guest list, it is read again: a reply may have come in since */
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && key && !$('[data-pane="list"]').hidden && !saving && !busy && !editingId) refresh(true); });
   function fillList(list) {
       guests = list.filter(function (g) { return !gone[g.id]; }).map(norm).reverse();
       guests.forEach(function (g) { if (g.id in pending) g.sent_at = pending[g.id]; });

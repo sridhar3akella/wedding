@@ -211,7 +211,6 @@
       });
       if (FROM) {
         $$('.land__n').forEach(function (el, i) { el.textContent = NAMES[i]; });
-        $$('.seal__mono i').forEach(function (el, i) { el.textContent = NAMES[i].charAt(0); });
         document.title = NAMES.join(' & ') + ' · 20–21 February 2027';
       }
     }
@@ -423,7 +422,8 @@
   function rg() { return guest || (unknown() ? unsure : openGuest); }
   /* what the guest has touched and not yet sent: a lookup that lands late (or a language switch) must not take it back */
   var dirty = {};
-  function touch(e) { if (e.target.name) dirty[e.target.name] = 1; }
+  var handled = false; /* they have touched the form since the last send: an unsent reply is theirs to send, not ours */
+  function touch(e) { if (e.target.name) { dirty[e.target.name] = 1; handled = true; var m = form.querySelector('.reply__miss'); if (m) m.hidden = true; } }
   form.addEventListener('input', touch); form.addEventListener('change', touch);
   function touched() { return Object.keys(dirty).length > 0; }
   /* invited to something they have not answered for (added since they replied): ask again */
@@ -492,11 +492,12 @@
   function showDone(on, animate) {
     if (window.T) setTimeout(renderNudge, 0);
     var slim = on && !justSent && !animate, was = form.hidden + ' ' + replyCard.classList.contains('is-slim');
-    form.hidden = on; done.hidden = !on; replyCard.classList.toggle('is-slim', slim);
+    form.hidden = on; done.hidden = !on; replyCard.classList.toggle('is-slim', slim); replyCard.classList.toggle('is-done', on);
     againBox.hidden = !editing;
     if (was !== on + ' ' + slim && ST && opened) ST.refresh(); /* the page is now much shorter or longer: what rises below the card has moved */
     if (!on) return;
-    if (slim) { summary(); return; }
+    summary(); /* what was sent is read back, right after sending and on later visits */
+    if (slim) return;
     /* just sent: the long form has become a short card far above where the guest tapped Send. Bring the thank-you to them */
     if (animate) done.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
     var a = rg().rsvp.answers;
@@ -504,12 +505,8 @@
     $('[data-done-cal]').hidden = !(anyYes(a) || anyIs(a, 'maybe')); /* the calendar file is offered once they are coming (or might be) */
     $('[data-done-cal]').innerHTML = '<button class="pill pill--gold" lang="' + L()[0] + '" type="button" data-ics="rsvp">' + CAL + T.calAll[L()[0]] + '</button>';
     if (animate && G && !reduce) {
-      G.fromTo('.reply__done .seal', { scale: 2.6, rotate: -26, opacity: 0 }, { scale: 1, rotate: -8, opacity: 1, duration: .5, ease: 'power4.in',
-        onComplete: function () {
-          G.fromTo('.reply__card', { x: -3 }, { x: 0, duration: .4, ease: 'elastic.out(1.2, .3)' });
-          if (anyYes(rg().rsvp.answers)) { var r = $('.reply__done .seal').getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 60); }
-        } });
-      G.from('.reply__thanks, .reply__done .link', { opacity: 0, y: 12, duration: .7, delay: .55, stagger: .1, ease: 'power3.out' });
+      G.from('.reply__thanks, .reply__sum, .reply__cal, .reply__done .link', { opacity: 0, y: 12, duration: .7, stagger: .1, ease: 'power3.out' });
+      if (anyYes(a)) setTimeout(function () { var r = $('[data-thanks]').getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 60); }, 450);
     }
   }
   $$('[data-step]').forEach(function (b) {
@@ -534,7 +531,12 @@
     if (!guest && !gname) { nameIn.focus(); shake(nameIn); return; }
     if (missing) {
       var first = Array.prototype.filter.call(form.querySelectorAll('.rq'), function (r) { return !r.querySelector(':checked'); })[0];
-      if (first) first.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      if (first) {
+        /* 2027-01-01: a Send with a day left unanswered only shook the row, and could pass for sent: say what is missing */
+        var miss = form.querySelector('.reply__miss') || document.createElement('p');
+        miss.className = 'reply__miss'; miss.setAttribute('role', 'alert'); miss.dataset.t = 'pickAll'; miss.innerHTML = tx('pickAll'); miss.hidden = false; first.after(miss);
+        first.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      }
       form.querySelectorAll('.rq').forEach(function (r) { if (!r.querySelector(':checked')) shake(r); });
       return;
     }
@@ -548,20 +550,80 @@
     var payload = { action: 'rsvp', id: guest && !byName ? gid : '', name: byName ? guest.name : gname, answers: answers, count: clampCount(), lang: mode,
       maybeReason: maybe ? form.maybeReason.value.trim().slice(0, 400) : '', message: form.message.value.trim().slice(0, 800),
       messageTo: form.querySelector('input[name="messageTo"]:checked').value, helper: form.helper.checked };
-    send(payload).catch(function (e) {
+    var sent = { answers: answers, count: payload.count, maybeReason: payload.maybeReason, message: payload.message, messageTo: payload.messageTo, helper: payload.helper, name: gname };
+    /* kept on the phone until the sheet has it: a guest who closes the page, or whose line drops, is not left thinking it went (resend()) */
+    unsentReply({ p: payload, sent: sent, had: rg().rsvp || null, at: Date.now() }); handled = false;
+    deliver(payload).then(function () {
+      accept(sent); editing = false; justSent = true; showDone(true, true);
+    }).catch(function () { err.dataset.t = navigator.onLine === false ? 'offline' : 'failed'; err.innerHTML = tx(err.dataset.t); err.hidden = false; })
+      .then(ready);
+  }
+  /* ---- a reply on its way: thanked only once the sheet has it */
+  var pendingKey = 'rsvp:pending:' + (gid || '_open');
+  /* read with no argument (forgotten after two weeks), null to forget, or the reply to keep */
+  function unsentReply(v) {
+    try {
+      if (v === null) localStorage.removeItem(pendingKey);
+      else if (v) localStorage.setItem(pendingKey, JSON.stringify(v));
+      else { var w = JSON.parse(localStorage.getItem(pendingKey)); return w && Date.now() - w.at < 12096e5 ? w : null; }
+    } catch (e) {}
+    return null;
+  }
+  function sameReply(a, b) {
+    if (!a || !b) return !a && !b;
+    var flat = function (s) { return String(s || '').replace(/^'/, '').replace(/\s+/g, ' ').trim(); };
+    var days = function (r) { return W.events.map(function (e) { return (r.answers && r.answers[e.id]) || ''; }).join(); };
+    return days(a) === days(b) && (!(anyYes(a.answers) || anyIs(a.answers, 'maybe')) || +a.count === +b.count) && flat(a.message) === flat(b.message) && flat(a.maybeReason) === flat(b.maybeReason) && !!a.helper === !!b.helper;
+  }
+  function deliver(payload) {
+    return send(payload).catch(function (e) {
       /* the row has gone from the sheet since this phone last saw it: keep the reply, under the name */
       if (!payload.id || !e || e.message !== 'not found') throw e;
       payload.id = ''; payload.name = guest.name; return send(payload);
-    }).then(function () {
-      var sent = { answers: answers, count: payload.count, maybeReason: payload.maybeReason, message: payload.message, messageTo: payload.messageTo, helper: payload.helper, name: gname };
-      rg().rsvp = sent; if (gid) mine = sent; dirty = {};
-      try {
-        if (!gid) localStorage.setItem('rsvp:_open', JSON.stringify(sent));
-        else if (guest) { localStorage.setItem('guest:' + gid, JSON.stringify(guest)); if (byName) localStorage.setItem('rsvp:unlisted:' + gid, JSON.stringify(sent)); } /* the next visit shows the thanks at once, not an empty form */
-      } catch (e) {}
-      editing = false; justSent = true; showDone(true, true);
-    }).catch(function () { err.dataset.t = navigator.onLine === false ? 'offline' : 'failed'; err.innerHTML = tx(err.dataset.t); err.hidden = false; })
-      .then(ready);
+    }).catch(function (e) {
+      /* the sheet can take the reply and lose its answer on the way back: look before calling it failed */
+      if (!payload.id) throw e;
+      return within(load(1), 8000).then(function (g) { if (!g || !sameReply(g.rsvp, payload)) throw e; }, function () { throw e; });
+    });
+  }
+  function accept(sent) {
+    var byName = guest && guest.unlisted, miss = form.querySelector('.reply__miss');
+    rg().rsvp = sent; if (gid) mine = sent; dirty = {}; unsentReply(null);
+    if (miss) miss.hidden = true;
+    form.querySelector('.reply__err').hidden = true;
+    try {
+      if (!gid) localStorage.setItem('rsvp:_open', JSON.stringify(sent));
+      else if (guest) { localStorage.setItem('guest:' + gid, JSON.stringify(guest)); if (byName) localStorage.setItem('rsvp:unlisted:' + gid, JSON.stringify(sent)); } /* the next visit shows the thanks at once, not an empty form */
+    } catch (e) {}
+  }
+  /* an unsent reply from before: their choices go back into the form, and it says it has not reached us */
+  function restore(w) {
+    var r = w.sent, err = form.querySelector('.reply__err');
+    var set = function (sel, fn) { var el = form.querySelector(sel); if (el) { fn(el); dirty[el.name] = 1; } };
+    W.events.forEach(function (e) { if (r.answers[e.id]) set('input[name="ev-' + e.id + '"][value="' + r.answers[e.id] + '"]', function (el) { el.checked = true; }); });
+    set('#rs-count', function (el) { el.value = r.count || 1; });
+    set('[name="maybeReason"]', function (el) { el.value = r.maybeReason || ''; });
+    set('[name="message"]', function (el) { el.value = r.message || ''; });
+    set('input[name="messageTo"][value="' + (r.messageTo === 'families' ? 'families' : 'couple') + '"]', function (el) { el.checked = true; });
+    set('[name="helper"]', function (el) { el.checked = !!r.helper; });
+    if (!guest && r.name) set('[name="gname"]', function (el) { el.value = r.name; });
+    editing = !!w.had; syncMaybe(); syncCount(); showDone(false);
+    err.dataset.t = 'unsent'; err.innerHTML = tx('unsent'); err.hidden = false;
+  }
+  var resending = false;
+  /* sends it again by itself, unless they have since touched the form, or the sheet holds a reply newer than the one this phone knew (someone else on the link) */
+  function resend(sheet) {
+    var w = unsentReply(), btn = form.querySelector('.btn');
+    if (!w || resending || handled || btn.disabled) return;
+    if (!w.p.id && gid && guest && !guest.unlisted) { w.p.id = gid; w.p.name = ''; }
+    if (w.p.id) {
+      if (sheet === undefined) return; /* the sheet has not said what it holds */
+      if (sameReply(sheet, w.sent)) { accept(w.sent); renderRsvp(); return; }
+      if (!sameReply(sheet, w.had)) { unsentReply(null); form.querySelector('.reply__err').hidden = true; dirty = {}; editing = false; renderRsvp(); return; }
+    }
+    resending = true; btn.disabled = true; label(btn, 'sending');
+    deliver(w.p).then(function () { accept(w.sent); editing = false; justSent = false; renderRsvp(); }, function () {})
+      .then(function () { resending = false; btn.disabled = false; label(btn, 'send'); });
   }
 
   /* ================================================================ backend */
@@ -601,7 +663,8 @@
       if (gid) try { localStorage.setItem('rsvp:' + gid, JSON.stringify({ answers: payload.answers, count: payload.count, maybeReason: payload.maybeReason, message: payload.message, messageTo: payload.messageTo, helper: payload.helper })); } catch (e) {}
       return new Promise(function (r) { setTimeout(r, 600); });
     }
-    return timed(API, post(payload), 45000).then(function (j) { if (!j.ok) throw new Error(j.error || 'failed'); });
+    var opts = post(payload); opts.keepalive = true; /* it still goes if the page is closed a moment after Send */
+    return timed(API, opts, 45000).then(function (j) { if (!j.ok) throw new Error(j.error || 'failed'); });
   }
 
   /* ================================================================ falling petals (only on moments, never idle) */
@@ -1558,6 +1621,8 @@
     mode = picked || urlLang() || (saved ? saved.m : homeMode);
     if (picked) saveLang(picked); /* switched while the guest was still loading: keep it, against the now-known language */
     render();
+    var kept = unsentReply();
+    if (kept && !handled && !resending && !form.querySelector('.btn').disabled) restore(kept);
     if (!ready) { ready = true; document.documentElement.classList.remove('wait'); if (wantOpen || window.enterTapped || params.has('open')) open(); }
   }
   var cached = null;
@@ -1569,10 +1634,11 @@
   var late = gid && !cached ? setTimeout(function () { if (!ready) apply(null); }, 8000) : 0; /* never leave a guest staring at a blank tag */
   /* what the sheet said: the page is written again with it */
   function found(g) {
-    var was = unknown();
+    var was = unknown(), sheetHas = g ? g.rsvp || null : g === false ? null : undefined; /* read before listed() adds this phone's own */
     if (g) { gone = false; try { localStorage.setItem('guest:' + gid, JSON.stringify(g)); } catch (e) {} }
     else if (g === false) gone = true;
     if (g || !ready || (was && !unknown())) { apply(g || cached); if (opened && ST) ST.refresh(); } /* the days may be longer now */
+    resend(sheetHas);
   }
   function lookUp() { load().then(function (g) { clearTimeout(late); found(g); }); }
   if (gid) {
@@ -1581,4 +1647,7 @@
     var again = function () { if (!document.hidden && unknown() && ready) lookUp(); };
     addEventListener('online', again); document.addEventListener('visibilitychange', again);
   }
+  if (!gid) resend();
+  function chase() { if (document.hidden || !unsentReply() || handled) return; if (gid) lookUp(); else resend(); }
+  addEventListener('online', chase); document.addEventListener('visibilitychange', chase);
 })();

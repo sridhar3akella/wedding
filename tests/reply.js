@@ -148,6 +148,46 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await v.ctx.close();
   }
 
+  /* 2027-01-01 (Sridhar: a friend's reply was nowhere): nothing passes for sent that the sheet does not have */
+  const pendingNow = p => p.evaluate(() => localStorage.getItem('rsvp:pending:abc1234'));
+  const msg = p => p.$eval('.reply__err', e => e.hidden ? '' : e.textContent);
+  v = await visit({ get: () => found() });
+  await pick(v.page, 'puja', 'yes'); await submit(v.page); await wait(300);
+  ok(!v.log.posts.length && await v.page.$eval('.reply__miss', e => !e.hidden && /Yes, Maybe or No/.test(e.textContent)), 'Send with a day unanswered says what is missing');
+  await pick(v.page, 'wedding', 'yes');
+  ok(await v.page.$eval('.reply__miss', e => e.hidden), 'and the words go once it is answered');
+  await v.ctx.close();
+
+  let line = 'drop';
+  v = await visit({ get: () => found(), post: () => line });
+  await pick(v.page, 'puja', 'yes'); await pick(v.page, 'wedding', 'maybe'); await submit(v.page); await wait(1200);
+  ok(await shown(v.page, '.reply__form') && await msg(v.page) && await pendingNow(v.page), 'a reply that does not get through says so, and is kept on the phone');
+  line = { ok: true };
+  await v.page.reload(); await v.page.waitForSelector('.rq', { state: 'attached' }); await wait(1500);
+  ok(v.log.posts.length === 2 && v.log.posts[1].answers.wedding === 'maybe' && v.log.posts[1].id === 'abc1234' && await shown(v.page, '.reply__done') && !await pendingNow(v.page), 'on the next visit it is sent by itself, and only then shown as in');
+  await v.ctx.close();
+
+  line = 'drop';
+  v = await visit({ get: () => found(), post: () => line });
+  await pick(v.page, 'puja', 'yes'); await pick(v.page, 'wedding', 'yes'); await submit(v.page); await wait(1200);
+  await v.page.reload(); await v.page.waitForSelector('.rq', { state: 'attached' }); await wait(1500);
+  ok(await shown(v.page, '.reply__form') && /reached us/.test(await msg(v.page)) && await v.page.$eval('input[name="ev-wedding"][value="yes"]', i => i.checked), 'still no way through: their answers are on the form and it says they have not reached us');
+  await v.ctx.close();
+
+  let tries = 0;
+  v = await visit({ get: () => found(tries ? { rsvp: OLD } : {}), post: () => (tries++, 'drop') });
+  await pick(v.page, 'puja', 'no'); await pick(v.page, 'wedding', 'no'); await submit(v.page); await wait(1500);
+  const sentOnce = v.log.posts.length;
+  await v.page.reload(); await v.page.waitForSelector('.rq', { state: 'attached' }); await wait(1500);
+  ok(v.log.posts.length === sentOnce && !await pendingNow(v.page) && /2 coming/.test(await v.page.$eval('[data-sum]', e => e.textContent)), 'a newer reply from someone else on the link is never written over by an old unsent one');
+  await v.ctx.close();
+
+  let held = null;
+  v = await visit({ get: () => found(held ? { rsvp: held } : {}), post: b => { held = { answers: b.answers, count: b.count, maybeReason: '', messageTo: '', message: '', helper: false }; return 'drop'; } });
+  await pick(v.page, 'puja', 'yes'); await pick(v.page, 'wedding', 'yes'); await submit(v.page); await wait(1500);
+  ok(await shown(v.page, '.reply__done') && !await msg(v.page) && !await pendingNow(v.page), 'the sheet took it but its answer was lost: looked up, and not called failed');
+  await v.ctx.close();
+
   v = await visit({ get: () => found({ max: 1 }) });
   ok((await v.page.$$eval('[data-step]', a => a.map(b => b.disabled))).join() === 'true,true', 'a party of one: the minus and plus are faded');
   await pick(v.page, 'puja', 'no'); await pick(v.page, 'puja', 'no'); await pick(v.page, 'wedding', 'no'); await pick(v.page, 'wedding', 'no');

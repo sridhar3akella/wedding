@@ -282,7 +282,22 @@ function listGuests() {
       out.push(guestAt(t, i));
     });
   });
-  return { ok: true, guests: out };
+  var others = [];
+  try { others = openReplies(); } catch (err) { /* the log tab must never stop the guest list */ }
+  return { ok: true, guests: out, others: others };
+}
+/* 2027-01-01 (Sridhar: a reply he could not find): replies from the general link, or from a guest with no day ticked, are only in "Website RSVPs". The creator lists them too; the latest one per name */
+function openReplies() {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(LOG); if (!sh || sh.getLastRow() < 2) return [];
+  var v = sh.getDataRange().getValues(), at = {}, by = {};
+  v[0].forEach(function (h, i) { at[String(h).trim()] = i; });
+  v.slice(1).forEach(function (r) {
+    if (String(r[at['Invite Code']]) !== '(main link)') return;
+    var o = { name: String(r[at.Name]).trim(), when: stamp(r[at.When]), count: Number(r[at['Coming (pax)']]) || 0, maybe_reason: String(r[at['Maybe Because']]), message: String(r[at.Message]), helper: yes(r[at['Wants to Help']]) ? 'yes' : '' };
+    EVENTS.forEach(function (e) { o[e] = answerOf(r[at[cap(e)]]); });
+    by[o.name.toLowerCase()] = o;
+  });
+  return Object.keys(by).map(function (k) { return by[k]; }).reverse();
 }
 /* the first row of the tab whose name cell is empty (inside your table), else a new row below it */
 function freeRow(t, used) {

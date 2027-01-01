@@ -90,6 +90,8 @@ window.T = {
   keepIt:    { en: 'Leave it as it was', te: 'అలాగే ఉంచండి', hi: 'वैसा ही रहने दें' },
   failed:    { en: 'That didn’t go through. Please try again.', te: 'పంపడం కుదరలేదు. మళ్లీ ప్రయత్నించండి.', hi: 'भेज नहीं पाए। कृपया दोबारा कोशिश करें।' },
   offline:   { en: 'You’re offline, so your reply hasn’t been sent yet. Please send it again once you have signal.', te: 'ఇంటర్నెట్ లేదు, అందుకే మీ సమాధానం ఇంకా వెళ్లలేదు. సిగ్నల్ వచ్చాక మళ్లీ పంపండి.', hi: 'इंटरनेट नहीं है, इसलिए आपका जवाब अभी नहीं गया। सिग्नल आने पर दोबारा भेजें।' },
+  pickAll:   { en: 'Please choose Yes, Maybe or No for each, then send.', te: 'ప్రతి కార్యక్రమానికి ఒక సమాధానం ఎంచుకుని పంపండి.', hi: 'हर कार्यक्रम के लिए एक जवाब चुनें, फिर भेजें।' },
+  unsent:    { en: 'Your reply hasn’t reached us yet. Please send it again.', te: 'మీ సమాధానం ఇంకా మాకు అందలేదు. దయచేసి మళ్లీ పంపండి.', hi: 'आपका जवाब अभी हम तक नहीं पहुँचा है। कृपया दोबारा भेजें।' },
   tabRegistry: { en: 'Registry', te: 'కానుకలు', hi: 'उपहार' },
   tabPhotos:   { en: 'Photos', te: 'ఫోటోలు', hi: 'तस्वीरें' },
   tabOurs:     { en: 'Us', te: 'మేము', hi: 'हम' },

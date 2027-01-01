@@ -10,6 +10,7 @@ const guests = NAMES.map((name, i) => {
   if (st) ev.split(',').forEach((e, k) => { g[e] = st === 'Coming' ? (k === 1 && i % 2 ? 'no' : 'yes') : st === 'Maybe' ? 'maybe' : 'no'; });
   return g;
 });
+const others = [{ name: 'Test Walkin', count: 2, puja: 'yes', sangeet: 'yes', wedding: 'maybe', message: 'A made-up message ' + 'x'.repeat(120), helper: 'yes' }];
 let failed = 0; const ok = (what, good, more) => { if (!good) failed++; if (!good || more) console.log((good ? 'pass  ' : 'FAIL  ') + what + (more ? '  ' + more : '')); };
 
 (async () => {
@@ -21,14 +22,15 @@ let failed = 0; const ok = (what, good, more) => { if (!good) failed++; if (!goo
     await c.route(u => u.origin !== home, rt => {
       if (!/script\.google/.test(rt.request().url())) return rt.abort();
       const d = JSON.parse(rt.request().postData()); if (d.action !== 'admin.list' && d.action !== 'admin.check') sent.push(d);
-      rt.fulfill({ contentType: 'application/json', body: JSON.stringify(d.action === 'admin.list' ? { ok: true, guests } : { ok: true }) });
+      rt.fulfill({ contentType: 'application/json', body: JSON.stringify(d.action === 'admin.list' ? { ok: true, guests, others } : { ok: true }) });
     });
     await p.addInitScript(() => { sessionStorage.setItem('wed-key', 'test'); window.__copied = ''; Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { window.__copied = t; return Promise.resolve(); } } }); });
-    await p.goto(home + '/create/'); await p.click('[data-tab="list"]'); await p.waitForSelector('.g');
-    const read = () => p.evaluate(() => ({ rows: [...document.querySelectorAll('.g__name')].map(x => x.textContent), line: document.querySelector('[data-showing]').textContent, on: [...document.querySelectorAll('[data-show][aria-pressed=true]')].map(x => x.dataset.show), pill: (document.querySelector('[data-filter] input:checked') || {}).value, nums: Object.fromEntries([...document.querySelectorAll('[data-show]')].map(x => [x.dataset.show, +x.querySelector('b').textContent])), clear: !document.querySelector('[data-show-all]').hidden }));
+    await p.goto(home + '/create/'); await p.click('[data-tab="list"]'); await p.waitForSelector('[data-rows] .g');
+    const read = () => p.evaluate(() => ({ rows: [...document.querySelectorAll('[data-rows] .g__name')].map(x => x.textContent), line: document.querySelector('[data-showing]').textContent, on: [...document.querySelectorAll('[data-show][aria-pressed=true]')].map(x => x.dataset.show), pill: (document.querySelector('[data-filter] input:checked') || {}).value, nums: Object.fromEntries([...document.querySelectorAll('[data-show]')].map(x => [x.dataset.show, +x.querySelector('b').textContent])), clear: !document.querySelector('[data-show-all]').hidden }));
     const press = k => p.evaluate(k => document.querySelector('[data-show="' + k + '"]').click(), k), pick = v => p.evaluate(v => document.querySelector('input[name=listside][value="' + v + '"]').click(), v);
     let s = await read(); ok(w + ' starts on everyone', s.rows.length === guests.length && s.on.join() === 'all' && !s.clear && /^Everyone/.test(s.line));
     if (SHOTS) await p.screenshot({ path: path.join(OUT, `guests-${w}-all.png`) });
+    ok(w + ' a reply with no invite is listed', await p.isVisible('[data-others]') && /Test Walkin/.test(await p.textContent('[data-others-rows]')) && /Coming · 2/.test(await p.textContent('[data-others-rows]')));
     let taps = 0;
     for (const side of ['', 'groom', 'bride']) for (const grp of ['', 'Sample office']) for (const q of ['', 'test', 'zzz']) {
       await pick(side); await p.selectOption('[data-group-filter]', grp); await p.fill('[data-search]', q);
@@ -50,21 +52,21 @@ let failed = 0; const ok = (what, good, more) => { if (!good) failed++; if (!goo
     ok(w + ' picking sends nothing', !sent.length && await p.textContent('[data-selcount]') === '2 selected');
     await p.click('[data-sel-sent]'); await p.waitForTimeout(150); ok(w + ' mark sent goes to the unsent one only', sent.length === 0 || sent.every(x => x.action === 'admin.update' && x.fields.sent === true));
     sent.length = 0; await p.locator('[data-pick]').nth(0).click(); await p.locator('[data-pick]').nth(1).click();
-    p.once('dialog', d => d.dismiss()); await p.click('[data-sel-del]'); await p.waitForTimeout(150); ok(w + ' Cancel on the question deletes nothing', !sent.length && await p.locator('.g').count() === guests.length);
+    p.once('dialog', d => d.dismiss()); await p.click('[data-sel-del]'); await p.waitForTimeout(150); ok(w + ' Cancel on the question deletes nothing', !sent.length && await p.locator('[data-rows] .g').count() === guests.length);
     let asked = ''; p.once('dialog', d => { asked = d.message(); d.accept(); }); await p.click('[data-sel-del]'); await p.waitForTimeout(400);
-    ok(w + ' delete two', asked.includes('Test Nikhil') && asked.includes('Test Mira') && sent.map(x => x.action + x.id).join() === 'admin.deletetest13,admin.deletetest12' && await p.locator('.g').count() === guests.length - 2 && await p.isHidden('[data-selbar]'));
+    ok(w + ' delete two', asked.includes('Test Nikhil') && asked.includes('Test Mira') && sent.map(x => x.action + x.id).join() === 'admin.deletetest13,admin.deletetest12' && await p.locator('[data-rows] .g').count() === guests.length - 2 && await p.isHidden('[data-selbar]'));
     ok(w + ' Delete on every guest', await p.locator('[data-act=del]').count() === guests.length - 2);
     /* a reload (coming back from WhatsApp) with the list already seen and a send list waiting: the page must come back whole */
     await p.evaluate(() => sessionStorage.setItem('wed-batch', JSON.stringify(['test0', 'test1'])));
     const before = errors.length; await p.reload(); await p.waitForTimeout(600);
     await p.click('[data-tab="bulk"]'); const back = await p.locator('.batch__list .b').count(); await p.click('[data-tab="list"]');
-    ok(w + ' after a reload', errors.length === before && back === 2 && await p.locator('.g').count() === guests.length, errors.length === before && back === 2 ? '' : back + ' of 2 in the send list');
-    await p.evaluate(() => sessionStorage.removeItem('wed-batch')); await p.reload(); await p.click('[data-tab="list"]'); await p.waitForSelector('.g');
+    ok(w + ' after a reload', errors.length === before && back === 2 && await p.locator('[data-rows] .g').count() === guests.length, errors.length === before && back === 2 ? '' : back + ' of 2 in the send list');
+    await p.evaluate(() => sessionStorage.removeItem('wed-batch')); await p.reload(); await p.click('[data-tab="list"]'); await p.waitForSelector('[data-rows] .g');
     /* sizes, and the tap by finger: the first guests come into view */
     await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400);
     const box = await p.evaluate(() => ({ wide: Math.max(document.documentElement.scrollWidth - innerWidth, innerWidth - screen.width), low: Math.min(...[...document.querySelectorAll('.stat, .seg--three span')].map(x => x.getBoundingClientRect().height)), cut: [...document.querySelectorAll('.stat span, .seg--three span')].filter(x => x.scrollWidth > x.clientWidth + 1).length }));
     if (w < 700) await p.tap('[data-show="wedding"]'); else await p.click('[data-show="wedding"]'); await p.waitForTimeout(900);
-    const top = await p.evaluate(() => document.querySelector('.g').getBoundingClientRect().top / innerHeight);
+    const top = await p.evaluate(() => document.querySelector('[data-rows] .g').getBoundingClientRect().top / innerHeight);
     ok(w + ' wide', box.wide <= 0 && box.low >= 44 && !box.cut && top < .75, `${taps} taps matched · lowest button ${box.low.toFixed(0)}px · sideways ${box.wide}px · cut words ${box.cut} · first guest at ${(top * 100).toFixed(0)}% of the screen`);
     if (SHOTS) { await p.evaluate(() => document.querySelector('[data-toast]').style.display = 'none'); await p.screenshot({ path: path.join(OUT, `guests-${w}-wedding.png`) }); await p.evaluate(() => scrollTo(0, 0)); await pick('bride'); await press('opened'); await p.waitForTimeout(900); await p.mouse.move(1, 1); await p.screenshot({ path: path.join(OUT, `guests-${w}-opened.png`), fullPage: true }); }
     await c.close();

@@ -18,6 +18,7 @@ function makeSheet(name, head, room) {
     insertColumnAfter: c => { rows.forEach(r => { if (r.length > c) r.splice(c, 0, undefined); }); head.splice(c, 0, ''); },
     getLastRow: () => { for (let r = rows.length; r; r--) if (rows[r - 1].some(v => !blank(v))) return r; return 0; },
     appendRow: a => rows.push(a.slice()),
+    getDataRange: () => ({ getValues: () => Array.from({ length: rows.length }, (_, i) => Array.from({ length: rows[0].length }, (_, j) => at(i + 1, j + 1))) }),
     getRange: (r, c, nr = 1, nc = 1) => { const grid = f => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => f(r + i, c + j)));
       return { getValues: () => grid(at), getFormulas: () => grid(() => ''), setValue(v) { put(r, c, v); return this; }, setFormula: v => put(r, c, v), clearContent() { grid((y, x) => put(y, x, '')); return this; }, setNote() { return this; }, setDataValidation() { return this; } }; }
   };
@@ -100,6 +101,10 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
       gs.post(JSON.stringify({ action: 'rsvp', id: asha['Invite Code'], answers: { wedding: 'yes' }, count: 1, message: '=Congratulations\r\nto you both', messageTo: 'couple' }));
       const said = gs.made().find(g => g['Guest / Family Name'] === 'Test Asha').Message;
       ok(tag + 'a message keeps its lines', said === "'=Congratulations\nto you both", JSON.stringify(said));
+      const log = gs.sheets['Website RSVPs']; log.rows.length = 0; log.appendRow(['When', 'Invite Code', 'Name', 'Side', 'Haldi', 'Puja', 'Sangeet', 'Wedding', 'Coming (pax)', 'Maybe Because', 'Message To', 'Message', 'Wants to Help', 'Language']);
+      for (const count of [1, 3]) gs.post(JSON.stringify({ action: 'rsvp', id: '', name: 'Test Walkin', answers: { wedding: 'yes' }, count }));
+      const others = JSON.parse(gs.post(JSON.stringify({ action: 'admin.list', key: 'test' }))).others;
+      ok(tag + 'a reply with no invite reaches the creator, the latest one', others.length === 1 && others[0].name === 'Test Walkin' && others[0].count === 3 && others[0].wedding === 'yes', JSON.stringify(others));
     }
     /* 2026-12-31 (Sridhar): added means in the sheet. A save that never arrives, or an "ok" with no row behind it, is never shown as an invite, is said out loud after a reload too, and Add again finishes it */
     const state = () => p.evaluate(() => ({ invite: !document.querySelector('[data-result]').hidden, err: document.querySelector('[data-form="one"] [data-err]').textContent, warn: document.querySelector('[data-unsaved]').hidden ? '' : document.querySelector('[data-unsaved-text]').textContent }));

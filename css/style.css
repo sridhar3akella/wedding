@@ -425,26 +425,20 @@ button.cue { padding: 0; background: none; border-radius: 0; -webkit-appearance:
 .btn:disabled { opacity: .7; cursor: default; transform: none; }
 .reply__err { margin: 0; text-align: center; color: var(--kumkum); }
 .reply__done { position: relative; padding: 6px 0 0; }
-.seal {
-  position: relative; display: grid; place-items: center; width: 92px; height: 92px; margin: 0 auto 18px;
-  border-radius: 48% 52% 46% 54% / 53% 47% 53% 47%;
-  background: radial-gradient(circle at 36% 30%, #d47ea5, #9a3a67 42%, #74244b 75%, #4c1530);
-  box-shadow: inset 0 -4px 8px rgba(0, 0, 0, .35), inset 0 3px 6px rgba(255, 210, 230, .25), 0 6px 14px rgba(43, 26, 39, .4);
-}
-.seal::before { content: ""; position: absolute; inset: 11px; border-radius: 50%; border: 1.5px solid rgba(226, 196, 134, .5); }
-.seal__mono { position: relative; font: italic 400 32px/1 var(--display); color: #fff6e0; text-shadow: 0 1px 1px rgba(60, 10, 30, .6); }
-.seal__mono b { font: 400 24px/1 var(--script); margin: 0 1px; vertical-align: 2px; }
 .reply__thanks { margin: 0 0 14px; font: italic 400 clamp(24px, 6vw, 30px)/1.35 var(--display); color: var(--plum); }
 .reply__thanks .tx__p:lang(te), .reply__thanks .tx__p:lang(hi) { font-style: normal; font-size: .82em; }
 .reply__thanks .tx__s { margin-top: 8px; font: italic 400 17px/1.5 var(--text); color: var(--muted); }
 .reply__cal { margin: 14px 0 14px; text-align: center; }
 .reply__cal[hidden] { display: none; }
-/* 2026-12-31 (Sridhar): once a link has its reply, a small card: the answers and a way to change them. html in front: it has to beat the wide-screen card rules below */
-.reply__sum { display: none; }
-html .reply__card.is-slim { max-width: 440px; padding: 28px 24px 24px; }
-.is-slim > .h2, .is-slim > .reply__sub, .is-slim .seal, .is-slim .reply__thanks, .is-slim .reply__cal { display: none; }
-.is-slim .reply__done { padding: 0; }
-.is-slim .reply__sum { display: block; }
+/* 2026-12-31 (Sridhar): once a link has its reply, a small card: the answers and a way to change them. html in front: it has to beat the wide-screen card rules below.
+   2027-01-01 (Sridhar: the wax-seal thank-you was a "weird looking screen"): the same small card straight after sending, with the thank-you above the answers; no seal, no question already answered */
+html .reply__card.is-done { max-width: 440px; padding: 32px 24px 24px; }
+.is-done .reply__sum { display: block; }
+.is-done:not(.is-slim) .reply__thanks::after { content: ""; display: block; width: 180px; height: 14px; margin: 14px auto 4px; background: var(--orn-teal) center / contain no-repeat; }
+.is-done > .h2, .is-done > .reply__sub, .is-slim .reply__thanks, .is-slim .reply__cal, .is-done:not(.is-slim) .reply__in { display: none; }
+.is-done .reply__done { padding: 0; }
+.reply__miss { margin: 0; text-align: center; color: var(--kumkum); }
+.reply__miss[hidden] { display: none; }
 .reply__in { margin: 0 0 12px; font: italic 400 25px/1.25 var(--display); color: var(--plum); }
 .reply__in .tx__s, .reply__sum li .tx__s { display: none; }
 .reply__sum ul { list-style: none; margin: 0 auto 10px; padding: 0; display: grid; gap: 7px; }
