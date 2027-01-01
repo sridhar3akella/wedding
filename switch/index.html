@@ -5,29 +5,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#55304a">
+<meta name="theme-color" content="#fbf4e8">
 <base href="../">
 <title>Five ways to see us</title>
 <style>
 @font-face { font-family: Bodoni; src: url(fonts/bodoni-moda-latin-400-normal.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: Bodoni; src: url(fonts/bodoni-moda-latin-400-italic.woff2) format("woff2"); font-style: italic; font-display: swap; }
 @font-face { font-family: Jost; src: url(fonts/jost-latin-400-normal.woff2) format("woff2"); font-display: swap; }
-:root { --bg: #55304a; --bg2: #4a2540; --ink: #fbeee4; --soft: #e6d2cf; --gold: #d9b566; --btn: #fffaf0; --btn-ink: #6a2145; --berry: #8c2f5b; --e: cubic-bezier(.4, 0, .15, 1); }
-html.day { --bg: #fbf4e8; --bg2: #fbf4e8; --ink: #5c4339; --soft: #6f5b68; --gold: #b0853a; --btn: #8c2f5b; --btn-ink: #fff8ea; }
+:root { --bg: #fbf4e8; --ink: #5c4339; --soft: #6f5b68; --gold: #b0853a; --btn: #8c2f5b; --btn-ink: #fff8ea; --berry: #8c2f5b; --e: cubic-bezier(.4, 0, .15, 1); }
 * { box-sizing: border-box; }
 html { overflow-x: clip; }
-body { margin: 0; background: linear-gradient(var(--bg), var(--bg2)) fixed var(--bg); color: var(--ink); font: 400 17px/1.5 Jost, system-ui, sans-serif; text-align: center; overflow-x: hidden; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.5 Jost, system-ui, sans-serif; text-align: center; overflow-x: hidden; }
 button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 button:focus-visible, [role=slider]:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
 header { padding: 28px 20px 0; max-width: 560px; margin: 0 auto; }
 h1 { font: 400 30px/1.2 Bodoni, serif; margin: 0 0 8px; }
 header p { margin: 0 auto; color: var(--soft); max-width: 34ch; }
-.tod { display: inline-flex; margin-top: 16px; border: 1px solid var(--gold); border-radius: 99px; padding: 3px; }
-.tod button { border: 0; background: none; border-radius: 99px; padding: 8px 18px; min-height: 40px; }
-.tod button[aria-pressed=true] { background: var(--gold); color: #3b1a30; }
 section { padding: 56px 18px 20px; max-width: 520px; margin: 0 auto; }
 h2 { font: 400 23px/1.3 Bodoni, serif; margin: 0 0 4px; }
 section > p { margin: 0 auto 22px; color: var(--soft); font-size: 15px; max-width: 36ch; }
+.pick { display: inline-block; font-size: 14px; color: #fff8ea; background: var(--berry); border-radius: 99px; padding: 2px 12px; margin-bottom: 8px; }
 .stage { position: relative; aspect-ratio: 1358 / 1004; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .art { display: block; width: 100%; height: 100%; object-fit: contain; -webkit-mask-image: linear-gradient(#000 89%, transparent); mask-image: linear-gradient(#000 89%, transparent); transition: opacity .8s var(--e), filter .8s var(--e); }
 .vid { position: absolute; left: 50%; top: -3%; height: 106%; aspect-ratio: 4 / 5; translate: -50% 0; object-fit: cover; border-radius: 18px; }
@@ -36,8 +33,7 @@ section > p { margin: 0 auto 22px; color: var(--soft); font-size: 15px; max-widt
 
 /* 1: words on a button */
 .b1 { display: inline-flex; align-items: center; gap: 12px; margin-top: 18px; min-height: 58px; padding: 8px 30px 8px 10px; border: 0; border-radius: 99px; background: var(--btn); color: var(--btn-ink); font: 400 21px/1 Bodoni, serif; box-shadow: 0 0 0 1px var(--gold), 0 0 0 4px transparent, 0 0 0 5px rgba(217, 181, 102, .45), 0 14px 26px -14px rgba(20, 4, 14, .7); }
-.b1 i { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--berry); color: #fff8ea; }
-html.day .b1 i { background: #fff8ea; color: var(--berry); }
+.b1 i { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #fff8ea; color: var(--berry); }
 .b1 svg { width: 20px; height: 20px; fill: currentColor; }
 .b1 .bk, .on .b1 .go { display: none; }
 .on .b1 .bk { display: block; }
@@ -84,8 +80,7 @@ html.day .b1 i { background: #fff8ea; color: var(--berry); }
 .o4 .glow { font: italic 400 21px/1.3 Bodoni, serif; }
 
 /* 5: slide */
-.track { position: relative; height: 62px; margin: 20px auto 0; max-width: 320px; border-radius: 99px; background: rgba(255, 250, 240, .12); box-shadow: inset 0 0 0 1px var(--gold), inset 0 3px 10px rgba(20, 4, 14, .25); touch-action: pan-y; cursor: pointer; }
-html.day .track { background: #fffcf5; box-shadow: inset 0 0 0 1px var(--gold), inset 0 3px 10px rgba(92, 67, 57, .12); }
+.track { position: relative; height: 62px; margin: 20px auto 0; max-width: 320px; border-radius: 99px; background: #fffcf5; box-shadow: inset 0 0 0 1px var(--gold), inset 0 3px 10px rgba(92, 67, 57, .12); touch-action: pan-y; cursor: pointer; }
 .track span { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 20px 0 58px; font: italic 400 19px/1 Bodoni, serif; white-space: nowrap; opacity: calc(1 - var(--k) * 2); }
 .track span + span { padding: 0 58px 0 20px; opacity: calc(var(--k) * 2 - 1); }
 .knob { position: absolute; z-index: 1; top: 5px; left: calc(5px + (100% - 62px) * var(--k)); width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, #b25a87, #67294a); box-shadow: inset 0 0 0 1.5px #f0d9a0, 0 8px 16px -6px rgba(20, 4, 14, .7); display: grid; place-items: center; color: #fff8ea; }
@@ -104,7 +99,6 @@ footer { padding: 50px 20px calc(70px + env(safe-area-inset-bottom)); color: var
 <header>
   <h1>Five ways to see us</h1>
   <p>Try each one. Then tell me the number you want.</p>
-  <div class="tod" role="group" aria-label="Look"><button type="button" data-tod="" aria-pressed="true">Evening</button><button type="button" data-tod="day" aria-pressed="false">Day</button></div>
 </header>
 
 <section id="one">
@@ -117,6 +111,7 @@ footer { padding: 50px 20px calc(70px + env(safe-area-inset-bottom)); color: var
 </section>
 
 <section id="two">
+  <span class="pick">My pick</span>
   <h2>2. A little window that moves</h2>
   <p>We're already moving in the corner, so people tap to see us bigger.</p>
   <div class="o o2">
@@ -141,6 +136,7 @@ footer { padding: 50px 20px calc(70px + env(safe-area-inset-bottom)); color: var
 </section>
 
 <section id="four">
+  <span class="pick">My pick #2</span>
   <h2>4. Touch the lamp</h2>
   <p>The lamp we're lighting glows. Touch it and the light opens into the video.</p>
   <div class="o o4">
@@ -191,12 +187,6 @@ footer { padding: 50px 20px calc(70px + env(safe-area-inset-bottom)); color: var
   track.addEventListener('pointercancel', function () { if (!start) return; settle(o5.classList.contains('on')); start = null; });
   track.addEventListener('keydown', function (e) { if (/^(Enter| |ArrowRight|ArrowLeft)$/.test(e.key)) { e.preventDefault(); settle(e.key === 'ArrowRight' ? true : e.key === 'ArrowLeft' ? false : !o5.classList.contains('on')); } });
 
-  $$('[data-tod]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      document.documentElement.className = b.getAttribute('data-tod');
-      $$('[data-tod]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-    });
-  });
 })();
 </script>
 </body>
