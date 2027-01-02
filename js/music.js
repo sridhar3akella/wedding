@@ -1,6 +1,6 @@
 /* THE FILM'S SONG (live since 2026-12-26, Sridhar: "Lets make it live"). One soulful instrumental, 65 s: a flight that drops into a wedding song at 11.6 s, as Hussain Sagar fills the screen; its next phrase opens at 17.6 s, as the names come in.
    The guests' song is Chanakya (2026-12-31, Sridhar: "Make Chanakya live"; "I've been given the blessing to use it"). assets/music/song-chanakya.mp3 is cut so that its second is the film's: from 0:24.1 of the recording, 9% softer than the test link played it,
-   down to 70% after the riff in the lull (film 41 to 44.4 s), slowly out from 61 s and over at 74 s. Those levels are in the file itself, so a scroll no longer turns it down. Take 6 (song.mp3) stays on the site, unused.
+   down to 70% after the riff in the lull (film 41 to 44.4 s), slowly out from 61 s and over at 74 s. Those levels are in the file itself, so a scroll no longer turns it down. Take 6 (song.mp3) is in git history only.
    The film comes first: the song is fetched only once the film is here ("film-in", js/invite.js), so it never takes any of the film's line. If it arrives late it fades in at the film's own second.
    The tap on Enter wakes the sound (iPhones allow it at no other moment). The first scroll on the names turns the same song down; it then plays to its own ending. The round button mutes and leaves with the song.
    No song on data saver; if anything fails the film and the page carry on silently. */

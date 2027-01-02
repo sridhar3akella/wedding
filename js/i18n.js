@@ -38,7 +38,6 @@ window.T = {
   todayH:    { en: 'Today', te: 'ఈ రోజు', hi: 'आज' },
   todayWed:  { en: 'It is the wedding day', te: 'ఈ రోజే పెళ్లి', hi: 'आज शादी है' },
   todayEve:  { en: 'The celebrations begin today', te: 'వేడుకలు ఈ రోజే మొదలు', hi: 'आज से रस्में शुरू' },
-  todayTbd:  { en: 'Timings will be shared on the day', te: 'సమయాలు ఆ రోజు తెలియజేస్తాము', hi: 'समय उसी दिन बताया जाएगा' },
   todayHow:  { en: 'How to get there', te: 'ఎలా రావాలి', hi: 'कैसे पहुँचें' },
   metroH:    { en: 'By metro', te: 'మెట్రోలో', hi: 'मेट्रो से' },
   metroN:    { en: 'Parade Ground', te: 'పరేడ్ గ్రౌండ్', hi: 'परेड ग्राउंड' },

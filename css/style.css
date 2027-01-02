@@ -9,7 +9,7 @@
 @font-face { font-family: "Bodoni"; src: url(../fonts/bodoni-moda-latin-500-italic.woff2) format("woff2"); font-weight: 500; font-style: italic; font-display: swap; }
 @font-face { font-family: "Bodoni"; src: url(../fonts/bodoni-moda-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Bodoni"; src: url(../fonts/bodoni-moda-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
-@font-face { font-family: "Old Numerals"; src: url(../fonts/old-numerals.woff2) format("woff2"); font-style: italic; font-weight: 500; unicode-range: U+0030-0039; font-display: swap; size-adjust: 122%; } /* 2026-12-21: dates in old-style figures; digits only, taken from the Cormorant file already shipped */
+@font-face { font-family: "Old Numerals"; src: url(../fonts/old-numerals.woff2) format("woff2"); font-style: italic; font-weight: 500; unicode-range: U+0030-0039; font-display: swap; size-adjust: 122%; } /* 2026-12-21: dates in old-style figures; digits only, taken from Cormorant Garamond */
 @font-face { font-family: "Jost"; src: url(../fonts/jost-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Jost"; src: url(../fonts/jost-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
 /* 2026-12-27: the language button writes తెలుగు and हिन्दी for everyone. Those two words come from two tiny cuts of the same faces, so an English invite no longer fetches 200 KB of letters it never shows */
@@ -1049,13 +1049,13 @@ html.wait.labelled .cover .cover__open .cover__tap { visibility: visible; }
 /* ============================================================ 2026-12-21 (later): no berry screen. The cover is see-through over the film's first frame (closed curtains on the gold stage).
    The guest card hangs from the top, a welcome and Enter sit under the stage. Supersedes the leaf/names/date rules above (those elements are gone). */
 .land { background: transparent; }
-.hero__pin.has-film, .hero__pin.has-film.is-contained { background: #280019 !important; }
+.hero__pin.has-film { background: #280019 !important; }
 .gate, .gate.gate--hero { background: #280019 !important; }
 .land__in { flex: 1; justify-content: flex-end; padding: 0 28px calc(34px + env(safe-area-inset-bottom)); max-width: 520px; }
 .cover .cover__open { margin-top: clamp(20px, 4svh, 34px); }
 @media (max-height: 640px) { .cover .cover__open { margin-top: 16px; padding: 13px 40px; } }
 @media (min-aspect-ratio: 1/1) { .land__in { padding-bottom: clamp(24px, 5svh, 56px); } }
-/* 2026-12-21 (Sridhar's picks #9, #11): Telugu and Hindi names in a classic book hand (Tiro Telugu), not the carved display face; Latin stays on the three typefaces: Bodoni (words), Jost (labels), Great Vibes (names). Digits come from the shipped Cormorant file, figures only. */
+/* 2026-12-21 (Sridhar's picks #9, #11): Telugu and Hindi names in a classic book hand (Tiro Telugu), not the carved display face; Latin stays on the three typefaces: Bodoni (words), Jost (labels), Great Vibes (names). Digits come from Cormorant Garamond (fonts/old-numerals.woff2), figures only. */
 .names .nat, .names--native .n, .hero .names .nat--line, .land__n:lang(te), .land__n:lang(hi) { font-family: "Telugu Text", "Hindi Text", "Bodoni", serif; }
 .names--native .n { font-size: clamp(56px, min(15.4vw, 11svh), 120px); } /* Tiro runs smaller than the old face */
 
@@ -1099,7 +1099,6 @@ html.wait.labelled .cover .cover__open .cover__tap { visibility: visible; }
 /* 2026-12-24 (Sridhar: "Do all"): two soft edges. The painting's foot was a straight cut across the ivory, so it now fades out (the painting only, not the video).
    On laptops the dark names screen faded into the ivory page through a grey haze; its edge is now clean. */
 html:not(.dusk) .together__art { -webkit-mask-image: linear-gradient(180deg, #000 91%, transparent 99.6%); mask-image: linear-gradient(180deg, #000 91%, transparent 99.6%); }
-body.is-open .hero__pin.is-contained { -webkit-mask-image: none; mask-image: none; }
 
 /* 2026-12-24: Enter always answers at once (leave(), nearer(), part() in js/invite.js). Tapped while the film is still on its way, Enter goes and the whole card comes slowly nearer as one piece; if that lasts, three small dots breathe where Enter was */
 .land { bottom: auto; height: 100%; will-change: opacity, transform; }

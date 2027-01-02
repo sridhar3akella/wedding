@@ -26,8 +26,7 @@
     G.config({ force3D: matchMedia('(max-aspect-ratio: 1/1)').matches ? true : 'auto' });
     ST.config({ ignoreMobileResize: true }); /* phones: the address bar hiding/showing must not recalculate every trigger mid-scroll */
   } else document.documentElement.classList.add('no-gsap');
-  function $(s) { return document.querySelector(s); }
-  function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+  var $ = window.Dom.$, $$ = window.Dom.$$, esc = window.Dom.esc;
 
   /* ================================================================ art: paintings drop in as they're added */
   $$('img[data-optional]').forEach(function (im) {
@@ -42,7 +41,6 @@
   /* 2026-12-28 (Sridhar: "Telugu + English clickers should get English on the actual website"): their invite is in both, the website opens in English; Telugu is one tap away on the language button.
      Worked out here from the guest's language, so links already sent and guests already remembered on a phone get it too */
   function siteLang(l) { return l === 'te-en' ? 'en' : l; }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fill(str, v) { return str.replace(/\{(\w+)\}/g, function (_, k) { return v && v[k] != null ? v[k] : ''; }); }
   function L() { return MODES[mode]; }
   function span(l, html, i) { return '<span class="' + (i ? 'tx__s' : 'tx__p') + '" lang="' + l + '">' + html + '</span>'; }
@@ -86,106 +84,12 @@
   function nameVars() { return { en: { name: nameIn('en') }, te: { name: nameIn('te') }, hi: { name: nameIn('hi') } }; }
   function chars(s) { return s.split('').map(function (c) { return '<span class="ch">' + esc(c) + '</span>'; }).join(''); }
 
-  /* 2026-12-22: the last section: Registry, Photos and (2026-12-25) Us, one card at a time. The slider follows the finger (swipe the card) or a tap on either name. */
-  var keepAt = 0;
-  function keepLinks() {
-    var w = window.WED || {}, reg = $('[data-registry-link]'), pic = $('[data-photos-link]');
-    if (w.registry) reg.href = w.registry;
-    reg.hidden = !w.registry; $('[data-registry-soon]').hidden = !!w.registry;
-    if (w.photos) pic.href = w.photos;
-  }
-  (function keepsake() {
-    var w = window.WED || {}, box = $('[data-keep]'), sw = $('[data-keep-switch]'), sec = $('#photos');
-    if (!w.photos) { $('[data-keep-tab="photos"]').remove(); $('[data-keep-panel="photos"]').remove(); }
-    var lead = $('[data-keep-tab="' + w.keepFirst + '"]');
-    if (lead) { sw.insertBefore(lead, $('[data-keep-tab]')); box.insertBefore($('[data-keep-panel="' + w.keepFirst + '"]'), box.firstElementChild); }
-    var tabs = $$('[data-keep-tab]'), panels = $$('[data-keep-panel]'), last = tabs.length - 1;
-    sw.style.setProperty('--n', tabs.length);
-    function clamp(k) { return Math.min(last, Math.max(0, k)); }
-    /* 2026-12-23 (Sridhar: it opened on Photos on his phone): the cards are moved by this script, not by a scrolling box, so no browser can restore or re-snap them to the second card.
-       spring = a tap or arrow key; a finger drag stays glued to the finger. */
-    function show(k, spring) { sw.classList.toggle('is-spring', !!spring); box.classList.toggle('is-spring', !!spring); box.style.setProperty('--k', k); sw.style.setProperty('--k', k); }
-    /* the tab's drawing drops onto its card: one copy of the bookmark, moved by transform only, then the real one takes its place */
-    var flying = null;
-    function land() { if (!flying) return; flying.copy.remove(); flying.mark.classList.remove('is-away'); flying = null; }
-    function fly(i) {
-      var ico = tabs[i].querySelector('svg'), mark = panels[i].querySelector('.photos__ico');
-      land();
-      if (reduce || !ico || !mark || !mark.animate) return;
-      var a = ico.getBoundingClientRect(), m = mark.getBoundingClientRect(), p = panels[i].getBoundingClientRect();
-      if (!a.width || !a.height) return;
-      var left = box.getBoundingClientRect().left + (m.left - p.left), copy = mark.cloneNode(true); /* where the card will come to rest */
-      copy.classList.add('is-flying'); copy.style.left = (left + scrollX) + 'px'; copy.style.top = (m.top + scrollY) + 'px';
-      document.body.appendChild(copy); mark.classList.add('is-away'); flying = { copy: copy, mark: mark };
-      var k = a.width / m.width, go = copy.animate([{ transform: 'translate(' + (a.left - left) + 'px,' + (a.top - m.top) + 'px) scale(' + k + ')' }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.3, .7, .2, 1)', fill: 'both' });
-      go.onfinish = function () { if (flying && flying.copy === copy) land(); };
-    }
-    function pick(i, spring) {
-      if (spring && i !== keepAt) fly(i); else if (i !== keepAt) land();
-      keepAt = i; show(i, spring);
-      tabs.forEach(function (t, k) { t.setAttribute('aria-selected', k === i ? 'true' : 'false'); t.tabIndex = k === i ? 0 : -1; });
-      panels.forEach(function (p, k) { p.classList.toggle('is-on', k === i); p.inert = k !== i; });
-    }
-    tabs.forEach(function (b) {
-      b.addEventListener('click', function () { pick($$('[data-keep-tab]').indexOf(b), true); });
-      b.addEventListener('keydown', function (e) { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); var i = (keepAt + (e.key === 'ArrowRight' ? 1 : last)) % tabs.length; pick(i, true); $$('[data-keep-tab]')[i].focus(); });
-    });
-    var x0 = null, y0 = 0, dx = 0, drag = false, dragged = false;
-    box.addEventListener('pointerdown', function (e) { if (e.button) return; x0 = e.clientX; y0 = e.clientY; dx = 0; drag = dragged = false; });
-    box.addEventListener('pointermove', function (e) {
-      if (x0 === null) return;
-      dx = e.clientX - x0;
-      if (!drag) { if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - y0) * 1.5) return; drag = dragged = true; box.setPointerCapture(e.pointerId); }
-      show(clamp(keepAt - dx / box.clientWidth));
-    });
-    function end(e) { if (x0 === null) return; x0 = null; if (!drag) return; drag = false; var go = e.type === 'pointerup' && Math.abs(dx) > 48; pick(clamp(keepAt + (go ? (dx < 0 ? 1 : -1) : 0)), true); }
-    box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
-    box.addEventListener('dragstart', function (e) { e.preventDefault(); });
-    box.addEventListener('click', function (e) { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true); /* a swipe that starts on a button must not open it */
-    /* every fresh look starts on the first card, once the section is out of sight. Not on coming back from a link (2026-12-31): the card stays the one they left */
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (!es[es.length - 1].isIntersecting) pick(0); }).observe(sec);
-    pick(0);
-  })();
-
-  /* 2026-12-27 (Sridhar: swiping was not obvious and not smooth, the pictures cropped): the Us card. All pictures are one square size. The row is an ordinary sideways
-     scroller, so the finger gets the phone's own momentum and snap; arrows and dots sit under it. */
-  (function ours() {
-    var box = $('.ours'), win = $('.ours__win'), slides = $$('.ours__s'), dotBox = $('.ours__dots'), arrows = $$('[data-ours-step]'), at = 0, ticking = false;
-    if (slides.length < 2) return;
-    box.classList.add('is-many');
-    var last = slides.length - 1;
-    var dots = slides.map(function (s, i) {
-      var d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', 'Picture ' + (i + 1) + ' of ' + slides.length);
-      d.addEventListener('click', function () { go(i); }); dotBox.appendChild(d); return d;
-    });
-    /* where the row comes to rest for each picture */
-    function stops() { return slides.map(function (s) { return s.offsetLeft - slides[0].offsetLeft; }); }
-    function sync() {
-      ticking = false;
-      if (!win.clientWidth) return;
-      var p = stops(), x = win.scrollLeft;
-      at = 0; p.forEach(function (v, k) { if (Math.abs(v - x) < Math.abs(p[at] - x)) at = k; });
-      dots.forEach(function (d, k) { d.setAttribute('aria-current', k === at ? 'true' : 'false'); });
-      arrows.forEach(function (a) { a.disabled = +a.dataset.oursStep < 0 ? at === 0 : at === last; });
-    }
-    function go(i) { win.scrollTo({ left: stops()[i], behavior: reduce ? 'auto' : 'smooth' }); }
-    win.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(sync); } }, { passive: true });
-    arrows.forEach(function (a) { a.addEventListener('click', function () { go(Math.min(last, Math.max(0, at + +a.dataset.oursStep))); }); });
-    win.addEventListener('click', function () { go((at + 1) % slides.length); });
-    box.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); /* a swipe here is the pictures', not the tabs' behind them */
-    addEventListener('resize', sync);
-    /* every fresh look starts on the first picture */
-    function first() { win.scrollLeft = 0; sync(); }
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (!es[es.length - 1].isIntersecting) first(); }).observe($('#photos'));
-    first();
-  })();
-
   function render() {
     var P = L()[0], two = L().length > 1;
     document.documentElement.lang = P;
     $$('[data-t]').forEach(function (el) { el.innerHTML = tx(el.dataset.t); });
     $('.skip').setAttribute('aria-label', T.skip[P]);
-    keepLinks();
+    Keepsake.links();
     /* the blessing is the same words in every language: shown once, with its transliteration */
     $('[data-blessing]').innerHTML = '<span class="tx">' + span(P, T.blessing[P], 0) + '</span>';
     var fam = isFam(named()), who = named();
@@ -234,7 +138,8 @@
 
   /* 2026-12-25 (Sridhar's mother's phone showed "Avighnamast"): a narrow screen (Display Zoom) or large system text pushed the one-line words off the edge, and that made the
      whole page wider than the phone, so it sat zoomed out and slid sideways. These lines shrink until they fit. Measured as drawn, so Android's text scaling is covered too. */
-  function noTween(el) { el.style.transition = 'none'; $$('*', el).forEach(function (c) { c.style.transition = 'none'; }); }
+  /* this stills every element on the page, not only el's own: the card's measuring (layWords, levelTwin) counts on nothing else being mid-transition */
+  function noTween(el) { el.style.transition = 'none'; $$('*').forEach(function (c) { c.style.transition = 'none'; }); }
   function fitLines() {
     var room = document.documentElement.clientWidth - 32;
     $$('.hero .blessing .tx__p, .hero .names .n, .names-sm .tx__p, .sign').forEach(function (el) {
@@ -256,8 +161,9 @@
   if (document.fonts) { if (document.fonts.ready) document.fonts.ready.then(fitLines); if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitLines); }
 
   /* ================================================================ dates */
-  function fmtDate(iso, l) {
-    try { return new Intl.DateTimeFormat(l + '-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' }).format(new Date(iso + 'T12:00:00+05:30')); }
+  function fmtDate(iso, l, short) {
+    var w = short ? 'short' : 'long';
+    try { return new Intl.DateTimeFormat(l + '-IN', { weekday: w, day: 'numeric', month: w, timeZone: 'Asia/Kolkata' }).format(new Date(iso + 'T12:00:00+05:30')); }
     catch (e) { return iso; }
   }
   function fmtTime(ev, l) {
@@ -271,7 +177,7 @@
     var ms = Math.max(0, new Date(W.muhurtham) - new Date()), sec = Math.floor(ms / 1000);
     setCd('d', String(Math.floor(sec / 86400))); setCd('h', pad(Math.floor(sec % 86400 / 3600)));
     setCd('m', pad(Math.floor(sec % 3600 / 60))); setCd('s', pad(sec % 60));
-    $('.countdown').hidden = !ms || istToday() > '2027-02-21'; /* from the muhurtham on there is nothing to count: no row of noughts for guests who come back for the photos */
+    $('.countdown').hidden = !ms || over(); /* from the muhurtham on there is nothing to count: no row of noughts for guests who come back for the photos */
     ['d', 'h', 'm', 's'].forEach(function (k) { /* 2026-12-27: "1 day", not "1 days" */
       var key = { d: 'days', h: 'hours', m: 'mins', s: 'secs' }[k] + (+cdEls[k].textContent === 1 ? '1' : ''), lb = cdEls[k].nextElementSibling;
       if (lb.dataset.t !== key) { lb.dataset.t = key; lb.innerHTML = tx(key); }
@@ -374,25 +280,11 @@
   });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-ics]'); if (!b) return;
-    var all = b.dataset.ics === 'all' || b.dataset.ics === 'rsvp', stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    var all = b.dataset.ics === 'all' || b.dataset.ics === 'rsvp', stamp = Calendar.time(new Date());
     /* 'rsvp' = after replying: only the events they said yes or maybe to */
     var ans = b.dataset.ics === 'rsvp' ? (rg().rsvp && rg().rsvp.answers) || {} : null;
     var evs = all ? myEvents().filter(function (x) { return !ans || ans[x.id] === 'yes' || ans[x.id] === 'maybe'; }) : W.events.filter(function (x) { return x.id === b.dataset.ics; });
-    var vevent = function (ev) {
-      var v = venueOf(ev), d = ev.date.replace(/-/g, '');
-      var utc = function (t) { return new Date(ev.date + 'T' + t + ':00+05:30').toISOString().replace(/[-:]|\.000/g, ''); }; /* in UTC, so every calendar places it right */
-      var hourOn = function () { return new Date(Date.parse(ev.date + 'T' + ev.time + ':00+05:30') + 3600e3).toISOString().replace(/[-:]|\.000/g, ''); }; /* no end time set: an hour, not an event of no length */
-      var when = ev.time
-        ? 'DTSTART:' + utc(ev.time) + '\r\nDTEND:' + (ev.end ? utc(ev.end) : hourOn())
-        : 'DTSTART;VALUE=DATE:' + d + '\r\nDTEND;VALUE=DATE:' + String(+d + 1);
-      return ['BEGIN:VEVENT', 'UID:' + ev.id + '-2027@manasa-sridhar', 'DTSTAMP:' + stamp, when,
-        'SUMMARY:' + T[ev.id].en + ' · ' + NAMES.join(' & '), 'LOCATION:' + v.en.replace(/,/g, '\\,'), 'DESCRIPTION:' + location.href + (v.map ? '\\n' + v.map : ''), 'END:VEVENT'].join('\r\n');
-    };
-    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//manasa-sridhar//invite//EN'].concat(evs.map(vevent), ['END:VCALENDAR']).join('\r\n') + '\r\n';
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); /* a name to read, as for the invites (Sridhar, 2026-12-28): "Haldi at Manasa & Sridhar's Wedding.ics" */
-    a.download = (all || evs[0].id === 'wedding' ? '' : T[evs[0].id].en + ' at ') + NAMES.join(' & ') + "'s Wedding.ics";
-    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    Calendar.save(evs, { stamp: stamp, venueOf: venueOf, names: NAMES, whole: all });
   });
 
   /* ================================================================ the painting ↔ the real us */
@@ -438,7 +330,7 @@
     $('[data-open-only]').hidden = !!guest || (unknown() && !!linkGuest); /* their link already says who they are */
     $('[data-rsvp-events]').innerHTML = myEvents().map(function (ev) {
       var ans = dirty['ev-' + ev.id] ? chosen[ev.id] : prev.answers && prev.answers[ev.id];
-      var when = new Intl.DateTimeFormat(P + '-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(ev.date + 'T12:00:00+05:30')); /* no part of the day here: the invite above carries it (Sridhar, 2026-12-25) */
+      var when = fmtDate(ev.date, P, true); /* no part of the day here: the invite above carries it (Sridhar, 2026-12-25) */
       return '<div class="rq"><span class="rq__name">' + tx(ev.id) + '<span class="rq__when" lang="' + P + '">' + when + '</span></span><span class="rq__opts">' + ['yes', 'maybe', 'no'].map(function (a) {
         return '<label><input type="radio" name="ev-' + ev.id + '" value="' + a + '"' + (ans === a ? ' checked' : '') + '><span lang="' + P + '">' + T[a][P] + '</span></label>';
       }).join('') + '</span></div>';
@@ -480,7 +372,7 @@
   form.helper.addEventListener('change', function () {
     if (form.helper.checked && G && !reduce) {
       G.fromTo('.crew__card', { scale: .97 }, { scale: 1, duration: .6, ease: 'elastic.out(1.1, .4)' });
-      var r = form.querySelector('.crew__btn').getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 26);
+      var r = form.querySelector('.crew__btn').getBoundingClientRect(); Petals.burst(r.left + r.width / 2, r.top, 26);
     }
   });
   /* 2026-12-31 (Sridhar): a link that has its reply keeps the section small for whoever opens it next: what was answered, and a way to change it.
@@ -509,7 +401,7 @@
     $('[data-done-cal]').innerHTML = '<button class="pill pill--gold" lang="' + L()[0] + '" type="button" data-ics="rsvp">' + CAL + T.calAll[L()[0]] + '</button>';
     if (animate && G && !reduce) {
       G.from('.reply__thanks, .reply__sum, .reply__cal, .reply__done .link', { opacity: 0, y: 12, duration: .7, stagger: .1, ease: 'power3.out' });
-      if (anyYes(a)) setTimeout(function () { var r = $('[data-thanks]').getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 60); }, 450);
+      if (anyYes(a)) setTimeout(function () { var r = $('[data-thanks]').getBoundingClientRect(); Petals.burst(r.left + r.width / 2, r.top, 60); }, 450);
     }
   }
   $$('[data-step]').forEach(function (b) {
@@ -670,111 +562,6 @@
     return timed(API, opts, 45000).then(function (j) { if (!j.ok) throw new Error(j.error || 'failed'); });
   }
 
-  /* ================================================================ falling petals (only on moments, never idle) */
-  var cv = $('.fall'), ctx = cv.getContext('2d'), parts = [], raf = 0, dpr = Math.min(devicePixelRatio || 1, matchMedia('(max-aspect-ratio: 1/1)').matches ? 1.5 : 2); /* petals: lighter on phones */
-  function size() { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; }
-  size(); addEventListener('resize', size);
-  /* 2026-12-27 (Sridhar: "more elegant, more refined on ... petals"): each petal is a small painting, made once and then only moved: a cupped rose petal that is pale at its heart and deeper at the rim, with fine veins,
-     a slim marigold one, and a five-petalled jasmine. It turns over as it falls and shows its darker back. Same family of colours as before; the plain squares and flat shapes are gone. */
-  var TINTS = { /* heart, body, rim, back */
-    rose: ['#fff0ee', '#f8b4c4', '#e07f9c', '#d9849d'], blush: ['#fff6ef', '#fbd3cb', '#eeaaa6', '#e3a5a0'], coral: ['#fff1e2', '#fbbf9d', '#f09a7a', '#eba084'], gold: ['#fff3c9', '#f7cd66', '#e6a42f', '#d39a3a'], berry: ['#fbe6ef', '#dc93b5', '#b75a88', '#a85a80'], jasmine: ['#fffefa', '#fffaf0', '#ead9bd', '#e6d8c0'] };
-  var painted = {};
-  function paint(p, back) {
-    var key = p.t + (p.k === 0 ? '' : back ? 'b' : 'f'), c = painted[key]; if (c) return c;
-    c = painted[key] = document.createElement('canvas'); var S = 24, q = Math.max(2, dpr) * 1.5; c.width = c.height = S * q;
-    var x = c.getContext('2d'), T = TINTS[p.t], g; x.setTransform(q, 0, 0, q, S * q / 2, S * q / 2);
-    if (p.k === 0) { /* jasmine */
-      for (var n = 0; n < 5; n++) { x.rotate(1.2566); g = x.createLinearGradient(0, 0, 0, -7.4); g.addColorStop(0, '#f3e3b4'); g.addColorStop(.35, T[0]); g.addColorStop(1, T[1]); x.fillStyle = g; x.strokeStyle = T[2]; x.lineWidth = .32;
-        x.beginPath(); x.moveTo(0, -.6); x.bezierCurveTo(2.5, -2.4, 2.7, -5.6, 0, -7.4); x.bezierCurveTo(-2.700, -5.6, -2.5, -2.4, 0, -.6); x.fill(); x.stroke(); }
-      g = x.createRadialGradient(0, 0, 0, 0, 0, 1.5); g.addColorStop(0, '#e2b858'); g.addColorStop(1, 'rgba(240,214,140,0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 1.5, 0, 6.3); x.fill();
-      return c;
-    }
-    x.beginPath();
-    if (p.k === 3) { x.moveTo(0, 7); x.bezierCurveTo(2.6, 4, 3.6, -2, 2.4, -5.4); x.quadraticCurveTo(1.3, -7, 0, -6.1); x.quadraticCurveTo(-1.500, -7.1, -2.5, -5.2); x.bezierCurveTo(-3.500, -1.8, -2.300, 4, 0, 7); } /* marigold: long and notched */
-    else { x.moveTo(.2, 7); x.bezierCurveTo(4.200, 5.2, 6.400, .6, 5.200, -3.4); x.bezierCurveTo(4.400, -6.2, 1.900, -6.9, .3, -5.700); x.bezierCurveTo(-1.700, -7.1, -4.700, -5.9, -5.300, -3); x.bezierCurveTo(-6.100, .8, -3.700, 5.300, .2, 7); } /* rose: broad, a soft dip at the top */
-    g = x.createRadialGradient(-.6, 4.6, .4, 0, 1, 9.4); g.addColorStop(0, back ? T[1] : T[0]); g.addColorStop(.5, back ? T[3] : T[1]); g.addColorStop(1, back ? T[3] : T[2]); x.fillStyle = g; x.fill();
-    x.save(); x.clip(); x.lineWidth = .28; x.strokeStyle = back ? 'rgba(255,255,255,.16)' : 'rgba(150,50,85,.13)';
-    for (var v = -2; v <= 2; v++) { x.beginPath(); x.moveTo(.2, 6.8); x.quadraticCurveTo(v * 1.7, 1, v * 1.9, -6); x.stroke(); }
-    g = x.createLinearGradient(-6, 0, 6, 0); g.addColorStop(0, 'rgba(255,255,255,.34)'); g.addColorStop(.42, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(90,25,55,.13)'); x.fillStyle = g; x.fillRect(-12, -12, 24, 24); x.restore(); /* light from the left */
-    return c;
-  }
-  function make(x, y, vx, vy) {
-    var r = Math.random(), k = r < .26 ? 0 : r < .8 ? 1 : 3, m = Math.random();
-    return { x: x, y: y, vx: vx, vy: vy, k: k, r: Math.random() * 6.3, vr: (Math.random() - .5) * .07, s: .8 + Math.random() * .65, w: Math.random() * 6.3,
-      t: k === 0 ? 'jasmine' : k === 3 ? (m < .72 ? 'gold' : 'coral') : m < .4 ? 'rose' : m < .68 ? 'blush' : m < .86 ? 'coral' : 'berry' };
-  }
-  function burst(x, y, n) {
-    if (reduce) return;
-    for (var i = 0; i < n; i++) { var a = -Math.PI / 2 + (Math.random() - .5) * 2.4, sp = 3 + Math.random() * 7; parts.push(make(x, y, Math.cos(a) * sp, Math.sin(a) * sp)); }
-    go();
-  }
-  function go() { if (!raf) { lastT = 0; raf = requestAnimationFrame(tick); } }
-  /* petals pass behind the hero's words, never over them: the letters' own boxes are kept clear (read a few times a second) */
-  var clear = [], clearAt = 0; /* names of their own: as 'keepAt' this once overwrote the last section's open card, and a swipe there went to the wrong one while petals fell (2026-12-26) */
-  function keepOut() {
-    var now = performance.now(); if (now - clearAt < 250) return clear; clearAt = now; clear = [];
-    var t = document.querySelector('.hero__text'); if (!t || +getComputedStyle(t).opacity < .02) return clear;
-    var r = t.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return clear;
-    var w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT), n, rg = document.createRange();
-    while ((n = w.nextNode())) { if (!n.data.trim()) continue; rg.selectNodeContents(n); var rs = rg.getClientRects(); for (var i = 0; i < rs.length; i++) clear.push(rs[i]); }
-    var a = t.querySelector('.amp'); if (a) clear.push(a.getBoundingClientRect());
-    return clear;
-  }
-  /* 2026-12-23: petals move by elapsed time, not by frame, so they fall at the same speed on 60 Hz and 120 Hz screens (k = 1 is one 60 Hz frame) */
-  var lastT = 0;
-  function tick(now) {
-    var k = lastT ? Math.min(3, Math.max(0, (now - lastT) / (1000 / 60))) : 1; lastT = now;
-    var ko = keepOut(), own = bits && !ko.length && parts.every(function (p) { return p.sc; }); /* laptops, scroll petals alone: each on its own small piece */
-    sheet(!own);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); if (!own) ctx.clearRect(0, 0, innerWidth, innerHeight);
-    ctx.save();
-    if (ko.length) { ctx.beginPath(); ctx.rect(0, 0, innerWidth, innerHeight); for (var j = 0; j < ko.length; j++) ctx.rect(ko[j].left - 6, ko[j].top - 4, ko[j].width + 12, ko[j].height + 8); ctx.clip('evenodd'); }
-    /* 2026-12-16: petals feel the scroll. They are carried part of the way with the page, a fast flick gives them a sideways gust and a spin, and when the finger stops they simply fall again */
-    var sd = scrollPend; scrollPend = 0; var gust = Math.max(-6, Math.min(6, sd * .05));
-    for (var i = parts.length - 1; i >= 0; i--) {
-      var p = parts[i];
-      p.vy = Math.min(p.vy + .09 * k, 1.8 + p.s * 1.2); p.vx *= Math.pow(.985, k); p.w += .05 * k;
-      if (sd) { p.y -= sd * (.35 + p.s * .25); p.vx += gust * (p.w % 2 < 1 ? .05 : -.05) * p.s; p.r += gust * .02; p.w += Math.abs(gust) * .04; }
-      p.x += (p.vx + Math.sin(p.w) * .7) * k; p.y += p.vy * k; p.r += p.vr * k;
-      if (p.y > innerHeight + 30 || p.y < -innerHeight * 1.6) { if (p.el) p.el.remove(); parts.splice(i, 1); continue; }
-      var turn = p.k === 0 ? .74 + .26 * Math.cos(p.w * 1.3) : Math.cos(p.w * .9), back = turn < 0; /* petals turn right over; the flowers only nod */
-      if (p.k !== 0) turn = (back ? -1 : 1) * (.2 + .8 * Math.abs(turn));
-      if (own) { if (!p.el || p.back !== back) bit(p, back); p.el.style.transform = 'translate3d(' + (p.x - BIT / 2).toFixed(2) + 'px,' + (p.y - BIT / 2).toFixed(2) + 'px,0) rotate(' + p.r.toFixed(3) + 'rad) scaleY(' + turn.toFixed(3) + ')'; continue; }
-      if (p.el) { p.el.remove(); p.el = null; }
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.scale(p.s, p.s * turn); petal(ctx, p, back); ctx.restore();
-    }
-    ctx.restore();
-    raf = parts.length ? requestAnimationFrame(tick) : 0;
-    if (!raf) { ctx.clearRect(0, 0, innerWidth, innerHeight); sheet(false); }
-  }
-  function petal(ctx, p, back) { ctx.drawImage(paint(p, back), -12, -12, 24, 24); }
-  /* 2026-12-27 (Sridhar: "the scroll does feel heavy on laptops"): this was most of it. The few petals that lift in while you scroll were drawn on a sheet as big as the window (5 million dots on a sharp laptop screen), wiped, redrawn and
-     laid over the page on every frame. On laptops each of them is now drawn once on a small piece and only moved. The big sheet is put out only for a burst, or while the hero's words must be kept clear. */
-  var BIT = 36, bits = null;
-  if (!matchMedia('(max-aspect-ratio: 1/1)').matches) { bits = document.createElement('div'); bits.className = 'fall-bits'; bits.setAttribute('aria-hidden', 'true'); cv.insertAdjacentElement('afterend', bits); cv.style.display = 'none'; }
-  function sheet(on) { if (bits && on === (cv.style.display === 'none')) cv.style.display = on ? '' : 'none'; }
-  function bit(p, back) {
-    var c = p.el, x; if (!c) { c = p.el = document.createElement('canvas'); c.width = c.height = BIT * dpr; bits.appendChild(c); }
-    x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); p.back = back;
-    x.setTransform(dpr * p.s, 0, 0, dpr * p.s, BIT * dpr / 2, BIT * dpr / 2); petal(x, p, back);
-  }
-
-  /* scroll petals: below the hero, scrolling lets a few petals lift in from the edge the page is moving towards (and fall back once the finger stops), more for a faster scroll, never when still (capped, so the page never gets busy) */
-  var scrollPend = 0, lastSY = scrollY, scrollPetals = 0, heroEl = document.querySelector('.hero'), fxHeroEnd = 1e9;
-  function fxHeroEndAt() { fxHeroEnd = heroEl ? heroEl.offsetTop + heroEl.offsetHeight : 0; } /* read once, not on every scroll tick: the walk must stay cheap */
-  addEventListener('load', fxHeroEndAt); addEventListener('resize', fxHeroEndAt); setTimeout(fxHeroEndAt, 3000);
-  addEventListener('scroll', function () {
-    var y = scrollY, d = y - lastSY; lastSY = y; if (!d || reduce) return;
-    if (parts.length) { scrollPend += d; go(); }
-    if (!heroEl || document.body.classList.contains('is-closed')) return;
-    if (y + innerHeight * .2 < fxHeroEnd) return;
-    scrollPetals += Math.abs(d);
-    var gap = matchMedia('(max-aspect-ratio: 1/1)').matches ? 300 : 420, live = 0;
-    for (var i = 0; i < parts.length; i++) if (parts[i].sc) live++;
-    while (scrollPetals > gap) { scrollPetals -= gap; if (live >= 9) continue; live++;
-      var q = d > 0 ? make(Math.random() * innerWidth, innerHeight + 12, (Math.random() - .5) * .8, -1.6 - Math.random()) : make(Math.random() * innerWidth, -14, (Math.random() - .5) * .6, .6 + Math.random() * .8); q.sc = 1; q.s *= .85; parts.push(q); go(); }
-  }, { passive: true });
-
   /* ================================================================ soft depth: now pure CSS (scroll-driven animation on the compositor, see style.css). The old JS version wrote a style a frame behind the scroll, which shimmered when scrolling back up. Browsers without it just show the art still. */
 
   /* ================================================================ centred letter-spaced text */
@@ -801,12 +588,12 @@
   var cover=$('.cover'), land=$('.land'), hang=$('.land__hang'), landIn=$('.land__in');
   var tall=matchMedia('(max-aspect-ratio: 1/1)').matches;
   /* ONE entry film per cut (W.trialFilm in config.js: file, poster, size, where the door seam is, optional stop time) */
-  var OPENING=document.documentElement.getAttribute('data-opening'); /* set in index.html's head: 'live' on phones and laptops, '3d' or '3d-light' on the test links, none on upright tablets */
-  var TRIAL=OPENING&&W.trialFilm&&W.trialFilm[OPENING==='live'?(slowLine()?'3d-light':'3d'):OPENING];
-  if(TRIAL&&TRIAL.wide&&!tall) TRIAL=TRIAL.wide; /* laptops, and phones held sideways */
-  else if(TRIAL&&TRIAL.short&&innerWidth/Math.max(innerHeight,cover.offsetHeight)>.5) TRIAL=TRIAL.short; /* the cut whose card border fits this screen */
+  var OPENING=document.documentElement.getAttribute('data-opening'); /* set in index.html's head: 'live' on every screen, '3d' or '3d-light' on the test links. So there is always a film (TRIAL) */
+  var TRIAL=W.trialFilm[OPENING==='live'?(slowLine()?'3d-light':'3d'):OPENING];
+  if(TRIAL.wide&&!tall) TRIAL=TRIAL.wide; /* laptops, and phones held sideways */
+  else if(TRIAL.short&&innerWidth/Math.max(innerHeight,cover.offsetHeight)>.5) TRIAL=TRIAL.short; /* the cut whose card border fits this screen */
   var FILM=Object.assign({stop:null},TRIAL);
-  if(TRIAL)dusk();
+  dusk();
   /* is this line too slow for the full-size film (13 MB for 20 s)? Android says so itself; an iPhone does not, so go by how fast this page's own files came. From the phone's own store (nothing fetched): full size. */
   function slowLine(){
     var c=navigator.connection; if(c&&(c.saveData||/2g|3g/.test(c.effectiveType||'')||(c.downlink&&c.downlink<10)))return true;
@@ -821,7 +608,7 @@
   /* THE 3D FILM IS FETCHED WHOLE BEFORE IT PLAYS (2026-12-24, Sridhar: "zero lag"). Once it starts, nothing depends on the line any more, so it cannot stop half way.
      It starts with the sharpest size the line and the phone can take and steps down (1080, 720, 540 wide) if that would keep the guest waiting; a download that dies is tried again.
      Where a page cannot fetch (a file opened from disk, a very old browser) the video streams as before. */
-  var filmIn=!TRIAL, noFilm=false, onFilm=null, dropFilm=function(){};
+  var filmIn=false, noFilm=false, onFilm=null, dropFilm=function(){};
   function loadFilm(done){
     var A=W.trialFilm, fixed=OPENING!=='live', list=(fixed?[TRIAL]:['3d','3d-light','3d-mini'].map(function(k){ var x=A[k]; return x&&(FILM.w>FILM.h?x.wide:FILM.h/FILM.w<2?x.short:x); }).filter(Boolean)).map(function(x){ return x.src; });
     var WAIT=[3500,4500], at=0, tries=0, stop=null, over=false, c=navigator.connection;
@@ -916,19 +703,16 @@
   /* 2026-12-25 (their iPhone showed a flat beige strip behind the clock above the dark sky): the strip takes the colour of the film's top edge, measured from the film. [from this second of the film, colour]; a handful of steps, Safari eases between them */
   var EDGE=[[0,'#a3bfb7'],[tall?1:1.4,'#d9cbba'],[tall?1.9:1.8,'#503f40'],[tall?2.2:2.05,'#12020d'],[5.9,'#3c281f'],[6.3,'#a38d74'],[7.2,'#ae8d4e'],[9.8,'#b59370'],[11.8,'#a88964'],[13.25,'#9f805e'],[17.3,'#cbb59e'],[17.9,'#fbf4e8']];
   function edge(t){ for(var i=EDGE.length-1;i>0&&t<EDGE[i][0];)i--; bars(EDGE[i][1]); }
-  /* where the film's pixels land on screen: 'cover' (phones) fills the screen; 'contain' (a portrait clip on a laptop) shows the whole frame, centred, over a blurred copy.
-     Either way the door seam (FILM.x) is shifted onto the screen's centre line (as far as the picture allows). */
+  /* where the film's pixels land on screen: it covers the screen, with the door seam (FILM.x) shifted onto the screen's centre line (as far as the picture allows) */
   function place(){
     var W=innerWidth, H=Math.max(innerHeight,cover.offsetHeight);
-    if(FILM.mode==='contain'){ var sc3=Math.min(W/FILM.w,H/FILM.h); return { W:W, H:H, sc:sc3, left:(W-FILM.w*sc3)/2, top:(H-FILM.h*sc3)/2, contain:true }; }
     var sc2=Math.max(W/FILM.w,H/FILM.h), left=Math.min(0,Math.max(W-FILM.w*sc2,W/2-FILM.x*sc2)); /* cover: never leave a gap */
     return { W:W, H:H, sc:sc2, left:left, top:(H-FILM.h*sc2)/2 };
   }
   /* apply the placement to the video */
   function fit(){
     var g=place(); if(!gate)return;
-    if(g.contain){ gate.style.objectFit='contain'; gate.style.objectPosition='50% 50%'; pin.classList.add('is-contained'); }
-    else { gate.style.objectFit='cover'; gate.style.objectPosition=(g.W-FILM.w*g.sc)? (g.left/(g.W-FILM.w*g.sc)*100).toFixed(2)+'% 50%' : '50% 50%'; }
+    gate.style.objectFit='cover'; gate.style.objectPosition=(g.W-FILM.w*g.sc)? (g.left/(g.W-FILM.w*g.sc)*100).toFixed(2)+'% 50%' : '50% 50%';
     if(still){ still.style.objectFit=gate.style.objectFit; still.style.objectPosition=gate.style.objectPosition; } /* the closed card's picture lies exactly on the film */
   }
   /* the landing page is centred on the screen; the film is cut so its door seam is the centre line too */
@@ -974,7 +758,7 @@
     st.top=(top-y).toFixed(1)+'px';
   }
   function dressCard(){
-    if(!TRIAL||opened)return;
+    if(opened)return;
     if(!signs){
       signs=new Image(); signs.className='land__signs'; signs.alt='A painted namam, with the divine couple holding hands inside it'; signs.width=480; signs.height=403; signs.src='assets/art/namam-couple-sm.webp'; land.insertBefore(signs,hang);
       var twin=signs.cloneNode(); twin.alt=''; twin.className='hero__sign'; twinSign=twin; txt.appendChild(twin); /* the same painting again above the names; it rides in with them */
@@ -1049,9 +833,9 @@
     G.set([cue,veil],{opacity:0});
     /* iPhone: the tap is the one moment Safari lets a video start fetching and decoding, so warm it now (muted play then pause on frame 0) while the ribbon unties; the film then starts from a full buffer, not a cold decoder */
     document.documentElement.classList.remove('card-wait');
-    var here=filmIn&&gate.readyState>=(TRIAL?2:4); /* the film is in and its first frame is drawn: play it inside the tap itself */
+    var here=filmIn&&gate.readyState>=2; /* the film is in and its first frame is drawn: play it inside the tap itself */
     if(noFilm){ leave(); fallback(); return; }
-    loadTimer=setTimeout(function(){ if(!filmStarted)fallback(); },TRIAL?14000:9000);
+    loadTimer=setTimeout(function(){ if(!filmStarted)fallback(); },14000);
     if(here)startFilm();
     else { prime(); nearer(); }
     leave();
@@ -1060,7 +844,7 @@
   /* before the tap the film is only ever loaded, never played (Sridhar's iPhone, 2026-12-24: Safari carried on a film that had been started and paused, so it ran behind the closed card after a refresh or a return to Safari).
      A seek to the first frame has the phone fetch and draw it. And if anything still sets it going before Enter, it is stopped and put back. */
   function wake1(){ var s=function(){ if(!opened&&gate.currentTime===0)try{gate.currentTime=.001;}catch(e){} }; if(gate.readyState>=1)s(); else gate.addEventListener('loadedmetadata',s,{once:true}); }
-  function closed(){ if(!TRIAL||opened||reduce)return; if(!gate.paused)gate.pause(); if(gate.currentTime>.02)try{gate.currentTime=0;}catch(e){} }
+  function closed(){ if(opened||reduce)return; if(!gate.paused)gate.pause(); if(gate.currentTime>.02)try{gate.currentTime=0;}catch(e){} }
   if(gate) ['play','playing','timeupdate'].forEach(function(e){ gate.addEventListener(e,closed); });
   addEventListener('pageshow',closed); document.addEventListener('visibilitychange',closed);
   function prime(){ primeAt=Date.now(); try{ var pp=gate.play(); if(pp&&pp.then)pp.then(function(){ if(!filmStarted){ gate.pause(); rewind(); } }).catch(function(){}); }catch(e){} }
@@ -1082,17 +866,16 @@
   }
   function part(){
     if(parted||finishing)return; parted=true;
-    var ms=TRIAL?340:420;
+    var ms=340;
     if(land.animate){
       if(still)still.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'});
-      if(!TRIAL) hang.animate([{transform:getComputedStyle(hang).transform},{transform:'translateY(-'+(hang.offsetHeight+innerHeight*.4)+'px)'}],{duration:ms+130,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}); /* laptops: the hanging card is drawn up as before */
       land.animate([{opacity:+getComputedStyle(land).opacity},{opacity:0}],{duration:ms,easing:'ease-in-out',fill:'forwards'});
     } else land.style.opacity=0;
     setTimeout(function(){ land.style.display='none'; },ms+80); /* and in any case it is gone */
   }
   /* waiting for the film: the closed card comes slowly nearer, quick at first, then slower and slower; after a second and a half three small dots breathe where Enter was. The film below it moves in step */
   var moving=null;
-  function tallness(){ return TRIAL?Math.max(1,pin.offsetHeight/gate.offsetHeight):1; } /* phones: the film grows down under Safari's floating bar as the card opens (css/trial.css, --under) */
+  function tallness(){ return Math.max(1,pin.offsetHeight/gate.offsetHeight); } /* phones: the film grows down under Safari's floating bar as the card opens (css/trial.css, --under) */
   function both(from,to,o){ return [gate,land].map(function(e){ return e.animate([{transform:from},{transform:to}],o); }); }
   function nearer(){
     cover.classList.add('is-loading');
@@ -1107,7 +890,7 @@
     both(from==='none'?'scale(1)':from,'scale('+to+')',{duration:1400,easing:'ease-in-out'}); if(was)was.forEach(function(a){ a.cancel(); }); moving=null;
   }
   /* a seek costs a phone a moment: the 3D film's first frames are all the same still, so it need not go back over them */
-  function rewind(){ if(TRIAL&&gate.currentTime<.12)return; try{gate.currentTime=0;}catch(e){} }
+  function rewind(){ if(gate.currentTime<.12)return; try{gate.currentTime=0;}catch(e){} }
   function startFilm(){
     if(finishing||filmStarted)return;
     if(!(gate.readyState>=2)&&!gate.error){
@@ -1117,7 +900,7 @@
       return;
     }
     if(gate.error){fallback();return;}
-    if(gate.readyState<4&&!/^blob:/.test(gate.src)&&Date.now()-primeAt<3500){ setTimeout(startFilm,TRIAL?40:120); return; } /* a film that is already whole in the phone's memory (loadFilm) needs no more waiting. Otherwise wait (up to 3.5 s after the tap) until the whole film is buffered, so it never stalls half way */
+    if(gate.readyState<4&&!/^blob:/.test(gate.src)&&Date.now()-primeAt<3500){ setTimeout(startFilm,40); return; } /* a film that is already whole in the phone's memory (loadFilm) needs no more waiting. Otherwise wait (up to 3.5 s after the tap) until the whole film is buffered, so it never stalls half way */
     clearTimeout(loadTimer);filmStarted=true;
     rewind(); ownSize(); whenDrawn(part);
     gate.playbackRate=W.rate||1; var p=gate.play();if(p&&p.catch)p.catch(fallback);
@@ -1135,14 +918,13 @@
   function watchGate(){
     if(finishing)return;
     var t=gate.currentTime, end=filmEnd(), left=end-t, at=t*PACE/RATE; /* at = the second of the film as it was made: the same moment on the slower test link */
-    if(TRIAL){ /* a film that stands still for two seconds is nudged once a second; after five the names come in anyway */
+    { /* a film that stands still for two seconds is nudged once a second; after five the names come in anyway */
       if(t!==seenT){ seenT=t; seenAt=Date.now(); }
       else if(left>.1&&Date.now()-seenAt>5000){ fallback(); return; }
       else if(left>.1&&gate.paused&&Date.now()-seenAt>1000&&!watchGate.asked){ watchGate.asked=setTimeout(function(){ watchGate.asked=0; },1000); var q=gate.play(); if(q&&q.catch)q.catch(function(){}); }
     }
-    if(!tall&&!TRIAL){ var r=left<.5?Math.max(.45,left/.5):1; if(Math.abs(gate.playbackRate-r)>.04)gate.playbackRate=r; } /* the 3D film: never touch the rate */
-    if(TRIAL){ showSkip(at); if(!flying)edge(at); if(!flying||!flock.c.parentNode)warmth(at); }
-    if(left<(TRIAL?PULL*RATE/PACE:.9)&&!wordsIn){wordsIn=true;intro();}
+    { showSkip(at); if(!flying)edge(at); if(!flying||!flock.c.parentNode)warmth(at); }
+    if(left<PULL*RATE/PACE&&!wordsIn){wordsIn=true;intro();}
     if(left<=.02||gate.ended){gate.pause();settle();return;}
     requestAnimationFrame(watchGate);
   }
@@ -1154,7 +936,7 @@
   var flock=null, flying=false, skipOn=false;
   /* the canvas and its drawing program, made while the closed card is up: this is the slow part, and it must never fall on a running film */
   function readyDoves(){
-    var d=W.doves&&W.doves[FILM.w>FILM.h?'wide':'tall']; if(flock||!TRIAL||!skip||!d||finishing||wordsIn)return;
+    var d=W.doves&&W.doves[FILM.w>FILM.h?'wide':'tall']; if(flock||!skip||!d||finishing||wordsIn)return;
     var c=document.createElement('canvas'), v=document.createElement('video'), gl=null, drawn=-1;
     try{ gl=c.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false}); }catch(e){}
     if(!gl)return;
@@ -1228,7 +1010,7 @@
     document.body.classList.remove('is-closed');document.body.classList.add('is-open');
     bars('');
     keepFilm();
-    setTimeout(wirePage,TRIAL?1200:350); /* the test film's words are still gliding for a second */
+    setTimeout(wirePage,1200); /* the words are still gliding for a second */
   }
   function fallback(){
     if(finishing)return;finishing=true;showSkip(0);clearTimeout(openingTimer);clearTimeout(loadTimer);dropFilm();cover.classList.remove('is-loading');
@@ -1253,17 +1035,16 @@
     if('scrollRestoration' in history)history.scrollRestoration='manual'; scrollTo(0,0); /* the cover sits at the top of the page */
     pin.classList.add('has-film');
     buildStill(); fit();
-    gate.poster=FILM.poster; if(!TRIAL)gate.src=FILM.src;
+    gate.poster=FILM.poster;
     gate.addEventListener('loadeddata',function(){cover.classList.add('has-gate');},{once:true});
-    if(!TRIAL)gate.load();
-    else { /* the picture of the closed card first, then the film */
+    { /* the picture of the closed card first, then the film */
       var card=new Image(), begun=false, begin=function(){ if(begun)return; begun=true; setTimeout(function(){ if(!filmStarted)readyDoves(); },350); loadFilm(function(u){ if(finishing)return; gate.src=u; gate.load(); filmIn=true; if(onFilm)onFilm(); else if(!opened)wake1(); document.dispatchEvent(new Event('film-in')); /* js/music.js: the line is free for the song */ }); };
       card.onload=card.onerror=begin; card.src=FILM.poster; setTimeout(begin,800);
     }
-    if(TRIAL)edge(0); else bars('#280019');
-    if(TRIAL&&OPENING!=='live')trialReport(); /* the grey note: test links only */
+    edge(0);
+    if(OPENING!=='live')trialReport(); /* the grey note: test links only */
   }
-  else if(gate&&TRIAL) $('.hero__still').style.backgroundImage='url('+FILM.poster+')'; /* Reduce Motion: the card itself, still, until Enter */
+  else if(gate) $('.hero__still').style.backgroundImage='url('+FILM.poster+')'; /* Reduce Motion: the card itself, still, until Enter */
   alignRibbon();
   /* until Enter, the page behind the card takes no focus: a keyboard's Tab walked into it, scrolled it and left a blank screen for the card */
   if(!opened&&!wantOpen)behind(true);
@@ -1279,7 +1060,7 @@
     document.fonts.load('40px "Great Vibes"').then(layWords,again);
   }
   scriptFace(3);
-  if(TRIAL)(function(){
+  (function(){
     var root=document.documentElement, pic=new Image(); pic.src=FILM.poster;
     var ready=[pic,still,signs,paper].filter(Boolean).map(function(i){ return i.decode?i.decode().catch(function(){}):0; });
     if(document.fonts&&document.fonts.ready)ready.push(document.fonts.ready);
@@ -1310,7 +1091,7 @@
       document.documentElement.classList.toggle('wide-film',!shape.matches); fitLines(); dispatchEvent(new Event('scroll'));
     },250);
   }
-  if(TRIAL){ if(shape.addEventListener)shape.addEventListener('change',onTurn); else if(shape.addListener)shape.addListener(onTurn); }
+  if(shape.addEventListener)shape.addEventListener('change',onTurn); else if(shape.addListener)shape.addListener(onTurn);
   /* 2026-12-23 (Sridhar's screenshot, "it struggled and broke"): iPhone Safari can move the page under the cover even while it is locked. Scrolled away while the film was still loading or playing,
      the page was never set up: no wreath, no reply pill, no language button, on the film's background colour. So leaving the top finishes the opening at once; before Enter the page stays at the top. */
   if(gate) addEventListener('scroll',function(){
@@ -1356,7 +1137,7 @@
     tl.time(Math.max(0,late||0));
   }
   function intro(){
-    if(TRIAL&&!gate.error&&pin.classList.contains('has-film')){ pullIn(PULL-(filmEnd()-gate.currentTime)*PACE/RATE); return; }
+    if(!gate.error&&pin.classList.contains('has-film')){ pullIn(PULL-(filmEnd()-gate.currentTime)*PACE/RATE); return; }
     var tl=G.timeline({defaults:{ease:'power2.out'}});
     tl.to(veil,{opacity:1,duration:1,ease:'sine.inOut'},0)
       .to(gate,{filter:'blur(14px) brightness(.5) saturate(1.1)',duration:1.6,ease:'sine.inOut'},0)
@@ -1549,42 +1330,6 @@
     e.preventDefault();
     replySec.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   });
-
-  /* ================================================================ a secret: double-tap the rings to slip into the creator */
-  (function () {
-    var last = 0, going = false, warmed = false;
-    /* the creator is fetched from the first tap on: its page, then the very files that page asks for (2026-12-27: they used to be fetched under old names, so nothing was ready when the bloom ended) */
-    function warm() {
-      if (window.Door && !reduce) setTimeout(Door.warm, 0); /* its petals are painted between the two taps */
-      if (warmed || !window.fetch) return; warmed = true;
-      fetch('create/').then(function (r) { return r.text(); }).then(function (t) {
-        (t.match(/(?:css|js)\/[\w-]+\.min\.(?:css|js)\?v=\d+/g) || []).forEach(function (u) { fetch(u).catch(function () {}); });
-      }).catch(function () { warmed = false; });
-    }
-    function go(ringEl) {
-      if (going) return; going = true;
-      warm();
-      var heard = window.filmSong && !filmSong().done && filmSong().loud > 0;
-      document.dispatchEvent(new Event('door')); /* js/music.js fades the song */
-      if (reduce || !window.Door) { setTimeout(function () { location.href = 'create/'; }, heard ? 1450 : 0); return; } /* no flower to fade under: the page waits for the song */
-      /* the flower out of the rings (js/door.js); the creator page carries on from its last frame */
-      Door.bloom(ringEl, function () { document.documentElement.style.background = '#97386a'; location.href = 'create/'; });
-      ringEl.style.visibility = 'hidden'; /* the turning copy above the petals stands in for it */
-    }
-    /* back from the creator, Safari brings this page back just as it was left: under the full flower. Put it away (2026-12-27) */
-    addEventListener('pageshow', function (e) {
-      if (!e.persisted || !going) return; going = false;
-      if (window.Door) Door.clear(); document.documentElement.style.background = '';
-      document.dispatchEvent(new Event('door-back'));
-      var a = $('.hero .names .amp'); if (a) a.style.visibility = '';
-    });
-    document.addEventListener('dblclick', function (e) { var a = e.target.closest('.names .amp'); if (a) { e.preventDefault(); go(a); } });
-    document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.names .amp')) warm(); }, { passive: true });
-    document.addEventListener('touchend', function (e) { /* phones: two quick taps */
-      var a = e.target.closest('.names .amp'); if (!a) return;
-      var now = Date.now(); if (now - last < 380) { e.preventDefault(); go(a); } last = now;
-    }, { passive: false });
-  })();
 
   /* ================================================================ a shy 'No': it skips away to the right the first time, then gives in */
   var dodged = new Set();
