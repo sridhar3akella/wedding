@@ -1564,7 +1564,9 @@
     function go(ringEl) {
       if (going) return; going = true;
       warm();
-      if (reduce || !window.Door) { location.href = 'create/'; return; }
+      var heard = window.filmSong && !filmSong().done && filmSong().loud > 0;
+      document.dispatchEvent(new Event('door')); /* js/music.js fades the song */
+      if (reduce || !window.Door) { setTimeout(function () { location.href = 'create/'; }, heard ? 1450 : 0); return; } /* no flower to fade under: the page waits for the song */
       /* the flower out of the rings (js/door.js); the creator page carries on from its last frame */
       Door.bloom(ringEl, function () { document.documentElement.style.background = '#97386a'; location.href = 'create/'; });
       ringEl.style.visibility = 'hidden'; /* the turning copy above the petals stands in for it */
@@ -1573,6 +1575,7 @@
     addEventListener('pageshow', function (e) {
       if (!e.persisted || !going) return; going = false;
       if (window.Door) Door.clear(); document.documentElement.style.background = '';
+      document.dispatchEvent(new Event('door-back'));
       var a = $('.hero .names .amp'); if (a) a.style.visibility = '';
     });
     document.addEventListener('dblclick', function (e) { var a = e.target.closest('.names .amp'); if (a) { e.preventDefault(); go(a); } });

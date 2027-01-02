@@ -38,7 +38,7 @@
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches, film = still ? null : document.querySelector('.gate'), ctx, out, room;
   window.songHere = true; /* from here the tap is this script's (index.html wakes the sound only before it) */
   try { ctx = window.enterSound || new AC(); out = ctx.createGain(); room = ctx.createGain(); } catch (e) { return; }
-  var song = null, now = null, first = null, asked = null, whole = false, tapped = false, begun = false, muted = false, piano = false, calm = false, skipped = false, done = false, button = null, full = null;
+  var song = null, now = null, first = null, asked = null, whole = false, tapped = false, begun = false, muted = false, piano = false, calm = false, skipped = false, done = false, leaving = false, button = null, full = null;
   room.connect(out); out.connect(ctx.destination);
   function fetched(url) { return fetch(url, { priority: 'low' }).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, no) { ctx.decodeAudioData(b, ok, no); }); }); }
   function head() { if (trial) return get(); /* a placement can start anywhere in the song: the whole of it */ return first = first || fetched(HEAD).then(function (b) { if (!song) song = b; }, function (e) { first = null; throw e; }); } /* a failed fetch can be asked again */
@@ -50,7 +50,7 @@
   if (document.readyState === 'complete') early(); else addEventListener('load', early, { once: true }); /* the card and its painting come first */
   if (still) warm(); else document.addEventListener('film-in', warm, { once: true });
   function glide(gain, to, secs) { var t = ctx.currentTime, v = gain.value; gain.cancelScheduledValues(t); gain.setValueAtTime(v, t); gain.linearRampToValueAtTime(to, t + secs); }
-  function level() { glide(out.gain, muted || piano || hold ? 0 : 1, 0.35); }
+  function level() { glide(out.gain, muted || piano || hold || leaving ? 0 : 1, 0.35); }
   function at() { return now ? now.from + ctx.currentTime - now.since : 0; }
   function open() { return document.body.classList.contains('is-open'); }
   /* the second of the file where a trial song stops: its lull if that is still a good way off, else the file's end, and never more than two minutes of film */
@@ -123,6 +123,9 @@
   ['touchend', 'click', 'keydown'].forEach(function (e) { document.addEventListener(e, rouse, true); });
   /* the first scroll on the names: the same song, further away */
   addEventListener('scroll', function () { if (calm || !now || scrollY < 40) return; calm = true; glide(room.gain, CALM, 6); }, { passive: true });
+  /* on the way to the creator (the double tap on the rings): the song bows out under the flower instead of being chopped off when the page changes (2027-01-02, Sridhar: "Song cuts super weirdly when I go to creator") */
+  document.addEventListener('door', function () { leaving = true; if (done) return; var g = out.gain, t = ctx.currentTime, v = g.value; g.cancelScheduledValues(t); g.setValueAtTime(v, t); g.linearRampToValueAtTime(v * 0.3, t + 0.6); g.linearRampToValueAtTime(0, t + 1.4); });
+  document.addEventListener('door-back', function () { leaving = false; if (done || !tapped) return; level(); ctx.resume().then(meet, function () {}); }); /* Safari brought the page back as it was left */
   /* the little piano has the room to itself while it is open */
   function room4piano() { setTimeout(function () { var up = !!document.querySelector('.ptab[aria-expanded="true"]'); if (up === piano) return; piano = up; if (!done) { level(); if (!up && tapped) try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} } }, 0); }
   document.addEventListener('piano', room4piano); /* sent by js/piano.js whenever its dock opens or shuts */
