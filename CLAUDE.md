@@ -6,6 +6,15 @@ The checks below are this repo's gate. The brain repo's skills/quality-gate/SKIL
 
 Sridhar checks this site on his iPhone and catches regressions himself. Validation happens while you work, not after.
 
+## One command runs every test
+```
+npm test        # or: node tests/all.js   (about 15 minutes; npm test -- flows reply for some of them)
+```
+It runs the gate and then the tests the gate leaves out (guests, links, pdf, enter, closed, skip, song, load). Run it after a large change or a restructure; the gate below is still what every push needs. tests/load.js is shown but not counted (it times short pauses, and finds some on an unchanged site). Not in it: tests/smooth.js, tests/newfilm.js, tests/load.js live.
+- tests/flows.js (2027-01-02, also gate part 14) uses the site as a guest and as the two of them: replying, opening a personal link, making an invite, editing and deleting, signing in, and every button. It answers the guest sheet itself with backend/Code.gs on a made-up sheet (tests/sheet.js). A new button must be named there or the run fails.
+- A line starting KNOWN is a real bug that is not fixed yet. Never change a check to hide a bug; once it is fixed the run says FIXED, and the `bug(...)` line becomes an `ok(...)` line.
+- A new test never lets a request reach script.google.com: answer it, as tests/flows.js does.
+
 ## Before every push: run the gate, then commit
 Run it on the finished change BEFORE you commit, so its tables can go in the commit message. The pre-push hook reuses that pass in about a second.
 ```
@@ -19,6 +28,8 @@ The gate runs:
 4. **Phone text fit**: the hero date is on one line with at least 28px clear on each side, and no blessing line starts or ends with a dot (360 to 430 wide).
 5. **Create an invite** (tests/create.js, 2026-12-27: Create Invite was broken for a day and nothing pressed the button): the creator's own buttons against backend/Code.gs on a made-up sheet, tabs full and with room, then each new invite is opened. A change to the creator or Code.gs that this does not cover gets a case here. The live script only changes when Sridhar redeploys it, so the page must also work with the deployed one.
 6. **The door from the rings** (tests/door.js, 2026-12-28: the page after it was hidden behind a pattern of pink circles for 1.5 s and nothing looked): the flower covers the screen on both sides of the hop, the creator page is whole after it, and coming back and Reduce Motion work.
+
+7. **The flows** (tests/flows.js) and **personal links and replies** (tests/reply.js), 2027-01-02.
 
 Put the gate's output tables in the commit message body and in your report, not a summary and never 'see push output'. Never push with a failing gate, and never use `--no-verify`. If you add a centred element, a stage, or a screen size, extend the tests in the same commit.
 

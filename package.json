@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "build": "node tools/build.js",
+    "test": "node tests/all.js",
     "gate": "node tests/gate.js",
     "test:align": "node tests/alignment.js"
   },
