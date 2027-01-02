@@ -26,8 +26,7 @@
     G.config({ force3D: matchMedia('(max-aspect-ratio: 1/1)').matches ? true : 'auto' });
     ST.config({ ignoreMobileResize: true }); /* phones: the address bar hiding/showing must not recalculate every trigger mid-scroll */
   } else document.documentElement.classList.add('no-gsap');
-  function $(s) { return document.querySelector(s); }
-  function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+  var $ = window.Dom.$, $$ = window.Dom.$$, esc = window.Dom.esc;
 
   /* ================================================================ art: paintings drop in as they're added */
   $$('img[data-optional]').forEach(function (im) {
@@ -42,7 +41,6 @@
   /* 2026-12-28 (Sridhar: "Telugu + English clickers should get English on the actual website"): their invite is in both, the website opens in English; Telugu is one tap away on the language button.
      Worked out here from the guest's language, so links already sent and guests already remembered on a phone get it too */
   function siteLang(l) { return l === 'te-en' ? 'en' : l; }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fill(str, v) { return str.replace(/\{(\w+)\}/g, function (_, k) { return v && v[k] != null ? v[k] : ''; }); }
   function L() { return MODES[mode]; }
   function span(l, html, i) { return '<span class="' + (i ? 'tx__s' : 'tx__p') + '" lang="' + l + '">' + html + '</span>'; }

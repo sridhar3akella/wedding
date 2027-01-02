@@ -8,10 +8,8 @@
   var key = sessionStorage.getItem('wed-key') || '';
   var who = localStorage.getItem('wed-who') || 'Sridhar';
   var guests = [], current = null, editingId = null;
+  var $ = window.Dom.$, $$ = window.Dom.$$, esc = window.Dom.esc;
 
-  function $(s, r) { return (r || document).querySelector(s); }
-  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function toast(msg) { var t = $('[data-toast]'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('show'); }, 2200); }
   /* 2026-12-25 (Sridhar): parents' versions. An invite made by "Manasa's parents" or "Sridhar's parents" (kept in the sheet as Added By), or opened here by them,
      gets their link: its own preview picture, their child and names first. */
