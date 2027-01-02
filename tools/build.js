@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const ROOT = path.resolve(__dirname, '..'), CHECK = process.argv.includes('--check');
 const PACKS = {
   'css/site.min.css': ['css/style.css', 'css/piano.css', 'css/theme.css', 'css/sections.css', 'css/keep.css', 'css/trial.css'],
-  'js/site.min.js': ['js/theme.js', 'js/config.js', 'js/dom.js', 'js/i18n.js', 'js/vendor/gsap.min.js', 'js/vendor/ScrollTrigger.min.js', 'js/music.js', 'js/door.js', 'js/invite.js', 'js/piano.js'],
+  'js/site.min.js': ['js/theme.js', 'js/config.js', 'js/dom.js', 'js/i18n.js', 'js/keepsake.js', 'js/vendor/gsap.min.js', 'js/vendor/ScrollTrigger.min.js', 'js/music.js', 'js/door.js', 'js/invite.js', 'js/piano.js'],
   'js/door.min.js': ['js/door.js'],
   'css/maker.min.css': ['css/style.css', 'css/create.css'],
   'js/maker.min.js': ['js/config.js', 'js/dom.js', 'js/i18n.js', 'js/share.js', 'js/card.js', 'js/lines.js', 'js/create.js']
