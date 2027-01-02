@@ -77,8 +77,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   ok(await shown(v.page, '.reply__done'), 'an older lookup arriving after a reply does not bring the empty form back');
   await v.ctx.close();
 
-  v = await visit({ cache: GUEST, get: () => ({ after: 1500, then: found({ rsvp: OLD }) }) });
-  await v.page.fill('#rs-msg', 'New words'); await wait(2000);
+  /* the answer must come after the typing starts: 1.5 s was not enough on a busy machine, and the form was already gone */
+  v = await visit({ cache: GUEST, get: () => ({ after: 6000, then: found({ rsvp: OLD }) }) });
+  await v.page.fill('#rs-msg', 'New words'); await wait(6500);
   ok(await shown(v.page, '.reply__form') && await v.page.$eval('#rs-msg', t => t.value) === 'New words', 'a reply made on another device does not take the form away mid-typing');
   await v.ctx.close();
 
