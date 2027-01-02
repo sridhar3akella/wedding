@@ -277,28 +277,13 @@
   document.addEventListener('click', function (e) { /* the Today card's link opens the folded note */
     var h = e.target.closest('[data-how]'); if (h) { var d = $('#how'); if (d) d.open = true; }
   });
-  function icsTime(d) { return d.toISOString().replace(/[-:]|\.\d{3}/g, ''); } /* 20270221T051200Z */
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-ics]'); if (!b) return;
-    var all = b.dataset.ics === 'all' || b.dataset.ics === 'rsvp', stamp = icsTime(new Date());
+    var all = b.dataset.ics === 'all' || b.dataset.ics === 'rsvp', stamp = Calendar.time(new Date());
     /* 'rsvp' = after replying: only the events they said yes or maybe to */
     var ans = b.dataset.ics === 'rsvp' ? (rg().rsvp && rg().rsvp.answers) || {} : null;
     var evs = all ? myEvents().filter(function (x) { return !ans || ans[x.id] === 'yes' || ans[x.id] === 'maybe'; }) : W.events.filter(function (x) { return x.id === b.dataset.ics; });
-    var vevent = function (ev) {
-      var v = venueOf(ev), d = ev.date.replace(/-/g, '');
-      var at = function (t) { return new Date(ev.date + 'T' + t + ':00+05:30'); }, utc = function (t) { return icsTime(at(t)); }; /* in UTC, so every calendar places it right */
-      var hourOn = function () { return icsTime(new Date(+at(ev.time) + 3600e3)); }; /* no end time set: an hour, not an event of no length */
-      var when = ev.time
-        ? 'DTSTART:' + utc(ev.time) + '\r\nDTEND:' + (ev.end ? utc(ev.end) : hourOn())
-        : 'DTSTART;VALUE=DATE:' + d + '\r\nDTEND;VALUE=DATE:' + String(+d + 1);
-      return ['BEGIN:VEVENT', 'UID:' + ev.id + '-2027@manasa-sridhar', 'DTSTAMP:' + stamp, when,
-        'SUMMARY:' + T[ev.id].en + ' · ' + NAMES.join(' & '), 'LOCATION:' + v.en.replace(/,/g, '\\,'), 'DESCRIPTION:' + location.href + (v.map ? '\\n' + v.map : ''), 'END:VEVENT'].join('\r\n');
-    };
-    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//manasa-sridhar//invite//EN'].concat(evs.map(vevent), ['END:VCALENDAR']).join('\r\n') + '\r\n';
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); /* a name to read, as for the invites (Sridhar, 2026-12-28): "Haldi at Manasa & Sridhar's Wedding.ics" */
-    a.download = (all || evs[0].id === 'wedding' ? '' : T[evs[0].id].en + ' at ') + NAMES.join(' & ') + "'s Wedding.ics";
-    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    Calendar.save(evs, { stamp: stamp, venueOf: venueOf, names: NAMES, whole: all });
   });
 
   /* ================================================================ the painting ↔ the real us */
