@@ -10,7 +10,7 @@ const PACKS = {
   'js/site.min.js': ['js/theme.js', 'js/config.js', 'js/i18n.js', 'js/vendor/gsap.min.js', 'js/vendor/ScrollTrigger.min.js', 'js/music.js', 'js/door.js', 'js/invite.js', 'js/piano.js'],
   'js/door.min.js': ['js/door.js'],
   'css/maker.min.css': ['css/style.css', 'css/create.css'],
-  'js/maker.min.js': ['js/config.js', 'js/i18n.js', 'js/share.js', 'js/create.js']
+  'js/maker.min.js': ['js/config.js', 'js/i18n.js', 'js/share.js', 'js/card.js', 'js/lines.js', 'js/create.js']
 };
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), sha = s => crypto.createHash('sha1').update(s).digest('hex');
 let esbuild = null; try { esbuild = require('esbuild'); } catch (e) {}

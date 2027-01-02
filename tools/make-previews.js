@@ -12,7 +12,7 @@ const FOR = { en: n => 'For ' + n, te: n => n + ' గారికి', hi: n => 
 const FOR_FAM = { en: n => 'For ' + n + ' & family', te: n => n + ' గారి కుటుంబానికి', hi: n => n + ' और परिवार के लिए' };
 
 /* 2026-12-31 (Sridhar: "why not make our website preview exactly like this", with the creator's invite picture): the preview is that picture, made square.
-   The picture itself is 4:5 (drawCard in js/create.js), and WhatsApp may cut a tall preview; a square one is shown large and whole. Same pieces, same order, but for the gold temple at the top: left out here (2026-12-31, Sridhar: "remove that top sticker for now"), which gives the rest its room.
+   The picture itself is 4:5 (drawCard in js/card.js), and WhatsApp may cut a tall preview; a square one is shown large and whole. Same pieces, same order, but for the gold temple at the top: left out here (2026-12-31, Sridhar: "remove that top sticker for now"), which gives the rest its room.
    The general previews carry no name line: one picture serves every guest's link. */
 const SIDE = 1080;
 function cardHtml(g) {

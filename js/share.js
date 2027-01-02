@@ -96,9 +96,11 @@
   var C = { plum: '#5c4339', berry: '#8c2f5b', goldD: '#86621f', ink: '#2b1a27', muted: '#6f5b68', rule: 'rgba(160,118,46,.75)' };
   var EVC = { haldi: '#8f5d00', puja: '#a3161d', sangeet: '#6b3fa0', wedding: '#8c2f5b' };
   var IMG = {};
-  function load(name, ext) {
-    return IMG[name] ? Promise.resolve() : new Promise(function (res) { var i = new Image(); i.onload = function () { IMG[name] = i; res(); }; i.onerror = res; i.src = ART + name + '.' + (ext || 'webp'); });
+  /* one picture from assets/art into a store, once. A picture that does not come leaves its place empty, and is asked for again next time */
+  function picture(store, name, ext) {
+    return store[name] ? Promise.resolve() : new Promise(function (res) { var i = new Image(); i.onload = function () { store[name] = i; res(); }; i.onerror = res; i.src = ART + name + '.' + (ext || 'webp'); });
   }
+  function load(name, ext) { return picture(IMG, name, ext); }
   function ready(g) {
     var f = function (s, t) { return document.fonts.load(s, t); };
     return Promise.all([
@@ -321,5 +323,5 @@
   }
   function pages(g, link) { return ready(g).then(function () { return [cover(g), letter(g), celebrations(g), back(g, link)]; }); }
 
-  window.Share = { message: message, who: who, pages: pages, pdf: function (g, link) { return pages(g, link).then(function (p) { return makePdf(p, title(g)); }); }, title: title, brideFirst: brideFirst, langsOf: langsOf, touch: touch };
+  window.Share = { message: message, who: who, pages: pages, pdf: function (g, link) { return pages(g, link).then(function (p) { return makePdf(p, title(g)); }); }, title: title, brideFirst: brideFirst, picture: picture, langsOf: langsOf, touch: touch };
 })();
