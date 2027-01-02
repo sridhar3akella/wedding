@@ -8,8 +8,9 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), SITE = process.env.SITE_URL || 'https://sridhar3akella.github.io/wedding/';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const FOR = { en: n => 'For ' + n, te: n => n + ' గారికి', hi: n => n + ' के लिए' };
-const FOR_FAM = { en: n => 'For ' + n + ' & family', te: n => n + ' గారి కుటుంబానికి', hi: n => n + ' और परिवार के लिए' };
+/* "For Ravi & family" in each language: the site's own lines (js/i18n.js) */
+global.window = {}; require('../js/i18n.js');
+const T = window.T;
 
 /* 2026-12-31 (Sridhar: "why not make our website preview exactly like this", with the creator's invite picture): the preview is that picture, made square.
    The picture itself is 4:5 (drawCard in js/card.js), and WhatsApp may cut a tall preview; a square one is shown large and whole. Same pieces, same order, but for the gold temple at the top: left out here (2026-12-31, Sridhar: "remove that top sticker for now"), which gives the rest its room.
@@ -18,7 +19,7 @@ const SIDE = 1080;
 function cardHtml(g) {
   const lang = g && g.lang ? g.lang.split('-')[0] : 'en', nat = g && g.native && (lang === 'te' ? /[\u0C00-\u0C7F]/ : lang === 'hi' ? /[\u0900-\u097F]/ : /$^/).test(g.native);
   const fam = g && (g.family === true || g.family === 'yes');
-  const line = !g || g.from ? '' : (fam ? FOR_FAM : FOR)[nat ? lang : 'en'](nat ? g.native : g.name);
+  const line = !g || g.from ? '' : T[fam ? 'forFamily' : 'forName'][nat ? lang : 'en'].replace('{name}', () => nat ? g.native : g.name);
   const f = n => 'file://' + path.join(ROOT, 'fonts', n), art = n => 'file://' + path.join(ROOT, 'assets/art', n);
   const names = g && g.from === 'manasa' ? ['Manasa', 'Sridhar'] : ['Sridhar', 'Manasa'];
   const top = line ? 238 : 170, high = line ? 478 : 542; /* the painting */
