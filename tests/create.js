@@ -65,7 +65,8 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
       const s = await p.evaluate(() => ({ done: !document.querySelector('[data-result]').hidden, err: document.querySelector('[data-form="one"] [data-err]').hidden ? '' : document.querySelector('[data-form="one"] [data-err]').textContent, link: document.querySelector('[data-r-link]').value, shown: document.querySelector('[data-r-name]').textContent }));
       ok(tag + 'Create invite for ' + name, s.done && !s.err && s.shown === name, s.err);
       want.push({ name, side, events, link: s.link });
-      const line = (await p.inputValue('[data-r-msg]')).split('\n').find(x => x.startsWith('✨'));
+      const msg = await p.inputValue('[data-r-msg]'), line = msg.split('\n').find(x => x.startsWith('✨'));
+      ok(tag + 'no blessing line in the message', !msg.includes('Your presence is our blessing'), msg);
       ok(tag + 'the line above the link is ' + (side === 'bride' ? 'hers' : 'his'), line === '✨ We made this invitation for you. Open the link' + (side === 'bride' ? ':' : ', and RSVP!'), line);
       await p.evaluate(() => document.querySelector('[data-another]').click());
     }
@@ -224,7 +225,7 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
       for (const [from, link] of [['sridhar', '/'], ['manasa', '/manasa/'], ['both', '/both/']]) {
         await p.evaluate(f => { document.querySelector('[data-another]').click(); document.querySelector(`[data-general=${f}]`).click(); }, from);
         const r = await p.evaluate(() => ({ link: document.querySelector('[data-r-link]').value, msg: document.querySelector('[data-r-msg]').value }));
-        ok(tag + 'Telugu + English, ' + from, r.link === home + link + '?lang=te-en' && r.msg.startsWith(await p.evaluate(() => T.blessing.te)) && r.msg.includes('To our dear family and friends,') && r.msg.includes('Sunday, 21 February') && r.msg.includes(await p.evaluate(() => T.presence.te)) && !/Your presence|\bSri |\bSmt |ఫిబ్రవరి/.test(r.msg) && (from !== 'both' || (r.msg.match(/శ్రీమతి/g) || []).length === 2), r.link + '\n' + r.msg);
+        ok(tag + 'Telugu + English, ' + from, r.link === home + link + '?lang=te-en' && r.msg.startsWith(await p.evaluate(() => T.blessing.te)) && r.msg.includes('To our dear family and friends,') && r.msg.includes('Sunday, 21 February') && !r.msg.includes(await p.evaluate(() => T.presence.te)) && !/Your presence|\bSri |\bSmt |ఫిబ్రవరి/.test(r.msg) && (from !== 'both' || (r.msg.match(/శ్రీమతి/g) || []).length === 2), r.link + '\n' + r.msg);
         await press('[data-dl-pdf]', 'A Wedding Invite from ' + (from === 'manasa' ? 'Manasa & Sridhar' : 'Sridhar & Manasa') + '.pdf');
       }
       await p.evaluate(() => { document.querySelector('[data-another]').click(); document.querySelector('[data-form="one"] input[name=lang][value="en"]').click(); });

@@ -78,14 +78,14 @@
   function message(g, link) {
     var P = langsOf(g)[0], w = who(g, P);
     var names = function (l) { return '*' + couple(g, l).join(' & ') + '*'; };
-    var out = [T.blessing[touch(g) ? 'te' : P] + (P === 'hi' ? '' : ' 🙏'), ''], stop = P === 'hi' ? '।' : '.';
+    var out = [T.blessing[touch(g) ? 'te' : P] + (P === 'hi' ? '' : ' 🙏'), ''];
     out.push(g.general ? T.dearAll[P] : T[w.fam ? 'dearFam' : 'dear'][P].replace('{name}', w.name));
     if (g.host) out.push(hostAsk(g, P), '');
     else out.push(S.ask[P], names(P), '');
     out.push('✨ ' + (!g.general && g.side === 'bride' ? S.linkHers : S.link)[P], link, '');
     days(g).forEach(function (d) { out.push('🗓 *' + dayName(d.date, P, true) + '*', d.evs.map(function (e) { return T[e.id][P] + (e.time ? ' · ' + (P === 'en' ? clockTime(e.time, P) : eventWhen(e, P).replace(' · ', ' ')) : '') + (e.venue === 'home' ? ' · ' + venueOf(g, e)[P] : ''); /* the Haldi is at home, not where the pin below says */ }).join('\n')); });
     out.push('📍 ' + place(g, P), '');
-    out.push(T.presence[touch(g) ? 'te' : P] + stop, (g.host ? S.regards : S.love)[P] + ',', g.host === 'both' ? titled(g, parents('groom', P)) + '\n' + titled(g, parents('bride', P)) : g.host ? titled(g, parents(mySide(g), P)) : couple(g, P).join(' & '));
+    out.push((g.host ? S.regards : S.love)[P] + ',', /* no "Your presence is our blessing" in the message, so the link stands out (Sridhar, 2027-01-02) */ g.host === 'both' ? titled(g, parents('groom', P)) + '\n' + titled(g, parents('bride', P)) : g.host ? titled(g, parents(mySide(g), P)) : couple(g, P).join(' & '));
     return out.join('\n');
   }
 
