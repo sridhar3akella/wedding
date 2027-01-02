@@ -611,6 +611,7 @@
   var filmIn=false, noFilm=false, onFilm=null, dropFilm=function(){};
   function loadFilm(done){
     var A=W.trialFilm, fixed=OPENING!=='live', list=(fixed?[TRIAL]:['3d','3d-light','3d-mini'].map(function(k){ var x=A[k]; return x&&(FILM.w>FILM.h?x.wide:FILM.h/FILM.w<2?x.short:x); }).filter(Boolean)).map(function(x){ return x.src; });
+    var size=fixed?[TRIAL.mb]:['3d','3d-light','3d-mini'].map(function(k){ var x=A[k]; x=x&&(FILM.w>FILM.h?x.wide:FILM.h/FILM.w<2?x.short:x); return x&&x.mb; }).filter(Boolean); /* megabytes, beside list */
     var WAIT=[3500,4500], at=0, tries=0, stop=null, over=false, c=navigator.connection;
     function stream(){ if(!over){ over=true; done(FILM.src); } }
     dropFilm=function(){ over=true; if(stop)stop.abort(); };
@@ -637,7 +638,7 @@
           }
           parts.push(q.value); n+=q.value.length; last=Date.now();
           var ms=last-t0, need=total?ms*total/n:0;
-          if(ms>400&&i<list.length-1&&need>WAIT[i]&&n<total*.5){ again(i+1); return; }
+          if(ms>400&&i<list.length-1&&need>WAIT[i]&&n<total*.5){ var j=i+1; while(j<list.length-1&&need*size[j]/size[i]>2*WAIT[j])j++; /* 2027-01-02: a size that would take over twice its limit even at this speed is not tried first: on a slow line that spent over half a second and 80 KB */ again(j); return; }
           if(ms>300&&i<list.length-1&&onFilm&&need-ms>1500&&need*.46<(need-ms)*.6){ again(i+1); return; } /* Enter is already tapped: the next size down (under half as big) would be here much sooner */
           return rd.read().then(step);
         });
@@ -1003,6 +1004,7 @@
   if(gate){ /* fetched and made ready while the closed card is being read; if Enter came first, once the film is well under way */
     ['loadedmetadata','loadeddata'].forEach(function(e){ gate.addEventListener(e,function(){ setTimeout(function(){ if(filmIn&&!opened)loadDoves(); },250); }); });
     gate.addEventListener('playing',function(){ if(filmStarted&&filmIn)setTimeout(loadDoves,900); });
+    gate.addEventListener('playing',function(){ if(filmStarted&&/^blob:/.test(gate.currentSrc))setTimeout(paintingsAhead,1500); }); /* only once the film is whole on the phone: then the line has nothing else to do for it */
   }
   function settle(){
     if(finishing)return;finishing=true;showSkip(0);clearTimeout(openingTimer);openTl=null;
@@ -1230,6 +1232,19 @@
     var on = document.documentElement.classList;
     if (on.contains('dusk')) u = u.replace(on.contains('wide-film') ? '/wreath2.webp' : /\/wreath2(-wide)?\.webp/, '/wreath2-dusk.webp');
     return avif ? u.replace(/\/(together(?:-sm)?|wreath2(?:-wide|-dusk)?|groom|bride|v-\w+|night-arch|temple-gold-sm)\.webp(?:\?v=\d+)?/g, '/$1.avif') : u;
+  }
+  /* 2027-01-02 (Sridhar: make it fast): the film is whole before it plays, so the line sits idle while it does. The paintings under the names come then, marked unimportant so the song and the doves go first,
+     and are on the phone when the guest scrolls. Only fetched here; wake() below still puts them on the page. Not on data saver. */
+  var aheadDone = false;
+  function paintingsAhead() {
+    var c = navigator.connection; if (awake || aheadDone || (c && c.saveData)) return; aheadDone = true;
+    $$('.together__art, .host__temple, .wreath__img, .tl img').forEach(function (n) {
+      if (!n.dataset.src) return;
+      var i = new Image(), set = n.closest('picture'), wide = set && set.querySelector('source'); i.fetchPriority = 'low';
+      if (wide && wide.dataset.srcset && matchMedia(wide.media).matches) i.src = pic(wide.dataset.srcset);
+      else if (n.dataset.srcset) { i.sizes = n.getAttribute('sizes'); i.srcset = pic(n.dataset.srcset); }
+      else i.src = pic(n.dataset.src);
+    });
   }
   function wake() {
     awake = true;
