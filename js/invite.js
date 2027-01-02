@@ -66,7 +66,7 @@
   /* a name typed into the sheet as "Ravi garu & family" or "రవి గారు" must not be greeted "& family & family" or "గారు గారికి" (the Telugu lines add గారు themselves) */
   var AND_FAMILY = /\s*(&|\+|\band\b)\s*family\s*$/i;
   /* 2026-12-29: a name that itself ends in "family" ("Shyamala Family", with & Family ticked too) was greeted "Shyamala Family & family". The same rule as the PDF and the message (who() in js/share.js) */
-  var SAYS_FAMILY = /\s*(?:\bfamily|కుటుంబం|परिवार)\s*$/i;
+  var SAYS_FAMILY = /\s*(?:(?:&|\+|\band\b|और)\s*)?(?:\bfamily|కుటుంబం|परिवार)\s*$/i;
   function isFam(g) { /* in the language showing */
     if (!g) return false;
     var l = L()[0], says = SAYS_FAMILY.test(spelt(g, l).replace(AND_FAMILY, ''));

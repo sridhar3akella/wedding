@@ -50,8 +50,14 @@
     data.action = action; data.key = key; data.by = who;
     var stop = window.AbortController ? new AbortController() : null, late = stop && setTimeout(function () { stop.abort(); }, 45000); /* a silent line must end in an answer, never in "Creating…" for ever */
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data), signal: stop ? stop.signal : undefined }).then(function (r) { return r.json(); })
-      .then(function (j) { clearTimeout(late); return j; }, function (e) { clearTimeout(late); throw e; });
+      .then(function (j) {
+        clearTimeout(late);
+        /* the passphrase was changed while this page was open: say that, never "check the internet" */
+        if (action !== 'admin.check' && j && j.error === 'wrong passphrase') { var out = new Error(LOCKED); out.locked = true; throw out; }
+        return j;
+      }, function (e) { clearTimeout(late); throw e; });
   }
+  var LOCKED = 'The passphrase has changed. Press Lock, then sign in again.';
   /* 2026-12-31 (Sridhar: "Once I have added, it needs to be added and go to the sheet"). A guest counts as added only when their row has been read back from the sheet: the script's "ok" is not enough,
      and a lost answer is not a failure. What was sent is kept on this device until then ('wed-unsaved'), so a phone that closes the page half way is told about it the next time. */
   var saving = 0, loaded = false;
@@ -66,7 +72,7 @@
   function readSheet(patient) {
     function once() { return api('admin.list').then(function (j) { if (!j.ok) throw new Error(j.error || 'failed'); return j.guests; }); }
     var from = Date.now(); /* a line that says nothing takes 45 s a try: stop asking after about a minute and a half */
-    return (patient ? WAITS : WAITS.slice(0, 2)).reduce(function (p, ms) { return p.catch(function (e) { if (Date.now() - from > 75000) throw e; return later(ms).then(once); }); }, once());
+    return (patient ? WAITS : WAITS.slice(0, 2)).reduce(function (p, ms) { return p.catch(function (e) { if (e.locked || Date.now() - from > 75000) throw e; return later(ms).then(once); }); }, once());
   }
   /* 2026-12-31 (Sridhar saw a save "fail" that had gone in): the script's answer can be lost or refused while the sheet holds the change. So a change counts as failed only when the sheet,
      asked again, does not hold it, and a second try does not take either. holds(row) says whether the row has it. An error with .unknown: the sheet could not be read, so nobody knows */
@@ -79,6 +85,7 @@
       return later(1000).then(function () { return readSheet(true); }).then(function (raw) { if (holds(raw.map(norm).filter(function (x) { return x.id === id; })[0])) return { ok: true }; throw e; }, function () { e.unknown = true; throw e; });
     }
     return send().catch(function (e) {
+      if (e.locked) throw e;
       return look(e).catch(function () { return turns[key] !== mine ? { ok: true } /* a newer tap has taken over: never send the old one again */ : send().catch(look); });
     });
   }
@@ -96,7 +103,7 @@
       var here = function (raw) { return made ? made.some(function (m) { return raw.some(function (r) { return r.id === m.id; }); }) : raw.some(function (r) { return mine.indexOf(nameKey(norm(r))) > -1 && !known[r.id]; }); };
       return readSheet(true).then(function (raw) { return here(raw) ? raw : later(WAITS[1]).then(function () { return readSheet(true); }); });
     }
-    return api('admin.add', { guests: list }).then(function (j) { return j.ok && j.guests.length ? j.guests : null; }, function () { return null; }).then(function (made) {
+    return api('admin.add', { guests: list }).then(function (j) { return j.ok && j.guests.length ? j.guests : null; }, function (e) { if (e.locked) throw e; return null; }).then(function (made) {
       $$('[data-submit], [data-form="bulk"] .btn').forEach(function (b) { if (b.disabled) b.textContent = 'Checking it saved…'; });
       return proof(made).then(function (raw) {
         var sheet = raw.map(norm), used = {};
@@ -312,7 +319,7 @@
   });
   function checkSheet() {
     var p = peek; peek = null;
-    return (p && Date.now() - p.at < 45000 ? p.list.catch(function () { return readSheet(); }) : readSheet()).then(function (raw) { fillList(raw); loaded = true; }, function () { throw new Error('Couldn’t check the guest list, so nothing was added. Check the internet and try again.'); });
+    return (p && Date.now() - p.at < 45000 ? p.list.catch(function () { return readSheet(); }) : readSheet()).then(function (raw) { fillList(raw); loaded = true; }, function (e) { if (e.locked) throw e; throw new Error('Couldn’t check the guest list, so nothing was added. Check the internet and try again.'); });
   }
   function notWaiting(list) { /* they are in the sheet: no more "not in the guest sheet" about them */
     var keys = list.map(nameKey);
@@ -356,7 +363,9 @@
   one.addEventListener('submit', function (e) {
     e.preventDefault();
     var g = formGuest(one), err = $('[data-err]', one), btn = $('[data-submit]');
-    if (!g.name) return;
+    if (!g.name) { err.textContent = 'Type the guest\u2019s name.'; err.hidden = false; return; }
+    var digits = g.phone.replace(/\D/g, '').length; /* a number that short opens a stranger, or nobody, in WhatsApp. An old one in the sheet is not held against an edit */
+    if (digits && digits < 8 && !(editingId && g.phone === asFilled.phone)) { err.textContent = 'That phone number is too short. Check it, or leave it empty.'; err.hidden = false; return; }
     if (!g.events.length && !(editingId && asFilled.events && !asFilled.events.length)) { err.textContent = 'Pick at least one event.'; err.hidden = false; return; } /* many sheet rows have no day ticked: their number can still be fixed */
     err.hidden = true; btn.disabled = true;
     function back() { btn.disabled = false; btn.textContent = editingId ? 'Save changes' : 'Create invite'; }
@@ -430,16 +439,17 @@
   }
   function cacheList(change) { var l = lastSeen(); if (l) try { sessionStorage.setItem('wed-list', JSON.stringify(change(l))); } catch (e) {} }
   function setSent(g, on) {
-    if (!g || g.general) return Promise.resolve();
+    if (!g || g.general) return Promise.resolve(true);
     var at = on ? new Date().toISOString() : '', id = g.id;
     if (!saves[id]) before[id] = g.sent_at || '';
     saves[id] = (saves[id] || 0) + 1;
     g.sent_at = at; pending[id] = at; markSent(id, at);
-    return write(id, { sent: on }, function (r) { return r && !!r.sent_at === on; }).then(function () { before[id] = at; if (!--saves[id]) delete pending[id]; refresh(true); }, function (e) {
+    return write(id, { sent: on }, function (r) { return r && !!r.sent_at === on; }).then(function () { before[id] = at; if (!--saves[id]) delete pending[id]; refresh(true); return true; }, function (e) {
       /* the sheet does not have it: put back what it had ("Send again" must not untick a guest already sent), then ask it again what it holds */
       if (!--saves[id]) { delete pending[id]; g.sent_at = before[id]; markSent(id, before[id]); }
       if (e.unknown) [30000, 90000].forEach(function (ms) { setTimeout(function () { refresh(true); }, ms); });
-      toast(e.unknown ? 'Sent tick for ' + g.name + ' not confirmed yet. Guests will show it once the sheet answers.' : g.name + '\u2019s sent tick did not save. Tick it under Guests.'); refresh(true);
+      toast(e.locked ? e.message : e.unknown ? 'Sent tick for ' + g.name + ' not confirmed yet. Guests will show it once the sheet answers.' : g.name + '\u2019s sent tick did not save. Tick it under Guests.'); refresh(true);
+      return false;
     });
   }
 
@@ -527,7 +537,7 @@
     e.preventDefault();
     var base = formGuest(bulk), err = $('[data-err]', bulk), btn = $('.btn', bulk), list = bulkLines(base);
     var lost = bulk.lines.value.split(/\r?\n/).filter(function (l) { return l.trim() && !Lines.parse(l, base); });
-    if (!list.length) { if (lost.length) { err.textContent = 'Each line needs a name, not only a number.'; err.hidden = false; } return; }
+    if (!list.length) { err.textContent = lost.length ? 'Each line needs a name, not only a number.' : 'Type at least one name, one on each line.'; err.hidden = false; return; }
     if (!base.events.length) { err.textContent = 'Pick at least one event.'; err.hidden = false; return; }
     var unsure = list.filter(function (g) { return g.ask; }).map(function (g) { return '“' + g.ask + '”'; });
     if (unsure.length) { err.textContent = 'Which is the phone number in ' + unsure.join(', ') + '? Put + before a country code, or commas around the number of people (Ravi, 4, 98480 12345). Nothing was added yet.'; err.hidden = false; return; }
@@ -710,8 +720,10 @@
   $('[data-sel-none]').addEventListener('click', function () { picked = {}; renderList(); });
   function markAll(on) {
     var list = chosen().filter(function (g) { return !g.sent_at === on; }); picked = {};
-    list.reduce(function (before, g) { return before.then(function () { return setSent(g, on); }); }, Promise.resolve()); /* one at a time: the sheet takes one write at once */
-    renderList(); toast(list.length ? (on ? 'Marked as sent' : 'Marked as not sent') : 'Nothing to change');
+    var saved = list.reduce(function (before, g) { return before.then(function (all) { return setSent(g, on).then(function (ok) { return all && ok; }); }); }, Promise.resolve(true)); /* one at a time: the sheet takes one write at once */
+    renderList(); toast(list.length ? 'Saving\u2026' : 'Nothing to change');
+    /* "Marked" only once the sheet holds every one; a failure has already said so itself */
+    if (list.length) saved.then(function (all) { if (all) toast(on ? 'Marked as sent' : 'Marked as not sent'); });
   }
   $('[data-sel-sent]').addEventListener('click', function () { markAll(true); });
   $('[data-sel-unsent]').addEventListener('click', function () { markAll(false); });

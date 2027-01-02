@@ -120,6 +120,7 @@ FLOWS.rsvp = async () => {
 
   const maker = await w.phone(); await inApp(maker); await tab(maker, 'list');
   await until(maker, () => /Coming · 2/.test(document.querySelector('[data-rows]').textContent));
+  await maker.addStyleTag({ content: '.guests .g{content-visibility:visible!important}' }); /* rows far from the screen are not drawn (css/create.css), and then have no words to read */
   const seen = await guestRow(maker, 'Test Ravi').innerText();
   ok(/Coming · 2/.test(seen) && seen.includes('see you') && /Helping hand/.test(seen) && /opened/.test(seen), 'rsvp: the creator list shows the reply, the message, the help offered and that it was opened', seen);
   ok(!await maker.evaluate(() => window.pwned) && !await p.evaluate(() => window.pwned), 'rsvp: a message with code in it is only ever words');
@@ -192,6 +193,11 @@ FLOWS.invite = async () => {
     ok(await events(p) === more.events.join(), `invite: ${name}, the same after a reload`, await events(p));
     await p.context().close();
   }
+  /* a name typed with "+ family" greets and messages the same way in every language (2027-01-02) */
+  const plus = w.add('Test Plus + family', { lang: 'te', events: ['wedding'] }), pp = await w.phone(); await openInvite(pp, link(plus));
+  ok(!(await text(pp, '[data-dear-host]')).includes('+'), 'invite: "+ family" is not left in the name', await text(pp, '[data-dear-host]'));
+  await pp.context().close();
+
   const id = w.add('Test Changed', { events: ['wedding'] }), p = await w.phone(); await openInvite(p, link(id));
   w.ask('admin.update', { id, fields: { events: ['puja', 'wedding'], name: 'Test Renamed' } });
   await p.reload(); await p.locator('.cover__open').click(); await until(p, () => document.querySelectorAll('.rq').length === 2);
@@ -215,7 +221,7 @@ FLOWS.create = async () => {
   ok(!w.sent('admin.add').length, 'create: no name, nothing added');
   await name.fill('    '); await submit.click(); await wait(500);
   ok(!w.sent('admin.add').length, 'create: a name of spaces adds nothing');
-  bug(!!await formErr(p), 'creator: Create invite with a name of only spaces does nothing and says nothing');
+  ok(!!await formErr(p), 'create: a name of only spaces is answered, not ignored');
   await name.fill('Test Nobody'); await tick(p, 'wedding', false); await submit.click(); await wait(400);
   ok(!w.sent('admin.add').length && /event/i.test(await formErr(p)), 'create: no event ticked, nothing added, and it says why', await formErr(p));
 
@@ -243,13 +249,13 @@ FLOWS.create = async () => {
   ok(/Sent/.test(await guestRow(p, 'Test Lakshmi').innerText()), 'create: still sent after a reload');
 
   await tab(p, 'add'); await p.locator(form + '[name="name"]').fill('Test Short'); await p.locator(form + '[name="phone"]').fill('12345'); await p.locator('[data-submit]').click(); await wait(1500);
-  bug(!w.row('Test Short').length, 'creator: a phone number of 5 digits is accepted without a word, and WhatsApp then opens that number');
+  ok(!w.row('Test Short').length, 'create: a phone number of 5 digits is not accepted');
 
   await tab(p, 'bulk');
   const n = w.sent('admin.add').length;
   await p.locator('[data-form="bulk"] .btn').click(); await wait(400);
   ok(w.sent('admin.add').length === n, 'create: Add many with an empty box adds nothing');
-  bug(!!(await p.$eval('[data-form="bulk"] [data-err]', e => e.hidden ? '' : e.textContent)), 'creator: Create all invites with an empty box does nothing and says nothing');
+  ok(!!(await p.$eval('[data-form="bulk"] [data-err]', e => e.hidden ? '' : e.textContent)), 'create: Add many with an empty box says why nothing happened');
   await p.locator('[data-form="bulk"] textarea').fill('Test Bulk One 98480 11111\nTest Bulk Two');
   await p.locator('[data-form="bulk"] .btn').dblclick();
   await p.waitForSelector('[data-bulk-out]:not([hidden])'); await wait(600);
@@ -332,16 +338,16 @@ FLOWS.login = async () => {
   await tab(p, 'add'); await p.locator(form + '[name="name"]').fill('Test Late'); await p.locator('[data-submit]').click();
   await until(p, () => !document.querySelector('[data-form="one"] [data-err]').hidden);
   ok(!w.row('Test Late').length && !await shown(p, '[data-result]') && !!await formErr(p), 'login: after that, adding saves nothing and does not show an invite');
-  bug(honest(await formErr(p)), 'creator, passphrase changed or expired while open: adding says "Check the internet", not that you need to sign in again');
+  ok(honest(await formErr(p)), 'login: adding then says to sign in again');
   await tab(p, 'list'); await row().locator('[data-act="edit"]').click();
   await p.locator(form + '[name="name"]').fill('Test Changed'); await p.locator('[data-submit]').click(); await wait(2500);
   ok(!w.row('Test Changed').length && !await shown(p, '[data-result]'), 'login: editing saves nothing and does not say saved');
-  bug(honest(await formErr(p)), 'creator, passphrase changed while open: Save says "the guest sheet isn\'t answering", not that you need to sign in again');
+  ok(honest(await formErr(p)), 'login: Save then says to sign in again');
   await tab(p, 'list'); await row().locator('[data-pick]').check(); await p.locator('[data-sel-sent]').click();
   const first = await toasted(p);
   await until(p, () => !/✓ Sent/.test(document.querySelector('[data-rows]').textContent)); await wait(300); /* the page asks the sheet again before giving up: a few seconds */
   ok(w.row('Test Private')[0]['Invite Sent'] !== 'Yes' && !/✓ Sent/.test(await row().innerText()), 'login: a sent tick that did not save comes off again', [w.row('Test Private')[0]['Invite Sent'], await row().innerText(), await toasted(p)]);
-  bug(first !== 'Marked as sent', 'creator: "Mark sent" says "Marked as sent" before anything is saved, even when the save then fails');
+  ok(first !== 'Marked as sent', 'login: "Marked as sent" is not said before the sheet holds it');
   await row().locator('[data-act="del"]').click(); await wait(2500);
   ok(w.row('Test Private').length === 1 && await row().count() === 1, 'login: delete removes nothing and the guest stays listed');
   await p.reload(); await p.waitForSelector('[data-view="lock"]:not([hidden])').catch(() => {});

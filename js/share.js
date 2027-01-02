@@ -14,7 +14,7 @@
   function brideFirst(g) { return g.host ? g.host === 'manasa' : !!g.herFirst; }
   function couple(g, l) { var a = [T.groom[l], T.bride[l]]; return brideFirst(g) ? a.reverse() : a; }
   /* who the invite is for, in language l: { name, fam }. A name that already says "family" is not given a second one, and in Telugu "గారు" is not doubled */
-  var FAMILY = /\s*(?:(?:&|and|और)\s*)?(?:\bfamily|కుటుంబం|परिवार)\s*$/i;
+  var FAMILY = /\s*(?:(?:&|\+|\band\b|और)\s*)?(?:\bfamily|కుటుంబం|परिवार)\s*$/i;
   function who(g, l) {
     var re = l === 'te' ? /[\u0C00-\u0C7F]/ : l === 'hi' ? /[\u0900-\u097F]/ : null, name = String((re && g.native && re.test(g.native) ? g.native : g.name) || '').trim();
     var fam = g.family === true || g.family === 'yes', says = FAMILY.test(name), bare = name.replace(FAMILY, '').trim();
