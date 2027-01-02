@@ -64,6 +64,8 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
       const s = await p.evaluate(() => ({ done: !document.querySelector('[data-result]').hidden, err: document.querySelector('[data-form="one"] [data-err]').hidden ? '' : document.querySelector('[data-form="one"] [data-err]').textContent, link: document.querySelector('[data-r-link]').value, shown: document.querySelector('[data-r-name]').textContent }));
       ok(tag + 'Create invite for ' + name, s.done && !s.err && s.shown === name, s.err);
       want.push({ name, side, events, link: s.link });
+      const line = (await p.inputValue('[data-r-msg]')).split('\n').find(x => x.startsWith('✨'));
+      ok(tag + 'the line above the link is ' + (side === 'bride' ? 'hers' : 'his'), line === '✨ We made this invitation for you. Open the link' + (side === 'bride' ? ':' : ', and RSVP!'), line);
       await p.evaluate(() => document.querySelector('[data-another]').click());
     }
     await p.click('[data-tab="bulk"]');
