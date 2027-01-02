@@ -19,15 +19,15 @@ window.WED = {
      card = [top of the gold frame, top of the wax seal, bottom of the seal] in video pixels: the symbols and the hanging invite are placed from these.
      paper = clean paper without the lotuses, cut from the film's first frame, and the height it sits at in the 1080-wide film's pixels: it lies behind the invitation's words (wide: then its left edge and width, in the 1920-wide film's pixels). A new film needs new cut-outs. */
   trialFilm: {
-    '3d': { src: 'assets/intro/trial-3d-v19-1080.mp4', paper: ['assets/art/paper-tall.webp', 1360], poster: 'assets/intro/trial-3d-v8.webp', card: [57, 972, 1370], w: 1080, h: 2340, x: 540, y: 1170, door: 200, stop: null, mb: 14.3,
-      wide: { src: 'assets/intro/trial-3d-v19-wide-1080.mp4', paper: ['assets/art/paper-wide.webp', 640, 560, 800], poster: 'assets/intro/trial-3d-wide.webp', card: [87, 430, 653], w: 1920, h: 1080, x: 960, y: 540, door: 200, stop: null, mb: 13.3 },
-      short: { src: 'assets/intro/trial-3d-v19-916-1080.mp4', paper: ['assets/art/paper-short.webp', 1150], poster: 'assets/intro/trial-3d-v8-916.webp', card: [60, 761, 1157], w: 1080, h: 1920, x: 540, y: 960, door: 200, stop: null, mb: 13.4 } },
-    '3d-light': { src: 'assets/intro/trial-3d-v19-720.mp4', paper: ['assets/art/paper-tall.webp', 1360], poster: 'assets/intro/trial-3d-v8.webp', card: [38, 648, 913], w: 720, h: 1560, x: 360, y: 780, door: 133, stop: null, mb: 6.6,
-      wide: { src: 'assets/intro/trial-3d-v19-wide-720.mp4', paper: ['assets/art/paper-wide.webp', 640, 560, 800], poster: 'assets/intro/trial-3d-wide.webp', card: [58, 287, 435], w: 1280, h: 720, x: 640, y: 360, door: 133, stop: null, mb: 6.1 },
-      short: { src: 'assets/intro/trial-3d-v19-916-720.mp4', paper: ['assets/art/paper-short.webp', 1150], poster: 'assets/intro/trial-3d-v8-916.webp', card: [40, 507, 771], w: 720, h: 1280, x: 360, y: 640, door: 133, stop: null, mb: 6.3 } },
+    '3d': { src: 'assets/intro/trial-3d-v20-1080.mp4', paper: ['assets/art/paper-tall.webp', 1360], poster: 'assets/intro/trial-3d-v8.webp', card: [57, 972, 1370], w: 1080, h: 2340, x: 540, y: 1170, door: 200, stop: null, mb: 14.3,
+      wide: { src: 'assets/intro/trial-3d-v20-wide-1080.mp4', paper: ['assets/art/paper-wide.webp', 640, 560, 800], poster: 'assets/intro/trial-3d-wide.webp', card: [87, 430, 653], w: 1920, h: 1080, x: 960, y: 540, door: 200, stop: null, mb: 13.3 },
+      short: { src: 'assets/intro/trial-3d-v20-916-1080.mp4', paper: ['assets/art/paper-short.webp', 1150], poster: 'assets/intro/trial-3d-v8-916.webp', card: [60, 761, 1157], w: 1080, h: 1920, x: 540, y: 960, door: 200, stop: null, mb: 13.4 } },
+    '3d-light': { src: 'assets/intro/trial-3d-v20-720.mp4', paper: ['assets/art/paper-tall.webp', 1360], poster: 'assets/intro/trial-3d-v8.webp', card: [38, 648, 913], w: 720, h: 1560, x: 360, y: 780, door: 133, stop: null, mb: 6.6,
+      wide: { src: 'assets/intro/trial-3d-v20-wide-720.mp4', paper: ['assets/art/paper-wide.webp', 640, 560, 800], poster: 'assets/intro/trial-3d-wide.webp', card: [58, 287, 435], w: 1280, h: 720, x: 640, y: 360, door: 133, stop: null, mb: 6.1 },
+      short: { src: 'assets/intro/trial-3d-v20-916-720.mp4', paper: ['assets/art/paper-short.webp', 1150], poster: 'assets/intro/trial-3d-v8-916.webp', card: [40, 507, 771], w: 720, h: 1280, x: 360, y: 640, door: 133, stop: null, mb: 6.3 } },
     /* very slow lines: 540 wide. The page picks the size by itself (loadFilm() in js/invite.js) */
-    '3d-mini': { src: 'assets/intro/trial-3d-v19-540.mp4', w: 540, h: 1170, mb: 2.3, wide: { src: 'assets/intro/trial-3d-v19-wide-540.mp4', w: 960, h: 540, mb: 2.2 }, short: { src: 'assets/intro/trial-3d-v19-916-540.mp4', w: 540, h: 960, mb: 2.2 } }
-    /* 2027-01-02: film version 19 (Sridhar: less haze, softer Charminar shadow, the glide 10% slower). 0.1 s longer than 18: the fastest part of the lake-to-garden glide is slower, and the song starts that much later (LATE in js/music.js). Made from the version 18 films with no new 3D render (v19.py in the film's source). */
+    '3d-mini': { src: 'assets/intro/trial-3d-v20-540.mp4', w: 540, h: 1170, mb: 2.3, wide: { src: 'assets/intro/trial-3d-v20-wide-540.mp4', w: 960, h: 540, mb: 2.2 }, short: { src: 'assets/intro/trial-3d-v20-916-540.mp4', w: 540, h: 960, mb: 2.3 } }
+    /* 2027-01-02: film version 20 (version 19 left a dark patch round the lake; now only the lamps change). Version 19 was (Sridhar: less haze, softer Charminar shadow, the glide 10% slower). 0.1 s longer than 18: the fastest part of the lake-to-garden glide is slower, and the song starts that much later (LATE in js/music.js). Made from the version 18 films with no new 3D render (v19.py in the film's source). */
     /* 2026-12-26: film version 18 (Sridhar: "one final rendering"): windows and roofs on the houses round Tivoli Gardens, Charminar's roof court, tidier high-rises, and 60 pictures a second in the two large sizes (30 in the small one). Same length and timing as version 17. */
     /* 2026-12-24: film version 17 came before (Sridhar: Charminar starts at the same size and ends 5% smaller; its base is warm stone, not white), on laptops too.
        Older films: git history, and their masters are kept with the film's source. */
@@ -42,7 +42,7 @@ window.WED = {
 
   /* 2026-12-25 (Sridhar: her name first everywhere on her parents' side): guests of Manasa's parents (?from=manasa) get the same film with "Manasa & Sridhar" on the wax seal.
      Each pair = a piece of a file name above and what replaces it. A new film needs its Manasa-first cut too (only the seal's face is rendered again; see the film's source notes). */
-  herFilm: [['-v19-', '-v19m-'], ['trial-3d-v8', 'trial-3d-v8m'], ['trial-3d-wide.webp', 'trial-3d-widem.webp']],
+  herFilm: [['-v20-', '-v20m-'], ['trial-3d-v8', 'trial-3d-v8m'], ['trial-3d-wide.webp', 'trial-3d-widem.webp']],
 
   /* 2026-12-28 (Sridhar: "Do 2"): the invite opens without internet after a first visit (sw.js). false = switched off for everyone: npm run build, push, and each phone drops its kept copy on its next visit with signal. */
   offline: true,
