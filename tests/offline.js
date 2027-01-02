@@ -61,7 +61,7 @@ const LINK = '?offline&lamp=0&g=abc1234&n=Test+Guest&l=en';
 
   async function everyday() {
     const s = await serve(ROOT), p = await first(s); ok(p.n > 30, 'first visit: ' + p.n + ' files kept');
-    const keys = await kept(p); ok(!keys.some(k => /create|google|[?&]g=|index\.json|trial-3d-v18/.test(k)), 'nothing of the creator page, the guest sheet or a guest\'s link is kept');
+    const keys = await kept(p); ok(!keys.some(k => /create|google|[?&]g=|index\.json|trial-3d-v19/.test(k)), 'nothing of the creator page, the guest sheet or a guest\'s link is kept');
     if (process.argv[3]) console.log(keys.map(k => k.split('/').pop()).join(' '));
     /* no signal */
     s.down = true; await forget(p); await p.context().setOffline(true); let t = Date.now(); await p.goto(s.url + LINK); await p.waitForSelector('.cover__open'); ok(true, 'no signal: the card shows after ' + (Date.now() - t) + ' ms');

@@ -32,8 +32,9 @@
   var pace = !trial && window.WED && WED.pace || 1, rate = !trial && window.WED && WED.rate || 1; /* ?slow=5 (js/config.js): the same song stretched to the slower film, pitch kept; every film second below comes that much later. filmAt() = seconds of watching */
   var SRC = trial ? address(pick, speed) : pace === 1 ? 'assets/music/song-chanakya.mp3?v=2612310110' : 'assets/music/song-chanakya-slow.mp3?v=2612311500';
   var HEAD = SRC.replace('.mp3', '-head.mp3'); /* the same song's first 25 s, small enough to come beside the film: so it is ready when the film is (2026-12-30, Sridhar: "Sometimes it plays but way into the intro") */
-  var OFF = trial ? SONGS[pick].hit / speed - beat : 0; /* the song's second at the film's first: moves the whole song against the film */
-  var DROP = trial ? (beat >= 14 && beat <= 19 ? beat : 17.6) : 17.17 /* the big drum, as the names come in */, SKIPPED = trial ? 1.55 : 1.6 /* from a tap on the skip arrow to the drop */, NAMES = 17.6 / pace, CALM = trial ? 0.75 : 1; /* the song's seconds; how loud it stays after the first scroll (the guests' song carries its own levels) */
+  var LATE = 0.1; /* 2027-01-02, film version 19: its glide to the garden is 0.1 s slower (Sridhar: "We'll just start the song 0.1 later in the beginning"), so the guests' song comes that much after the film and the drum still lands as before */
+  var OFF = trial ? SONGS[pick].hit / speed - beat : -LATE / pace; /* the song's second at the film's first: moves the whole song against the film */
+  var DROP = trial ? (beat >= 14 && beat <= 19 ? beat : 17.6) : 17.17 + LATE /* the big drum, as the names come in: the film's second */, SKIPPED = trial ? 1.55 : 1.6 /* from a tap on the skip arrow to the drop */, NAMES = (17.6 + (trial ? 0 : LATE)) / pace, CALM = trial ? 0.75 : 1; /* the film's seconds; how loud it stays after the first scroll (the guests' song carries its own levels) */
   DROP = DROP / pace;
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches, film = still ? null : document.querySelector('.gate'), ctx, out, room;
   window.songHere = true; /* from here the tap is this script's (index.html wakes the sound only before it) */
@@ -133,7 +134,7 @@
   if (trial) {
     window.songTune = { songs: SONGS, speeds: SPEEDS, song: pick, beat: beat, speed: speed, address: address,
       hold: function (on) { hold = on; level(); }, mine: function () { return get().then(function () { return full; }); } }; /* the panel plays the song already here */
-    var tune = document.createElement('script'); tune.src = 'js/tune.js?v=2612302040'; document.head.appendChild(tune);
+    var tune = document.createElement('script'); tune.src = 'js/tune.js?v=2701021400'; document.head.appendChild(tune);
   }
-  window.filmSong = function () { return { at: at(), loud: room.gain.value * out.gain.value, state: ctx.state, done: done, here: !!song }; }; /* tests/song.js */
+  window.filmSong = function () { return { at: at(), song: at() + OFF, /* film second, song second */ loud: room.gain.value * out.gain.value, state: ctx.state, done: done, here: !!song }; }; /* tests/song.js */
 })();

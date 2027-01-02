@@ -170,7 +170,7 @@
     document.body.appendChild(box); addEventListener('resize', draw); if (!strip.src) strip.src = 'assets/intro/tune-strip.jpg'; load();
     var mine = box;
     /* the film is taken whole, so a jump to the venue is exact on every phone */
-    fetch('assets/intro/trial-3d-v18-' + (innerWidth > innerHeight ? 'wide-' : '') + '720.mp4').then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
+    fetch('assets/intro/trial-3d-v19-' + (innerWidth > innerHeight ? 'wide-' : '') + '720.mp4').then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
       if (box !== mine) return;
       v.addEventListener('loadeddata', function () { v.currentTime = FROM; film = true; ready(); }, { once: true }); v.src = URL.createObjectURL(b); v.load();
     }).catch(function () { if (box === mine) play.textContent = 'The film did not load. Close and try again.'; });

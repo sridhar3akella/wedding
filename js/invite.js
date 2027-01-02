@@ -914,7 +914,7 @@
     var m=$('meta[name="theme-color"]'); if(!m)return; if(barsMeta===null)barsMeta=m.content; m.content=c||barsMeta; if(!c)barsMeta=null; /* older Safari and Android read it from here */
   }
   /* 2026-12-25 (their iPhone showed a flat beige strip behind the clock above the dark sky): the strip takes the colour of the film's top edge, measured from the film. [from this second of the film, colour]; a handful of steps, Safari eases between them */
-  var EDGE=[[0,'#a3bfb7'],[tall?1:1.4,'#d9cbba'],[tall?1.9:1.8,'#503f40'],[tall?2.2:2.05,'#12020d'],[5.9,'#3c281f'],[6.3,'#a38d74'],[7.2,'#ae8d4e'],[9.8,'#b59370'],[11.8,'#a88964'],[13.2,'#9f805e'],[17.2,'#cbb59e'],[17.8,'#fbf4e8']];
+  var EDGE=[[0,'#a3bfb7'],[tall?1:1.4,'#d9cbba'],[tall?1.9:1.8,'#503f40'],[tall?2.2:2.05,'#12020d'],[5.9,'#3c281f'],[6.3,'#a38d74'],[7.2,'#ae8d4e'],[9.8,'#b59370'],[11.8,'#a88964'],[13.25,'#9f805e'],[17.3,'#cbb59e'],[17.9,'#fbf4e8']];
   function edge(t){ for(var i=EDGE.length-1;i>0&&t<EDGE[i][0];)i--; bars(EDGE[i][1]); }
   /* where the film's pixels land on screen: 'cover' (phones) fills the screen; 'contain' (a portrait clip on a laptop) shows the whole frame, centred, over a blurred copy.
      Either way the door seam (FILM.x) is shifted onto the screen's centre line (as far as the picture allows). */
@@ -1126,7 +1126,7 @@
   }
   /* the film ends on an older, whiter ivory than the page: a faint warm sheet comes up over it as the silk is drawn across, so the silk arrives in the page's own cream (.hero__tint in css/trial.css) */
   var warmNow=0;
-  function warmth(t){ var k=Math.min(1,Math.max(0,(t-16.2)/.8)); if(!tint||wordsIn||k===warmNow)return; warmNow=k; tint.style.opacity=(k*.06).toFixed(4); }
+  function warmth(t){ var k=Math.min(1,Math.max(0,(t-16.3)/.8)); if(!tint||wordsIn||k===warmNow)return; warmNow=k; tint.style.opacity=(k*.06).toFixed(4); }
   /* the film plays once; as it nears its last frame the names arrive, and it holds there as the hero */
   function filmEnd(){ var d=gate.duration; return FILM.stop!=null?Math.min(FILM.stop,d||1e9):(d||0); }
   var seenT=-1, seenAt=0;
@@ -1150,7 +1150,7 @@
      across whatever the film is showing, which carries on beneath them, and the names come in on the silk as they always do. Nothing is jumped over and nothing is fetched at the tap:
      W.doves (js/config.js) is a small video of the doves alone, fetched after the film. A video every phone can play has no transparency, so each of its pictures is two halves, the colours and how solid they are, and a canvas puts them together.
      The arrow only shows once the doves are ready, so a tap can always be answered. */
-  var skip=$('.skip'), SKIP=[4,13.2], NAMES_AT=1.62; /* the film's seconds during which the arrow is there; it starts a second before the whole of India is in view (2026-12-27, Sridhar: "1 more second" earlier than 5; before that, 2.1) (from 15.9 the film's own doves fly); seconds into the doves when the names start */
+  var skip=$('.skip'), SKIP=[4,13.3], NAMES_AT=1.62; /* the film's seconds during which the arrow is there; it starts a second before the whole of India is in view (2026-12-27, Sridhar: "1 more second" earlier than 5; before that, 2.1) (from 16 the film's own doves fly); seconds into the doves when the names start */
   var flock=null, flying=false, skipOn=false;
   /* the canvas and its drawing program, made while the closed card is up: this is the slow part, and it must never fall on a running film */
   function readyDoves(){
