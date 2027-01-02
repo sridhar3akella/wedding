@@ -75,6 +75,7 @@
      asked again, does not hold it, and a second try does not take either. holds(row) says whether the row has it. An error with .unknown: the sheet could not be read, so nobody knows */
   var turns = {};
   function write(id, fields, holds) {
+    peek = null;
     var key = id + ' ' + Object.keys(fields).join(), mine = turns[key] = (turns[key] || 0) + 1;
     function send() { return api('admin.update', { id: id, fields: fields }).then(function (j) { if (!j.ok) throw new Error(j.error || 'failed'); return j; }); }
     function look(e) {
@@ -85,20 +86,20 @@
     });
   }
   var blind = false; /* true while what was sent could not be looked for */
-  /* 2026-12-27: the sheet script crashes ("reading '11'") when it has to tick the Wedding on a row below the last filled one, leaving half a guest behind.
-     So a guest goes in without the Wedding first, and it is ticked once their row exists. Gives { guests: the rows now in the sheet, lost: who is not }; a guest whose tick did not go in is marked missed. */
+  /* One request carries the whole guest, the Wedding too (2027-01-02, Sridhar: adding one takes a while). Until 31 Dec the Wedding was ticked in a second request, for a sheet script that crashed on it;
+     the tick below now only repairs a row that came back without it. Gives { guests: the rows now in the sheet, lost: who is not }; a guest whose tick did not go in is marked missed. */
   function addGuests(list) {
-    var bare = list.map(function (g) { var o = {}; for (var k in g) o[k] = g[k]; o.events = g.events.filter(function (e) { return e !== 'wedding'; }); return o; });
+    peek = null;
     var known = {}, sure = loaded, mine = list.map(nameKey), by = who;
     guests.forEach(function (g) { known[g.id] = 1; });
     unsaved(unsaved().filter(function (u) { return mine.indexOf(nameKey(u.g)) < 0; }).concat(list.map(function (g) { return { g: g, by: by, had: namesakes(guests, nameKey(g)).map(function (x) { return x.id; }) }; })));
     saving++; showUnsaved();
-    function over() { saving--; }
+    function over() { saving--; peek = null; }
     function proof(made) { /* the sheet, once it answers; and asked once more before anyone is called missing */
       var here = function (raw) { return made ? made.some(function (m) { return raw.some(function (r) { return r.id === m.id; }); }) : raw.some(function (r) { return mine.indexOf(nameKey(norm(r))) > -1 && !known[r.id]; }); };
       return readSheet(true).then(function (raw) { return here(raw) ? raw : later(WAITS[1]).then(function () { return readSheet(true); }); });
     }
-    return api('admin.add', { guests: bare }).then(function (j) { return j.ok && j.guests.length ? j.guests : null; }, function () { return null; }).then(function (made) {
+    return api('admin.add', { guests: list }).then(function (j) { return j.ok && j.guests.length ? j.guests : null; }, function () { return null; }).then(function (made) {
       $$('[data-submit], [data-form="bulk"] .btn').forEach(function (b) { if (b.disabled) b.textContent = 'Checking it saved…'; });
       return proof(made).then(function (raw) {
         var sheet = raw.map(norm), used = {};
@@ -306,8 +307,15 @@
   }
   function asMine(g) { var o = { createdBy: who }; for (var k in g) o[k] = g[k]; return o; }
   function twinOf(g) { var mine = asMine(g); return guests.filter(function (x) { return sameAll(x, mine); })[0]; }
+  /* the list is asked for while the name is still being typed, so that Create does not wait for it. Used only if under 45 s old, with nothing added or changed from here since */
+  var peek = null;
+  one.name.addEventListener('input', function () {
+    if (editingId || !one.name.value.trim() || (peek && Date.now() - peek.at < 45000)) return;
+    peek = { at: Date.now(), list: readSheet() }; peek.list.catch(function () {});
+  });
   function checkSheet() {
-    return readSheet().then(function (raw) { fillList(raw); loaded = true; }, function () { throw new Error('Couldn’t check the guest list, so nothing was added. Check the internet and try again.'); });
+    var p = peek; peek = null;
+    return (p && Date.now() - p.at < 45000 ? p.list.catch(function () { return readSheet(); }) : readSheet()).then(function (raw) { fillList(raw); loaded = true; }, function () { throw new Error('Couldn’t check the guest list, so nothing was added. Check the internet and try again.'); });
   }
   function notWaiting(list) { /* they are in the sheet: no more "not in the guest sheet" about them */
     var keys = list.map(nameKey);

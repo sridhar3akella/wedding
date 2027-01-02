@@ -43,13 +43,14 @@ function script(code, room) {
 /* Manasa's tab has one "20th Evening" column and no "Sat Evening", so there Puja and Sangeet always go together */
 const seen = w => ['haldi', 'puja', 'sangeet', 'wedding'].filter(e => w.events.includes(e) || (w.side === 'bride' && (e === 'puja' || e === 'sangeet') && (w.events.includes('puja') || w.events.includes('sangeet'))));
 let failed = 0; const ok = (what, good, more) => { if (!good) failed++; console.log((good ? 'pass  ' : 'FAIL  ') + what + (good || !more ? '' : '  ' + more)); };
-const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeployed = now.replace("return c && r ? r[c - 1] : '';", "return c ? t.v[i][c - 1] : '';");
+/* deployed on 31 Dec (Sridhar), without 1 Jan's list of open replies. The 27 Dec script, which crashed on a Wedding sent with the add, is no longer live and no longer covered */
+const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeployed = now.replace('return { ok: true, guests: out, others: others };', 'return { ok: true, guests: out };');
 
 (async () => {
   const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURI(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); }).listen(0);
   const home = 'http://localhost:' + srv.address().port, b = await chromium.launch();
-  ok('the deployed-script copy really is without the guard', asDeployed !== now);
-  for (const [which, code] of [['script now', now], ['script as deployed 27 Dec', asDeployed]]) for (const room of [0, 3]) {
+  ok('the deployed-script copy really is the older one', asDeployed !== now);
+  for (const [which, code] of [['script now', now], ['script as deployed 31 Dec', asDeployed]]) for (const room of [0, 3]) {
     const gs = script(code, room), errors = [], tag = `${which}, ${room ? 'tab with empty rows' : 'tab full'}: `;
     let lose = false, drop = false, fake = false;
     const c =await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), p = await c.newPage();
@@ -68,6 +69,18 @@ const now = fs.readFileSync(path.join(ROOT, 'backend/Code.gs'), 'utf8'), asDeplo
       ok(tag + 'the line above the link is ' + (side === 'bride' ? 'hers' : 'his'), line === '✨ We made this invitation for you. Open the link' + (side === 'bride' ? ':' : ', and RSVP!'), line);
       await p.evaluate(() => document.querySelector('[data-another]').click());
     }
+    /* 2027-01-02 (Sridhar: adding one guest takes a while): the list is read while the name is typed, so the tap costs the add and one read back, and nothing else */
+    const calls = [], note = r => { if (/script\.google/.test(r.url())) calls.push(JSON.parse(r.postData()).action); };
+    p.on('request', note);
+    await p.fill('[data-form="one"] [name=name]', 'Test Quick'); await p.waitForTimeout(300);
+    const typing = calls.splice(0).join();
+    await p.evaluate(() => { const f = document.querySelector('[data-form="one"]'); f.querySelectorAll('input[name=events]').forEach(x => { x.checked = x.value === 'sangeet' || x.value === 'wedding'; }); f.querySelector('input[name=side][value=groom]').checked = true; f.querySelector('[data-submit]').click(); });
+    await p.waitForFunction(() => !document.querySelector('[data-result]').hidden, null, { timeout: 8000 }).catch(() => {});
+    const tapped = calls.slice(0, 2).join();
+    ok(tag + 'one guest: the list is read while typing, then add and read back only', typing === 'admin.list' && tapped === 'admin.add,admin.list' && !calls.includes('admin.update'), typing + ' | ' + calls.join());
+    p.off('request', note);
+    want.push({ name: 'Test Quick', side: 'groom', events: ['sangeet', 'wedding'], link: await p.inputValue('[data-r-link]') });
+    await p.evaluate(() => document.querySelector('[data-another]').click());
     await p.click('[data-tab="bulk"]');
     await p.evaluate(() => { const f = document.querySelector('[data-form="bulk"]'); f.lines.value = 'Test Farhan\nTest Gita\nTest Hari'; f.querySelectorAll('input[name=events]').forEach(x => { x.checked = x.value === 'wedding' || x.value === 'haldi'; }); f.querySelector('.btn').click(); });
     await p.waitForSelector('[data-bulk-out]:not([hidden])', { timeout: 8000 }).catch(() => {});
