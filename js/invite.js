@@ -256,8 +256,9 @@
   if (document.fonts) { if (document.fonts.ready) document.fonts.ready.then(fitLines); if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitLines); }
 
   /* ================================================================ dates */
-  function fmtDate(iso, l) {
-    try { return new Intl.DateTimeFormat(l + '-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' }).format(new Date(iso + 'T12:00:00+05:30')); }
+  function fmtDate(iso, l, short) {
+    var w = short ? 'short' : 'long';
+    try { return new Intl.DateTimeFormat(l + '-IN', { weekday: w, day: 'numeric', month: w, timeZone: 'Asia/Kolkata' }).format(new Date(iso + 'T12:00:00+05:30')); }
     catch (e) { return iso; }
   }
   function fmtTime(ev, l) {
@@ -271,7 +272,7 @@
     var ms = Math.max(0, new Date(W.muhurtham) - new Date()), sec = Math.floor(ms / 1000);
     setCd('d', String(Math.floor(sec / 86400))); setCd('h', pad(Math.floor(sec % 86400 / 3600)));
     setCd('m', pad(Math.floor(sec % 3600 / 60))); setCd('s', pad(sec % 60));
-    $('.countdown').hidden = !ms || istToday() > '2027-02-21'; /* from the muhurtham on there is nothing to count: no row of noughts for guests who come back for the photos */
+    $('.countdown').hidden = !ms || over(); /* from the muhurtham on there is nothing to count: no row of noughts for guests who come back for the photos */
     ['d', 'h', 'm', 's'].forEach(function (k) { /* 2026-12-27: "1 day", not "1 days" */
       var key = { d: 'days', h: 'hours', m: 'mins', s: 'secs' }[k] + (+cdEls[k].textContent === 1 ? '1' : ''), lb = cdEls[k].nextElementSibling;
       if (lb.dataset.t !== key) { lb.dataset.t = key; lb.innerHTML = tx(key); }
@@ -372,16 +373,17 @@
   document.addEventListener('click', function (e) { /* the Today card's link opens the folded note */
     var h = e.target.closest('[data-how]'); if (h) { var d = $('#how'); if (d) d.open = true; }
   });
+  function icsTime(d) { return d.toISOString().replace(/[-:]|\.\d{3}/g, ''); } /* 20270221T051200Z */
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-ics]'); if (!b) return;
-    var all = b.dataset.ics === 'all' || b.dataset.ics === 'rsvp', stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    var all = b.dataset.ics === 'all' || b.dataset.ics === 'rsvp', stamp = icsTime(new Date());
     /* 'rsvp' = after replying: only the events they said yes or maybe to */
     var ans = b.dataset.ics === 'rsvp' ? (rg().rsvp && rg().rsvp.answers) || {} : null;
     var evs = all ? myEvents().filter(function (x) { return !ans || ans[x.id] === 'yes' || ans[x.id] === 'maybe'; }) : W.events.filter(function (x) { return x.id === b.dataset.ics; });
     var vevent = function (ev) {
       var v = venueOf(ev), d = ev.date.replace(/-/g, '');
-      var utc = function (t) { return new Date(ev.date + 'T' + t + ':00+05:30').toISOString().replace(/[-:]|\.000/g, ''); }; /* in UTC, so every calendar places it right */
-      var hourOn = function () { return new Date(Date.parse(ev.date + 'T' + ev.time + ':00+05:30') + 3600e3).toISOString().replace(/[-:]|\.000/g, ''); }; /* no end time set: an hour, not an event of no length */
+      var at = function (t) { return new Date(ev.date + 'T' + t + ':00+05:30'); }, utc = function (t) { return icsTime(at(t)); }; /* in UTC, so every calendar places it right */
+      var hourOn = function () { return icsTime(new Date(+at(ev.time) + 3600e3)); }; /* no end time set: an hour, not an event of no length */
       var when = ev.time
         ? 'DTSTART:' + utc(ev.time) + '\r\nDTEND:' + (ev.end ? utc(ev.end) : hourOn())
         : 'DTSTART;VALUE=DATE:' + d + '\r\nDTEND;VALUE=DATE:' + String(+d + 1);
@@ -438,7 +440,7 @@
     $('[data-open-only]').hidden = !!guest || (unknown() && !!linkGuest); /* their link already says who they are */
     $('[data-rsvp-events]').innerHTML = myEvents().map(function (ev) {
       var ans = dirty['ev-' + ev.id] ? chosen[ev.id] : prev.answers && prev.answers[ev.id];
-      var when = new Intl.DateTimeFormat(P + '-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(ev.date + 'T12:00:00+05:30')); /* no part of the day here: the invite above carries it (Sridhar, 2026-12-25) */
+      var when = fmtDate(ev.date, P, true); /* no part of the day here: the invite above carries it (Sridhar, 2026-12-25) */
       return '<div class="rq"><span class="rq__name">' + tx(ev.id) + '<span class="rq__when" lang="' + P + '">' + when + '</span></span><span class="rq__opts">' + ['yes', 'maybe', 'no'].map(function (a) {
         return '<label><input type="radio" name="ev-' + ev.id + '" value="' + a + '"' + (ans === a ? ' checked' : '') + '><span lang="' + P + '">' + T[a][P] + '</span></label>';
       }).join('') + '</span></div>';
