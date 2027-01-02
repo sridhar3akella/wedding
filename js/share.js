@@ -38,7 +38,8 @@
     return ('A Wedding ' + (what || 'Invite') + (n ? ' for ' + n + (w.fam || AND.test(raw) ? ' & Family' : '') : ' from ' + couple(g, 'en').join(' & '))).replace(/[\s.]+$/, '');
   }
   function eventsOf(g) { var ids = g.general && !(g.events && g.events.length) ? null : g.events && g.events.length ? g.events : ['wedding']; /* no event ticked: the wedding, as on the site (js/invite.js listed) */ return W.events.filter(function (e) { return !ids || ids.indexOf(e.id) > -1; }); }
-  function venueOf(g, ev) { return W.venues[ev.venue === 'home' ? (g.side === 'bride' ? 'bride' : g.side === 'groom' ? 'groom' : 'homes') : ev.venue]; }
+  /* a general invite has no side of its own: it names the home its link shows (js/invite.js venueOf): Manasa's for any invite from her side (2027-01-02, Sridhar), his parents' version his */
+  function venueOf(g, ev) { var s = g.side || (g.host === 'manasa' || g.herFirst ? 'bride' : g.host === 'sridhar' ? 'groom' : ''); return W.venues[ev.venue === 'home' ? (s === 'bride' ? 'bride' : s === 'groom' ? 'groom' : 'homes') : ev.venue]; }
   function days(g) { var out = []; eventsOf(g).forEach(function (e) { var d = out[out.length - 1]; if (!d || d.date !== e.date) out.push(d = { date: e.date, evs: [] }); d.evs.push(e); }); return out; }
   function dayName(date, l, long) { return new Intl.DateTimeFormat(l + '-IN', { weekday: long ? 'long' : 'short', day: 'numeric', month: long ? 'long' : 'short', timeZone: 'Asia/Kolkata' }).format(new Date(date + 'T12:00:00+05:30')); }
   function atTivoli(g) { return eventsOf(g).some(function (e) { return e.venue === 'tivoli'; }); }

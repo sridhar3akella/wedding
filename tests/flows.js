@@ -198,6 +198,12 @@ FLOWS.invite = async () => {
   ok(!(await text(pp, '[data-dear-host]')).includes('+'), 'invite: "+ family" is not left in the name', await text(pp, '[data-dear-host]'));
   await pp.context().close();
 
+  /* the general message names the same home for the Haldi as its link shows (2027-01-02: "Manasa's family home") */
+  const m = await w.phone(); await m.goto(home + '/create/');
+  const said = await m.evaluate(() => window.Share.message({ general: true, herFirst: true, name: '', lang: 'en', events: [] }, 'L'));
+  ok(said.includes("Manasa's family home") && !said.includes('our family homes'), 'invite: a general message from her side names her family home for the Haldi', said);
+  await m.context().close();
+
   const id = w.add('Test Changed', { events: ['wedding'] }), p = await w.phone(); await openInvite(p, link(id));
   w.ask('admin.update', { id, fields: { events: ['puja', 'wedding'], name: 'Test Renamed' } });
   await p.reload(); await p.locator('.cover__open').click(); await until(p, () => document.querySelectorAll('.rq').length === 2);
