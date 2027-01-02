@@ -801,12 +801,12 @@
   var cover=$('.cover'), land=$('.land'), hang=$('.land__hang'), landIn=$('.land__in');
   var tall=matchMedia('(max-aspect-ratio: 1/1)').matches;
   /* ONE entry film per cut (W.trialFilm in config.js: file, poster, size, where the door seam is, optional stop time) */
-  var OPENING=document.documentElement.getAttribute('data-opening'); /* set in index.html's head: 'live' on phones and laptops, '3d' or '3d-light' on the test links, none on upright tablets */
-  var TRIAL=OPENING&&W.trialFilm&&W.trialFilm[OPENING==='live'?(slowLine()?'3d-light':'3d'):OPENING];
-  if(TRIAL&&TRIAL.wide&&!tall) TRIAL=TRIAL.wide; /* laptops, and phones held sideways */
-  else if(TRIAL&&TRIAL.short&&innerWidth/Math.max(innerHeight,cover.offsetHeight)>.5) TRIAL=TRIAL.short; /* the cut whose card border fits this screen */
+  var OPENING=document.documentElement.getAttribute('data-opening'); /* set in index.html's head: 'live' on every screen, '3d' or '3d-light' on the test links. So there is always a film (TRIAL) */
+  var TRIAL=W.trialFilm[OPENING==='live'?(slowLine()?'3d-light':'3d'):OPENING];
+  if(TRIAL.wide&&!tall) TRIAL=TRIAL.wide; /* laptops, and phones held sideways */
+  else if(TRIAL.short&&innerWidth/Math.max(innerHeight,cover.offsetHeight)>.5) TRIAL=TRIAL.short; /* the cut whose card border fits this screen */
   var FILM=Object.assign({stop:null},TRIAL);
-  if(TRIAL)dusk();
+  dusk();
   /* is this line too slow for the full-size film (13 MB for 20 s)? Android says so itself; an iPhone does not, so go by how fast this page's own files came. From the phone's own store (nothing fetched): full size. */
   function slowLine(){
     var c=navigator.connection; if(c&&(c.saveData||/2g|3g/.test(c.effectiveType||'')||(c.downlink&&c.downlink<10)))return true;
@@ -821,7 +821,7 @@
   /* THE 3D FILM IS FETCHED WHOLE BEFORE IT PLAYS (2026-12-24, Sridhar: "zero lag"). Once it starts, nothing depends on the line any more, so it cannot stop half way.
      It starts with the sharpest size the line and the phone can take and steps down (1080, 720, 540 wide) if that would keep the guest waiting; a download that dies is tried again.
      Where a page cannot fetch (a file opened from disk, a very old browser) the video streams as before. */
-  var filmIn=!TRIAL, noFilm=false, onFilm=null, dropFilm=function(){};
+  var filmIn=false, noFilm=false, onFilm=null, dropFilm=function(){};
   function loadFilm(done){
     var A=W.trialFilm, fixed=OPENING!=='live', list=(fixed?[TRIAL]:['3d','3d-light','3d-mini'].map(function(k){ var x=A[k]; return x&&(FILM.w>FILM.h?x.wide:FILM.h/FILM.w<2?x.short:x); }).filter(Boolean)).map(function(x){ return x.src; });
     var WAIT=[3500,4500], at=0, tries=0, stop=null, over=false, c=navigator.connection;
@@ -916,19 +916,16 @@
   /* 2026-12-25 (their iPhone showed a flat beige strip behind the clock above the dark sky): the strip takes the colour of the film's top edge, measured from the film. [from this second of the film, colour]; a handful of steps, Safari eases between them */
   var EDGE=[[0,'#a3bfb7'],[tall?1:1.4,'#d9cbba'],[tall?1.9:1.8,'#503f40'],[tall?2.2:2.05,'#12020d'],[5.9,'#3c281f'],[6.3,'#a38d74'],[7.2,'#ae8d4e'],[9.8,'#b59370'],[11.8,'#a88964'],[13.2,'#9f805e'],[17.2,'#cbb59e'],[17.8,'#fbf4e8']];
   function edge(t){ for(var i=EDGE.length-1;i>0&&t<EDGE[i][0];)i--; bars(EDGE[i][1]); }
-  /* where the film's pixels land on screen: 'cover' (phones) fills the screen; 'contain' (a portrait clip on a laptop) shows the whole frame, centred, over a blurred copy.
-     Either way the door seam (FILM.x) is shifted onto the screen's centre line (as far as the picture allows). */
+  /* where the film's pixels land on screen: it covers the screen, with the door seam (FILM.x) shifted onto the screen's centre line (as far as the picture allows) */
   function place(){
     var W=innerWidth, H=Math.max(innerHeight,cover.offsetHeight);
-    if(FILM.mode==='contain'){ var sc3=Math.min(W/FILM.w,H/FILM.h); return { W:W, H:H, sc:sc3, left:(W-FILM.w*sc3)/2, top:(H-FILM.h*sc3)/2, contain:true }; }
     var sc2=Math.max(W/FILM.w,H/FILM.h), left=Math.min(0,Math.max(W-FILM.w*sc2,W/2-FILM.x*sc2)); /* cover: never leave a gap */
     return { W:W, H:H, sc:sc2, left:left, top:(H-FILM.h*sc2)/2 };
   }
   /* apply the placement to the video */
   function fit(){
     var g=place(); if(!gate)return;
-    if(g.contain){ gate.style.objectFit='contain'; gate.style.objectPosition='50% 50%'; pin.classList.add('is-contained'); }
-    else { gate.style.objectFit='cover'; gate.style.objectPosition=(g.W-FILM.w*g.sc)? (g.left/(g.W-FILM.w*g.sc)*100).toFixed(2)+'% 50%' : '50% 50%'; }
+    gate.style.objectFit='cover'; gate.style.objectPosition=(g.W-FILM.w*g.sc)? (g.left/(g.W-FILM.w*g.sc)*100).toFixed(2)+'% 50%' : '50% 50%';
     if(still){ still.style.objectFit=gate.style.objectFit; still.style.objectPosition=gate.style.objectPosition; } /* the closed card's picture lies exactly on the film */
   }
   /* the landing page is centred on the screen; the film is cut so its door seam is the centre line too */
@@ -974,7 +971,7 @@
     st.top=(top-y).toFixed(1)+'px';
   }
   function dressCard(){
-    if(!TRIAL||opened)return;
+    if(opened)return;
     if(!signs){
       signs=new Image(); signs.className='land__signs'; signs.alt='A painted namam, with the divine couple holding hands inside it'; signs.width=480; signs.height=403; signs.src='assets/art/namam-couple-sm.webp'; land.insertBefore(signs,hang);
       var twin=signs.cloneNode(); twin.alt=''; twin.className='hero__sign'; twinSign=twin; txt.appendChild(twin); /* the same painting again above the names; it rides in with them */
@@ -1049,9 +1046,9 @@
     G.set([cue,veil],{opacity:0});
     /* iPhone: the tap is the one moment Safari lets a video start fetching and decoding, so warm it now (muted play then pause on frame 0) while the ribbon unties; the film then starts from a full buffer, not a cold decoder */
     document.documentElement.classList.remove('card-wait');
-    var here=filmIn&&gate.readyState>=(TRIAL?2:4); /* the film is in and its first frame is drawn: play it inside the tap itself */
+    var here=filmIn&&gate.readyState>=2; /* the film is in and its first frame is drawn: play it inside the tap itself */
     if(noFilm){ leave(); fallback(); return; }
-    loadTimer=setTimeout(function(){ if(!filmStarted)fallback(); },TRIAL?14000:9000);
+    loadTimer=setTimeout(function(){ if(!filmStarted)fallback(); },14000);
     if(here)startFilm();
     else { prime(); nearer(); }
     leave();
@@ -1060,7 +1057,7 @@
   /* before the tap the film is only ever loaded, never played (Sridhar's iPhone, 2026-12-24: Safari carried on a film that had been started and paused, so it ran behind the closed card after a refresh or a return to Safari).
      A seek to the first frame has the phone fetch and draw it. And if anything still sets it going before Enter, it is stopped and put back. */
   function wake1(){ var s=function(){ if(!opened&&gate.currentTime===0)try{gate.currentTime=.001;}catch(e){} }; if(gate.readyState>=1)s(); else gate.addEventListener('loadedmetadata',s,{once:true}); }
-  function closed(){ if(!TRIAL||opened||reduce)return; if(!gate.paused)gate.pause(); if(gate.currentTime>.02)try{gate.currentTime=0;}catch(e){} }
+  function closed(){ if(opened||reduce)return; if(!gate.paused)gate.pause(); if(gate.currentTime>.02)try{gate.currentTime=0;}catch(e){} }
   if(gate) ['play','playing','timeupdate'].forEach(function(e){ gate.addEventListener(e,closed); });
   addEventListener('pageshow',closed); document.addEventListener('visibilitychange',closed);
   function prime(){ primeAt=Date.now(); try{ var pp=gate.play(); if(pp&&pp.then)pp.then(function(){ if(!filmStarted){ gate.pause(); rewind(); } }).catch(function(){}); }catch(e){} }
@@ -1082,17 +1079,16 @@
   }
   function part(){
     if(parted||finishing)return; parted=true;
-    var ms=TRIAL?340:420;
+    var ms=340;
     if(land.animate){
       if(still)still.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'});
-      if(!TRIAL) hang.animate([{transform:getComputedStyle(hang).transform},{transform:'translateY(-'+(hang.offsetHeight+innerHeight*.4)+'px)'}],{duration:ms+130,easing:'cubic-bezier(.5,0,.9,.6)',fill:'forwards'}); /* laptops: the hanging card is drawn up as before */
       land.animate([{opacity:+getComputedStyle(land).opacity},{opacity:0}],{duration:ms,easing:'ease-in-out',fill:'forwards'});
     } else land.style.opacity=0;
     setTimeout(function(){ land.style.display='none'; },ms+80); /* and in any case it is gone */
   }
   /* waiting for the film: the closed card comes slowly nearer, quick at first, then slower and slower; after a second and a half three small dots breathe where Enter was. The film below it moves in step */
   var moving=null;
-  function tallness(){ return TRIAL?Math.max(1,pin.offsetHeight/gate.offsetHeight):1; } /* phones: the film grows down under Safari's floating bar as the card opens (css/trial.css, --under) */
+  function tallness(){ return Math.max(1,pin.offsetHeight/gate.offsetHeight); } /* phones: the film grows down under Safari's floating bar as the card opens (css/trial.css, --under) */
   function both(from,to,o){ return [gate,land].map(function(e){ return e.animate([{transform:from},{transform:to}],o); }); }
   function nearer(){
     cover.classList.add('is-loading');
@@ -1107,7 +1103,7 @@
     both(from==='none'?'scale(1)':from,'scale('+to+')',{duration:1400,easing:'ease-in-out'}); if(was)was.forEach(function(a){ a.cancel(); }); moving=null;
   }
   /* a seek costs a phone a moment: the 3D film's first frames are all the same still, so it need not go back over them */
-  function rewind(){ if(TRIAL&&gate.currentTime<.12)return; try{gate.currentTime=0;}catch(e){} }
+  function rewind(){ if(gate.currentTime<.12)return; try{gate.currentTime=0;}catch(e){} }
   function startFilm(){
     if(finishing||filmStarted)return;
     if(!(gate.readyState>=2)&&!gate.error){
@@ -1117,7 +1113,7 @@
       return;
     }
     if(gate.error){fallback();return;}
-    if(gate.readyState<4&&!/^blob:/.test(gate.src)&&Date.now()-primeAt<3500){ setTimeout(startFilm,TRIAL?40:120); return; } /* a film that is already whole in the phone's memory (loadFilm) needs no more waiting. Otherwise wait (up to 3.5 s after the tap) until the whole film is buffered, so it never stalls half way */
+    if(gate.readyState<4&&!/^blob:/.test(gate.src)&&Date.now()-primeAt<3500){ setTimeout(startFilm,40); return; } /* a film that is already whole in the phone's memory (loadFilm) needs no more waiting. Otherwise wait (up to 3.5 s after the tap) until the whole film is buffered, so it never stalls half way */
     clearTimeout(loadTimer);filmStarted=true;
     rewind(); ownSize(); whenDrawn(part);
     gate.playbackRate=W.rate||1; var p=gate.play();if(p&&p.catch)p.catch(fallback);
@@ -1135,14 +1131,13 @@
   function watchGate(){
     if(finishing)return;
     var t=gate.currentTime, end=filmEnd(), left=end-t, at=t*PACE/RATE; /* at = the second of the film as it was made: the same moment on the slower test link */
-    if(TRIAL){ /* a film that stands still for two seconds is nudged once a second; after five the names come in anyway */
+    { /* a film that stands still for two seconds is nudged once a second; after five the names come in anyway */
       if(t!==seenT){ seenT=t; seenAt=Date.now(); }
       else if(left>.1&&Date.now()-seenAt>5000){ fallback(); return; }
       else if(left>.1&&gate.paused&&Date.now()-seenAt>1000&&!watchGate.asked){ watchGate.asked=setTimeout(function(){ watchGate.asked=0; },1000); var q=gate.play(); if(q&&q.catch)q.catch(function(){}); }
     }
-    if(!tall&&!TRIAL){ var r=left<.5?Math.max(.45,left/.5):1; if(Math.abs(gate.playbackRate-r)>.04)gate.playbackRate=r; } /* the 3D film: never touch the rate */
-    if(TRIAL){ showSkip(at); if(!flying)edge(at); if(!flying||!flock.c.parentNode)warmth(at); }
-    if(left<(TRIAL?PULL*RATE/PACE:.9)&&!wordsIn){wordsIn=true;intro();}
+    { showSkip(at); if(!flying)edge(at); if(!flying||!flock.c.parentNode)warmth(at); }
+    if(left<PULL*RATE/PACE&&!wordsIn){wordsIn=true;intro();}
     if(left<=.02||gate.ended){gate.pause();settle();return;}
     requestAnimationFrame(watchGate);
   }
@@ -1154,7 +1149,7 @@
   var flock=null, flying=false, skipOn=false;
   /* the canvas and its drawing program, made while the closed card is up: this is the slow part, and it must never fall on a running film */
   function readyDoves(){
-    var d=W.doves&&W.doves[FILM.w>FILM.h?'wide':'tall']; if(flock||!TRIAL||!skip||!d||finishing||wordsIn)return;
+    var d=W.doves&&W.doves[FILM.w>FILM.h?'wide':'tall']; if(flock||!skip||!d||finishing||wordsIn)return;
     var c=document.createElement('canvas'), v=document.createElement('video'), gl=null, drawn=-1;
     try{ gl=c.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false}); }catch(e){}
     if(!gl)return;
@@ -1228,7 +1223,7 @@
     document.body.classList.remove('is-closed');document.body.classList.add('is-open');
     bars('');
     keepFilm();
-    setTimeout(wirePage,TRIAL?1200:350); /* the test film's words are still gliding for a second */
+    setTimeout(wirePage,1200); /* the words are still gliding for a second */
   }
   function fallback(){
     if(finishing)return;finishing=true;showSkip(0);clearTimeout(openingTimer);clearTimeout(loadTimer);dropFilm();cover.classList.remove('is-loading');
@@ -1253,17 +1248,16 @@
     if('scrollRestoration' in history)history.scrollRestoration='manual'; scrollTo(0,0); /* the cover sits at the top of the page */
     pin.classList.add('has-film');
     buildStill(); fit();
-    gate.poster=FILM.poster; if(!TRIAL)gate.src=FILM.src;
+    gate.poster=FILM.poster;
     gate.addEventListener('loadeddata',function(){cover.classList.add('has-gate');},{once:true});
-    if(!TRIAL)gate.load();
-    else { /* the picture of the closed card first, then the film */
+    { /* the picture of the closed card first, then the film */
       var card=new Image(), begun=false, begin=function(){ if(begun)return; begun=true; setTimeout(function(){ if(!filmStarted)readyDoves(); },350); loadFilm(function(u){ if(finishing)return; gate.src=u; gate.load(); filmIn=true; if(onFilm)onFilm(); else if(!opened)wake1(); document.dispatchEvent(new Event('film-in')); /* js/music.js: the line is free for the song */ }); };
       card.onload=card.onerror=begin; card.src=FILM.poster; setTimeout(begin,800);
     }
-    if(TRIAL)edge(0); else bars('#280019');
-    if(TRIAL&&OPENING!=='live')trialReport(); /* the grey note: test links only */
+    edge(0);
+    if(OPENING!=='live')trialReport(); /* the grey note: test links only */
   }
-  else if(gate&&TRIAL) $('.hero__still').style.backgroundImage='url('+FILM.poster+')'; /* Reduce Motion: the card itself, still, until Enter */
+  else if(gate) $('.hero__still').style.backgroundImage='url('+FILM.poster+')'; /* Reduce Motion: the card itself, still, until Enter */
   alignRibbon();
   /* until Enter, the page behind the card takes no focus: a keyboard's Tab walked into it, scrolled it and left a blank screen for the card */
   if(!opened&&!wantOpen)behind(true);
@@ -1279,7 +1273,7 @@
     document.fonts.load('40px "Great Vibes"').then(layWords,again);
   }
   scriptFace(3);
-  if(TRIAL)(function(){
+  (function(){
     var root=document.documentElement, pic=new Image(); pic.src=FILM.poster;
     var ready=[pic,still,signs,paper].filter(Boolean).map(function(i){ return i.decode?i.decode().catch(function(){}):0; });
     if(document.fonts&&document.fonts.ready)ready.push(document.fonts.ready);
@@ -1310,7 +1304,7 @@
       document.documentElement.classList.toggle('wide-film',!shape.matches); fitLines(); dispatchEvent(new Event('scroll'));
     },250);
   }
-  if(TRIAL){ if(shape.addEventListener)shape.addEventListener('change',onTurn); else if(shape.addListener)shape.addListener(onTurn); }
+  if(shape.addEventListener)shape.addEventListener('change',onTurn); else if(shape.addListener)shape.addListener(onTurn);
   /* 2026-12-23 (Sridhar's screenshot, "it struggled and broke"): iPhone Safari can move the page under the cover even while it is locked. Scrolled away while the film was still loading or playing,
      the page was never set up: no wreath, no reply pill, no language button, on the film's background colour. So leaving the top finishes the opening at once; before Enter the page stays at the top. */
   if(gate) addEventListener('scroll',function(){
@@ -1356,7 +1350,7 @@
     tl.time(Math.max(0,late||0));
   }
   function intro(){
-    if(TRIAL&&!gate.error&&pin.classList.contains('has-film')){ pullIn(PULL-(filmEnd()-gate.currentTime)*PACE/RATE); return; }
+    if(!gate.error&&pin.classList.contains('has-film')){ pullIn(PULL-(filmEnd()-gate.currentTime)*PACE/RATE); return; }
     var tl=G.timeline({defaults:{ease:'power2.out'}});
     tl.to(veil,{opacity:1,duration:1,ease:'sine.inOut'},0)
       .to(gate,{filter:'blur(14px) brightness(.5) saturate(1.1)',duration:1.6,ease:'sine.inOut'},0)

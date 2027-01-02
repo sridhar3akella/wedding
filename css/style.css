@@ -1049,7 +1049,7 @@ html.wait.labelled .cover .cover__open .cover__tap { visibility: visible; }
 /* ============================================================ 2026-12-21 (later): no berry screen. The cover is see-through over the film's first frame (closed curtains on the gold stage).
    The guest card hangs from the top, a welcome and Enter sit under the stage. Supersedes the leaf/names/date rules above (those elements are gone). */
 .land { background: transparent; }
-.hero__pin.has-film, .hero__pin.has-film.is-contained { background: #280019 !important; }
+.hero__pin.has-film { background: #280019 !important; }
 .gate, .gate.gate--hero { background: #280019 !important; }
 .land__in { flex: 1; justify-content: flex-end; padding: 0 28px calc(34px + env(safe-area-inset-bottom)); max-width: 520px; }
 .cover .cover__open { margin-top: clamp(20px, 4svh, 34px); }
@@ -1099,7 +1099,6 @@ html.wait.labelled .cover .cover__open .cover__tap { visibility: visible; }
 /* 2026-12-24 (Sridhar: "Do all"): two soft edges. The painting's foot was a straight cut across the ivory, so it now fades out (the painting only, not the video).
    On laptops the dark names screen faded into the ivory page through a grey haze; its edge is now clean. */
 html:not(.dusk) .together__art { -webkit-mask-image: linear-gradient(180deg, #000 91%, transparent 99.6%); mask-image: linear-gradient(180deg, #000 91%, transparent 99.6%); }
-body.is-open .hero__pin.is-contained { -webkit-mask-image: none; mask-image: none; }
 
 /* 2026-12-24: Enter always answers at once (leave(), nearer(), part() in js/invite.js). Tapped while the film is still on its way, Enter goes and the whole card comes slowly nearer as one piece; if that lasts, three small dots breathe where Enter was */
 .land { bottom: auto; height: 100%; will-change: opacity, transform; }
