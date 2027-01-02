@@ -824,6 +824,7 @@
   var filmIn=!TRIAL, noFilm=false, onFilm=null, dropFilm=function(){};
   function loadFilm(done){
     var A=W.trialFilm, fixed=OPENING!=='live', list=(fixed?[TRIAL]:['3d','3d-light','3d-mini'].map(function(k){ var x=A[k]; return x&&(FILM.w>FILM.h?x.wide:FILM.h/FILM.w<2?x.short:x); }).filter(Boolean)).map(function(x){ return x.src; });
+    var size=fixed?[TRIAL.mb]:['3d','3d-light','3d-mini'].map(function(k){ var x=A[k]; x=x&&(FILM.w>FILM.h?x.wide:FILM.h/FILM.w<2?x.short:x); return x&&x.mb; }).filter(Boolean); /* megabytes, beside list */
     var WAIT=[3500,4500], at=0, tries=0, stop=null, over=false, c=navigator.connection;
     function stream(){ if(!over){ over=true; done(FILM.src); } }
     dropFilm=function(){ over=true; if(stop)stop.abort(); };
@@ -850,7 +851,7 @@
           }
           parts.push(q.value); n+=q.value.length; last=Date.now();
           var ms=last-t0, need=total?ms*total/n:0;
-          if(ms>400&&i<list.length-1&&need>WAIT[i]&&n<total*.5){ again(i+1); return; }
+          if(ms>400&&i<list.length-1&&need>WAIT[i]&&n<total*.5){ var j=i+1; while(j<list.length-1&&need*size[j]/size[i]>2*WAIT[j])j++; /* 2027-01-02: a size that would take over twice its limit even at this speed is not tried first: on a slow line that spent over half a second and 80 KB */ again(j); return; }
           if(ms>300&&i<list.length-1&&onFilm&&need-ms>1500&&need*.46<(need-ms)*.6){ again(i+1); return; } /* Enter is already tapped: the next size down (under half as big) would be here much sooner */
           return rd.read().then(step);
         });
