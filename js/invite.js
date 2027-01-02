@@ -138,7 +138,8 @@
 
   /* 2026-12-25 (Sridhar's mother's phone showed "Avighnamast"): a narrow screen (Display Zoom) or large system text pushed the one-line words off the edge, and that made the
      whole page wider than the phone, so it sat zoomed out and slid sideways. These lines shrink until they fit. Measured as drawn, so Android's text scaling is covered too. */
-  function noTween(el) { el.style.transition = 'none'; $$('*', el).forEach(function (c) { c.style.transition = 'none'; }); }
+  /* this stills every element on the page, not only el's own: the card's measuring (layWords, levelTwin) counts on nothing else being mid-transition */
+  function noTween(el) { el.style.transition = 'none'; $$('*').forEach(function (c) { c.style.transition = 'none'; }); }
   function fitLines() {
     var room = document.documentElement.clientWidth - 32;
     $$('.hero .blessing .tx__p, .hero .names .n, .names-sm .tx__p, .sign').forEach(function (el) {
